@@ -213,4 +213,24 @@ function formatSessionTime(timeStr) {
     font-size: 14px;
   }
 }
+
+@media (max-width: 768px) {
+  .session-drawer {
+    max-width: 88vw;
+  }
+
+  .new-session-btn {
+    min-height: 44px;
+  }
+
+  .session-item {
+    padding: var(--space-3);
+  }
+
+  .session-delete-btn {
+    width: 40px;
+    height: 40px;
+    opacity: 1;
+  }
+}
 </style>

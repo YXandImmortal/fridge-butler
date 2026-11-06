@@ -145,6 +145,7 @@ html.dark .copyright-footer::after {
 
 @media (max-width: 768px) {
   .copyright-footer {
+    position: relative;
     padding: 16px 20px;
   }
 

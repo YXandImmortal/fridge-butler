@@ -189,14 +189,27 @@ const statsList = computed(() => {
 
 @media (max-width: 480px) {
   .stats-row {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-3);
   }
 
   .stat-card {
-    flex-direction: column;
-    text-align: center;
+    min-width: 0;
+    padding: var(--space-4) var(--space-3);
     gap: var(--space-3);
+  }
+
+  .stat-icon-wrapper {
+    width: 36px;
+    height: 36px;
+  }
+
+  .stat-info {
+    min-width: 0;
+  }
+
+  .stat-label {
+    white-space: nowrap;
   }
 }
 </style>

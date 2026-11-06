@@ -134,7 +134,7 @@
               language="zh-CN"
               :theme="themeStore.theme"
               :toolbars="editorToolbars"
-              :preview="true"
+              :preview="!isMobile"
               :footers="[]"
               placeholder="在此输入 Markdown 格式的通知内容..."
             />
@@ -195,7 +195,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import { MdEditor } from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
 import CustomButton from '@/components/ui/CustomButton.vue'
@@ -252,6 +252,11 @@ const editorToolbars = [
   'preview',
   'fullscreen'
 ]
+
+const isMobile = ref(window.innerWidth <= 768)
+const handleResize = () => {
+  isMobile.value = window.innerWidth <= 768
+}
 
 const isFormValid = computed(() => {
   return noticeForm.title.trim().length > 0 && noticeForm.content.trim().length > 0
@@ -419,7 +424,12 @@ const handleBroadcast = async () => {
 }
 
 onMounted(() => {
+  window.addEventListener('resize', handleResize)
   fetchTemplateList()
+})
+
+onUnmounted(() => {
+  window.removeEventListener('resize', handleResize)
 })
 </script>
 
@@ -699,18 +709,85 @@ onMounted(() => {
 }
 
 @media (max-width: 768px) {
+  .admin-notification-container {
+    min-width: 0;
+  }
+
   .page-title {
     font-size: 22px;
   }
 
   .table-card,
   .publish-card {
+    box-sizing: border-box;
+    min-width: 0;
     padding: var(--space-4);
   }
 
+  .table-card {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .table-card :deep(.el-table) {
+    min-width: 1120px;
+  }
+
+  .pagination-wrapper {
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: var(--space-2);
+  }
+
+  .pagination-wrapper :deep(.el-pagination) {
+    min-width: max-content;
+    margin: 0 auto;
+  }
+
+  .pagination-wrapper :deep(.el-pagination__jump) {
+    display: none;
+  }
+
+  .publish-form,
+  .form-section {
+    min-width: 0;
+  }
+
+  .tips-section {
+    padding: var(--space-4);
+  }
+
+  .form-footer .custom-button {
+    width: 100%;
+    min-height: 44px;
+  }
+
   :deep(.md-editor) {
+    max-width: 100%;
+
     .md-editor-toolbar {
       flex-wrap: wrap;
+    }
+
+    .md-editor-toolbar-item {
+      min-width: 40px;
+      min-height: 40px;
+    }
+
+    .md-editor-content {
+      flex-direction: column;
+    }
+
+    .md-editor-input-wrapper {
+      width: 100%;
+      min-height: 240px;
+    }
+
+    .md-editor-preview-wrapper {
+      width: 100%;
+      min-height: 180px;
+      border-top: 1px solid var(--border-color);
+      border-left: none;
     }
   }
 }

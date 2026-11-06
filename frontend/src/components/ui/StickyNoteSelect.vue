@@ -279,4 +279,23 @@ onUnmounted(() => {
   opacity: 0;
   transform: translateY(-6px) scale(0.98);
 }
+@media (max-width: 768px) {
+  .sns-trigger,
+  .sns-size--small .sns-trigger {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .sns-dropdown {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .sns-option,
+  .sns-size--small .sns-option {
+    min-height: 44px;
+  }
+}
 </style>

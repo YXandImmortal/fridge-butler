@@ -99,18 +99,6 @@ const props = defineProps({
   overflow: hidden;
 }
 
-/* 认证页面装饰元素 */
-.auth-page::before {
-  content: '';
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: radial-gradient(circle, var(--white-10) 0%, transparent 70%);
-  animation: pulse 8s ease-in-out infinite;
-}
-
 /* 认证页面包装器 */
 .auth-wrapper {
   width: 100%;
@@ -136,9 +124,43 @@ const props = defineProps({
 }
 
 /* 响应式设计 */
+@media (max-width: 768px) {
+  .auth-page {
+    min-height: 100dvh;
+    justify-content: space-between;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 96px 16px 0;
+  }
+
+  .auth-wrapper {
+    margin-bottom: var(--space-6);
+  }
+
+  .auth-page > .copyright-footer {
+    align-self: stretch;
+    width: auto;
+    margin-inline: calc(-1 * var(--space-4));
+  }
+
+  .auth-back-home {
+    top: 16px;
+    left: 16px;
+  }
+
+  .auth-theme-toggle {
+    top: 16px;
+    right: 16px;
+  }
+
+  .auth-card {
+    padding: 24px 20px;
+  }
+}
+
 @media (max-width: 480px) {
   .auth-card {
-    padding: 30px 20px;
+    padding: 24px 16px;
   }
 }
 </style>

@@ -376,16 +376,43 @@ function removeAttachment(att) {
 /* 响应式 */
 @media (max-width: 768px) {
   .attachments-bar {
-    padding: var(--space-2) var(--space-4) 0;
+    max-width: 100%;
+    padding: var(--space-2) 0 0;
+  }
+
+  .attach-tag {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .attach-tag-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 28px;
+    min-height: 28px;
+    margin: -4px -6px -4px 0;
   }
 
   .attach-btn {
-    width: 28px;
-    height: 28px;
+    width: 44px;
+    height: 44px;
 
     .iconfont {
-      font-size: 16px;
+      font-size: 18px;
     }
+  }
+
+  .attach-option {
+    min-height: 44px;
+  }
+
+  .attach-option-meta {
+    max-width: 40%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 </style>

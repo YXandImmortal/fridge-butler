@@ -182,7 +182,7 @@ const handleSubmit = async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 100;
+  z-index: 2000;
 }
 
 .fridge-create-dialog {
@@ -297,16 +297,29 @@ const handleSubmit = async () => {
 }
 
 @media (max-width: 768px) {
+  .fridge-create-dialog-overlay {
+    box-sizing: border-box;
+    padding: var(--space-4);
+    overscroll-behavior: contain;
+  }
+
   .fridge-create-dialog {
-    min-width: 280px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
     width: 85%;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
   }
 
   .dialog-header {
+    flex-shrink: 0;
+    gap: var(--space-2);
     padding: var(--space-4) var(--space-5) 0;
   }
 
   .dialog-icon {
+    flex-shrink: 0;
     font-size: 20px;
   }
 
@@ -314,12 +327,35 @@ const handleSubmit = async () => {
     font-size: 18px;
   }
 
+  .dialog-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 44px;
+    min-height: 44px;
+    margin: -10px -10px -10px 0;
+  }
+
   .dialog-content {
+    min-height: 0;
     padding: var(--space-4) var(--space-5);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .dialog-footer {
+    flex-shrink: 0;
+    flex-wrap: wrap;
     padding: 0 var(--space-5) var(--space-5);
+  }
+
+  .dialog-footer :deep(.custom-button) {
+    min-height: 44px;
+  }
+
+  .create-form :deep(.select-dropdown.is-grid) {
+    max-width: 100%;
   }
 }
 </style>

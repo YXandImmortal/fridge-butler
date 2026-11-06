@@ -170,4 +170,30 @@ const displayValue = computed(() => {
     }
   }
 }
+
+@media (max-width: 480px) {
+  .stat-card {
+    min-width: 0;
+    padding: var(--space-4) var(--space-3);
+    gap: var(--space-2);
+  }
+
+  .stat-icon {
+    width: 32px;
+    height: 32px;
+
+    .iconfont {
+      font-size: 18px;
+    }
+  }
+
+  .stat-value {
+    font-size: 20px;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+}
 </style>

@@ -1200,6 +1200,64 @@ watch(() => tourStore.pendingStartScene, (scene) => {
 }
 
 @media (max-width: 768px) {
+  .back-bar {
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .back-bar .custom-button {
+    min-height: 44px;
+  }
+
+  .cards-wrapper,
+  .card,
+  .search-card,
+  .list-section {
+    min-width: 0;
+  }
+
+  .search-card > .card-header {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .card-title-wrapper {
+    min-width: 0;
+  }
+
+  .header-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    width: 100%;
+
+    > * {
+      min-width: 0;
+    }
+
+    > :last-child {
+      grid-column: 1 / -1;
+    }
+
+    :deep(.custom-button),
+    :deep(.logo-button) {
+      width: 100%;
+      min-height: 44px;
+    }
+
+    :deep(.logo-button) {
+      justify-content: center;
+      padding-left: 44px;
+    }
+
+    :deep(.logo-button__logo-wrap) {
+      left: 4px;
+      width: 36px;
+      height: 36px;
+    }
+  }
+
   .search-section :deep(.search-bar-wrapper) {
     flex-direction: column;
     align-items: stretch;
@@ -1212,16 +1270,46 @@ watch(() => tourStore.pendingStartScene, (scene) => {
 
   .search-section .filter-select {
     width: 100%;
+    min-width: 0;
+  }
+
+  .search-section :deep(.select-dropdown.is-grid) {
+    min-width: 100%;
+    max-width: 100%;
   }
 
   .item-table-wrapper {
+    min-width: 0;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .item-table {
+    min-width: 1000px;
+  }
+
+  .action-btns .custom-button {
+    min-height: 36px;
+  }
+
+  .action-btns .custom-button--link {
+    min-width: 36px;
+    padding: 4px;
+  }
+
+  .take-out-menu-item {
+    min-height: 44px;
   }
 }
 
 @media (max-width: 480px) {
   .card {
     padding: 16px;
+  }
+
+  .capacity-card .card-header {
+    flex-wrap: wrap;
+    gap: var(--space-2);
   }
 
   .item-table-wrapper {

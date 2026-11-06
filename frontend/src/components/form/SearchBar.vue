@@ -75,4 +75,39 @@ const handleClear = () => {
 .iconfont.icon-search {
   font-size: 24px;
 }
+
+@media (max-width: 480px) {
+  .search-bar-wrapper {
+    align-items: stretch;
+    gap: var(--space-3);
+  }
+
+  .search-input-group {
+    flex: 1 0 100%;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .search-btn {
+    flex-shrink: 0;
+    width: 48px;
+  }
+
+  .search-bar-wrapper > :deep(.custom-select),
+  .search-bar-wrapper > :deep(.custom-date-picker),
+  .search-bar-wrapper > :deep(.sort-control-wrapper) {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .search-bar-wrapper > :deep(.custom-date-picker) {
+    width: 100% !important;
+  }
+}
 </style>

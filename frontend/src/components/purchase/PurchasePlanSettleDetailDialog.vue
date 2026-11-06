@@ -104,7 +104,7 @@ const handleOverlayClick = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 100;
+  z-index: 2000;
 }
 
 .settle-detail-dialog {
@@ -274,16 +274,26 @@ const handleOverlayClick = () => {
 }
 
 @media (max-width: 768px) {
+  .settle-detail-dialog-overlay {
+    box-sizing: border-box;
+    padding: var(--space-4);
+    overscroll-behavior: contain;
+  }
+
   .settle-detail-dialog {
-    min-width: 280px;
+    min-width: 0;
     width: 85%;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
   }
 
   .dialog-header {
+    gap: var(--space-2);
     padding: var(--space-4) var(--space-5);
   }
 
   .dialog-icon {
+    flex-shrink: 0;
     font-size: 20px;
   }
 
@@ -291,12 +301,33 @@ const handleOverlayClick = () => {
     font-size: 18px;
   }
 
+  .dialog-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 44px;
+    min-height: 44px;
+    margin: -10px -10px -10px 0;
+  }
+
   .dialog-content {
     padding: 0 var(--space-5) var(--space-4);
+    overscroll-behavior: contain;
+  }
+
+  .settle-stats {
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
   }
 
   .dialog-footer {
+    flex-wrap: wrap;
     padding: 0 var(--space-5) var(--space-5);
+  }
+
+  .dialog-footer :deep(.custom-button) {
+    min-height: 44px;
   }
 }
 </style>

@@ -400,6 +400,9 @@ onMounted(() => {
 }
 
 .table-wrapper {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
   background: var(--glass-bg);
   backdrop-filter: blur(10px);
   border-radius: var(--radius-lg);
@@ -423,16 +426,29 @@ onMounted(() => {
     font-size: 22px;
   }
 
-  .search-bar-wrapper {
-    padding: var(--space-4);
-  }
-
   .table-wrapper {
     padding: var(--space-4);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .table-wrapper :deep(.el-table) {
+    min-width: 1140px;
   }
 
   .pagination-wrapper {
-    justify-content: center;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: var(--space-2);
+  }
+
+  .pagination-wrapper :deep(.el-pagination) {
+    min-width: max-content;
+    margin: 0 auto;
+  }
+
+  .pagination-wrapper :deep(.el-pagination__jump) {
+    display: none;
   }
 }
 

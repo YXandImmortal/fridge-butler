@@ -1,5 +1,5 @@
 <template>
-  <div v-loading="loading" class="purchase-plan-preview">
+  <div ref="previewRef" v-loading="loading" class="purchase-plan-preview">
     <div class="cork-board">
       <!-- 软木板标题牌 -->
       <div class="board-title-plate">
@@ -413,6 +413,8 @@ const patchItemBaseInfo = () => {
   }
 }
 
+const previewRef = ref(null)
+
 const loadBaseData = async () => {
   baseDataLoading.value = true
   try {
@@ -440,6 +442,10 @@ const loadBaseData = async () => {
 }
 
 onMounted(() => {
+  previewRef.value?.scrollIntoView({block: 'start'})
+  if (window.innerWidth <= 768) {
+    window.scrollBy(0, -80)
+  }
   loadBaseData()
   fetchTemplates()
 })
@@ -1193,10 +1199,13 @@ const getNoteRotate = (seed) => {
   }
 
   .purchase-plan-preview {
+    min-width: 0;
     padding: var(--space-3) 0;
   }
 
   .cork-board {
+    box-sizing: border-box;
+    min-width: 0;
     padding: var(--space-5);
     border-radius: var(--radius-lg);
   }
@@ -1208,11 +1217,46 @@ const getNoteRotate = (seed) => {
   }
 
   .sticky-note {
+    min-width: 0;
     max-width: none;
   }
 
+  .note-input,
+  .item-note-field input {
+    font-size: 16px;
+  }
+
   .sticky-notes-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .item-note,
+  .template-note,
+  .item-note-field,
+  .item-note-row {
+    min-width: 0;
+  }
+
+  .item-note-field input {
+    box-sizing: border-box;
+  }
+
+  .item-note-delete,
+  .template-note-delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    top: 0;
+    right: 0;
+    width: 36px;
+    height: 36px;
+    opacity: 0.75;
+  }
+
+  .storage-toggle {
+    min-height: 40px;
+    padding: var(--space-2) var(--space-3);
   }
 
   .cork-board-actions {
@@ -1223,10 +1267,12 @@ const getNoteRotate = (seed) => {
 
   .action-note {
     width: 100%;
+    min-width: 0;
+    min-height: 44px;
   }
 
   .template-notes-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .template-board {

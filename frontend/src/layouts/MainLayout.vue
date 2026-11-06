@@ -2,6 +2,8 @@
   <div class="main-layout">
     <!-- 头部组件 -->
     <Header
+        :mobile-open="mobileSidebarOpen"
+        @toggle-mobile-menu="mobileSidebarOpen = !mobileSidebarOpen"
         @show-logout-dialog="showLogoutDialog = true"
         @start-quick-tour="handleStartQuickTour"
         @show-guide-dialog="showGuideTypeDialog = true"
@@ -10,13 +12,23 @@
     <!-- 主体内容区域 -->
     <div class="main-layout__wrapper">
       <!-- 左侧导航栏 -->
-      <Sidebar/>
+      <Sidebar
+          :mobile-open="mobileSidebarOpen"
+          @close="mobileSidebarOpen = false"
+      />
 
       <!-- 主内容区域 -->
       <main class="main-layout__content">
         <router-view/>
       </main>
     </div>
+
+    <button
+        v-if="mobileSidebarOpen"
+        class="mobile-sidebar-overlay"
+        aria-label="关闭导航菜单"
+        @click="mobileSidebarOpen = false"
+    />
 
     <!-- 底部版权信息 -->
     <CopyrightFooter/>
@@ -58,7 +70,7 @@
 </template>
 
 <script setup>
-import {onMounted, ref, nextTick, computed, watch} from 'vue'
+import {onMounted, onUnmounted, ref, nextTick, computed, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import Header from '@/components/layout/Header.vue'
 import Sidebar from '@/components/layout/Sidebar.vue'
@@ -92,6 +104,23 @@ const showGuideTypeDialog = ref(false)
 
 // 控制强制修改密码对话框显示
 const showForceChangePassword = ref(false)
+
+const mobileSidebarOpen = ref(false)
+
+watch(() => router.currentRoute.value.fullPath, async () => {
+  if (window.innerWidth <= 768) {
+    await nextTick()
+    window.scrollTo({top: 0, left: 0, behavior: 'auto'})
+  }
+})
+
+watch(mobileSidebarOpen, (open) => {
+  document.documentElement.style.overflow = open ? 'hidden' : ''
+})
+
+onUnmounted(() => {
+  document.documentElement.style.overflow = ''
+})
 
 // 监听强制修改密码状态，状态变为 true 时立即弹出弹窗
 // 不受子组件挂载顺序影响
@@ -257,18 +286,47 @@ const handleTourFinish = () => {
   flex: 1;
 }
 
+.mobile-sidebar-overlay {
+  display: none;
+}
+
 /* 响应式设计 */
 @media (max-width: 768px) {
+  .main-layout {
+    min-height: 100dvh;
+  }
+
+  .main-layout__wrapper {
+    display: block;
+  }
+
   .main-layout__content {
-    margin-left: var(--sidebar-width-md);
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin-left: 0;
+    min-height: calc(100dvh - var(--header-height));
+    max-height: none;
+    overflow-y: visible;
     padding: var(--space-4);
+  }
+
+  .mobile-sidebar-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    padding: 0;
+    border: 0;
+    background: var(--overlay-bg);
+    backdrop-filter: blur(2px);
+    cursor: pointer;
   }
 }
 
 /* 小屏幕适配 */
 @media (max-width: 480px) {
   .main-layout__content {
-    margin-left: 0;
     padding: var(--space-3);
   }
 }

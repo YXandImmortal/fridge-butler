@@ -493,6 +493,7 @@ watch(() => tourStore.pendingStartScene, (scene) => {
 
   .profile-card,
   .achievement-tabs-card {
+    min-width: 0;
     padding: var(--space-4) var(--space-5);
   }
 
@@ -504,6 +505,7 @@ watch(() => tourStore.pendingStartScene, (scene) => {
   .profile-actions .custom-button {
     width: 100%;
     min-width: auto;
+    min-height: 44px;
   }
 }
 

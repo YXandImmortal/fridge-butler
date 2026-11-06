@@ -283,7 +283,7 @@ const confirmDeleteUnit = async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 100;
+  z-index: 2000;
   padding: var(--space-4);
 }
 
@@ -544,38 +544,92 @@ const confirmDeleteUnit = async () => {
 }
 
 @media (max-width: 768px) {
+  .unit-expand-dialog-overlay {
+    box-sizing: border-box;
+    overscroll-behavior: contain;
+  }
+
   .unit-expand-dialog {
-    min-width: 280px;
+    min-width: 0;
     width: 95%;
-    max-height: 85vh;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
   }
 
   .dialog-header {
+    gap: var(--space-2);
     padding: var(--space-4) var(--space-5) 0;
   }
 
+  .dialog-title-container {
+    min-width: 0;
+  }
+
   .dialog-icon {
+    flex-shrink: 0;
     font-size: 20px;
   }
 
   .dialog-title {
     font-size: 18px;
+    overflow-wrap: anywhere;
+  }
+
+  .dialog-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 44px;
+    min-height: 44px;
+    margin: -10px -10px -10px 0;
   }
 
   .dialog-content {
+    min-height: 0;
     padding: var(--space-4) var(--space-5);
+    overscroll-behavior: contain;
+  }
+
+  .unit-stats {
+    flex-wrap: wrap;
+    gap: var(--space-2);
   }
 
   .add-unit-form {
     flex-direction: column;
   }
 
+  .add-unit-btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
   .unit-item {
     padding: var(--space-3);
   }
 
+  .unit-delete-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    min-height: 32px;
+  }
+
   .dialog-footer {
+    flex-wrap: wrap;
     padding: 0 var(--space-5) var(--space-5);
+  }
+
+  .dialog-footer :deep(.custom-button) {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 480px) {
+  .unit-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 </style>

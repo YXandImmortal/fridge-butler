@@ -479,7 +479,7 @@ const handleSubmit = async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 100;
+  z-index: 2000;
 }
 
 .item-create-dialog {
@@ -592,17 +592,28 @@ const handleSubmit = async () => {
 }
 
 @media (max-width: 768px) {
+  .item-create-dialog-overlay {
+    box-sizing: border-box;
+    padding: var(--space-4);
+    overscroll-behavior: contain;
+  }
+
   .item-create-dialog {
-    min-width: 280px;
+    min-width: 0;
     width: 85%;
     min-height: auto;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
   }
 
   .dialog-header {
+    flex-shrink: 0;
+    gap: var(--space-2);
     padding: var(--space-4) var(--space-5) 0;
   }
 
   .dialog-icon {
+    flex-shrink: 0;
     font-size: 20px;
   }
 
@@ -610,12 +621,34 @@ const handleSubmit = async () => {
     font-size: 18px;
   }
 
+  .dialog-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 44px;
+    min-height: 44px;
+    margin: -10px -10px -10px 0;
+  }
+
   .dialog-content {
     padding: var(--space-4) var(--space-5);
+    overscroll-behavior: contain;
+  }
+
+  .add-form :deep(.select-dropdown.is-grid) {
+    min-width: 100%;
+    max-width: 100%;
   }
 
   .dialog-footer {
+    flex-shrink: 0;
+    flex-wrap: wrap;
     padding: 0 var(--space-5) var(--space-5);
+  }
+
+  .dialog-footer :deep(.custom-button) {
+    min-height: 44px;
   }
 }
 

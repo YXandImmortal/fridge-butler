@@ -577,14 +577,34 @@ watch(() => tourStore.pendingStartScene, (scene) => {
 
 /* 响应式设计 */
 @media (max-width: 768px) {
+  .back-bar {
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .back-bar .custom-button {
+    min-height: 44px;
+  }
+
   .detail-header {
     flex-direction: column;
     align-items: flex-start;
-    gap: 12px;
+    gap: var(--space-3);
+  }
+
+  .detail-info {
+    width: 100%;
   }
 
   .detail-name {
     font-size: 20px;
+  }
+
+  .detail-form {
+    align-self: stretch;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
   }
 
   .detail-form :deep(.el-form-item) {
@@ -593,21 +613,54 @@ watch(() => tourStore.pendingStartScene, (scene) => {
   }
 
   .detail-form :deep(.el-form-item__label) {
+    justify-content: flex-start;
     width: 100% !important;
-    text-align: left;
+    height: auto;
     margin-bottom: 4px;
+    padding: 0;
+    line-height: 1.5;
+    text-align: left;
   }
 
   .detail-form :deep(.el-form-item__content) {
     width: 100%;
+    min-width: 0;
     margin-left: 0 !important;
   }
 
-  .detail-actions {
-    flex-direction: column;
-    align-items: stretch;
-    margin-left: 0;
+  .item-management-wrapper,
+  .item-management {
     width: 100%;
+  }
+
+  .item-management {
+    min-height: 48px;
+  }
+
+  .item-management-inner {
+    flex-direction: row;
+    gap: var(--space-3);
+    height: auto;
+    margin-top: 0;
+  }
+
+  .item-management-inner .iconfont {
+    font-size: 24px;
+  }
+
+  .detail-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: var(--space-3);
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .detail-actions .custom-button {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px var(--space-3);
   }
 }
 

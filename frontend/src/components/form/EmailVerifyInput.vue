@@ -183,6 +183,11 @@ onUnmounted(() => {
   background: transparent;
 }
 
+.email-input {
+  flex: 1;
+  min-width: 0;
+}
+
 /* 按钮去掉 border 和圆角，融入外层容器 */
 .verify-btn {
   width: 64px;

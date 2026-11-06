@@ -943,14 +943,33 @@ watch(() => tourStore.pendingStartScene, (scene) => {
 
 /* 响应式 */
 @media (max-width: 768px) {
+  .purchase-task-page {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: var(--space-4) var(--space-3);
+  }
+
   .task-view {
     flex-direction: column;
     align-items: center;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .paper-wrapper {
+    width: 100%;
+    min-width: 0;
   }
 
   .paper-card {
+    box-sizing: border-box;
     width: 100%;
+    min-width: 0;
     padding: var(--space-6) var(--space-5) var(--space-6) 48px;
+  }
+
+  .paper-body {
+    min-height: 0;
   }
 
   .paper-side-btn {
@@ -965,10 +984,14 @@ watch(() => tourStore.pendingStartScene, (scene) => {
   }
 
   .bookmark-list {
+    box-sizing: border-box;
     flex-direction: row;
+    width: 100%;
+    min-width: 0;
     margin-left: 0;
     margin-top: var(--space-4);
     padding-top: 0;
+    padding-right: var(--space-2);
     max-width: 100%;
     max-height: none;
     overflow-x: auto;
@@ -999,15 +1022,32 @@ watch(() => tourStore.pendingStartScene, (scene) => {
 
 @media (max-width: 480px) {
   .paper-card {
-    padding: var(--space-5) var(--space-4);
+    padding: var(--space-5) var(--space-4) var(--space-5) 40px;
   }
 
   .paper-side-btn {
-    display: none;
+    position: static;
+    display: flex;
+    width: 100%;
+    min-height: 44px;
+    margin-top: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    transform: none;
+  }
+
+  .paper-side-btn:hover:not(:disabled) {
+    transform: none;
+  }
+
+  .paper-side-btn__text {
+    writing-mode: horizontal-tb;
+    letter-spacing: 1px;
   }
 
   .paper-title {
     font-size: 22px;
+    overflow-wrap: anywhere;
   }
 
   .paper-meta-row {
@@ -1021,7 +1061,7 @@ watch(() => tourStore.pendingStartScene, (scene) => {
   }
 
   .item-row {
-    grid-template-columns: 20px 1fr;
+    grid-template-columns: 20px minmax(0, 1fr);
     gap: var(--space-1) var(--space-2);
   }
 
@@ -1037,6 +1077,8 @@ watch(() => tourStore.pendingStartScene, (scene) => {
 
   .action-note {
     width: 100%;
+    min-width: 0;
+    min-height: 44px;
   }
 }
 

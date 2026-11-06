@@ -2,6 +2,14 @@
   <header class="app-header">
     <!-- 左侧 Logo 和标题 -->
     <div class="header-left">
+      <button
+          class="mobile-menu-button"
+          :aria-label="mobileOpen ? '关闭导航菜单' : '打开导航菜单'"
+          :aria-expanded="mobileOpen"
+          @click="emit('toggle-mobile-menu')"
+      >
+        <i class="iconfont icon-list"/>
+      </button>
       <div class="logo-container">
         <div class="logo-icon" @click="goToUserIndex">
           <Logo/>
@@ -108,7 +116,7 @@
       <!-- 用户信息 -->
       <el-popover
           v-model:visible="showUserMenu"
-          trigger="hover"
+          :trigger="isMobile ? 'click' : 'hover'"
           popper-style="min-width: 140px; max-width: 140px; border-radius: var(--radius-md); padding: var(--space-2);"
           :teleported="true"
           transition="el-zoom-in-top"
@@ -248,12 +256,27 @@ const userGamificationTooltip = computed(() => {
 
 // 控制下拉箭头旋转
 const showUserMenu = ref(false);
+const isMobile = ref(window.innerWidth <= 768)
+const handleResize = () => {
+  isMobile.value = window.innerWidth <= 768
+}
+window.addEventListener('resize', handleResize)
+onUnmounted(() => {
+  window.removeEventListener('resize', handleResize)
+})
 
 // 控制修改密码对话框显示
 const showChangePasswordDialog = ref(false);
 
+const props = defineProps({
+  mobileOpen: {
+    type: Boolean,
+    default: false
+  }
+})
+
 // 定义事件
-const emit = defineEmits(['show-logout-dialog', 'start-quick-tour', 'show-guide-dialog']);
+const emit = defineEmits(['show-logout-dialog', 'start-quick-tour', 'show-guide-dialog', 'toggle-mobile-menu']);
 
 // 下拉面板相关
 const dropdownLoading = ref(false)
@@ -774,18 +797,60 @@ const handleQuickGuideClick = () => {
   }
 }
 
+.mobile-menu-button {
+  display: none;
+}
+
 /* 响应式设计 */
 @media (max-width: 768px) {
   .app-header {
-    padding: 0 16px;
+    padding: 0 12px;
+  }
+
+  .mobile-menu-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .mobile-menu-button:hover {
+    color: var(--primary-color);
+    background: var(--primary-10);
+  }
+
+  .mobile-menu-button .iconfont {
+    font-size: 22px;
+  }
+
+  .header-left,
+  .logo-container {
+    min-width: 0;
   }
 
   .app-title {
+    max-width: 160px;
+    overflow: hidden;
     font-size: 18px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .header-center {
+    display: none;
   }
 
   .header-right {
-    gap: 16px;
+    gap: 12px;
+    flex-shrink: 0;
   }
 
   .user-name {
@@ -799,12 +864,35 @@ const handleQuickGuideClick = () => {
 }
 
 @media (max-width: 480px) {
+  .app-title {
+    max-width: 120px;
+    font-size: 16px;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 44px;
+  }
+
+  .quick-guide-btn {
+    display: none;
+  }
+
+  .header-right {
+    gap: 8px;
+  }
+
   .user-meta {
     display: none;
   }
 
   .user-info {
-    gap: 6px;
+    gap: 0;
+    padding: 0;
+  }
+
+  .user-arrow {
+    display: none;
   }
 }
 </style>

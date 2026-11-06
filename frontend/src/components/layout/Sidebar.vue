@@ -1,5 +1,13 @@
 <template>
-  <aside class="app-sidebar">
+  <aside
+      class="app-sidebar"
+      :class="{ 'mobile-open': mobileOpen }"
+      :inert="isMobile && !mobileOpen"
+  >
+    <button class="sidebar-close" aria-label="关闭导航菜单" @click="emit('close')">
+      <i class="iconfont icon-close"/>
+    </button>
+
     <!-- 导航菜单 -->
     <nav class="sidebar-nav">
       <ul class="nav-menu">
@@ -127,7 +135,7 @@
 </template>
 
 <script setup>
-import {onMounted, ref, computed, watch} from 'vue'
+import {onMounted, onUnmounted, ref, computed, watch} from 'vue'
 import {useSystemStore} from "@/stores/system.js"
 import {useUserStore} from '@/stores/user.js'
 import {useRoute} from 'vue-router'
@@ -137,6 +145,19 @@ const systemStore = useSystemStore()
 const userStore = useUserStore()
 const {userIndexFeatures, getSystemInfo} = systemStore
 const route = useRoute()
+const props = defineProps({
+  mobileOpen: {
+    type: Boolean,
+    default: false
+  }
+})
+const emit = defineEmits(['close'])
+const isMobile = ref(window.innerWidth <= 768)
+
+const handleResize = () => {
+  isMobile.value = window.innerWidth <= 768
+  if (!isMobile.value) emit('close')
+}
 
 // 管理员侧边栏菜单
 const adminFeatures = [
@@ -204,14 +225,20 @@ const autoExpandActiveParent = () => {
   })
 }
 
-// 路由变化时自动展开对应的父菜单
+// 路由变化时自动展开对应的父菜单，并在移动端关闭抽屉
 watch(() => route.path, () => {
   autoExpandActiveParent()
+  if (isMobile.value) emit('close')
 }, {immediate: true})
 
 onMounted(async () => {
+  window.addEventListener('resize', handleResize)
   await getSystemInfo()
   await loadTodayTip()
+})
+
+onUnmounted(() => {
+  window.removeEventListener('resize', handleResize)
 })
 
 // ==================== 每日小贴士 ====================
@@ -657,14 +684,60 @@ const loadTodayTip = async () => {
   opacity: 0;
 }
 
+.sidebar-close {
+  display: none;
+}
+
 /* 响应式设计 */
 @media (max-width: 768px) {
   .app-sidebar {
-    width: var(--sidebar-width-md);
+    width: min(82vw, 280px);
+    max-width: calc(100vw - 48px);
+    height: 100dvh;
+    top: 0;
+    left: 0;
+    z-index: 1200;
+    transform: translateX(-105%);
+    visibility: hidden;
+    transition: transform 0.3s ease, visibility 0.3s ease;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .app-sidebar.mobile-open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .sidebar-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 1;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    background: var(--input-bg);
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .sidebar-close:hover {
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+  }
+
+  .sidebar-nav {
+    padding: 64px 0 16px;
   }
 
   .nav-link {
-    padding: 10px 16px;
+    min-height: 44px;
+    padding: 12px 16px;
     gap: 12px;
   }
 
@@ -673,6 +746,7 @@ const loadTodayTip = async () => {
   }
 
   .sub-nav-link {
+    min-height: 44px;
     padding: 8px 16px 8px 44px;
   }
 
@@ -697,11 +771,7 @@ const loadTodayTip = async () => {
 /* 小屏幕适配 */
 @media (max-width: 480px) {
   .app-sidebar {
-    width: 100%;
-    position: relative;
-    top: 0;
-    height: auto;
-    box-shadow: none;
+    width: min(88vw, 300px);
   }
 
   .daily-tip-section {

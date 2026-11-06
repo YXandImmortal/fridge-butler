@@ -572,13 +572,24 @@ const validateStep1 = () => {
   return true
 }
 
+const scrollToFormTop = () => {
+  nextTick(() => {
+    if (window.innerWidth <= 768) {
+      document.querySelector('.check-in-card')?.scrollIntoView({block: 'start'})
+      window.scrollBy(0, -80)
+    }
+  })
+}
+
 const goStep1 = () => {
   currentStep.value = 1
+  scrollToFormTop()
 }
 
 const goStep2 = () => {
   if (!validateStep1()) return
   currentStep.value = 2
+  scrollToFormTop()
 }
 
 const buildSettlePayload = () => {
@@ -1188,10 +1199,14 @@ watch(() => tourStore.pendingStartScene, (scene) => {
 
 @media (max-width: 768px) {
   .purchase-check-in-page {
+    box-sizing: border-box;
+    min-width: 0;
     padding: var(--space-4) var(--space-3);
   }
 
   .card {
+    box-sizing: border-box;
+    min-width: 0;
     padding: var(--space-4);
   }
 
@@ -1201,14 +1216,34 @@ watch(() => tourStore.pendingStartScene, (scene) => {
     gap: var(--space-3);
   }
 
+  .card-title-wrapper {
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  .card-title {
+    overflow-wrap: anywhere;
+  }
+
   .step-indicator {
+    box-sizing: border-box;
     width: 100%;
     justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    font-size: 12px;
   }
 
   .card-actions {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .card-actions .custom-button,
+  .step1-toolbar .custom-button,
+  .add-item-bar .custom-button,
+  .back-bar .custom-button {
+    min-height: 44px;
   }
 
   .add-item-bar {
@@ -1220,7 +1255,41 @@ watch(() => tourStore.pendingStartScene, (scene) => {
   }
 
   .plan-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .plan-card,
+  .plan-name {
+    min-width: 0;
+  }
+
+  .plan-name {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 480px) {
+  .card-title-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .card-title {
+    font-size: 18px;
+  }
+
+  .step1-toolbar {
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .step1-toolbar .custom-button {
+    flex: 1;
+  }
+
+  .progress-legend {
+    gap: var(--space-2);
+    font-size: 12px;
   }
 }
 </style>

@@ -1103,16 +1103,30 @@ const confirmDeleteTemplate = async () => {
   }
 
   .tab-content {
+    box-sizing: border-box;
+    min-width: 0;
     min-height: 280px;
+    padding: 0;
   }
 
   .tab-panel,
   .template-panel {
+    box-sizing: border-box;
+    min-width: 0;
     padding: var(--space-6);
   }
 
   .template-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .template-card {
+    min-width: 0;
+    max-width: none;
+  }
+
+  .special-template-list .custom-button {
+    min-height: 44px;
   }
 }
 
@@ -1165,7 +1179,15 @@ const confirmDeleteTemplate = async () => {
   }
 
   .template-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .template-delete-btn {
+    top: 2px;
+    right: 2px;
+    width: 36px;
+    height: 36px;
+    opacity: 0.75;
   }
 
 }

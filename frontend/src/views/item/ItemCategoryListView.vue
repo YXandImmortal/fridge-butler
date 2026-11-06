@@ -508,5 +508,10 @@ watch(() => tourStore.pendingStartScene, (scene) => {
     gap: 12px;
     align-items: flex-start;
   }
+
+  .page-header .custom-button,
+  .card-actions .custom-button {
+    min-height: 44px;
+  }
 }
 </style>

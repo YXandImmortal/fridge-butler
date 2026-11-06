@@ -487,7 +487,7 @@ const handleOverlayClick = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 100;
+  z-index: 2000;
 }
 
 .batch-takeout-dialog {
@@ -998,21 +998,45 @@ const handleOverlayClick = () => {
 
 /* 响应式 */
 @media (max-width: 768px) {
+  .batch-takeout-dialog-overlay {
+    box-sizing: border-box;
+    padding: var(--space-4);
+    overscroll-behavior: contain;
+  }
+
   .batch-takeout-dialog {
     width: 95%;
-    max-height: 90vh;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
   }
 
   .dialog-header {
+    gap: var(--space-2);
     padding: var(--space-4) var(--space-5);
+  }
+
+  .dialog-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 44px;
+    min-height: 44px;
+    margin: -10px -10px -10px 0;
   }
 
   .dialog-content {
     padding: 0 var(--space-5);
+    overscroll-behavior: contain;
   }
 
   .dialog-footer {
+    flex-wrap: wrap;
     padding: var(--space-4) var(--space-5) var(--space-5);
+  }
+
+  .dialog-footer :deep(.custom-button) {
+    min-height: 44px;
   }
 
   .item-card-grid {
@@ -1047,13 +1071,17 @@ const handleOverlayClick = () => {
     font-size: 12px;
   }
 
+  .search-input {
+    min-width: 0;
+  }
+
   .item-card-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-2);
   }
 
   .item-card {
-    padding: var(--space-2);
+    padding: var(--space-3);
   }
 
   .card-icon {
@@ -1066,7 +1094,7 @@ const handleOverlayClick = () => {
   }
 
   .card-name {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .card-tags :deep(.el-tag) {

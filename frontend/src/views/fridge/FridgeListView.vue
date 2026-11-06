@@ -619,4 +619,60 @@ watch(() => tourStore.pendingStartScene, (scene) => {
   min-width: 0;
   gap: 8px;
 }
+
+@media (max-width: 480px) {
+  .page-header {
+    width: 100%;
+  }
+
+  .create-btn-container {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    width: 100%;
+
+    > * {
+      min-width: 0;
+      width: 100%;
+    }
+
+    :deep(button) {
+      min-height: 44px;
+      padding-right: var(--space-3);
+      padding-left: var(--space-3);
+    }
+
+    :deep(.logo-button) {
+      justify-content: center;
+      padding-left: 44px;
+    }
+
+    :deep(.logo-button__logo-wrap) {
+      left: 4px;
+      width: 36px;
+      height: 36px;
+    }
+  }
+
+  .fridge-grid,
+  .fridge-card,
+  .card-header {
+    min-width: 0;
+  }
+
+  .fridge-card {
+    padding: var(--space-5);
+  }
+
+  .fridge-basic-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .fridge-name,
+  .fridge-desc {
+    max-width: 100%;
+    margin: 0;
+  }
+}
 </style>

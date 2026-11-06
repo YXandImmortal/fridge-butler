@@ -90,4 +90,22 @@ const handleFieldChange = (val) => {
   transform: none;
   box-shadow: none;
 }
+
+@media (max-width: 480px) {
+  .sort-control-wrapper,
+  .sort-control-group {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .sort-select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .sort-btn {
+    flex-shrink: 0;
+    min-height: 44px;
+  }
+}
 </style>

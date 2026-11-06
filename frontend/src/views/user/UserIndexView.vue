@@ -1797,4 +1797,91 @@ watch(() => tourStore.pendingStartScene, (scene) => {
   }
 }
 
+@media (max-width: 768px) {
+  .chat-header {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: var(--space-4);
+  }
+
+  .chat-header-left {
+    flex: 1;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .ai-logo {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+  }
+
+  .chat-title {
+    white-space: nowrap;
+  }
+
+  .chat-session-name {
+    min-width: 0;
+    margin-right: 0;
+    padding: 0 var(--space-1);
+    font-size: 14px;
+  }
+
+  .chat-header-actions {
+    flex-shrink: 0;
+    gap: var(--space-1);
+  }
+
+  .header-action-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .message {
+    min-width: 0;
+  }
+
+  .message-bubble {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .quick-action-btn {
+    min-height: 44px;
+  }
+
+  .suggestions-box span {
+    margin-left: 0;
+  }
+
+  .chat-input {
+    min-width: 0;
+    height: 44px;
+    font-size: 16px;
+  }
+
+  .send-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .chat-wizard-panel {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .wizard-panel-close {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (max-width: 480px) {
+  .chat-session-name {
+    order: 3;
+    flex-basis: 100%;
+    padding: 0;
+    text-align: left;
+    font-size: 13px;
+  }
+}
 </style>

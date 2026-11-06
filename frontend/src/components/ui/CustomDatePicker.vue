@@ -1250,6 +1250,38 @@ onUnmounted(() => {
   font-size: 11px;
 }
 
+@media (max-width: 480px) {
+  .custom-date-picker.is-range {
+    min-width: 0;
+  }
+
+  .cdp-dropdown {
+    max-width: calc(100vw - 32px);
+    max-height: 60vh;
+    max-height: 60dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .cdp-calendar,
+  .cdp-range-panel {
+    width: min(280px, calc(100vw - 60px));
+  }
+
+  .cdp-range-panels {
+    flex-direction: column;
+  }
+
+  .cdp-header-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .cdp-header-placeholder {
+    width: 36px;
+  }
+}
+
 /* ---------- 下拉动画 ---------- */
 .dropdown-enter-active,
 .dropdown-leave-active {

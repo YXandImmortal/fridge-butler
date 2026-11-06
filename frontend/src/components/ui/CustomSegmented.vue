@@ -288,4 +288,28 @@ onUnmounted(() => {
     }
   }
 }
+@media (max-width: 480px) {
+  .custom-segmented {
+    box-sizing: border-box;
+    max-width: 100%;
+
+    &--large {
+      width: 100%;
+
+      .custom-segmented__item {
+        flex: 1;
+        justify-content: center;
+        min-width: 0;
+        padding: 10px 8px;
+        gap: 4px;
+        font-size: 14px;
+        white-space: nowrap;
+      }
+    }
+  }
+
+  .custom-segmented__item .iconfont {
+    flex-shrink: 0;
+  }
+}
 </style>

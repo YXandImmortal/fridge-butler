@@ -91,7 +91,7 @@ const handleConfirm = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 100;
+  z-index: 2000;
 }
 
 .notice-dialog {
@@ -331,21 +331,45 @@ const handleConfirm = () => {
 }
 
 @media (max-width: 768px) {
+  .notice-dialog-overlay {
+    box-sizing: border-box;
+    padding: var(--space-4);
+    overscroll-behavior: contain;
+  }
+
   .notice-dialog {
     width: 92%;
-    max-height: 88vh;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
   }
 
   .dialog-header {
+    gap: var(--space-2);
     padding: var(--space-4) var(--space-5) var(--space-2);
   }
 
+  .dialog-title-container {
+    min-width: 0;
+  }
+
   .dialog-icon {
+    flex-shrink: 0;
     font-size: 20px;
   }
 
   .dialog-title {
     font-size: 18px;
+    overflow-wrap: anywhere;
+  }
+
+  .dialog-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 44px;
+    min-height: 44px;
+    margin: -10px -10px -10px 0;
   }
 
   .dialog-meta {
@@ -354,16 +378,29 @@ const handleConfirm = () => {
 
   .dialog-content {
     padding: 0 var(--space-5);
+    overscroll-behavior: contain;
   }
 
   .dialog-footer {
+    flex-wrap: wrap;
     padding: var(--space-3) var(--space-5) var(--space-4);
   }
 
+  .dialog-footer :deep(.custom-button) {
+    min-height: 44px;
+  }
+
   .markdown-body {
+    overflow-wrap: anywhere;
+
     :deep(h1) { font-size: 18px; }
     :deep(h2) { font-size: 16px; }
     :deep(h3) { font-size: 15px; }
+
+    :deep(table) {
+      display: block;
+      overflow-x: auto;
+    }
   }
 }
 </style>

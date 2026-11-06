@@ -513,7 +513,18 @@ onMounted(() => {
 
 /* 表格行 */
 .table-row {
+  min-width: 0;
   margin-bottom: var(--space-6);
+}
+
+.table-row .chart-card {
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.table-row :deep(.el-table) {
+  min-width: 720px;
 }
 
 /* 响应式适配 */
@@ -545,7 +556,8 @@ onMounted(() => {
 
 @media (max-width: 480px) {
   .stats-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
   }
 
   .page-title {

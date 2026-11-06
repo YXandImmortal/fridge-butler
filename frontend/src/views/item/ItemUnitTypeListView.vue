@@ -591,8 +591,14 @@ watch(() => tourStore.pendingStartScene, (scene) => {
     align-items: flex-start;
   }
 
+  .unit-type-meta,
   .card-actions {
     flex-wrap: wrap;
+  }
+
+  .page-header .custom-button,
+  .card-actions .custom-button {
+    min-height: 44px;
   }
 }
 </style>

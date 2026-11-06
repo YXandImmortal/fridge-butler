@@ -682,8 +682,15 @@ watch(() => tourStore.pendingStartScene, (scene) => {
 
 /* ========== 响应式 ========== */
 @media (max-width: 768px) {
+  .notification-page {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: var(--space-4) var(--space-3);
+  }
+
   .notification-main {
     flex-direction: column;
+    min-width: 0;
   }
 
   .category-panel {
@@ -700,6 +707,11 @@ watch(() => tourStore.pendingStartScene, (scene) => {
     min-width: 140px;
   }
 
+  .notification-list-panel :deep(.el-scrollbar),
+  .notification-list-panel :deep(.el-scrollbar__wrap) {
+    height: auto !important;
+  }
+
   .notification-actions {
     opacity: 1;
   }
@@ -708,6 +720,71 @@ watch(() => tourStore.pendingStartScene, (scene) => {
     flex-direction: column;
     align-items: flex-start;
     gap: var(--space-3);
+  }
+
+  .page-header-actions .custom-button {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 480px) {
+  .category-card {
+    gap: var(--space-2);
+    padding: var(--space-3);
+  }
+
+  .category-icon-wrapper {
+    width: 32px;
+    height: 32px;
+  }
+
+  .category-label {
+    font-size: 13px;
+  }
+
+  .category-count {
+    font-size: 12px;
+  }
+
+  .category-count span {
+    margin-right: 4px !important;
+  }
+
+  .notification-card {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: var(--space-4);
+  }
+
+  .notification-content {
+    flex: 1 1 100%;
+  }
+
+  .notification-title,
+  .notification-body {
+    overflow-wrap: anywhere;
+  }
+
+  .notification-right {
+    box-sizing: border-box;
+    width: 100%;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+    padding-left: var(--space-4);
+  }
+
+  .notification-actions {
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+
+  .action-btn {
+    min-height: 36px;
+  }
+
+  .notification-time {
+    margin-left: auto;
   }
 }
 </style>

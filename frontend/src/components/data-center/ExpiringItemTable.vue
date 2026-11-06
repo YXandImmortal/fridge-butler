@@ -241,11 +241,35 @@ function handleManage(row) {
 
 @media (max-width: 768px) {
   .chart-card {
+    min-width: 0;
     padding: var(--space-4);
   }
 
+  .chart-header {
+    gap: var(--space-3);
+  }
+
+  .chart-title-wrapper {
+    min-width: 0;
+  }
+
+  .chart-title {
+    font-size: 16px;
+  }
+
+  .table-wrapper {
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
   .expiring-table {
+    min-width: 850px;
     font-size: 12px;
+  }
+
+  .expiring-table :deep(.custom-button) {
+    min-height: 36px;
   }
 }
 </style>
