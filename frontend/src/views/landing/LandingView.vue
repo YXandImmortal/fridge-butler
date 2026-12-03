@@ -756,7 +756,6 @@ const scrollToFeatures = () => {
 .hero-scroll-hint {
   position: absolute;
   bottom: 32px;
-  left: 50%;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
