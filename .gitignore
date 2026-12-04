@@ -23,6 +23,9 @@ npm-debug.log*
 application-*.yml
 *.properties
 
+# Maven Wrapper 配置必须纳入版本控制
+!backend/.mvn/wrapper/maven-wrapper.properties
+
 # 系统垃圾文件
 .DS_Store
 Thumbs.db

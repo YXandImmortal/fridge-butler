@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.0.6</version>
+        <version>4.2.0</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>com.yx</groupId>
@@ -37,6 +37,8 @@
     </scm>
     <properties>
         <java.version>25</java.version>
+        <!-- 过渡期兼容开发库 MySQL 9.7.2 与生产库 MySQL 9.0.1；生产库升级后移除此项 -->
+        <mysql.version>9.7.0</mysql.version>
     </properties>
     <dependencies>
         <dependency>
@@ -122,7 +124,7 @@
         <dependency>
             <groupId>cn.hutool</groupId>
             <artifactId>hutool-all</artifactId>
-            <version>5.8.44</version>
+            <version>5.8.48</version>
         </dependency>
 
         <!-- EasyCaptcha 验证码 -->
