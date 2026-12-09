@@ -399,7 +399,7 @@ public class NotificationServiceImpl implements NotificationService {
                     .skip(1)
                     .map(SysNotification::getId)
                     .toList();
-            int markedCount = notificationRepository.markAsReadByIds(oldIds);
+            int markedCount = notificationRepository.markAsReadByIds(oldIds, Instant.now());
             log.info("获取最新重要通知时自动清理旧通知，用户ID：{}，清理数量：{}", currentUserId, markedCount);
         }
 
@@ -460,7 +460,7 @@ public class NotificationServiceImpl implements NotificationService {
     @Transactional
     public void clearBindEmailReminder(Long userId) {
         int rows = notificationRepository.markAsReadByUser_IdAndType(
-                userId, NotificationType.BIND_EMAIL_REMINDER.name());
+                userId, NotificationType.BIND_EMAIL_REMINDER.name(), Instant.now());
         if (rows > 0) {
             log.info("清除用户 {} 的绑定邮箱提醒通知，数量：{}", userId, rows);
         }

@@ -169,22 +169,25 @@ public interface SysNotificationRepository extends JpaRepository<SysNotification
      * 将指定用户指定类型的未读消息标记为已读。
      * <p>用于用户绑定邮箱后，自动清除对应的绑定邮箱提醒。</p>
      *
-     * @param userId 用户ID
-     * @param type   消息类型
+     * @param userId   用户ID
+     * @param type     消息类型
+     * @param readTime 读取时间
      * @return 更新的记录数
      */
     @Modifying
-    @Query("UPDATE SysNotification n SET n.status = 1, n.readTime = CURRENT_TIMESTAMP WHERE n.user.id = :userId AND n.type = :type AND n.status = 0 AND n.isDeleted = 0")
-    int markAsReadByUser_IdAndType(@Param("userId") Long userId, @Param("type") String type);
+    @Query("UPDATE SysNotification n SET n.status = 1, n.readTime = :readTime WHERE n.user.id = :userId AND n.type = :type AND n.status = 0 AND n.isDeleted = 0")
+    int markAsReadByUser_IdAndType(@Param("userId") Long userId, @Param("type") String type,
+                                   @Param("readTime") Instant readTime);
 
     /**
      * 将指定ID列表的未读消息标记为已读。
      * <p>用于获取最新重要通知时，自动将同类型的旧未读通知一并标为已读，避免连续弹窗。</p>
      *
-     * @param ids 消息ID列表
+     * @param ids      消息ID列表
+     * @param readTime 读取时间
      * @return 更新的记录数
      */
     @Modifying
-    @Query("UPDATE SysNotification n SET n.status = 1, n.readTime = CURRENT_TIMESTAMP WHERE n.id IN :ids AND n.status = 0 AND n.isDeleted = 0")
-    int markAsReadByIds(@Param("ids") List<Long> ids);
+    @Query("UPDATE SysNotification n SET n.status = 1, n.readTime = :readTime WHERE n.id IN :ids AND n.status = 0 AND n.isDeleted = 0")
+    int markAsReadByIds(@Param("ids") List<Long> ids, @Param("readTime") Instant readTime);
 }
