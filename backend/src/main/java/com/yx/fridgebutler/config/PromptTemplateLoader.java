@@ -60,7 +60,7 @@ public class PromptTemplateLoader {
                     .collect(Collectors.toMap(
                             this::extractKey,
                             this::readContent,
-                            (a, b) -> a // 处理可能的重复 key
+                            (a, _) -> a // 处理可能的重复 key
                     ));
 
             // 清除已不存在的外部模板（避免删除文件后旧内容残留）

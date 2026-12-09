@@ -108,7 +108,7 @@ public class EmailServiceImpl implements EmailService {
         }
         String htmlContent = template.formatContent(args)
                 .replace("\n", "<br>");
-        sendMailInternalSync(to, template.getSubject(), htmlContent, true);
+        sendMailInternalSync(to, template.getSubject(), htmlContent);
     }
 
     /**
@@ -118,16 +118,15 @@ public class EmailServiceImpl implements EmailService {
      * @param to      收件人
      * @param subject 主题
      * @param content 内容
-     * @param isHtml  是否为 HTML 格式
      */
-    private void sendMailInternalSync(String to, String subject, String content, boolean isHtml) {
+    private void sendMailInternalSync(String to, String subject, String content) {
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
             helper.setFrom(fromAddress);
             helper.setTo(to);
             helper.setSubject(subject);
-            helper.setText(content, isHtml);
+            helper.setText(content, true);
 
             mailSender.send(message);
             log.info("邮件发送成功，收件人：{}，主题：{}", to, subject);

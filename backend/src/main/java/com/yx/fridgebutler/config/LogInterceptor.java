@@ -123,7 +123,7 @@ public class LogInterceptor implements HandlerInterceptor {
             log.warn("[请求结束] {} {} | 状态码: {} | 耗时: {}ms", method, uri, status, duration);
         } else if (isPolling) {
             // 轮询接口正常响应：按采样率记录 INFO，其余降级为 DEBUG，避免日志膨胀
-            int count = pollingCounters.computeIfAbsent(uri, k -> new AtomicInteger(0)).incrementAndGet();
+            int count = pollingCounters.computeIfAbsent(uri, _ -> new AtomicInteger(0)).incrementAndGet();
             if (count % POLLING_SAMPLE_RATE == 1) {
                 log.info("[请求结束] {} {} | 状态码: {} | 耗时: {}ms (采样 1/{})",
                         method, uri, status, duration, POLLING_SAMPLE_RATE);

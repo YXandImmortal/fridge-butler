@@ -105,7 +105,7 @@ public class AchievementSettlementServiceImpl implements AchievementSettlementSe
         // 按徽章 code 去重，防止同一个徽章被多个 trigger 同时命中
         badgesUnlocked = badgesUnlocked.stream()
                 .collect(Collectors.collectingAndThen(
-                        Collectors.toMap(BadgeUnlockInfo::getCode, Function.identity(), (a, b) -> a),
+                        Collectors.toMap(BadgeUnlockInfo::getCode, Function.identity(), (a, _) -> a),
                         map -> new ArrayList<>(map.values())));
 
         int badgeExpTotal = badgesUnlocked.stream()

@@ -178,7 +178,7 @@ public class DeepSeekServiceImpl implements DeepSeekService {
                     .uri(url)
                     .headers(requestHeaders -> requestHeaders.addAll(headers))
                     .body(requestBody)
-                    .exchange((clientHttpRequest, clientHttpResponse) -> {
+                    .exchange((_, clientHttpResponse) -> {
                         boolean completed = false;
                         try (BufferedReader reader = new BufferedReader(new InputStreamReader(
                                 clientHttpResponse.getBody(), StandardCharsets.UTF_8))) {

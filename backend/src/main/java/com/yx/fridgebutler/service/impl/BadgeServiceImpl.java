@@ -321,7 +321,7 @@ public class BadgeServiceImpl implements BadgeService {
             case TAKE_OUT_EXPIRING -> {
                 // 临期取出，增加预言家计数；支持批量场景按 context.count 递增
                 if (context instanceof Map<?, ?> map && map.get("count") instanceof Integer count) {
-                    incrementGlobalCounterBy(userId, COUNTER_PROPHET, count);
+                    incrementGlobalCounterBy(userId, count);
                 } else {
                     incrementGlobalCounter(userId, COUNTER_PROPHET);
                 }
@@ -377,18 +377,18 @@ public class BadgeServiceImpl implements BadgeService {
     /**
      * 按指定数值增加全局累计计数器（count_date 为 null）。
      */
-    private void incrementGlobalCounterBy(Long userId, String counterType, int count) {
+    private void incrementGlobalCounterBy(Long userId, int count) {
         if (count <= 0) {
             return;
         }
         BizUserActionCounter counter = userActionCounterRepository
-                .findByUser_IdAndCounterTypeAndCountDateIsNull(userId, counterType)
+                .findByUser_IdAndCounterTypeAndCountDateIsNull(userId, BadgeServiceImpl.COUNTER_PROPHET)
                 .orElse(null);
 
         if (counter == null) {
             counter = new BizUserActionCounter();
             counter.setUserId(userId);
-            counter.setCounterType(counterType);
+            counter.setCounterType(BadgeServiceImpl.COUNTER_PROPHET);
             counter.setCountValue(count);
             counter.setCountDate(null);
             counter.setUpdatedAt(Instant.now());

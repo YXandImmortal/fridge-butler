@@ -14,7 +14,7 @@ import jakarta.annotation.PostConstruct;
  * <p>封装从 Spring Security 上下文中获取当前登录用户信息的公共方法。</p>
  */
 @Component
-public class UserContextUtil {
+public final class UserContextUtil {
 
     private static UserContextUtil instance;
 

@@ -254,7 +254,7 @@ public class MonthlyReportServiceImpl implements MonthlyReportService {
                     userId, ExpActionType.MONTHLY_REPORT);
             log.info("用户{}首次查看{}月度报告，发放 EXP：{}，是否升级：{}",
                     userId, yearMonth, settlement.getExpGained(), settlement.isLeveledUp());
-            return convertToRewardVO(settlement, true);
+            return convertToRewardVO(settlement);
         }
 
         log.info("月度报告查看结算，非首次查看，用户ID：{}，年月：{}", userId, yearMonth);
@@ -444,9 +444,9 @@ public class MonthlyReportServiceImpl implements MonthlyReportService {
     /**
      * 将成就结算结果转换为月度报告奖励 VO。
      */
-    private MonthlyReportRewardVO convertToRewardVO(AchievementSettlementResult settlement, boolean firstView) {
+    private MonthlyReportRewardVO convertToRewardVO(AchievementSettlementResult settlement) {
         return MonthlyReportRewardVO.builder()
-                .firstView(firstView)
+                .firstView(true)
                 .expGained(settlement.getExpGained())
                 .dailyExpToday(settlement.getDailyExpToday())
                 .dailyExpLimit(settlement.getDailyExpLimit())
