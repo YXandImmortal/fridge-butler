@@ -104,6 +104,7 @@ class BizFridgeRepositoryTest {
         assertThat(typeCounts).hasSize(1);
         assertThat(typeCounts.getFirst()[0]).isEqualTo("家用冰箱");
         assertThat(((Number) typeCounts.getFirst()[1]).longValue()).isEqualTo(3);
+        assertThat(fridgeRepository.countByIsDeletedFalse()).isEqualTo(3);
     }
 
     @Test

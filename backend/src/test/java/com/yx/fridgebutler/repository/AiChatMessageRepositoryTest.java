@@ -157,6 +157,35 @@ class AiChatMessageRepositoryTest {
         assertThat(sessionRepository.findBySessionSessionId("session-2")).isPresent();
     }
 
+    @Test
+    void shouldQuerySessionsByUserDeletionStatusAndLastActiveTime() {
+        AiChatSession older = sessionRepository.save(
+                newSession("session-older", user, BASE_TIME.minusSeconds(3600)));
+        AiChatSession newer = sessionRepository.save(
+                newSession("session-newer", user, BASE_TIME.plusSeconds(3600)));
+        AiChatSession deleted = newSession("session-deleted", user, BASE_TIME.plusSeconds(7200));
+        deleted.setIsDeleted((byte) 1);
+        sessionRepository.save(deleted);
+
+        assertThat(sessionRepository.findByUser_IdAndIsDeletedOrderByLastActiveTimeDesc(
+                user.getId(), (byte) 0))
+                .extracting(AiChatSession::getSessionId)
+                .containsExactly("session-newer", "session-1", "session-older");
+        assertThat(sessionRepository.findByUser_IdAndIsDeletedOrderByLastActiveTimeDesc(
+                user.getId(), (byte) 1))
+                .extracting(AiChatSession::getSessionId)
+                .containsExactly("session-deleted");
+        assertThat(sessionRepository.findByUser_IdAndIsDeletedOrderByLastActiveTimeDesc(
+                -1L, (byte) 0)).isEmpty();
+        assertThat(sessionRepository.findByLastActiveTimeBeforeAndIsDeleted(BASE_TIME, (byte) 0))
+                .extracting(AiChatSession::getId)
+                .containsExactly(older.getId());
+        assertThat(sessionRepository.findByLastActiveTimeBeforeAndIsDeleted(
+                BASE_TIME.plusSeconds(10800), (byte) 1))
+                .extracting(AiChatSession::getId)
+                .containsExactly(deleted.getId());
+    }
+
     private AiChatSession newSession(String sessionId, SysUser owner, Instant lastActiveTime) {
         return AiChatSession.builder()
                 .sessionId(sessionId)

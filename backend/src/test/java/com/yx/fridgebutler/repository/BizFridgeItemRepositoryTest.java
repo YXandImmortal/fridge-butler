@@ -168,6 +168,35 @@ class BizFridgeItemRepositoryTest {
                 "盒", -1L)).isFalse();
     }
 
+    @Test
+    void shouldFindExpiringCandidatesWithRequiredDatesAndShelfLife() {
+        BizFridgeItem milk = saveItem("牛奶", firstFridge, dairyCategory, boxUnit, false);
+        milk.setProductionDate(java.time.LocalDate.of(2026, 12, 1));
+        milk.setShelfLifeDays(30);
+        BizFridgeItem eggs = saveItem("鸡蛋", secondFridge, null, boxUnit, false);
+        eggs.setProductionDate(java.time.LocalDate.of(2026, 12, 1));
+        eggs.setShelfLifeDays(10);
+        BizFridgeItem longShelfLife = saveItem("罐头", firstFridge, null, boxUnit, false);
+        longShelfLife.setProductionDate(java.time.LocalDate.of(2026, 12, 1));
+        longShelfLife.setShelfLifeDays(31);
+        BizFridgeItem noProductionDate = saveItem("无生产日期", firstFridge, null, boxUnit, false);
+        noProductionDate.setShelfLifeDays(10);
+        BizFridgeItem noShelfLife = saveItem("无保质期", firstFridge, null, boxUnit, false);
+        noShelfLife.setProductionDate(java.time.LocalDate.of(2026, 12, 1));
+        BizFridgeItem deleted = saveItem("已删除", firstFridge, null, boxUnit, true);
+        deleted.setProductionDate(java.time.LocalDate.of(2026, 12, 1));
+        deleted.setShelfLifeDays(5);
+
+        assertThat(itemRepository.findExpiringCandidates(
+                List.of(firstFridge.getId(), secondFridge.getId())))
+                .extracting(BizFridgeItem::getId)
+                .containsExactlyInAnyOrder(milk.getId(), eggs.getId());
+        assertThat(itemRepository.findExpiringCandidates(List.of(firstFridge.getId())))
+                .extracting(BizFridgeItem::getId)
+                .containsExactly(milk.getId());
+        assertThat(itemRepository.countByIsDeletedFalse()).isEqualTo(5);
+    }
+
     private BizFridge saveFridge(String name) {
         return fridgeRepository.save(BizFridge.builder()
                 .fridgeName(name)

@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.TestPropertySource;
 
 import java.time.Instant;
@@ -68,6 +69,55 @@ class SysUserRepositoryTest {
                 .isEqualTo(2);
     }
 
+    @Test
+    void shouldFindUsersByUsernameMobileAndEmail() {
+        SysUser saved = saveUser("lookup-user", BASE_TIME, null, false,
+                "13800000000", "lookup@example.com");
+
+        assertThat(userRepository.findByUsername("lookup-user"))
+                .isPresent()
+                .get()
+                .extracting(SysUser::getId)
+                .isEqualTo(saved.getId());
+        assertThat(userRepository.findByUsernameOrMobile("missing", "13800000000"))
+                .isPresent()
+                .get()
+                .extracting(SysUser::getId)
+                .isEqualTo(saved.getId());
+        assertThat(userRepository.findByEmail("lookup@example.com")).isPresent();
+        assertThat(userRepository.findByEmail("missing@example.com")).isEmpty();
+        assertThat(userRepository.existsByUsername("lookup-user")).isTrue();
+        assertThat(userRepository.existsByUsername("missing")).isFalse();
+        assertThat(userRepository.existsByMobile("13800000000")).isTrue();
+        assertThat(userRepository.existsByMobile("13900000000")).isFalse();
+        assertThat(userRepository.existsByEmail("lookup@example.com")).isTrue();
+        assertThat(userRepository.existsByEmail("missing@example.com")).isFalse();
+    }
+
+    @Test
+    void shouldFilterUsersByKeywordAndDeletionStatus() {
+        SysUser alice = saveUser("alice", BASE_TIME, null, false);
+        SysUser bob = saveUser("bob", BASE_TIME, null, false, "13900000000", null);
+        SysUser deleted = saveUser("alice-deleted", BASE_TIME, null, true);
+
+        assertThat(userRepository.findByKeywordAndStatus(
+                "alice", false, PageRequest.of(0, 10)).getContent())
+                .extracting(SysUser::getId)
+                .containsExactly(alice.getId());
+        assertThat(userRepository.findByKeywordAndStatus(
+                null, false, PageRequest.of(0, 10)).getTotalElements()).isEqualTo(2);
+        assertThat(userRepository.findByKeywordAndStatus(
+                "139", null, PageRequest.of(0, 10)).getContent())
+                .extracting(SysUser::getId)
+                .containsExactly(bob.getId());
+        assertThat(userRepository.findByKeywordAndStatus(
+                null, true, PageRequest.of(0, 10)).getContent())
+                .extracting(SysUser::getId)
+                .containsExactly(deleted.getId());
+        assertThat(userRepository.findByKeywordAndStatus(
+                "missing", null, PageRequest.of(0, 10)).getContent()).isEmpty();
+    }
+
     private void assertDailyCounts(List<Object[]> rows, String[] dates, long[] counts) {
         assertThat(rows).hasSize(dates.length);
         for (int i = 0; i < dates.length; i++) {
@@ -76,8 +126,13 @@ class SysUserRepositoryTest {
         }
     }
 
-    private void saveUser(String username, Instant createTime, Instant lastLoginTime, boolean isDeleted) {
-        userRepository.save(SysUser.builder()
+    private SysUser saveUser(String username, Instant createTime, Instant lastLoginTime, boolean isDeleted) {
+        return saveUser(username, createTime, lastLoginTime, isDeleted, null, null);
+    }
+
+    private SysUser saveUser(String username, Instant createTime, Instant lastLoginTime,
+                             boolean isDeleted, String mobile, String email) {
+        return userRepository.save(SysUser.builder()
                 .username(username)
                 .password("{noop}test-password")
                 .role(role)
@@ -87,6 +142,8 @@ class SysUserRepositoryTest {
                 .createTime(createTime)
                 .lastLoginTime(lastLoginTime)
                 .isDeleted(isDeleted)
+                .mobile(mobile)
+                .email(email)
                 .build());
     }
 }
