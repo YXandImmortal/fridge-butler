@@ -238,7 +238,7 @@ public class PurchasePlanTemplateServiceImpl implements PurchasePlanTemplateServ
 
         // 构建创建方案请求
         PurchasePlanCreateRequest planRequest = new PurchasePlanCreateRequest();
-        planRequest.setFridgeId(request.getFridgeId());
+        planRequest.setFridgeId(fridge.getId());
         planRequest.setPlanName(request.getPlanName() != null && !request.getPlanName().isBlank()
                 ? request.getPlanName()
                 : template.getTemplateName());

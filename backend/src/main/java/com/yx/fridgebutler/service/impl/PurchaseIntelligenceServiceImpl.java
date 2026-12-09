@@ -87,9 +87,6 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
     private BizItemUnitRepository unitRepository;
 
     @Autowired
-    private BizFridgeCapacityRateRepository capacityRateRepository;
-
-    @Autowired
     private CapacityStatsService capacityStatsService;
 
     @Autowired
@@ -234,7 +231,7 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
         log.info("日常采购推荐，用户ID：{}，冰箱ID：{}", userId, fridge.getId());
 
         // 1. 数据充足性预检
-        DataSummary summary = aggregateData(userId, fridge);
+        DataSummary summary = aggregateData(fridge);
         if (!summary.isSufficient()) {
             return PurchaseRecommendVO.builder()
                     .sufficientData(false)
@@ -346,7 +343,7 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
     /**
      * 聚合日常推荐所需数据。
      */
-    private DataSummary aggregateData(Long userId, BizFridge fridge) {
+    private DataSummary aggregateData(BizFridge fridge) {
         DataSummary summary = aggregateBasicData(fridge);
 
         Instant thirtyDaysAgo = Instant.now().minus(30, ChronoUnit.DAYS);
@@ -440,7 +437,7 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
                 .replace("{{takeOutRecords}}", formatTakeOutRecords(summary.getTakeOutRecords()))
                 .replace("{{frequentItems}}", String.join("、", summary.getFrequentItems()))
                 .replace("{{categories}}", formatCategories(summary.getValidCategoryMap()))
-                .replace("{{units}}", formatUnits(summary.getValidUnitMap(), summary.getUnitTypeMap()));
+                .replace("{{units}}", formatUnits(summary.getValidUnitMap()));
     }
 
     /**
@@ -453,7 +450,7 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
      *     <li>两者都有：给出 85%/95% 阈值建议。</li>
      * </ul>
      */
-    private String buildCapacityHint(BizFridge fridge, DataSummary summary) {
+    private String buildCapacityHint(DataSummary summary) {
         boolean totalCapacityAvailable = summary.getTotalCapacity() != null;
         boolean rateAvailable = summary.isCapacityStatsAvailable();
 
@@ -491,10 +488,10 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
                 .replace("{{inventoryList}}", formatInventoryList(summary.getItems(), summary.getValidUnitMap()))
                 .replace("{{estimatedPeople}}", peopleText)
                 .replace("{{categories}}", formatCategories(summary.getValidCategoryMap()))
-                .replace("{{units}}", formatUnits(summary.getValidUnitMap(), summary.getUnitTypeMap()))
+                .replace("{{units}}", formatUnits(summary.getValidUnitMap()))
                 .replace("{{totalCapacity}}", summary.getTotalCapacity() != null ? summary.getTotalCapacity() + " 升" : "未设置")
                 .replace("{{capacityRate}}", summary.isCapacityStatsAvailable() ? summary.getCapacityRate() + "%" : "未统计")
-                .replace("{{capacityHint}}", buildCapacityHint(fridge, summary));
+                .replace("{{capacityHint}}", buildCapacityHint(summary));
     }
 
     /**
@@ -710,7 +707,7 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
                 .collect(Collectors.joining("\n"));
     }
 
-    private String formatUnits(Map<Long, BizItemUnit> unitMap, Map<Long, String> unitTypeMap) {
+    private String formatUnits(Map<Long, BizItemUnit> unitMap) {
         if (unitMap.isEmpty()) {
             return "（暂无可用单位）";
         }

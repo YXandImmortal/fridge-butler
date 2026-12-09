@@ -714,13 +714,6 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
     }
 
     /**
-     * 根据物品分类返回默认存放位置。
-     */
-    private String defaultStorageLocation(BizPurchasePlanItem item) {
-        return defaultStorageLocationByCategoryName(resolveCategoryName(item.getCategoryId()));
-    }
-
-    /**
      * 根据分类名称返回默认存放位置。
      */
     private String defaultStorageLocationByCategoryName(String categoryName) {
