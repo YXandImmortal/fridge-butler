@@ -32,7 +32,7 @@ public interface BizUnitTypeRepository extends JpaRepository<BizUnitType, Long> 
      * @param ownerId 所有者ID
      * @return 符合条件的单位类型
      */
-    Optional<BizUnitType> findByIdAndOwnerIdAndIsDeletedFalse(Long id, Long ownerId);
+    Optional<BizUnitType> findByIdAndOwner_IdAndIsDeletedFalse(Long id, Long ownerId);
 
     /**
      * 检查指定用户下是否已存在相同名称且未删除的单位类型。
@@ -41,7 +41,7 @@ public interface BizUnitTypeRepository extends JpaRepository<BizUnitType, Long> 
      * @param ownerId      所有者ID
      * @return 若存在则返回true
      */
-    boolean existsByUnitTypeNameAndOwnerIdAndIsDeletedFalse(String unitTypeName, Long ownerId);
+    boolean existsByUnitTypeNameAndOwner_IdAndIsDeletedFalse(String unitTypeName, Long ownerId);
 
     /**
      * 查询所有未删除的系统默认单位类型。

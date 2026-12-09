@@ -88,7 +88,7 @@ public class FridgeServiceImpl implements FridgeService {
         Long currentUserId = getCurrentUserId();
         log.info("查询冰箱详情，冰箱ID：{}，用户ID：{}", id, currentUserId);
 
-        BizFridge fridge = fridgeRepository.findByIdAndOwnerIdAndIsDeletedFalse(id, currentUserId)
+        BizFridge fridge = fridgeRepository.findByIdAndOwner_IdAndIsDeletedFalse(id, currentUserId)
                 .orElseThrow(BusinessException::fridgeNotFound);
 
         return convertToVO(fridge);
@@ -107,7 +107,7 @@ public class FridgeServiceImpl implements FridgeService {
         log.info("创建冰箱，用户ID：{}，冰箱名称：{}", currentUserId, request.getFridgeName());
 
         // 校验冰箱名称是否已存在
-        if (fridgeRepository.existsByFridgeNameAndOwnerIdAndIsDeletedFalse(request.getFridgeName(), currentUserId)) {
+        if (fridgeRepository.existsByFridgeNameAndOwner_IdAndIsDeletedFalse(request.getFridgeName(), currentUserId)) {
             log.warn("创建冰箱失败，冰箱名称已存在：{}，用户ID：{}", request.getFridgeName(), currentUserId);
             throw BusinessException.fridgeNameExists();
         }
@@ -168,12 +168,12 @@ public class FridgeServiceImpl implements FridgeService {
         Long currentUserId = getCurrentUserId();
         log.info("更新冰箱，冰箱ID：{}，用户ID：{}", id, currentUserId);
 
-        BizFridge fridge = fridgeRepository.findByIdAndOwnerIdAndIsDeletedFalse(id, currentUserId)
+        BizFridge fridge = fridgeRepository.findByIdAndOwner_IdAndIsDeletedFalse(id, currentUserId)
                 .orElseThrow(BusinessException::notFound);
 
         // 校验名称是否与其他冰箱重复
         if (!fridge.getFridgeName().equals(request.getFridgeName())
-                && fridgeRepository.existsByFridgeNameAndOwnerIdAndIsDeletedFalse(request.getFridgeName(), currentUserId)) {
+                && fridgeRepository.existsByFridgeNameAndOwner_IdAndIsDeletedFalse(request.getFridgeName(), currentUserId)) {
             log.warn("更新冰箱失败，冰箱名称已存在：{}，用户ID：{}", request.getFridgeName(), currentUserId);
             throw BusinessException.updateFridgeNameExists();
         }
@@ -209,7 +209,7 @@ public class FridgeServiceImpl implements FridgeService {
         Long currentUserId = getCurrentUserId();
         log.info("删除冰箱，冰箱ID：{}，用户ID：{}", id, currentUserId);
 
-        BizFridge fridge = fridgeRepository.findByIdAndOwnerIdAndIsDeletedFalse(id, currentUserId)
+        BizFridge fridge = fridgeRepository.findByIdAndOwner_IdAndIsDeletedFalse(id, currentUserId)
                 .orElseThrow(BusinessException::notFound);
 
         fridge.setIsDeleted(true);

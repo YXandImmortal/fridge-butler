@@ -116,7 +116,7 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
         log.info("创建采购方案，用户ID：{}，冰箱ID：{}，来源：{}", currentUserId, request.getFridgeId(), source);
 
         // 校验冰箱归属
-        BizFridge fridge = fridgeRepository.findByIdAndOwnerIdAndIsDeletedFalse(request.getFridgeId(), currentUserId)
+        BizFridge fridge = fridgeRepository.findByIdAndOwner_IdAndIsDeletedFalse(request.getFridgeId(), currentUserId)
                 .orElseThrow(BusinessException::fridgeNotFound);
 
         // 校验物品清单中的分类和单位
@@ -168,7 +168,7 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
         Long currentUserId = UserContextUtil.getCurrentUserId();
         log.info("修改采购方案，用户ID：{}，方案ID：{}", currentUserId, id);
 
-        BizPurchasePlan plan = planRepository.findByIdAndUserId(id, currentUserId)
+        BizPurchasePlan plan = planRepository.findByIdAndUser_Id(id, currentUserId)
                 .orElseThrow(BusinessException::purchasePlanNotFound);
 
         if (!STATUS_PENDING.equals(plan.getPlanStatus())) {
@@ -204,7 +204,7 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
         Long currentUserId = UserContextUtil.getCurrentUserId();
         log.info("删除采购方案，用户ID：{}，方案ID：{}", currentUserId, id);
 
-        BizPurchasePlan plan = planRepository.findByIdAndUserId(id, currentUserId)
+        BizPurchasePlan plan = planRepository.findByIdAndUser_Id(id, currentUserId)
                 .orElseThrow(BusinessException::purchasePlanNotFound);
 
         if (!STATUS_PENDING.equals(plan.getPlanStatus()) && !STATUS_CANCELLED.equals(plan.getPlanStatus())) {
@@ -222,7 +222,7 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
         Long currentUserId = UserContextUtil.getCurrentUserId();
         log.info("取消采购方案，用户ID：{}，方案ID：{}", currentUserId, id);
 
-        BizPurchasePlan plan = planRepository.findByIdAndUserId(id, currentUserId)
+        BizPurchasePlan plan = planRepository.findByIdAndUser_Id(id, currentUserId)
                 .orElseThrow(BusinessException::purchasePlanNotFound);
 
         if (!STATUS_PENDING.equals(plan.getPlanStatus())) {
@@ -237,7 +237,7 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
     @Override
     public PurchasePlanVO getPlan(Long id) {
         Long currentUserId = UserContextUtil.getCurrentUserId();
-        BizPurchasePlan plan = planRepository.findByIdAndUserId(id, currentUserId)
+        BizPurchasePlan plan = planRepository.findByIdAndUser_Id(id, currentUserId)
                 .orElseThrow(BusinessException::purchasePlanNotFound);
 
         List<BizPurchasePlanItem> items = planItemRepository.findByPlan_Id(id);
@@ -272,7 +272,7 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
         Long currentUserId = UserContextUtil.getCurrentUserId();
         log.info("采购方案入库结算，用户ID：{}，方案ID：{}", currentUserId, planId);
 
-        BizPurchasePlan plan = planRepository.findByIdAndUserId(planId, currentUserId)
+        BizPurchasePlan plan = planRepository.findByIdAndUser_Id(planId, currentUserId)
                 .orElseThrow(BusinessException::purchasePlanNotFound);
 
         if (!STATUS_PENDING.equals(plan.getPlanStatus())) {

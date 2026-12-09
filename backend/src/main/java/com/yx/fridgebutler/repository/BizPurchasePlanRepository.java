@@ -17,7 +17,7 @@ public interface BizPurchasePlanRepository extends JpaRepository<BizPurchasePlan
     /**
      * 根据ID和用户ID查询方案。
      */
-    Optional<BizPurchasePlan> findByIdAndUserId(Long id, Long userId);
+    Optional<BizPurchasePlan> findByIdAndUser_Id(Long id, Long userId);
 
     /**
      * 查询用户的所有方案。

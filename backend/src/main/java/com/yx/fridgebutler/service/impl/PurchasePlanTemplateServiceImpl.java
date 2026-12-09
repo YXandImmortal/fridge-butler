@@ -102,7 +102,7 @@ public class PurchasePlanTemplateServiceImpl implements PurchasePlanTemplateServ
                 currentUserId, request.getPlanId(), request.getTemplateName());
 
         // 校验方案归属
-        BizPurchasePlan plan = planRepository.findByIdAndUserId(request.getPlanId(), currentUserId)
+        BizPurchasePlan plan = planRepository.findByIdAndUser_Id(request.getPlanId(), currentUserId)
                 .orElseThrow(BusinessException::purchasePlanNotFound);
 
         // 获取方案物品
@@ -153,7 +153,7 @@ public class PurchasePlanTemplateServiceImpl implements PurchasePlanTemplateServ
         Long currentUserId = UserContextUtil.getCurrentUserId();
         log.info("修改采购计划模板，用户ID：{}，模板ID：{}", currentUserId, id);
 
-        BizPurchasePlanTemplate template = templateRepository.findByIdAndUserId(id, currentUserId)
+        BizPurchasePlanTemplate template = templateRepository.findByIdAndUser_Id(id, currentUserId)
                 .orElseThrow(BusinessException::purchasePlanTemplateNotFound);
 
         // 校验名称唯一（排除自身）
@@ -186,7 +186,7 @@ public class PurchasePlanTemplateServiceImpl implements PurchasePlanTemplateServ
         Long currentUserId = UserContextUtil.getCurrentUserId();
         log.info("删除采购计划模板，用户ID：{}，模板ID：{}", currentUserId, id);
 
-        BizPurchasePlanTemplate template = templateRepository.findByIdAndUserId(id, currentUserId)
+        BizPurchasePlanTemplate template = templateRepository.findByIdAndUser_Id(id, currentUserId)
                 .orElseThrow(BusinessException::purchasePlanTemplateNotFound);
 
         List<BizPurchasePlanTemplateItem> items = templateItemRepository.findByTemplate_Id(id);
@@ -197,7 +197,7 @@ public class PurchasePlanTemplateServiceImpl implements PurchasePlanTemplateServ
     @Override
     public PurchasePlanTemplateVO getTemplate(Long id) {
         Long currentUserId = UserContextUtil.getCurrentUserId();
-        BizPurchasePlanTemplate template = templateRepository.findByIdAndUserId(id, currentUserId)
+        BizPurchasePlanTemplate template = templateRepository.findByIdAndUser_Id(id, currentUserId)
                 .orElseThrow(BusinessException::purchasePlanTemplateNotFound);
 
         List<BizPurchasePlanTemplateItem> items = templateItemRepository.findByTemplate_Id(id);
@@ -226,11 +226,11 @@ public class PurchasePlanTemplateServiceImpl implements PurchasePlanTemplateServ
                 currentUserId, templateId, request.getFridgeId());
 
         // 校验模板归属
-        BizPurchasePlanTemplate template = templateRepository.findByIdAndUserId(templateId, currentUserId)
+        BizPurchasePlanTemplate template = templateRepository.findByIdAndUser_Id(templateId, currentUserId)
                 .orElseThrow(BusinessException::purchasePlanTemplateNotFound);
 
         // 校验冰箱归属
-        BizFridge fridge = fridgeRepository.findByIdAndOwnerIdAndIsDeletedFalse(request.getFridgeId(), currentUserId)
+        BizFridge fridge = fridgeRepository.findByIdAndOwner_IdAndIsDeletedFalse(request.getFridgeId(), currentUserId)
                 .orElseThrow(BusinessException::fridgeNotFound);
 
         // 获取模板物品

@@ -175,7 +175,7 @@ public class ItemServiceImpl implements ItemService {
         log.info("创建物品分类，用户ID：{}，分类名称：{}", currentUserId, request.getCategoryName());
 
         // 校验同一用户下是否已存在相同名称的未删除分类
-        if (categoryRepository.existsByCategoryNameAndOwnerIdAndIsDeletedFalse(request.getCategoryName(), currentUserId)) {
+        if (categoryRepository.existsByCategoryNameAndOwner_IdAndIsDeletedFalse(request.getCategoryName(), currentUserId)) {
             throw BusinessException.categoryNameExists();
         }
 
@@ -202,7 +202,7 @@ public class ItemServiceImpl implements ItemService {
         Long currentUserId = getCurrentUserId();
         log.info("更新物品分类，用户ID：{}，分类ID：{}", currentUserId, request.getId());
 
-        BizItemCategory category = categoryRepository.findByIdAndOwnerIdAndIsDeletedFalse(request.getId(), currentUserId)
+        BizItemCategory category = categoryRepository.findByIdAndOwner_IdAndIsDeletedFalse(request.getId(), currentUserId)
                 .orElseThrow(BusinessException::categoryNotFound);
 
         if (Boolean.TRUE.equals(category.getIsSystemDefault())) {
@@ -211,7 +211,7 @@ public class ItemServiceImpl implements ItemService {
 
         // 校验新名称是否与该用户下的其他分类重名
         if (!category.getCategoryName().equals(request.getCategoryName()) &&
-                categoryRepository.existsByCategoryNameAndOwnerIdAndIsDeletedFalse(request.getCategoryName(), currentUserId)) {
+                categoryRepository.existsByCategoryNameAndOwner_IdAndIsDeletedFalse(request.getCategoryName(), currentUserId)) {
             throw BusinessException.categoryNameExists();
         }
 
@@ -232,7 +232,7 @@ public class ItemServiceImpl implements ItemService {
         Long currentUserId = getCurrentUserId();
         log.info("删除物品分类，分类ID：{}，用户ID：{}", id, currentUserId);
 
-        BizItemCategory category = categoryRepository.findByIdAndOwnerIdAndIsDeletedFalse(id, currentUserId)
+        BizItemCategory category = categoryRepository.findByIdAndOwner_IdAndIsDeletedFalse(id, currentUserId)
                 .orElseThrow(BusinessException::categoryNotFound);
 
         if (Boolean.TRUE.equals(category.getIsSystemDefault())) {
@@ -311,7 +311,7 @@ public class ItemServiceImpl implements ItemService {
         log.info("创建单位类型，用户ID：{}，类型名称：{}", currentUserId, request.getTypeName());
 
         // 校验同一用户下是否已存在相同名称的未删除单位类型
-        if (unitTypeRepository.existsByUnitTypeNameAndOwnerIdAndIsDeletedFalse(request.getTypeName(), currentUserId)) {
+        if (unitTypeRepository.existsByUnitTypeNameAndOwner_IdAndIsDeletedFalse(request.getTypeName(), currentUserId)) {
             throw BusinessException.unitTypeNameExists();
         }
 
@@ -338,7 +338,7 @@ public class ItemServiceImpl implements ItemService {
         Long currentUserId = getCurrentUserId();
         log.info("更新单位类型，用户ID：{}，类型ID：{}", currentUserId, request.getId());
 
-        BizUnitType unitType = unitTypeRepository.findByIdAndOwnerIdAndIsDeletedFalse(request.getId(), currentUserId)
+        BizUnitType unitType = unitTypeRepository.findByIdAndOwner_IdAndIsDeletedFalse(request.getId(), currentUserId)
                 .orElseThrow(BusinessException::unitTypeNotFound);
 
         if (Boolean.TRUE.equals(unitType.getIsSystemDefault())) {
@@ -347,7 +347,7 @@ public class ItemServiceImpl implements ItemService {
 
         // 校验新名称是否与该用户下的其他单位类型重名
         if (!unitType.getUnitTypeName().equals(request.getTypeName()) &&
-                unitTypeRepository.existsByUnitTypeNameAndOwnerIdAndIsDeletedFalse(request.getTypeName(), currentUserId)) {
+                unitTypeRepository.existsByUnitTypeNameAndOwner_IdAndIsDeletedFalse(request.getTypeName(), currentUserId)) {
             throw BusinessException.unitTypeNameExists();
         }
 
@@ -367,7 +367,7 @@ public class ItemServiceImpl implements ItemService {
         Long currentUserId = getCurrentUserId();
         log.info("删除单位类型，类型ID：{}，用户ID：{}", id, currentUserId);
 
-        BizUnitType unitType = unitTypeRepository.findByIdAndOwnerIdAndIsDeletedFalse(id, currentUserId)
+        BizUnitType unitType = unitTypeRepository.findByIdAndOwner_IdAndIsDeletedFalse(id, currentUserId)
                 .orElseThrow(BusinessException::unitTypeNotFound);
 
         if (Boolean.TRUE.equals(unitType.getIsSystemDefault())) {
@@ -411,7 +411,7 @@ public class ItemServiceImpl implements ItemService {
         }
 
         // 校验同一用户下是否已存在相同名称的未删除单位
-        if (unitRepository.existsByUnitNameAndOwnerIdAndIsDeletedFalse(request.getUnitName(), currentUserId)) {
+        if (unitRepository.existsByUnitNameAndOwner_IdAndIsDeletedFalse(request.getUnitName(), currentUserId)) {
             throw BusinessException.unitNameExists();
         }
 
@@ -439,7 +439,7 @@ public class ItemServiceImpl implements ItemService {
         Long currentUserId = getCurrentUserId();
         log.info("更新物品单位，用户ID：{}，单位ID：{}", currentUserId, request.getId());
 
-        BizItemUnit unit = unitRepository.findByIdAndOwnerIdAndIsDeletedFalse(request.getId(), currentUserId)
+        BizItemUnit unit = unitRepository.findByIdAndOwner_IdAndIsDeletedFalse(request.getId(), currentUserId)
                 .orElseThrow(BusinessException::unitNotFound);
 
         if (Boolean.TRUE.equals(unit.getIsSystemDefault())) {
@@ -459,7 +459,7 @@ public class ItemServiceImpl implements ItemService {
 
         // 校验新名称是否与该用户下的其他单位重名
         if (!unit.getUnitName().equals(request.getUnitName()) &&
-                unitRepository.existsByUnitNameAndOwnerIdAndIsDeletedFalse(request.getUnitName(), currentUserId)) {
+                unitRepository.existsByUnitNameAndOwner_IdAndIsDeletedFalse(request.getUnitName(), currentUserId)) {
             throw BusinessException.unitNameExists();
         }
 
@@ -481,7 +481,7 @@ public class ItemServiceImpl implements ItemService {
         Long currentUserId = getCurrentUserId();
         log.info("删除物品单位，单位ID：{}，用户ID：{}", id, currentUserId);
 
-        BizItemUnit unit = unitRepository.findByIdAndOwnerIdAndIsDeletedFalse(id, currentUserId)
+        BizItemUnit unit = unitRepository.findByIdAndOwner_IdAndIsDeletedFalse(id, currentUserId)
                 .orElseThrow(BusinessException::unitNotFound);
 
         if (Boolean.TRUE.equals(unit.getIsSystemDefault())) {
@@ -505,7 +505,7 @@ public class ItemServiceImpl implements ItemService {
         log.info("新增物品，用户ID：{}，冰箱ID：{}，物品名称：{}", currentUserId, request.getFridgeId(), request.getItemName());
 
         // 校验冰箱是否属于当前用户
-        fridgeRepository.findByIdAndOwnerIdAndIsDeletedFalse(request.getFridgeId(), currentUserId)
+        fridgeRepository.findByIdAndOwner_IdAndIsDeletedFalse(request.getFridgeId(), currentUserId)
                 .orElseThrow(BusinessException::fridgeNotFound);
 
         // 校验分类是否存在且未删除（如果传了分类ID）
@@ -597,7 +597,7 @@ public class ItemServiceImpl implements ItemService {
         }
 
         // 校验冰箱是否属于当前用户
-        fridgeRepository.findByIdAndOwnerIdAndIsDeletedFalse(item.getFridgeId(), currentUserId)
+        fridgeRepository.findByIdAndOwner_IdAndIsDeletedFalse(item.getFridgeId(), currentUserId)
                 .orElseThrow(BusinessException::fridgeNotFound);
 
         // 校验分类是否存在且未删除（如果传了分类ID）
@@ -698,7 +698,7 @@ public class ItemServiceImpl implements ItemService {
         }
 
         // 校验冰箱是否属于当前用户
-        fridgeRepository.findByIdAndOwnerIdAndIsDeletedFalse(item.getFridgeId(), currentUserId)
+        fridgeRepository.findByIdAndOwner_IdAndIsDeletedFalse(item.getFridgeId(), currentUserId)
                 .orElseThrow(BusinessException::fridgeNotFound);
 
         item.setIsDeleted(true);
@@ -731,7 +731,7 @@ public class ItemServiceImpl implements ItemService {
         }
 
         // 校验冰箱是否属于当前用户
-        fridgeRepository.findByIdAndOwnerIdAndIsDeletedFalse(item.getFridgeId(), currentUserId)
+        fridgeRepository.findByIdAndOwner_IdAndIsDeletedFalse(item.getFridgeId(), currentUserId)
                 .orElseThrow(BusinessException::fridgeNotFound);
 
         // 校验取出数量不能超过现有数量
@@ -1124,7 +1124,7 @@ public class ItemServiceImpl implements ItemService {
         List<BizFridgeItem> items;
         if (request.getFridgeId() != null) {
             // 校验冰箱是否属于当前用户
-            fridgeRepository.findByIdAndOwnerIdAndIsDeletedFalse(request.getFridgeId(), currentUserId)
+            fridgeRepository.findByIdAndOwner_IdAndIsDeletedFalse(request.getFridgeId(), currentUserId)
                     .orElseThrow(BusinessException::fridgeNotFound);
             items = itemRepository.searchItemsByFridge_Id(
                     request.getFridgeId(), likeKeyword, request.getCategoryId(), request.getUnitId(), request.getUnitTypeId(), sort);

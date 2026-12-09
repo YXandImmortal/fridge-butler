@@ -120,7 +120,7 @@ public class CapacityStatsServiceImpl implements CapacityStatsService {
 
         List<BizFridge> fridges;
         if (fridgeId != null) {
-            BizFridge fridge = fridgeRepository.findByIdAndOwnerIdAndIsDeletedFalse(fridgeId, currentUserId)
+            BizFridge fridge = fridgeRepository.findByIdAndOwner_IdAndIsDeletedFalse(fridgeId, currentUserId)
                     .orElseThrow(BusinessException::fridgeNotFound);
             fridges = Collections.singletonList(fridge);
         } else {

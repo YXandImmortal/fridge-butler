@@ -34,7 +34,7 @@ public interface BizFridgeRepository extends JpaRepository<BizFridge, Long> {
      * @param ownerId 所有者ID
      * @return 符合条件的冰箱Optional对象
      */
-    Optional<BizFridge> findByIdAndOwnerIdAndIsDeletedFalse(Long id, Long ownerId);
+    Optional<BizFridge> findByIdAndOwner_IdAndIsDeletedFalse(Long id, Long ownerId);
 
     /**
      * 检查指定用户下是否存在指定名称且未删除的冰箱。
@@ -43,7 +43,7 @@ public interface BizFridgeRepository extends JpaRepository<BizFridge, Long> {
      * @param ownerId    所有者ID
      * @return true 表示存在，false 表示不存在
      */
-    boolean existsByFridgeNameAndOwnerIdAndIsDeletedFalse(String fridgeName, Long ownerId);
+    boolean existsByFridgeNameAndOwner_IdAndIsDeletedFalse(String fridgeName, Long ownerId);
 
     /**
      * 取消指定用户的默认冰箱设置。

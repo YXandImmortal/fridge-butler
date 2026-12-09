@@ -17,7 +17,7 @@ public interface BizPurchasePlanTemplateRepository extends JpaRepository<BizPurc
     /**
      * 根据ID和用户ID查询模板。
      */
-    Optional<BizPurchasePlanTemplate> findByIdAndUserId(Long id, Long userId);
+    Optional<BizPurchasePlanTemplate> findByIdAndUser_Id(Long id, Long userId);
 
     /**
      * 查询用户的所有模板。

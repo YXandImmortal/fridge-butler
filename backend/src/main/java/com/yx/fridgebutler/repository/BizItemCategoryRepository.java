@@ -32,7 +32,7 @@ public interface BizItemCategoryRepository extends JpaRepository<BizItemCategory
      * @param ownerId 所有者ID
      * @return 符合条件的分类
      */
-    Optional<BizItemCategory> findByIdAndOwnerIdAndIsDeletedFalse(Long id, Long ownerId);
+    Optional<BizItemCategory> findByIdAndOwner_IdAndIsDeletedFalse(Long id, Long ownerId);
 
     /**
      * 检查指定用户下是否已存在相同名称且未删除的分类。
@@ -41,7 +41,7 @@ public interface BizItemCategoryRepository extends JpaRepository<BizItemCategory
      * @param ownerId      所有者ID
      * @return 若存在则返回true
      */
-    boolean existsByCategoryNameAndOwnerIdAndIsDeletedFalse(String categoryName, Long ownerId);
+    boolean existsByCategoryNameAndOwner_IdAndIsDeletedFalse(String categoryName, Long ownerId);
 
     /**
      * 查询所有未删除的系统默认物品分类。

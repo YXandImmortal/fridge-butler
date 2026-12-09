@@ -93,7 +93,7 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
         Long fridgeId = request.getFridgeId();
 
         // 校验冰箱归属
-        BizFridge fridge = fridgeRepository.findByIdAndOwnerIdAndIsDeletedFalse(fridgeId, currentUserId)
+        BizFridge fridge = fridgeRepository.findByIdAndOwner_IdAndIsDeletedFalse(fridgeId, currentUserId)
                 .orElseThrow(BusinessException::fridgeNotFound);
 
         String mode = request.getMode();
