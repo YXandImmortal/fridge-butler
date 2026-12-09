@@ -18,16 +18,12 @@ import com.yx.fridgebutler.service.AiRequestStatsService;
 import com.yx.fridgebutler.service.DeepSeekService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RequestCallback;
-import org.springframework.web.client.ResponseExtractor;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
-import org.springframework.web.client.RestTemplate;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -44,7 +40,7 @@ public class DeepSeekServiceImpl implements DeepSeekService {
     private static final String CHAT_COMPLETIONS_PATH = "/chat/completions";
 
     @Autowired
-    private RestTemplate restTemplate;
+    private RestClient restClient;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -139,13 +135,16 @@ public class DeepSeekServiceImpl implements DeepSeekService {
         String url = buildUrl(config.getBaseUrl());
         String requestBody = serializeRequest(request, config.getProvider());
         HttpHeaders headers = createHeaders(config.getApiKey(), false);
-        HttpEntity<String> entity = new HttpEntity<>(requestBody, headers);
         Instant requestTime = Instant.now();
         log.debug("调用 AI API，厂商：{}，URL：{}，模型：{}", config.getProvider(), url, request.getModel());
 
         try {
-            ResponseEntity<DeepSeekChatResponse> response = restTemplate.exchange(
-                    url, HttpMethod.POST, entity, DeepSeekChatResponse.class);
+            ResponseEntity<DeepSeekChatResponse> response = restClient.post()
+                    .uri(url)
+                    .headers(requestHeaders -> requestHeaders.addAll(headers))
+                    .body(requestBody)
+                    .retrieve()
+                    .toEntity(DeepSeekChatResponse.class);
             DeepSeekChatResponse body = response.getBody();
             if (body == null) {
                 recordRequest(config, request.getModel(), AiRequestStatus.FAILURE, requestTime);
@@ -172,60 +171,57 @@ public class DeepSeekServiceImpl implements DeepSeekService {
         String url = buildUrl(config.getBaseUrl());
         String requestBody = serializeRequest(request, config.getProvider());
         HttpHeaders headers = createHeaders(config.getApiKey(), true);
-
-        RequestCallback requestCallback = clientHttpRequest -> {
-            clientHttpRequest.getHeaders().addAll(headers);
-            clientHttpRequest.getBody().write(requestBody.getBytes(StandardCharsets.UTF_8));
-        };
-        ResponseExtractor<Void> responseExtractor = clientHttpResponse -> {
-            boolean completed = false;
-            try (BufferedReader reader = new BufferedReader(new InputStreamReader(
-                    clientHttpResponse.getBody(), StandardCharsets.UTF_8))) {
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    if (!line.startsWith("data:")) {
-                        continue;
-                    }
-                    String data = line.substring(5).trim();
-                    if ("[DONE]".equals(data)) {
-                        completed = true;
-                        break;
-                    }
-                    if (data.isEmpty()) {
-                        continue;
-                    }
-                    String content = null;
-                    try {
-                        JSONObject root = JSONUtil.parseObj(data);
-                        JSONArray choices = root.getJSONArray("choices");
-                        if (choices == null || choices.isEmpty()) {
-                            continue;
-                        }
-                        JSONObject choice = choices.getJSONObject(0);
-                        JSONObject delta = choice != null ? choice.getJSONObject("delta") : null;
-                        if (delta == null) {
-                            continue;
-                        }
-                        content = delta.getStr("content");
-                    } catch (Exception e) {
-                        log.warn("AI 流式 chunk 解析失败，跳过。厂商：{}，模型：{}",
-                                config.getProvider(), request.getModel(), e);
-                    }
-                    if (content != null && !content.isEmpty()) {
-                        onChunk.accept(content);
-                    }
-                }
-            }
-            if (!completed) {
-                throw BusinessException.deepSeekApiError("流式响应提前结束");
-            }
-            return null;
-        };
-
         Instant requestTime = Instant.now();
         log.debug("调用 AI 流式 API，厂商：{}，URL：{}，模型：{}", config.getProvider(), url, request.getModel());
         try {
-            restTemplate.execute(url, HttpMethod.POST, requestCallback, responseExtractor);
+            restClient.post()
+                    .uri(url)
+                    .headers(requestHeaders -> requestHeaders.addAll(headers))
+                    .body(requestBody)
+                    .exchange((clientHttpRequest, clientHttpResponse) -> {
+                        boolean completed = false;
+                        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+                                clientHttpResponse.getBody(), StandardCharsets.UTF_8))) {
+                            String line;
+                            while ((line = reader.readLine()) != null) {
+                                if (!line.startsWith("data:")) {
+                                    continue;
+                                }
+                                String data = line.substring(5).trim();
+                                if ("[DONE]".equals(data)) {
+                                    completed = true;
+                                    break;
+                                }
+                                if (data.isEmpty()) {
+                                    continue;
+                                }
+                                String content = null;
+                                try {
+                                    JSONObject root = JSONUtil.parseObj(data);
+                                    JSONArray choices = root.getJSONArray("choices");
+                                    if (choices == null || choices.isEmpty()) {
+                                        continue;
+                                    }
+                                    JSONObject choice = choices.getJSONObject(0);
+                                    JSONObject delta = choice != null ? choice.getJSONObject("delta") : null;
+                                    if (delta == null) {
+                                        continue;
+                                    }
+                                    content = delta.getStr("content");
+                                } catch (Exception e) {
+                                    log.warn("AI 流式 chunk 解析失败，跳过。厂商：{}，模型：{}",
+                                            config.getProvider(), request.getModel(), e);
+                                }
+                                if (content != null && !content.isEmpty()) {
+                                    onChunk.accept(content);
+                                }
+                            }
+                        }
+                        if (!completed) {
+                            throw BusinessException.deepSeekApiError("流式响应提前结束");
+                        }
+                        return null;
+                    }, true);
             recordRequest(config, request.getModel(), AiRequestStatus.SUCCESS, requestTime);
         } catch (RestClientResponseException e) {
             recordRequest(config, request.getModel(), AiRequestStatus.FAILURE, requestTime);

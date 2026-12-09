@@ -19,7 +19,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.client.MockRestServiceServer;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.Instant;
@@ -49,10 +49,11 @@ class DeepSeekServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        RestTemplate restTemplate = new RestTemplate();
-        server = MockRestServiceServer.createServer(restTemplate);
+        RestClient.Builder clientBuilder = RestClient.builder();
+        server = MockRestServiceServer.bindTo(clientBuilder).build();
+        RestClient restClient = clientBuilder.build();
         deepSeekService = new DeepSeekServiceImpl();
-        ReflectionTestUtils.setField(deepSeekService, "restTemplate", restTemplate);
+        ReflectionTestUtils.setField(deepSeekService, "restClient", restClient);
         ReflectionTestUtils.setField(deepSeekService, "objectMapper", new ObjectMapper());
         ReflectionTestUtils.setField(deepSeekService, "aiConfigService", aiConfigService);
         ReflectionTestUtils.setField(deepSeekService, "requestStatsService", requestStatsService);
