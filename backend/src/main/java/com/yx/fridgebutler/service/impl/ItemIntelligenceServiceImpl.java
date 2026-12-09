@@ -35,10 +35,14 @@ import java.util.stream.Collectors;
 @Service
 public class ItemIntelligenceServiceImpl implements ItemIntelligenceService {
 
-    /** Prompt 模板 key。 */
+    /**
+     * Prompt 模板 key。
+     */
     private static final String PROMPT_KEY = "item-recommendation";
 
-    /** 当外部 prompt 模板缺失时的兜底提示词。 */
+    /**
+     * 当外部 prompt 模板缺失时的兜底提示词。
+     */
     private static final String FALLBACK_PROMPT = """
             你是一台智能冰箱助手。请根据用户输入的物品名称，判断它是否是真实、可放入冰箱保存的物品。
 
@@ -157,10 +161,10 @@ public class ItemIntelligenceServiceImpl implements ItemIntelligenceService {
      * 解析 AI 返回的 JSON 响应，并校验 ID 是否存在于提供的列表中。
      */
     private ItemRecommendationResult parseRecommendationResponse(String response,
-                                                                  String originalItemName,
-                                                                  Map<Long, String> validCategoryMap,
-                                                                  Map<Long, BizItemUnit> validUnitMap,
-                                                                  Map<Long, BizUnitType> unitTypeMap) {
+                                                                 String originalItemName,
+                                                                 Map<Long, String> validCategoryMap,
+                                                                 Map<Long, BizItemUnit> validUnitMap,
+                                                                 Map<Long, BizUnitType> unitTypeMap) {
         String cleaned = AiResponseUtils.cleanJsonResponse(response);
         if (cleaned.isBlank()) {
             log.warn("AI 推荐返回空响应，物品名称：{}", originalItemName);

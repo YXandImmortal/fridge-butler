@@ -40,17 +40,29 @@ import java.util.stream.Collectors;
 @Service
 public class FreshnessScoreServiceImpl implements FreshnessScoreService {
 
-    /** 上海时区。 */
+    /**
+     * 上海时区。
+     */
     private static final ZoneId ZONE_ID_SHANGHAI = ZoneId.of("Asia/Shanghai");
-    /** 日期格式化器。 */
+    /**
+     * 日期格式化器。
+     */
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-    /** 周转效率理想比例下限。 */
+    /**
+     * 周转效率理想比例下限。
+     */
     private static final double TURNOVER_IDEAL_MIN = 0.6;
-    /** 周转效率理想比例上限。 */
+    /**
+     * 周转效率理想比例上限。
+     */
     private static final double TURNOVER_IDEAL_MAX = 0.9;
-    /** 空间利用理想比例下限。 */
+    /**
+     * 空间利用理想比例下限。
+     */
     private static final double CAPACITY_IDEAL_MIN = 60.0;
-    /** 空间利用理想比例上限。 */
+    /**
+     * 空间利用理想比例上限。
+     */
     private static final double CAPACITY_IDEAL_MAX = 80.0;
 
     @Autowired

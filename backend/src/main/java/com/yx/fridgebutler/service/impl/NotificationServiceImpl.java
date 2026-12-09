@@ -43,11 +43,17 @@ import java.util.Map;
 @Service
 public class NotificationServiceImpl implements NotificationService {
 
-    /** 上海时区，用于时间格式化。 */
+    /**
+     * 上海时区，用于时间格式化。
+     */
     private static final ZoneId ZONE_ID_SHANGHAI = ZoneId.of("Asia/Shanghai");
-    /** 日期时间格式化器，格式为 yyyy-MM-dd HH:mm:ss。 */
+    /**
+     * 日期时间格式化器，格式为 yyyy-MM-dd HH:mm:ss。
+     */
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-    /** 日期格式化器，格式为 yyyy-MM-dd。 */
+    /**
+     * 日期格式化器，格式为 yyyy-MM-dd。
+     */
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     @Autowired
@@ -512,8 +518,7 @@ public class NotificationServiceImpl implements NotificationService {
         return switch (type) {
             case EXPIRED -> String.format("「%s」已过期（保质期至 %s）", item.getItemName(), dateStr);
             case EXPIRING_CRITICAL -> String.format("「%s」明天过期", item.getItemName());
-            case EXPIRING_WARNING, EXPIRING_NOTICE ->
-                    String.format("「%s」将在 %d 天后过期", item.getItemName(), days);
+            case EXPIRING_WARNING, EXPIRING_NOTICE -> String.format("「%s」将在 %d 天后过期", item.getItemName(), days);
             default -> String.format("「%s」临期提醒", item.getItemName());
         };
     }
@@ -528,12 +533,10 @@ public class NotificationServiceImpl implements NotificationService {
         }
         return switch (type) {
             case EXPIRED -> String.format("您的「%s」已于 %s 过期，请及时处理。", item.getItemName(), dateStr);
-            case EXPIRING_CRITICAL ->
-                    String.format("您的「%s」将于 %s 过期，请尽快使用。", item.getItemName(), dateStr);
+            case EXPIRING_CRITICAL -> String.format("您的「%s」将于 %s 过期，请尽快使用。", item.getItemName(), dateStr);
             case EXPIRING_WARNING ->
                     String.format("您的「%s」保质期至 %s，还有 %d 天，请注意及时使用。", item.getItemName(), dateStr, days);
-            case EXPIRING_NOTICE ->
-                    String.format("您的「%s」保质期至 %s，还有 %d 天。", item.getItemName(), dateStr, days);
+            case EXPIRING_NOTICE -> String.format("您的「%s」保质期至 %s，还有 %d 天。", item.getItemName(), dateStr, days);
             default -> String.format("「%s」保质期至 %s。", item.getItemName(), dateStr);
         };
     }
@@ -542,8 +545,8 @@ public class NotificationServiceImpl implements NotificationService {
      * 构建消息通知实体。
      */
     private SysNotification buildNotification(Long userId, Long fridgeId, Long itemId,
-                                               String title, String content, NotificationType type,
-                                               String actionType, Map<String, Object> actionPayload) {
+                                              String title, String content, NotificationType type,
+                                              String actionType, Map<String, Object> actionPayload) {
         SysNotification notification = new SysNotification();
         notification.setUserId(userId);
         notification.setFridgeId(fridgeId);

@@ -34,30 +34,54 @@ import java.util.Map;
 @Service
 public class BadgeServiceImpl implements BadgeService {
 
-    /** 上海时区。 */
+    /**
+     * 上海时区。
+     */
     private static final ZoneId ZONE_ID_SHANGHAI = ZoneId.of("Asia/Shanghai");
 
-    /** 计数器类型：夜猫子。 */
+    /**
+     * 计数器类型：夜猫子。
+     */
     private static final String COUNTER_NIGHT_OWL = "NIGHT_OWL";
-    /** 计数器类型：早起鸟。 */
+    /**
+     * 计数器类型：早起鸟。
+     */
     private static final String COUNTER_EARLY_BIRD = "EARLY_BIRD";
-    /** 计数器类型：数据控。 */
+    /**
+     * 计数器类型：数据控。
+     */
     private static final String COUNTER_DATA_CENTER = "DATA_CENTER_VIEW";
-    /** 计数器类型：大厨认证。 */
+    /**
+     * 计数器类型：大厨认证。
+     */
     private static final String COUNTER_CHEF_COOK = "CHEF_COOK";
-    /** 计数器类型：整理专家（按日）。 */
+    /**
+     * 计数器类型：整理专家（按日）。
+     */
     private static final String COUNTER_ORGANIZE_DAY = "ORGANIZE_DAY";
-    /** 计数器类型：AI好友。 */
+    /**
+     * 计数器类型：AI好友。
+     */
     private static final String COUNTER_AI_FRIEND = "AI_FRIEND";
-    /** 计数器类型：预言家。 */
+    /**
+     * 计数器类型：预言家。
+     */
     private static final String COUNTER_PROPHET = "PROPHET";
-    /** 计数器类型：采购方案创建。 */
+    /**
+     * 计数器类型：采购方案创建。
+     */
     private static final String COUNTER_PURCHASE_PLAN_CREATED = "PURCHASE_PLAN_CREATED";
-    /** 计数器类型：特殊场景采购方案完成。 */
+    /**
+     * 计数器类型：特殊场景采购方案完成。
+     */
     private static final String COUNTER_PURCHASE_PLAN_SPECIAL_COMPLETED = "PURCHASE_PLAN_SPECIAL_COMPLETED";
-    /** 计数器类型：批量入库。 */
+    /**
+     * 计数器类型：批量入库。
+     */
     private static final String COUNTER_BATCH_ADD = "BATCH_ADD";
-    /** 计数器类型：连续精准采购。 */
+    /**
+     * 计数器类型：连续精准采购。
+     */
     private static final String COUNTER_ACCURATE_PURCHASE_STREAK = "ACCURATE_PURCHASE_STREAK";
 
     @Autowired
@@ -91,7 +115,9 @@ public class BadgeServiceImpl implements BadgeService {
     @Autowired
     private NotificationService notificationService;
 
-    /** 当前检查过程中新解锁的徽章列表（ThreadLocal，避免多线程串号）。 */
+    /**
+     * 当前检查过程中新解锁的徽章列表（ThreadLocal，避免多线程串号）。
+     */
     private final ThreadLocal<List<BadgeUnlockInfo>> currentUnlockResults = new ThreadLocal<>();
 
     // ======================== 核心入口 ========================

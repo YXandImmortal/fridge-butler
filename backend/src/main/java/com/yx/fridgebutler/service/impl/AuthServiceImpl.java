@@ -47,21 +47,37 @@ import java.util.ArrayList;
 @Slf4j
 @Service
 public class AuthServiceImpl implements AuthService {
-    /** 上海时区，用于时间格式化。 */
+    /**
+     * 上海时区，用于时间格式化。
+     */
     private static final ZoneId ZONE_ID_SHANGHAI = ZoneId.of("Asia/Shanghai");
-    /** 日期时间格式化器，格式为 yyyy-MM-dd HH:mm:ss。 */
+    /**
+     * 日期时间格式化器，格式为 yyyy-MM-dd HH:mm:ss。
+     */
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-    /** 普通用户角色ID。 */
+    /**
+     * 普通用户角色ID。
+     */
     private static final Long NORMAL_USER_ROLE_ID = 2L;
-    /** 默认头像ID。 */
+    /**
+     * 默认头像ID。
+     */
     private static final String DEFAULT_AVATAR_ID = "ice";
-    /** 是否需要激活密钥配置键。 */
+    /**
+     * 是否需要激活密钥配置键。
+     */
     private static final String KEY_REQUIRE_ACTIVATION = "sys.require_activation_key";
-    /** 密码重置业务类型。 */
+    /**
+     * 密码重置业务类型。
+     */
     private static final String TYPE_RESET = "RESET";
-    /** 注册业务类型。 */
+    /**
+     * 注册业务类型。
+     */
     private static final String TYPE_REGISTER = "REGISTER";
-    /** 绑定邮箱业务类型。 */
+    /**
+     * 绑定邮箱业务类型。
+     */
     private static final String TYPE_BIND = "BIND";
 
     @Autowired

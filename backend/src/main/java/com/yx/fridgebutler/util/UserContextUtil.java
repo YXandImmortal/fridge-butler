@@ -3,7 +3,6 @@ package com.yx.fridgebutler.util;
 import com.yx.fridgebutler.entity.SysUser;
 import com.yx.fridgebutler.exception.BusinessException;
 import com.yx.fridgebutler.repository.SysUserRepository;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -14,7 +13,6 @@ import jakarta.annotation.PostConstruct;
  * 用户上下文工具类。
  * <p>封装从 Spring Security 上下文中获取当前登录用户信息的公共方法。</p>
  */
-@Slf4j
 @Component
 public class UserContextUtil {
 

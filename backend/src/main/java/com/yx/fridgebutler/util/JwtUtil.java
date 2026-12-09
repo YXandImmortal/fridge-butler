@@ -211,6 +211,6 @@ public final class JwtUtil {
     public Boolean extractActivated(String token) {
         Claims claims = extractAllClaims(token);
         Boolean activated = claims.get("activated", Boolean.class);
-        return activated != null ? activated : true;
+        return activated == null || activated;
     }
 }

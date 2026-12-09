@@ -78,9 +78,13 @@ import java.util.stream.Collectors;
 @Service
 public class ItemServiceImpl implements ItemService {
 
-    /** 上海时区，用于时间格式化。 */
+    /**
+     * 上海时区，用于时间格式化。
+     */
     private static final ZoneId ZONE_ID_SHANGHAI = ZoneId.of("Asia/Shanghai");
-    /** 日期时间格式化器，格式为 yyyy-MM-dd HH:mm:ss。 */
+    /**
+     * 日期时间格式化器，格式为 yyyy-MM-dd HH:mm:ss。
+     */
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     @Autowired
@@ -587,7 +591,7 @@ public class ItemServiceImpl implements ItemService {
     @Transactional(rollbackFor = Exception.class)
     public ItemUpdateResultVO updateItem(ItemUpdateRequest request) {
         Long currentUserId = getCurrentUserId();
-        log.info("更新物品，用户ID：{}，物品ID：{}" , currentUserId, request.getId());
+        log.info("更新物品，用户ID：{}，物品ID：{}", currentUserId, request.getId());
 
         // 校验物品是否存在且未删除
         BizFridgeItem item = itemRepository.findById(request.getId())
@@ -768,7 +772,7 @@ public class ItemServiceImpl implements ItemService {
                 .unitName(unitName)
                 .build();
         takeOutRecordRepository.save(record);
-        log.info("保存取出记录成功，记录ID：{}，物品ID：{}" , record.getId(), item.getId());
+        log.info("保存取出记录成功，记录ID：{}，物品ID：{}", record.getId(), item.getId());
 
         // 计算今日取出/变更总数，判断整理冰箱奖励
         LocalDate today = LocalDate.now(ZONE_ID_SHANGHAI);
@@ -1301,9 +1305,9 @@ public class ItemServiceImpl implements ItemService {
      * @return 物品视图对象
      */
     private ItemVO convertToVO(BizFridgeItem item,
-                                  Map<Long, String> categoryMap,
-                                  Map<Long, BizItemUnit> unitMap,
-                                  Map<Long, String> unitTypeMap) {
+                               Map<Long, String> categoryMap,
+                               Map<Long, BizItemUnit> unitMap,
+                               Map<Long, String> unitTypeMap) {
         return ItemVO.builder()
                 .id(item.getId())
                 .fridgeId(item.getFridgeId())

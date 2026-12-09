@@ -22,8 +22,6 @@ import com.yx.fridgebutler.util.UserContextUtil;
 import com.yx.fridgebutler.vo.purchase.PurchasePlanTemplateItemVO;
 import com.yx.fridgebutler.vo.purchase.PurchasePlanTemplateVO;
 import com.yx.fridgebutler.vo.purchase.PurchasePlanVO;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
@@ -41,7 +39,9 @@ import java.util.List;
 @Service
 public class PurchasePlanTemplateServiceImpl implements PurchasePlanTemplateService {
 
-    /** 每个用户最多保存的模板数量。 */
+    /**
+     * 每个用户最多保存的模板数量。
+     */
     private static final int MAX_TEMPLATES_PER_USER = 10;
 
     @Autowired
@@ -289,7 +289,7 @@ public class PurchasePlanTemplateServiceImpl implements PurchasePlanTemplateServ
             item.setCategoryId(request.getCategoryId());
             item.setPlannedNum(request.getPlannedNum());
             item.setItemUnitId(request.getItemUnitId());
-            item.setStoreInFridge(request.getStoreInFridge() != null ? request.getStoreInFridge() : true);
+            item.setStoreInFridge(request.getStoreInFridge() == null || request.getStoreInFridge());
             item.setSortOrder(i);
             item.setCreateTime(now);
             item.setUpdateTime(now);
@@ -327,9 +327,9 @@ public class PurchasePlanTemplateServiceImpl implements PurchasePlanTemplateServ
                 .categoryId(item.getCategoryId())
                 .plannedNum(item.getPlannedNum())
                 .itemUnitId(item.getItemUnitId())
-                .itemUnitName(unitInfo != null ? unitInfo.getUnitName() : null)
-                .unitTypeId(unitInfo != null ? unitInfo.getUnitTypeId() : null)
-                .unitTypeName(unitInfo != null ? unitInfo.getUnitTypeName() : null)
+                .itemUnitName(unitInfo != null ? unitInfo.unitName() : null)
+                .unitTypeId(unitInfo != null ? unitInfo.unitTypeId() : null)
+                .unitTypeName(unitInfo != null ? unitInfo.unitTypeName() : null)
                 .sortOrder(item.getSortOrder())
                 .storeInFridge(item.getStoreInFridge())
                 .build();
@@ -361,11 +361,6 @@ public class PurchasePlanTemplateServiceImpl implements PurchasePlanTemplateServ
     /**
      * 单位信息内部类。
      */
-    @Getter
-    @AllArgsConstructor
-    private static class UnitInfo {
-        private final String unitName;
-        private final Long unitTypeId;
-        private final String unitTypeName;
+    private record UnitInfo(String unitName, Long unitTypeId, String unitTypeName) {
     }
 }

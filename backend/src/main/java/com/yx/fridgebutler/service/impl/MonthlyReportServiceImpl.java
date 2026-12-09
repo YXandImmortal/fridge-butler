@@ -41,22 +41,38 @@ import java.util.List;
 @Service
 public class MonthlyReportServiceImpl implements MonthlyReportService {
 
-    /** 上海时区。 */
+    /**
+     * 上海时区。
+     */
     private static final ZoneId ZONE_ID_SHANGHAI = ZoneId.of("Asia/Shanghai");
-    /** 年月格式化器。 */
+    /**
+     * 年月格式化器。
+     */
     private static final DateTimeFormatter YEAR_MONTH_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM");
-    /** 取出物品平均重量（kg），用于简化估算。 */
+    /**
+     * 取出物品平均重量（kg），用于简化估算。
+     */
     private static final double AVG_ITEM_WEIGHT_KG = 0.3;
-    /** CO₂ 换算系数。 */
+    /**
+     * CO₂ 换算系数。
+     */
     private static final double CO2_FACTOR = 2.5;
-    /** 水换算系数。 */
+    /**
+     * 水换算系数。
+     */
     private static final double WATER_FACTOR = 1500.0;
-    /** AI 估算失败时的默认单价（元/个）。 */
+    /**
+     * AI 估算失败时的默认单价（元/个）。
+     */
     private static final double DEFAULT_WASTE_PRICE = 5.0;
-    /** AI 估算失败时的默认重量（kg/个）。 */
+    /**
+     * AI 估算失败时的默认重量（kg/个）。
+     */
     private static final double DEFAULT_WASTE_KG = 0.2;
 
-    /** AI 估算系统提示词。 */
+    /**
+     * AI 估算系统提示词。
+     */
     private static final String WASTE_ESTIMATE_SYSTEM_PROMPT = """
             你是一个冰箱食材价值估算助手。请根据用户提供的过期食材列表，估算这些食材的总浪费金额（人民币元）和总重量（kg）。
             估算要基于常见市场价格和食材重量，给出合理的近似值。
@@ -302,7 +318,7 @@ public class MonthlyReportServiceImpl implements MonthlyReportService {
     /**
      * 调用 AI 估算浪费金额和重量。
      *
-     * @param userId      用户ID
+     * @param userId       用户ID
      * @param expiredCount 当月过期总数
      * @return 估算结果
      */

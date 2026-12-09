@@ -31,11 +31,17 @@ import java.time.ZoneId;
 @Service
 public class ExpServiceImpl implements ExpService {
 
-    /** 上海时区。 */
+    /**
+     * 上海时区。
+     */
     private static final ZoneId ZONE_ID_SHANGHAI = ZoneId.of("Asia/Shanghai");
-    /** 预计算最大等级。 */
+    /**
+     * 预计算最大等级。
+     */
     private static final int MAX_PRECOMPUTE_LEVEL = 500;
-    /** 等级升级所需经验值差值数组，index 为当前等级。 */
+    /**
+     * 等级升级所需经验值差值数组，index 为当前等级。
+     */
     private static final int[] LEVEL_REQUIRED_DIFF = new int[MAX_PRECOMPUTE_LEVEL + 1];
 
     static {
@@ -53,11 +59,15 @@ public class ExpServiceImpl implements ExpService {
         }
     }
 
-    /** 每日总 EXP 上限，从配置文件读取，默认 150。 */
+    /**
+     * 每日总 EXP 上限，从配置文件读取，默认 150。
+     */
     @Value("${gamification.exp.daily-cap:150}")
     private int dailyExpCap;
 
-    /** AI 对话每日次数上限，从配置文件读取，默认 3。 */
+    /**
+     * AI 对话每日次数上限，从配置文件读取，默认 3。
+     */
     @Value("${gamification.exp.ai-chat-daily-limit:3}")
     private int aiChatDailyLimit;
 
@@ -272,8 +282,8 @@ public class ExpServiceImpl implements ExpService {
         int required = getRequiredExpForNextLevel(level);
         double progress = required > 0
                 ? BigDecimal.valueOf((double) userExp.getCurrentExp() / required * 100)
-                        .setScale(2, RoundingMode.HALF_UP)
-                        .doubleValue()
+                .setScale(2, RoundingMode.HALF_UP)
+                .doubleValue()
                 : 0.0;
         if (progress > 100.0) progress = 100.0;
 

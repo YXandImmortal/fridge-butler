@@ -6,7 +6,6 @@ import com.yx.fridgebutler.repository.SysOperLogRepository;
 import com.yx.fridgebutler.service.AdminLogService;
 import com.yx.fridgebutler.vo.PageResult;
 import com.yx.fridgebutler.vo.admin.AdminLogVO;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -21,15 +20,20 @@ import java.time.format.DateTimeFormatter;
 /**
  * 管理员操作日志服务实现类
  */
-@Slf4j
 @Service
 public class AdminLogServiceImpl implements AdminLogService {
 
-    /** 上海时区，用于时间格式化。 */
+    /**
+     * 上海时区，用于时间格式化。
+     */
     private static final ZoneId ZONE_ID_SHANGHAI = ZoneId.of("Asia/Shanghai");
-    /** 日期时间格式化器，格式为 yyyy-MM-dd HH:mm:ss。 */
+    /**
+     * 日期时间格式化器，格式为 yyyy-MM-dd HH:mm:ss。
+     */
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-    /** 日期格式化器，格式为 yyyy-MM-dd。 */
+    /**
+     * 日期格式化器，格式为 yyyy-MM-dd。
+     */
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     @Autowired

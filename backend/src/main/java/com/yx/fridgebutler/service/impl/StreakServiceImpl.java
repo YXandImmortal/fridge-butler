@@ -28,9 +28,13 @@ import java.util.List;
 @Service
 public class StreakServiceImpl implements StreakService {
 
-    /** 上海时区。 */
+    /**
+     * 上海时区。
+     */
     private static final ZoneId ZONE_ID_SHANGHAI = ZoneId.of("Asia/Shanghai");
-    /** 月份格式化器，格式为 yyyy-MM。 */
+    /**
+     * 月份格式化器，格式为 yyyy-MM。
+     */
     private static final DateTimeFormatter MONTH_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM");
 
     @Autowired

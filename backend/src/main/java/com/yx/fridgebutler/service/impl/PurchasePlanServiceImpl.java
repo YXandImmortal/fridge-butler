@@ -27,15 +27,12 @@ import com.yx.fridgebutler.vo.gamification.ExpActionRequest;
 import com.yx.fridgebutler.vo.purchase.PurchasePlanItemVO;
 import com.yx.fridgebutler.vo.purchase.PurchasePlanSettleResultVO;
 import com.yx.fridgebutler.vo.purchase.PurchasePlanVO;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import org.thymeleaf.context.Context;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 
@@ -55,13 +52,18 @@ import java.util.stream.Collectors;
 @Service
 public class PurchasePlanServiceImpl implements PurchasePlanService {
 
-    /** 待采购状态。 */
+    /**
+     * 待采购状态。
+     */
     private static final Byte STATUS_PENDING = 1;
-    /** 已完成状态。 */
+    /**
+     * 已完成状态。
+     */
     private static final Byte STATUS_COMPLETED = 2;
-    /** 已取消状态。 */
+    /**
+     * 已取消状态。
+     */
     private static final Byte STATUS_CANCELLED = 3;
-
 
 
     @Autowired
@@ -103,10 +105,14 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
     @Autowired
     private SpringTemplateEngine templateEngine;
 
-    /** 上海时区，用于邮件创建时间格式化。 */
+    /**
+     * 上海时区，用于邮件创建时间格式化。
+     */
     private static final ZoneId ZONE_ID_SHANGHAI = ZoneId.of("Asia/Shanghai");
 
-    /** 邮件创建时间格式化器，格式为 yyyy年M月d日。 */
+    /**
+     * 邮件创建时间格式化器，格式为 yyyy年M月d日。
+     */
     private static final DateTimeFormatter EMAIL_DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy年M月d日");
 
     @Override
@@ -345,7 +351,7 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
             } else {
                 boolean shouldStore = settleItem.getForceStoreInFridge() != null
                         ? settleItem.getForceStoreInFridge()
-                        : (settleItem.getPlanItemId() != null ? planItem.getStoreInFridge() : true);
+                        : (settleItem.getPlanItemId() == null || planItem.getStoreInFridge());
 
                 if (shouldStore) {
                     // 创建库存物品
@@ -549,12 +555,12 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
                 itemName = planItem.getItemName();
                 categoryId = settleItem.getCategoryId() != null ? settleItem.getCategoryId() : planItem.getCategoryId();
             } else {
-                shouldStore = settleItem.getForceStoreInFridge() != null ? settleItem.getForceStoreInFridge() : true;
+                shouldStore = settleItem.getForceStoreInFridge() == null || settleItem.getForceStoreInFridge();
                 itemName = settleItem.getItemName();
                 categoryId = settleItem.getCategoryId();
             }
 
-            if (!Boolean.TRUE.equals(shouldStore)) {
+            if (!shouldStore) {
                 continue;
             }
 
@@ -682,7 +688,7 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
         item.setCategoryId(settleItem.getCategoryId());
         item.setPlannedNum(settleItem.getActualNum());
         item.setItemUnitId(settleItem.getItemUnitId());
-        item.setStoreInFridge(settleItem.getForceStoreInFridge() != null ? settleItem.getForceStoreInFridge() : true);
+        item.setStoreInFridge(settleItem.getForceStoreInFridge() == null || settleItem.getForceStoreInFridge());
         item.setActualNum(settleItem.getActualNum());
         item.setProductionDate(settleItem.getProductionDate());
         item.setShelfLifeDays(settleItem.getShelfLifeDays());
@@ -776,7 +782,7 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
             item.setCategoryId(request.getCategoryId());
             item.setPlannedNum(request.getPlannedNum());
             item.setItemUnitId(request.getItemUnitId());
-            item.setStoreInFridge(request.getStoreInFridge() != null ? request.getStoreInFridge() : true);
+            item.setStoreInFridge(request.getStoreInFridge() == null || request.getStoreInFridge());
             item.setStatus(PurchasePlanItemStatus.PENDING.getCode());
             item.setCreateTime(now);
             item.setUpdateTime(now);
@@ -871,9 +877,9 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
                 .categoryName(categoryName)
                 .plannedNum(item.getPlannedNum())
                 .itemUnitId(item.getItemUnitId())
-                .itemUnitName(unitInfo != null ? unitInfo.getUnitName() : null)
-                .unitTypeId(unitInfo != null ? unitInfo.getUnitTypeId() : null)
-                .unitTypeName(unitInfo != null ? unitInfo.getUnitTypeName() : null)
+                .itemUnitName(unitInfo != null ? unitInfo.unitName() : null)
+                .unitTypeId(unitInfo != null ? unitInfo.unitTypeId() : null)
+                .unitTypeName(unitInfo != null ? unitInfo.unitTypeName() : null)
                 .actualNum(item.getActualNum())
                 .productionDate(item.getProductionDate())
                 .shelfLifeDays(item.getShelfLifeDays())
@@ -919,17 +925,12 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
      */
     private String resolveUnitName(Long itemUnitId) {
         UnitInfo info = resolveUnitInfo(itemUnitId);
-        return info != null ? info.getUnitName() : null;
+        return info != null ? info.unitName() : null;
     }
 
     /**
      * 单位信息内部类。
      */
-    @Getter
-    @AllArgsConstructor
-    private static class UnitInfo {
-        private final String unitName;
-        private final Long unitTypeId;
-        private final String unitTypeName;
+    private record UnitInfo(String unitName, Long unitTypeId, String unitTypeName) {
     }
 }

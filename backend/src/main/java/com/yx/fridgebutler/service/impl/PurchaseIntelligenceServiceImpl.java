@@ -42,16 +42,24 @@ import java.util.stream.Collectors;
 @Service
 public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceService {
 
-    /** 日常推荐数据充足性阈值。 */
+    /**
+     * 日常推荐数据充足性阈值。
+     */
     private static final int DATA_SUFFICIENCY_THRESHOLD = 3;
 
-    /** 日常推荐 Prompt 模板 key。 */
+    /**
+     * 日常推荐 Prompt 模板 key。
+     */
     private static final String DAILY_PROMPT_KEY = "purchase-daily-recommend";
 
-    /** 特殊场景生成 Prompt 模板 key。 */
+    /**
+     * 特殊场景生成 Prompt 模板 key。
+     */
     private static final String SPECIAL_PROMPT_KEY = "purchase-special-generate";
 
-    /** 存放位置推荐 Prompt 模板 key。 */
+    /**
+     * 存放位置推荐 Prompt 模板 key。
+     */
     private static final String STORAGE_LOCATION_PROMPT_KEY = "purchase-settle-storage-location";
 
     @Autowired

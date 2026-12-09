@@ -75,12 +75,18 @@ import java.util.stream.Collectors;
 @Service
 public class AIChatServiceImpl implements AIChatService {
 
-    /** 上海时区。 */
+    /**
+     * 上海时区。
+     */
     private static final ZoneId ZONE_ID_SHANGHAI = ZoneId.of("Asia/Shanghai");
-    /** 趋势图表日期格式化器，格式为 MM/dd。 */
+    /**
+     * 趋势图表日期格式化器，格式为 MM/dd。
+     */
     private static final DateTimeFormatter CHART_DATE_FORMATTER = DateTimeFormatter.ofPattern("MM/dd");
 
-    /** AI 意图识别的系统提示词。 */
+    /**
+     * AI 意图识别的系统提示词。
+     */
     private static final String INTENT_SYSTEM_PROMPT = """
             你是一个冰箱管理助手的意图识别系统。请严格分析用户输入与用户引用的上下文，返回纯JSON，不要包含任何其他文字（包括markdown代码块标记、解释说明等）。
 
@@ -147,7 +153,9 @@ public class AIChatServiceImpl implements AIChatService {
             3. 必须只返回JSON字符串，不要添加```json标记
             """;
 
-    /** AI 菜谱推荐的系统提示词。 */
+    /**
+     * AI 菜谱推荐的系统提示词。
+     */
     private static final String RECIPE_SYSTEM_PROMPT = """
             你是一位擅长家常菜的厨师。请根据用户的需求推荐合适的菜谱。
 
@@ -161,7 +169,9 @@ public class AIChatServiceImpl implements AIChatService {
             {"recipes":[{"name":"菜名","difficulty":"简单","cookTime":"10分钟","matchedItems":["食材1","食材2"],"missingItems":["食材3"],"description":"描述"}],"text":"根据你的需求，为你推荐以下x道菜："}
             """;
 
-    /** AI 热量计算的系统提示词。 */
+    /**
+     * AI 热量计算的系统提示词。
+     */
     private static final String CALORIE_SYSTEM_PROMPT = """
             你是一位专业的营养师，擅长估算食材和菜品的热量及营养成分。
 
@@ -377,9 +387,9 @@ public class AIChatServiceImpl implements AIChatService {
     /**
      * 调用 AI 进行意图识别。
      *
-     * @param userMessage        用户当前输入
-     * @param history            对话历史
-     * @param attachmentContext  附件上下文文本（已格式化的引用信息）
+     * @param userMessage       用户当前输入
+     * @param history           对话历史
+     * @param attachmentContext 附件上下文文本（已格式化的引用信息）
      * @return 意图识别结果
      */
     private IntentResult recognizeIntent(String userMessage, List<AIChatHistoryMessage> history, String attachmentContext) {
@@ -641,12 +651,12 @@ public class AIChatServiceImpl implements AIChatService {
      * 处理菜谱推荐。
      * <p>优先基于用户指定的附件食材推荐，全量库存作为补充参考。将用户原话传入，使 LLM 能理解数量要求。</p>
      *
-     * @param userMessage 用户原始输入（含数量要求等）
-     * @param attachments 用户引用的附件列表
+     * @param userMessage            用户原始输入（含数量要求等）
+     * @param attachments            用户引用的附件列表
      * @param badgeTriggersCollector 本次调用中需要触发的徽章收集器，允许为 null
      */
     private AIChatReplyVO handleRecipeRecommend(String userMessage, List<AIChatAttachment> attachments,
-                                                  List<BadgeTriggerRequest> badgeTriggersCollector) {
+                                                List<BadgeTriggerRequest> badgeTriggersCollector) {
         Long currentUserId = getCurrentUserId();
 
         // 1. 提取用户指定的食材（附件中的 item）
@@ -1272,7 +1282,8 @@ public class AIChatServiceImpl implements AIChatService {
                 // POJO 等非 Map 对象，先序列化为 JSON 再转换为 Map
                 structuredData = JSONUtil.toBean(
                         JSONUtil.toJsonStr(reply.getData()),
-                        new TypeReference<LinkedHashMap<String, Object>>() {},
+                        new TypeReference<LinkedHashMap<String, Object>>() {
+                        },
                         false);
             }
         }
@@ -1625,15 +1636,15 @@ public class AIChatServiceImpl implements AIChatService {
     }
 
     /**
-         * 意图识别结果内部类。
-         */
-        private record IntentResult(String intent, Map<String, Object> params, double confidence) {
-            private IntentResult(String intent, Map<String, Object> params, double confidence) {
-                this.intent = intent != null ? intent : "text";
-                this.params = params != null ? params : new HashMap<>();
-                this.confidence = confidence;
-            }
+     * 意图识别结果内部类。
+     */
+    private record IntentResult(String intent, Map<String, Object> params, double confidence) {
+        private IntentResult(String intent, Map<String, Object> params, double confidence) {
+            this.intent = intent != null ? intent : "text";
+            this.params = params != null ? params : new HashMap<>();
+            this.confidence = confidence;
         }
+    }
 
     // ======================== 流式输出方法 ========================
 
@@ -2118,7 +2129,9 @@ public class AIChatServiceImpl implements AIChatService {
 
     // ======================== 冰箱创建向导方法 ========================
 
-    /** 冰箱类型选项（硬编码，value 对应 biz_fridge_type 表 ID）。 */
+    /**
+     * 冰箱类型选项（硬编码，value 对应 biz_fridge_type 表 ID）。
+     */
     private static final List<Map<String, Object>> FRIDGE_TYPE_OPTIONS = List.of(
             Map.of("label", "单门冰箱", "value", 1),
             Map.of("label", "双门冰箱", "value", 2),

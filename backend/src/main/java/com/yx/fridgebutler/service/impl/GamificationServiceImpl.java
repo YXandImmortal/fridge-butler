@@ -23,6 +23,7 @@ import com.yx.fridgebutler.vo.gamification.StreakInfoVO;
 import com.yx.fridgebutler.vo.gamification.UserAchievementOverviewVO;
 
 import java.util.List;
+
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

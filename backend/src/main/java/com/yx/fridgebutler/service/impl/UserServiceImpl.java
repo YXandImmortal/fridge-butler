@@ -77,7 +77,9 @@ public class UserServiceImpl implements UserService {
     @Autowired
     private AchievementSettlementService achievementSettlementService;
 
-    /** 绑定邮箱业务类型标识。 */
+    /**
+     * 绑定邮箱业务类型标识。
+     */
     private static final String TYPE_BIND = "BIND";
 
     /**
