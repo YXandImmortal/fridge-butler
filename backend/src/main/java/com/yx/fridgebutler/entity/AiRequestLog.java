@@ -26,7 +26,6 @@ public class AiRequestLog {
     @Column(name = "id", nullable = false)
     private Long id;
 
-    @Size(max = 32)
     @NotNull
     @Column(name = "provider", nullable = false, length = 32)
     @Enumerated(EnumType.STRING)
@@ -37,7 +36,6 @@ public class AiRequestLog {
     @Column(name = "model", nullable = false, length = 128)
     private String model;
 
-    @Size(max = 16)
     @NotNull
     @Column(name = "status", nullable = false, length = 16)
     @Enumerated(EnumType.STRING)

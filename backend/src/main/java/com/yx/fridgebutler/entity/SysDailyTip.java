@@ -24,7 +24,6 @@ public class SysDailyTip {
     @Column(name = "id", nullable = false)
     private Long id;
 
-    @Size(max = 20)
     @NotNull
     @Column(name = "tip_type", nullable = false, length = 20)
     @Enumerated(EnumType.STRING)
