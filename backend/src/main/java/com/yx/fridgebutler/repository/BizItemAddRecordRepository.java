@@ -25,13 +25,13 @@ public interface BizItemAddRecordRepository extends JpaRepository<BizItemAddReco
      * @param startTime  起始时间（30天前）
      * @return 每日统计列表，每个元素为 [date, count]，date格式为yyyy-MM-dd
      */
-    @Query(value = "SELECT DATE(create_time) as date, COUNT(*) as count " +
+    @Query(value = "SELECT CAST(create_time AS DATE) as date, COUNT(*) as count " +
             "FROM biz_item_add_record " +
             "WHERE operator_id = :operatorId " +
             "AND create_time >= :startTime " +
             "AND (:fridgeId IS NULL OR fridge_id = :fridgeId) " +
-            "GROUP BY DATE(create_time) " +
-            "ORDER BY DATE(create_time)",
+            "GROUP BY CAST(create_time AS DATE) " +
+            "ORDER BY CAST(create_time AS DATE)",
             nativeQuery = true)
     List<Object[]> countDailyByOperator_IdAndTimeRange(
             @Param("operatorId") Long operatorId,

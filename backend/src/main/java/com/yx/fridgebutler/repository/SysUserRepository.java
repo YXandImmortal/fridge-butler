@@ -97,7 +97,7 @@ public interface SysUserRepository extends JpaRepository<SysUser, Long> {
      * @param startDate 起始时间
      * @return [日期字符串, 数量] 列表
      */
-    @Query(value = "SELECT DATE(create_time) as date, COUNT(*) as count FROM sys_user WHERE is_deleted = 0 AND create_time >= :startDate GROUP BY DATE(create_time) ORDER BY date",
+    @Query(value = "SELECT CAST(create_time AS DATE) as date, COUNT(*) as count FROM sys_user WHERE is_deleted = FALSE AND create_time >= :startDate GROUP BY CAST(create_time AS DATE) ORDER BY date",
             nativeQuery = true)
     List<Object[]> countNewUsersTrend(@Param("startDate") Instant startDate);
 
@@ -107,7 +107,7 @@ public interface SysUserRepository extends JpaRepository<SysUser, Long> {
      * @param startDate 起始时间
      * @return [日期字符串, 数量] 列表
      */
-    @Query(value = "SELECT DATE(last_login_time) as date, COUNT(*) as count FROM sys_user WHERE is_deleted = 0 AND last_login_time >= :startDate GROUP BY DATE(last_login_time) ORDER BY date",
+    @Query(value = "SELECT CAST(last_login_time AS DATE) as date, COUNT(*) as count FROM sys_user WHERE is_deleted = FALSE AND last_login_time >= :startDate GROUP BY CAST(last_login_time AS DATE) ORDER BY date",
             nativeQuery = true)
     List<Object[]> countActiveUsersTrend(@Param("startDate") Instant startDate);
 

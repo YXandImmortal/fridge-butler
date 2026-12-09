@@ -131,12 +131,12 @@ public interface BizFridgeRepository extends JpaRepository<BizFridge, Long> {
      * @return [类型名称, 数量] 列表
      */
     @Query(value = """
-            SELECT t.type_name as name, COUNT(f.id) as value
+            SELECT t.type_name as name, COUNT(f.id) as fridge_count
             FROM biz_fridge f
             LEFT JOIN biz_fridge_type t ON f.fridge_type_id = t.id
-            WHERE f.is_deleted = 0
+            WHERE f.is_deleted = FALSE
             GROUP BY f.fridge_type_id, t.type_name
-            ORDER BY value DESC
+            ORDER BY fridge_count DESC
             """, nativeQuery = true)
     List<Object[]> countFridgeGroupByType();
 }

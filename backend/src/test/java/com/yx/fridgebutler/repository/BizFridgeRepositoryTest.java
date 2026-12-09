@@ -100,6 +100,10 @@ class BizFridgeRepositoryTest {
                 .get()
                 .extracting(BizFridge::getId)
                 .isEqualTo(newer.getId());
+        List<Object[]> typeCounts = fridgeRepository.countFridgeGroupByType();
+        assertThat(typeCounts).hasSize(1);
+        assertThat(typeCounts.getFirst()[0]).isEqualTo("家用冰箱");
+        assertThat(((Number) typeCounts.getFirst()[1]).longValue()).isEqualTo(3);
     }
 
     @Test
