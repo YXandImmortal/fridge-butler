@@ -18,7 +18,7 @@ import java.time.Instant;
 @Table(name = "biz_monthly_report", uniqueConstraints = {@UniqueConstraint(name = "uk_biz_monthly_report_user_id_year_month",
         columnNames = {
                 "user_id",
-                "year_month"})})
+                "`year_month`"})})
 public class BizMonthlyReport {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
