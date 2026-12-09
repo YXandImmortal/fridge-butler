@@ -7,6 +7,8 @@ import lombok.*;
 import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Instant;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 @Builder
 @AllArgsConstructor
@@ -14,7 +16,7 @@ import java.time.Instant;
 @Getter
 @Setter
 @Entity
-@Table(name = "biz_purchase_plan_template", indexes = {@Index(name = "idx_user_id",
+@Table(name = "biz_purchase_plan_template", indexes = {@Index(name = "idx_biz_purchase_plan_template_user_id",
         columnList = "user_id")})
 public class BizPurchasePlanTemplate {
     @Id
@@ -23,8 +25,9 @@ public class BizPurchasePlanTemplate {
     private Long id;
 
     @NotNull
-    @Column(name = "user_id", nullable = false)
-    private Long userId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false)
+    private SysUser user;
 
     @Size(max = 100)
     @NotNull
@@ -48,5 +51,25 @@ public class BizPurchasePlanTemplate {
     @Column(name = "update_time")
     private Instant updateTime;
 
+    @OneToMany(mappedBy = "template")
+    private Set<BizPurchasePlanTemplateItem> bizPurchasePlanTemplateItems = new LinkedHashSet<>();
 
+
+
+
+    @Transient
+    public Long getUserId() {
+        return user != null ? user.getId() : null;
+    }
+
+    @Transient
+    public void setUserId(Long userId) {
+        if (userId == null) {
+            this.user = null;
+        } else {
+            SysUser reference = new SysUser();
+            reference.setId(userId);
+            this.user = reference;
+        }
+    }
 }

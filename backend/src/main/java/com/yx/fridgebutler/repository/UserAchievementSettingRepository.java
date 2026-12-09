@@ -1,6 +1,6 @@
 package com.yx.fridgebutler.repository;
 
-import com.yx.fridgebutler.entity.UserAchievementSetting;
+import com.yx.fridgebutler.entity.BizUserAchievementSetting;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -11,7 +11,7 @@ import java.util.Optional;
  * <p>提供用户成就个性化设置实体的增删改查操作。</p>
  */
 @Repository
-public interface UserAchievementSettingRepository extends JpaRepository<UserAchievementSetting, Long> {
+public interface UserAchievementSettingRepository extends JpaRepository<BizUserAchievementSetting, Long> {
 
     /**
      * 根据用户ID查询成就设置记录。
@@ -19,5 +19,5 @@ public interface UserAchievementSettingRepository extends JpaRepository<UserAchi
      * @param userId 用户ID
      * @return 成就设置记录
      */
-    Optional<UserAchievementSetting> findByUserId(Long userId);
+    Optional<BizUserAchievementSetting> findByUser_Id(Long userId);
 }

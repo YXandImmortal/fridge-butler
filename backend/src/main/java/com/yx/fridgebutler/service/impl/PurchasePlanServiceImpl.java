@@ -179,7 +179,7 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
         validateItems(request.getItems());
 
         // 删除旧物品
-        List<BizPurchasePlanItem> oldItems = planItemRepository.findByPlanId(id);
+        List<BizPurchasePlanItem> oldItems = planItemRepository.findByPlan_Id(id);
         planItemRepository.deleteAll(oldItems);
 
         // 保存新物品
@@ -211,7 +211,7 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
             throw BusinessException.purchasePlanCannotDelete();
         }
 
-        List<BizPurchasePlanItem> items = planItemRepository.findByPlanId(id);
+        List<BizPurchasePlanItem> items = planItemRepository.findByPlan_Id(id);
         planItemRepository.deleteAll(items);
         planRepository.delete(plan);
     }
@@ -240,7 +240,7 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
         BizPurchasePlan plan = planRepository.findByIdAndUserId(id, currentUserId)
                 .orElseThrow(BusinessException::purchasePlanNotFound);
 
-        List<BizPurchasePlanItem> items = planItemRepository.findByPlanId(id);
+        List<BizPurchasePlanItem> items = planItemRepository.findByPlan_Id(id);
         BizFridge fridge = fridgeRepository.findById(plan.getFridgeId()).orElse(null);
         return convertToVO(plan, items, fridge != null ? fridge.getFridgeName() : null);
     }
@@ -252,14 +252,14 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
 
         List<BizPurchasePlan> plans;
         if (planStatus != null) {
-            plans = planRepository.findByUserIdAndPlanStatus(currentUserId, planStatus, sort);
+            plans = planRepository.findByUser_IdAndPlanStatus(currentUserId, planStatus, sort);
         } else {
-            plans = planRepository.findByUserId(currentUserId, sort);
+            plans = planRepository.findByUser_Id(currentUserId, sort);
         }
 
         return plans.stream()
                 .map(plan -> {
-                    List<BizPurchasePlanItem> items = planItemRepository.findByPlanId(plan.getId());
+                    List<BizPurchasePlanItem> items = planItemRepository.findByPlan_Id(plan.getId());
                     BizFridge fridge = fridgeRepository.findById(plan.getFridgeId()).orElse(null);
                     return convertToVO(plan, items, fridge != null ? fridge.getFridgeName() : null);
                 })
@@ -285,7 +285,7 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
         }
 
         // 获取所有原有方案物品
-        List<BizPurchasePlanItem> existingItems = planItemRepository.findByPlanId(planId);
+        List<BizPurchasePlanItem> existingItems = planItemRepository.findByPlan_Id(planId);
         Map<Long, BizPurchasePlanItem> existingItemMap = existingItems.stream()
                 .collect(Collectors.toMap(BizPurchasePlanItem::getId, item -> item));
 
@@ -302,8 +302,8 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
         }
 
         // 加载用户可用分类和单位
-        List<BizItemCategory> categories = categoryRepository.findAllByOwnerIdOrSystemDefault(currentUserId);
-        List<BizItemUnit> units = unitRepository.findAllByOwnerIdOrSystemDefault(currentUserId);
+        List<BizItemCategory> categories = categoryRepository.findAllByOwner_IdOrSystemDefault(currentUserId);
+        List<BizItemUnit> units = unitRepository.findAllByOwner_IdOrSystemDefault(currentUserId);
         Set<Long> validCategoryIds = categories.stream()
                 .filter(c -> !Boolean.TRUE.equals(c.getIsDeleted()))
                 .map(BizItemCategory::getId)
@@ -741,8 +741,8 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
      */
     private void validateItems(List<PurchasePlanItemCreateRequest> items) {
         Long currentUserId = UserContextUtil.getCurrentUserId();
-        List<BizItemCategory> categories = categoryRepository.findAllByOwnerIdOrSystemDefault(currentUserId);
-        List<BizItemUnit> units = unitRepository.findAllByOwnerIdOrSystemDefault(currentUserId);
+        List<BizItemCategory> categories = categoryRepository.findAllByOwner_IdOrSystemDefault(currentUserId);
+        List<BizItemUnit> units = unitRepository.findAllByOwner_IdOrSystemDefault(currentUserId);
 
         Set<Long> validCategoryIds = categories.stream()
                 .filter(c -> !Boolean.TRUE.equals(c.getIsDeleted()))

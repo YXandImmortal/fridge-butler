@@ -22,8 +22,8 @@ public interface BizFridgeCapacityRateRepository extends JpaRepository<BizFridge
      * @param fridgeId 冰箱ID
      * @return 容量利用率缓存Optional对象
      */
-    @Query("SELECT c FROM BizFridgeCapacityRate c WHERE c.fridgeId = :fridgeId AND c.isDeleted = 0")
-    Optional<BizFridgeCapacityRate> findByFridgeId(@Param("fridgeId") Long fridgeId);
+    @Query("SELECT c FROM BizFridgeCapacityRate c WHERE c.fridge.id = :fridgeId AND c.isDeleted = 0")
+    Optional<BizFridgeCapacityRate> findByFridge_Id(@Param("fridgeId") Long fridgeId);
 
     /**
      * 根据多个冰箱ID查询未删除的容量利用率缓存列表。
@@ -31,6 +31,6 @@ public interface BizFridgeCapacityRateRepository extends JpaRepository<BizFridge
      * @param fridgeIds 冰箱ID列表
      * @return 容量利用率缓存列表
      */
-    @Query("SELECT c FROM BizFridgeCapacityRate c WHERE c.fridgeId IN :fridgeIds AND c.isDeleted = 0")
-    List<BizFridgeCapacityRate> findByFridgeIdIn(@Param("fridgeIds") List<Long> fridgeIds);
+    @Query("SELECT c FROM BizFridgeCapacityRate c WHERE c.fridge.id IN :fridgeIds AND c.isDeleted = 0")
+    List<BizFridgeCapacityRate> findByFridge_IdIn(@Param("fridgeIds") List<Long> fridgeIds);
 }

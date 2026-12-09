@@ -1,6 +1,6 @@
 package com.yx.fridgebutler.service.impl;
 
-import com.yx.fridgebutler.entity.UserExp;
+import com.yx.fridgebutler.entity.BizUserExp;
 import com.yx.fridgebutler.enums.BadgeTriggerType;
 import com.yx.fridgebutler.service.AchievementSettingService;
 import com.yx.fridgebutler.service.BadgeService;
@@ -65,7 +65,7 @@ public class GamificationServiceImpl implements GamificationService {
         log.info("查询成就总览，用户ID：{}", userId);
 
         // 先记录触发评分计算前的等级和总 EXP
-        UserExp userExpBefore = expService.getOrCreateUserExp(userId);
+        BizUserExp userExpBefore = expService.getOrCreateUserExp(userId);
         int levelBefore = userExpBefore.getCurrentLevel();
         int totalExpBefore = userExpBefore.getTotalExp();
 
@@ -79,7 +79,7 @@ public class GamificationServiceImpl implements GamificationService {
         List<BadgeVO> badges = badgeService.getUserBadges(userId);
         List<HeatmapDayVO> heatmap = freshnessScoreService.getHeatmap(userId, 365);
 
-        UserExp userExpAfter = expService.getOrCreateUserExp(userId);
+        BizUserExp userExpAfter = expService.getOrCreateUserExp(userId);
 
         // 计算本次 overview 请求实际产生的 EXP 收益
         int expGained = userExpAfter.getTotalExp() - totalExpBefore;

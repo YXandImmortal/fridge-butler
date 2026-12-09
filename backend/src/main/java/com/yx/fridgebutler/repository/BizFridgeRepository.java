@@ -25,7 +25,7 @@ public interface BizFridgeRepository extends JpaRepository<BizFridge, Long> {
      * @param sort    排序规则
      * @return 该用户未删除的冰箱列表
      */
-    List<BizFridge> findByOwnerIdAndIsDeletedFalse(Long ownerId, Sort sort);
+    List<BizFridge> findByOwner_IdAndIsDeletedFalse(Long ownerId, Sort sort);
 
     /**
      * 根据冰箱ID、所有者ID查询未删除的冰箱。
@@ -52,8 +52,8 @@ public interface BizFridgeRepository extends JpaRepository<BizFridge, Long> {
      * @param ownerId 所有者ID
      */
     @Modifying
-    @Query("UPDATE BizFridge f SET f.isDefault = false WHERE f.ownerId = ?1 AND f.isDeleted = false AND f.isDefault = true")
-    void unsetDefaultByOwnerId(Long ownerId);
+    @Query("UPDATE BizFridge f SET f.isDefault = false WHERE f.owner.id = ?1 AND f.isDeleted = false AND f.isDefault = true")
+    void unsetDefaultByOwner_Id(Long ownerId);
 
     /**
      * 根据所有者ID和关键字搜索冰箱（按相关性和创建时间排序）。
@@ -65,13 +65,13 @@ public interface BizFridgeRepository extends JpaRepository<BizFridge, Long> {
      */
     @Query("""
             SELECT f FROM BizFridge f
-            WHERE f.ownerId = :ownerId
+            WHERE f.owner.id = :ownerId
               AND f.isDeleted = false
               AND (:keyword IS NULL OR :keyword = ''
                    OR f.fridgeName LIKE :keyword
                    OR f.fridgeAddress LIKE :keyword
                    OR f.remark LIKE :keyword)
-              AND (:fridgeTypeId IS NULL OR f.fridgeTypeId = :fridgeTypeId)
+              AND (:fridgeTypeId IS NULL OR f.fridgeType.id = :fridgeTypeId)
             ORDER BY
                 CASE WHEN f.fridgeName LIKE :keyword THEN 3 ELSE 0 END DESC,
                 CASE WHEN f.fridgeAddress LIKE :keyword THEN 2 ELSE 0 END DESC,
@@ -91,13 +91,13 @@ public interface BizFridgeRepository extends JpaRepository<BizFridge, Long> {
      */
     @Query("""
             SELECT f FROM BizFridge f
-            WHERE f.ownerId = :ownerId
+            WHERE f.owner.id = :ownerId
               AND f.isDeleted = false
               AND (:keyword IS NULL OR :keyword = ''
                    OR f.fridgeName LIKE :keyword
                    OR f.fridgeAddress LIKE :keyword
                    OR f.remark LIKE :keyword)
-              AND (:fridgeTypeId IS NULL OR f.fridgeTypeId = :fridgeTypeId)
+              AND (:fridgeTypeId IS NULL OR f.fridgeType.id = :fridgeTypeId)
             """)
     List<BizFridge> searchByKeyword(@Param("ownerId") Long ownerId, @Param("keyword") String keyword, @Param("fridgeTypeId") Long fridgeTypeId, Sort sort);
 
@@ -107,7 +107,7 @@ public interface BizFridgeRepository extends JpaRepository<BizFridge, Long> {
      * @param ownerId 所有者ID
      * @return 该用户的默认冰箱Optional对象
      */
-    Optional<BizFridge> findByOwnerIdAndIsDefaultTrueAndIsDeletedFalse(Long ownerId);
+    Optional<BizFridge> findByOwner_IdAndIsDefaultTrueAndIsDeletedFalse(Long ownerId);
 
     /**
      * 统计未删除的冰箱总数。
@@ -122,7 +122,7 @@ public interface BizFridgeRepository extends JpaRepository<BizFridge, Long> {
      * @param ownerId 所有者ID
      * @return 冰箱数量
      */
-    long countByOwnerIdAndIsDeletedFalse(Long ownerId);
+    long countByOwner_IdAndIsDeletedFalse(Long ownerId);
 
     /**
      * 按冰箱类型分组统计未删除的冰箱数量（原生SQL）。

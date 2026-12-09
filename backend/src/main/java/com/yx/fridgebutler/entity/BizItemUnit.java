@@ -3,82 +3,109 @@ package com.yx.fridgebutler.entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Instant;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
-/**
- * 物品单位实体类。
- * <p>对应数据库表 biz_item_unit，用于存储物品的计量单位信息（如斤、瓶、个等），支持系统默认单位和用户自定义单位。</p>
- */
+@Builder
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
 @Setter
 @Entity
-@Table(name = "biz_item_unit")
+@Table(name = "biz_item_unit", indexes = {
+        @Index(name = "idx_biz_item_unit_unit_type_id",
+                columnList = "unit_type_id"),
+        @Index(name = "idx_biz_item_unit_owner_id",
+                columnList = "owner_id")})
 public class BizItemUnit {
-
-    /**
-     * 单位ID，主键，自增。
-     */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Long id;
 
-    /**
-     * 单位名称，必填，最大长度20。
-     */
     @Size(max = 20)
     @NotNull
     @Column(name = "unit_name", nullable = false, length = 20)
     private String unitName;
 
-    /**
-     * 单位类型ID，关联单位类型实体，必填。
-     */
     @NotNull
-    @Column(name = "unit_type_id", nullable = false)
-    private Long unitTypeId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "unit_type_id", nullable = false)
+    private BizUnitType unitType;
 
-    /**
-     * 是否系统默认单位，true 表示系统默认，默认值为 true，必填。
-     */
     @NotNull
     @ColumnDefault("1")
     @Column(name = "is_system_default", nullable = false)
     private Boolean isSystemDefault;
 
-    /**
-     * 所有者ID，关联系统用户，系统默认单位时为空。
-     */
-    @Column(name = "owner_id")
-    private Long ownerId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner_id")
+    private SysUser owner;
 
-    /**
-     * 创建时间，默认为当前时间戳。
-     */
     @ColumnDefault("CURRENT_TIMESTAMP")
     @Column(name = "create_time")
     private Instant createTime;
 
-    /**
-     * 更新时间，默认为当前时间戳。
-     */
     @ColumnDefault("CURRENT_TIMESTAMP")
     @Column(name = "update_time")
     private Instant updateTime;
 
-    /**
-     * 是否删除，true 表示已删除，默认值为 false。
-     */
     @ColumnDefault("0")
     @Column(name = "is_deleted")
     private Boolean isDeleted;
 
+    @OneToMany(mappedBy = "itemUnit")
+    private Set<BizFridgeItem> bizFridgeItems = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "itemUnit")
+    private Set<BizItemAddRecord> bizItemAddRecords = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "itemUnit")
+    private Set<BizItemTakeOutRecord> bizItemTakeOutRecords = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "itemUnit")
+    private Set<BizPurchasePlanItem> bizPurchasePlanItems = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "itemUnit")
+    private Set<BizPurchasePlanTemplateItem> bizPurchasePlanTemplateItems = new LinkedHashSet<>();
+
+
+
+
+    @Transient
+    public Long getUnitTypeId() {
+        return unitType != null ? unitType.getId() : null;
+    }
+
+    @Transient
+    public void setUnitTypeId(Long unitTypeId) {
+        if (unitTypeId == null) {
+            this.unitType = null;
+        } else {
+            BizUnitType reference = new BizUnitType();
+            reference.setId(unitTypeId);
+            this.unitType = reference;
+        }
+    }
+
+
+    @Transient
+    public Long getOwnerId() {
+        return owner != null ? owner.getId() : null;
+    }
+
+    @Transient
+    public void setOwnerId(Long ownerId) {
+        if (ownerId == null) {
+            this.owner = null;
+        } else {
+            SysUser reference = new SysUser();
+            reference.setId(ownerId);
+            this.owner = reference;
+        }
+    }
 }

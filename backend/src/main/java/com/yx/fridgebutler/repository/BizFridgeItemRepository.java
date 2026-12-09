@@ -22,7 +22,7 @@ public interface BizFridgeItemRepository extends JpaRepository<BizFridgeItem, Lo
      * @param fridgeId 冰箱ID
      * @return 该冰箱下未删除的物品列表
      */
-    List<BizFridgeItem> findByFridgeIdAndIsDeletedFalse(Long fridgeId);
+    List<BizFridgeItem> findByFridge_IdAndIsDeletedFalse(Long fridgeId);
 
     /**
      * 根据冰箱ID统计未删除的物品数量。
@@ -30,7 +30,7 @@ public interface BizFridgeItemRepository extends JpaRepository<BizFridgeItem, Lo
      * @param fridgeId 冰箱ID
      * @return 该冰箱下未删除的物品数量
      */
-    long countByFridgeIdAndIsDeletedFalse(Long fridgeId);
+    long countByFridge_IdAndIsDeletedFalse(Long fridgeId);
 
     /**
      * 根据多个冰箱ID及多种条件搜索物品。
@@ -46,14 +46,14 @@ public interface BizFridgeItemRepository extends JpaRepository<BizFridgeItem, Lo
      */
     @Query("""
             SELECT i FROM BizFridgeItem i
-            LEFT JOIN BizItemUnit u ON i.itemUnitId = u.id
-            WHERE i.fridgeId IN :fridgeIds
+            LEFT JOIN BizItemUnit u ON i.itemUnit.id = u.id
+            WHERE i.fridge.id IN :fridgeIds
               AND i.isDeleted = false
               AND (:keyword IS NULL OR :keyword = ''
                    OR i.itemName LIKE :keyword)
-              AND (:categoryId IS NULL OR i.categoryId = :categoryId)
-              AND (:unitId IS NULL OR i.itemUnitId = :unitId)
-              AND (:unitTypeId IS NULL OR u.unitTypeId = :unitTypeId)
+              AND (:categoryId IS NULL OR i.category.id = :categoryId)
+              AND (:unitId IS NULL OR i.itemUnit.id = :unitId)
+              AND (:unitTypeId IS NULL OR u.unitType.id = :unitTypeId)
             """)
     List<BizFridgeItem> searchItems(
             @Param("fridgeIds") List<Long> fridgeIds,
@@ -78,16 +78,16 @@ public interface BizFridgeItemRepository extends JpaRepository<BizFridgeItem, Lo
      */
     @Query("""
             SELECT i FROM BizFridgeItem i
-            LEFT JOIN BizItemUnit u ON i.itemUnitId = u.id
-            WHERE i.fridgeId = :fridgeId
+            LEFT JOIN BizItemUnit u ON i.itemUnit.id = u.id
+            WHERE i.fridge.id = :fridgeId
               AND i.isDeleted = false
               AND (:keyword IS NULL OR :keyword = ''
                    OR i.itemName LIKE :keyword)
-              AND (:categoryId IS NULL OR i.categoryId = :categoryId)
-              AND (:unitId IS NULL OR i.itemUnitId = :unitId)
-              AND (:unitTypeId IS NULL OR u.unitTypeId = :unitTypeId)
+              AND (:categoryId IS NULL OR i.category.id = :categoryId)
+              AND (:unitId IS NULL OR i.itemUnit.id = :unitId)
+              AND (:unitTypeId IS NULL OR u.unitType.id = :unitTypeId)
             """)
-    List<BizFridgeItem> searchItemsByFridgeId(
+    List<BizFridgeItem> searchItemsByFridge_Id(
             @Param("fridgeId") Long fridgeId,
             @Param("keyword") String keyword,
             @Param("categoryId") Long categoryId,
@@ -102,7 +102,7 @@ public interface BizFridgeItemRepository extends JpaRepository<BizFridgeItem, Lo
      * @param categoryId 分类ID
      * @return 该分类下未删除的物品数量
      */
-    long countByCategoryIdAndIsDeletedFalse(Long categoryId);
+    long countByCategory_IdAndIsDeletedFalse(Long categoryId);
 
     /**
      * 根据多个冰箱ID查询可能临期的候选物品。
@@ -113,7 +113,7 @@ public interface BizFridgeItemRepository extends JpaRepository<BizFridgeItem, Lo
      */
     @Query("""
             SELECT i FROM BizFridgeItem i
-            WHERE i.fridgeId IN :fridgeIds
+            WHERE i.fridge.id IN :fridgeIds
               AND i.isDeleted = false
               AND i.productionDate IS NOT NULL
               AND i.shelfLifeDays IS NOT NULL

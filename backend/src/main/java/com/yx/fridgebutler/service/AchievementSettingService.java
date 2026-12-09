@@ -1,6 +1,6 @@
 package com.yx.fridgebutler.service;
 
-import com.yx.fridgebutler.entity.UserAchievementSetting;
+import com.yx.fridgebutler.entity.BizUserAchievementSetting;
 import com.yx.fridgebutler.vo.gamification.AchievementSettingsVO;
 
 /**
@@ -15,7 +15,7 @@ public interface AchievementSettingService {
      * @param userId 用户ID
      * @return 成就设置记录
      */
-    UserAchievementSetting getOrCreateSetting(Long userId);
+    BizUserAchievementSetting getOrCreateSetting(Long userId);
 
     /**
      * 获取用户成就设置 VO。

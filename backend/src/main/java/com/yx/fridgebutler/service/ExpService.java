@@ -1,6 +1,6 @@
 package com.yx.fridgebutler.service;
 
-import com.yx.fridgebutler.entity.UserExp;
+import com.yx.fridgebutler.entity.BizUserExp;
 import com.yx.fridgebutler.enums.ExpActionType;
 import com.yx.fridgebutler.vo.gamification.ExpGainResult;
 import com.yx.fridgebutler.vo.gamification.ExpLogVO;
@@ -92,7 +92,7 @@ public interface ExpService {
      * @param userId 用户ID
      * @return 用户经验值记录
      */
-    UserExp getOrCreateUserExp(Long userId);
+    BizUserExp getOrCreateUserExp(Long userId);
 
     /**
      * 获取用户等级信息。

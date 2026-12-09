@@ -1,6 +1,6 @@
 package com.yx.fridgebutler.service.impl;
 
-import com.yx.fridgebutler.entity.UserAchievementSetting;
+import com.yx.fridgebutler.entity.BizUserAchievementSetting;
 import com.yx.fridgebutler.repository.UserAchievementSettingRepository;
 import com.yx.fridgebutler.service.AchievementSettingService;
 import com.yx.fridgebutler.vo.gamification.AchievementSettingsVO;
@@ -26,9 +26,9 @@ public class AchievementSettingServiceImpl implements AchievementSettingService 
      * {@inheritDoc}
      */
     @Override
-    public UserAchievementSetting getOrCreateSetting(Long userId) {
-        return settingRepository.findByUserId(userId).orElseGet(() -> {
-            UserAchievementSetting setting = new UserAchievementSetting();
+    public BizUserAchievementSetting getOrCreateSetting(Long userId) {
+        return settingRepository.findByUser_Id(userId).orElseGet(() -> {
+            BizUserAchievementSetting setting = new BizUserAchievementSetting();
             setting.setUserId(userId);
             setting.setPanelHidden((byte) 0);
             setting.setAutoStreakProtect((byte) 1);
@@ -43,7 +43,7 @@ public class AchievementSettingServiceImpl implements AchievementSettingService 
      */
     @Override
     public AchievementSettingsVO getSettingVO(Long userId) {
-        UserAchievementSetting setting = getOrCreateSetting(userId);
+        BizUserAchievementSetting setting = getOrCreateSetting(userId);
         return AchievementSettingsVO.builder()
                 .panelHidden(setting.getPanelHidden() != null && setting.getPanelHidden() == 1)
                 .autoStreakProtect(setting.getAutoStreakProtect() != null && setting.getAutoStreakProtect() == 1)
@@ -57,7 +57,7 @@ public class AchievementSettingServiceImpl implements AchievementSettingService 
     @Override
     @Transactional
     public void updateSetting(Long userId, AchievementSettingsVO request) {
-        UserAchievementSetting setting = getOrCreateSetting(userId);
+        BizUserAchievementSetting setting = getOrCreateSetting(userId);
         if (request.getPanelHidden() != null) {
             setting.setPanelHidden(request.getPanelHidden() ? (byte) 1 : (byte) 0);
         }

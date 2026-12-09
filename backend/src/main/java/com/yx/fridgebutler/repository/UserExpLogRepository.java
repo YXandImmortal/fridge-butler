@@ -1,6 +1,6 @@
 package com.yx.fridgebutler.repository;
 
-import com.yx.fridgebutler.entity.UserExpLog;
+import com.yx.fridgebutler.entity.BizUserExpLog;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -13,7 +13,7 @@ import java.time.Instant;
  * <p>提供用户经验值日志的查询和保存操作。</p>
  */
 @Repository
-public interface UserExpLogRepository extends JpaRepository<UserExpLog, Long> {
+public interface UserExpLogRepository extends JpaRepository<BizUserExpLog, Long> {
 
     /**
      * 根据用户ID分页查询经验值日志，按创建时间降序排列。
@@ -22,7 +22,7 @@ public interface UserExpLogRepository extends JpaRepository<UserExpLog, Long> {
      * @param pageable 分页参数
      * @return 经验值日志分页结果
      */
-    Page<UserExpLog> findByUserIdOrderByCreatedAtDesc(Long userId, Pageable pageable);
+    Page<BizUserExpLog> findByUser_IdOrderByCreatedAtDesc(Long userId, Pageable pageable);
 
     /**
      * 统计用户在指定时间范围内某行为类型的次数。
@@ -33,7 +33,7 @@ public interface UserExpLogRepository extends JpaRepository<UserExpLog, Long> {
      * @param endTime    结束时间
      * @return 次数
      */
-    long countByUserIdAndActionTypeAndCreatedAtBetween(Long userId, String actionType, Instant startTime, Instant endTime);
+    long countByUser_IdAndActionTypeAndCreatedAtBetween(Long userId, String actionType, Instant startTime, Instant endTime);
 
     /**
      * 统计用户某行为类型的总次数（不限时间）。
@@ -42,5 +42,5 @@ public interface UserExpLogRepository extends JpaRepository<UserExpLog, Long> {
      * @param actionType 行为类型
      * @return 总次数
      */
-    long countByUserIdAndActionType(Long userId, String actionType);
+    long countByUser_IdAndActionType(Long userId, String actionType);
 }

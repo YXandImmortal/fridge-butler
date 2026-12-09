@@ -71,7 +71,7 @@ public class FridgeServiceImpl implements FridgeService {
                 currentUserId);
 
         Sort sort = buildSort("createTime", "asc");
-        List<BizFridge> fridges = fridgeRepository.findByOwnerIdAndIsDeletedFalse(currentUserId, sort);
+        List<BizFridge> fridges = fridgeRepository.findByOwner_IdAndIsDeletedFalse(currentUserId, sort);
 
         // 默认冰箱排在前面
         return fridges.stream()
@@ -114,7 +114,7 @@ public class FridgeServiceImpl implements FridgeService {
 
         // 如果设置为默认冰箱，取消其他默认冰箱
         if (Boolean.TRUE.equals(request.getIsDefault())) {
-            fridgeRepository.unsetDefaultByOwnerId(currentUserId);
+            fridgeRepository.unsetDefaultByOwner_Id(currentUserId);
         }
 
         BizFridge fridge = new BizFridge();
@@ -180,7 +180,7 @@ public class FridgeServiceImpl implements FridgeService {
 
         // 如果设置为默认冰箱，取消其他默认冰箱
         if (Boolean.TRUE.equals(request.getIsDefault()) && !Boolean.TRUE.equals(fridge.getIsDefault())) {
-            fridgeRepository.unsetDefaultByOwnerId(currentUserId);
+            fridgeRepository.unsetDefaultByOwner_Id(currentUserId);
         }
 
         fridge.setFridgeName(request.getFridgeName());
@@ -227,7 +227,7 @@ public class FridgeServiceImpl implements FridgeService {
         Long currentUserId = getCurrentUserId();
         log.info("查询用户默认冰箱，用户ID：{}", currentUserId);
 
-        return fridgeRepository.findByOwnerIdAndIsDefaultTrueAndIsDeletedFalse(currentUserId)
+        return fridgeRepository.findByOwner_IdAndIsDefaultTrueAndIsDeletedFalse(currentUserId)
                 .map(this::convertToVO)
                 .orElse(null);
     }
@@ -303,7 +303,7 @@ public class FridgeServiceImpl implements FridgeService {
                 .totalCapacity(fridge.getTotalCapacity())
                 .fridgeTypeId(fridge.getFridgeTypeId())
                 .fridgeTypeName(fridgeTypeName)
-                .itemCount((int) itemRepository.countByFridgeIdAndIsDeletedFalse(fridge.getId()))
+                .itemCount((int) itemRepository.countByFridge_IdAndIsDeletedFalse(fridge.getId()))
                 .createTime(formatInstant(fridge.getCreateTime()))
                 .updateTime(formatInstant(fridge.getUpdateTime()))
                 .build();

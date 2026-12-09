@@ -3,129 +3,173 @@ package com.yx.fridgebutler.entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Instant;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
-/**
- * 系统用户实体类。
- * <p>对应数据库表 sys_user，用于存储系统注册用户的信息，包括用户名、密码、手机号、角色、头像等。</p>
- */
+@Builder
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
 @Setter
 @Entity
-@Table(name = "sys_user")
+@Table(name = "sys_user", indexes = {@Index(name = "idx_sys_user_role_id",
+        columnList = "role_id")}, uniqueConstraints = {
+        @UniqueConstraint(name = "uk_sys_user_username",
+                columnNames = {"username"}),
+        @UniqueConstraint(name = "uk_sys_user_mobile",
+                columnNames = {"mobile"}),
+        @UniqueConstraint(name = "uk_sys_user_email",
+                columnNames = {"email"})})
 public class SysUser {
-
-    /**
-     * 用户ID，主键，自增。
-     */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Long id;
 
-    /**
-     * 用户名，必填，唯一，最大长度50。
-     */
     @Size(max = 50)
     @NotNull
-    @Column(name = "username", nullable = false, unique = true, length = 50)
+    @Column(name = "username", nullable = false, length = 50)
     private String username;
 
-    /**
-     * 密码，必填，最大长度60（存储BCrypt加密后的密码）。
-     */
     @Size(max = 60)
     @NotNull
     @Column(name = "password", nullable = false, length = 60)
     private String password;
 
-    /**
-     * 手机号，唯一，最大长度11。
-     */
     @Size(max = 11)
-    @Column(name = "mobile", unique = true, length = 11)
+    @Column(name = "mobile", length = 11)
     private String mobile;
 
-    /**
-     * 角色ID，关联系统角色，必填。
-     */
     @NotNull
-    @Column(name = "role_id", nullable = false)
-    private Long roleId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "role_id", nullable = false)
+    private SysRole role;
 
-    /**
-     * 创建时间，默认为当前时间戳，必填。
-     */
-    @NotNull
-    @ColumnDefault("CURRENT_TIMESTAMP")
-    @Column(name = "create_time", nullable = false)
-    private Instant createTime;
-
-    /**
-     * 更新时间，默认为当前时间戳。
-     */
-    @ColumnDefault("CURRENT_TIMESTAMP")
-    @Column(name = "update_time")
-    private Instant updateTime;
-
-    /**
-     * 是否删除，true 表示已删除，默认值为 false。
-     */
-    @ColumnDefault("0")
-    @Column(name = "is_deleted")
-    private Boolean isDeleted;
-
-    /**
-     * 头像标识，必填，最大长度20，默认值为 'ice'。
-     */
     @Size(max = 20)
     @NotNull
-    @ColumnDefault("'ice'")
+    @ColumnDefault("'bot'")
     @Column(name = "avatar", nullable = false, length = 20)
     private String avatar;
 
-    /**
-     * 是否已完成新手引导，true 表示已完成，默认值为 false，必填。
-     */
     @NotNull
     @ColumnDefault("0")
     @Column(name = "guide_completed", nullable = false)
     private Boolean guideCompleted;
 
-    /**
-     * 是否已激活，true 表示已激活，默认值为 true。
-     * <p>用于密钥激活功能，未激活的普通用户无法使用系统功能。</p>
-     */
     @NotNull
     @ColumnDefault("1")
     @Column(name = "is_activated", nullable = false)
     private Boolean isActivated;
 
-    /**
-     * 最后登录时间，记录用户最近一次成功登录的时间。
-     */
+    @NotNull
+    @ColumnDefault("CURRENT_TIMESTAMP")
+    @Column(name = "create_time", nullable = false)
+    private Instant createTime;
+
+    @ColumnDefault("CURRENT_TIMESTAMP")
+    @Column(name = "update_time")
+    private Instant updateTime;
+
+    @ColumnDefault("0")
+    @Column(name = "is_deleted")
+    private Boolean isDeleted;
+
     @Column(name = "last_login_time")
     private Instant lastLoginTime;
 
-    /**
-     * 密码最后更新时间。
-     */
     @Column(name = "password_updated_at")
     private Instant passwordUpdatedAt;
 
-    /**
-     * 电子邮箱，最大长度100。
-     */
     @Size(max = 100)
     @Column(name = "email", length = 100)
     private String email;
 
+    @OneToMany(mappedBy = "user")
+    private Set<AiChatSession> aiChatSessions = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "user")
+    private Set<BizDailyFreshnessSnapshot> bizDailyFreshnessSnapshots = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "owner")
+    private Set<BizFridge> bizFridges = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "operator")
+    private Set<BizFridgeItem> bizFridgeItems = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "operator")
+    private Set<BizItemAddRecord> bizItemAddRecords = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "owner")
+    private Set<BizItemCategory> bizItemCategories = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "operator")
+    private Set<BizItemChangeRecord> bizItemChangeRecords = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "operator")
+    private Set<BizItemTakeOutRecord> bizItemTakeOutRecords = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "owner")
+    private Set<BizItemUnit> bizItemUnits = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "user")
+    private Set<BizMonthlyReport> bizMonthlyReports = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "user")
+    private Set<BizPurchasePlan> bizPurchasePlans = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "user")
+    private Set<BizPurchasePlanTemplate> bizPurchasePlanTemplates = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "owner")
+    private Set<BizUnitType> bizUnitTypes = new LinkedHashSet<>();
+
+    @OneToOne(mappedBy = "user")
+    private BizUserAchievementSetting bizUserAchievementSetting;
+
+    @OneToMany(mappedBy = "user")
+    private Set<BizUserActionCounter> bizUserActionCounters = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "user")
+    private Set<BizUserBadge> bizUserBadges = new LinkedHashSet<>();
+
+    @OneToOne(mappedBy = "user")
+    private BizUserExp bizUserExp;
+
+    @OneToMany(mappedBy = "user")
+    private Set<BizUserExpLog> bizUserExpLogs = new LinkedHashSet<>();
+
+    @OneToOne(mappedBy = "user")
+    private BizUserStreak bizUserStreak;
+
+    @OneToMany(mappedBy = "boundUser")
+    private Set<SysActivationKey> sysActivationKeys = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "user")
+    private Set<SysNotification> sysNotifications = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "user")
+    private Set<SysOperLog> sysOperLogs = new LinkedHashSet<>();
+
+
+
+
+    @Transient
+    public Long getRoleId() {
+        return role != null ? role.getId() : null;
+    }
+
+    @Transient
+    public void setRoleId(Long roleId) {
+        if (roleId == null) {
+            this.role = null;
+        } else {
+            SysRole reference = new SysRole();
+            reference.setId(roleId);
+            this.role = reference;
+        }
+    }
 }

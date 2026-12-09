@@ -3,7 +3,7 @@ package com.yx.fridgebutler.service.impl;
 import com.yx.fridgebutler.entity.BizFridge;
 import com.yx.fridgebutler.entity.BizFridgeCapacityRate;
 import com.yx.fridgebutler.entity.BizFridgeItem;
-import com.yx.fridgebutler.entity.DailyFreshnessSnapshot;
+import com.yx.fridgebutler.entity.BizDailyFreshnessSnapshot;
 import com.yx.fridgebutler.enums.BadgeTriggerType;
 import com.yx.fridgebutler.enums.ExpActionType;
 import com.yx.fridgebutler.repository.*;
@@ -105,13 +105,13 @@ public class FreshnessScoreServiceImpl implements FreshnessScoreService {
         LocalDate today = LocalDate.now(ZONE_ID_SHANGHAI);
 
         // 获取用户所有冰箱
-        List<BizFridge> fridges = fridgeRepository.findByOwnerIdAndIsDeletedFalse(userId, Sort.unsorted());
+        List<BizFridge> fridges = fridgeRepository.findByOwner_IdAndIsDeletedFalse(userId, Sort.unsorted());
         List<Long> fridgeIds = fridges.stream().map(BizFridge::getId).toList();
 
         // 获取所有未删除物品
         List<BizFridgeItem> allItems = new ArrayList<>();
         for (Long fridgeId : fridgeIds) {
-            allItems.addAll(itemRepository.findByFridgeIdAndIsDeletedFalse(fridgeId));
+            allItems.addAll(itemRepository.findByFridge_IdAndIsDeletedFalse(fridgeId));
         }
 
         // 过滤可用于评分的物品（有生产日期和保质期）
@@ -174,7 +174,7 @@ public class FreshnessScoreServiceImpl implements FreshnessScoreService {
     @Override
     public FreshnessScoreVO getTodayScore(Long userId) {
         LocalDate today = LocalDate.now(ZONE_ID_SHANGHAI);
-        Optional<DailyFreshnessSnapshot> snapshot = snapshotRepository.findByUserIdAndSnapshotDate(userId, today);
+        Optional<BizDailyFreshnessSnapshot> snapshot = snapshotRepository.findByUser_IdAndSnapshotDate(userId, today);
         if (snapshot.isPresent()) {
             return convertToVO(snapshot.get());
         }
@@ -189,16 +189,16 @@ public class FreshnessScoreServiceImpl implements FreshnessScoreService {
         LocalDate today = LocalDate.now(ZONE_ID_SHANGHAI);
         LocalDate startDate = today.minusDays(days - 1L);
 
-        List<DailyFreshnessSnapshot> snapshots = snapshotRepository
-                .findByUserIdAndSnapshotDateBetweenOrderBySnapshotDateAsc(userId, startDate, today);
+        List<BizDailyFreshnessSnapshot> snapshots = snapshotRepository
+                .findByUser_IdAndSnapshotDateBetweenOrderBySnapshotDateAsc(userId, startDate, today);
 
-        Map<LocalDate, DailyFreshnessSnapshot> snapshotMap = snapshots.stream()
-                .collect(Collectors.toMap(DailyFreshnessSnapshot::getSnapshotDate, s -> s));
+        Map<LocalDate, BizDailyFreshnessSnapshot> snapshotMap = snapshots.stream()
+                .collect(Collectors.toMap(BizDailyFreshnessSnapshot::getSnapshotDate, s -> s));
 
         List<HeatmapDayVO> result = new ArrayList<>();
         for (int i = 0; i < days; i++) {
             LocalDate date = startDate.plusDays(i);
-            DailyFreshnessSnapshot snapshot = snapshotMap.get(date);
+            BizDailyFreshnessSnapshot snapshot = snapshotMap.get(date);
             if (snapshot != null) {
                 result.add(HeatmapDayVO.builder()
                         .date(date.format(DATE_FORMATTER))
@@ -259,8 +259,8 @@ public class FreshnessScoreServiceImpl implements FreshnessScoreService {
         Instant start = today.minusDays(29).atStartOfDay(ZONE_ID_SHANGHAI).toInstant();
         Instant end = today.plusDays(1).atStartOfDay(ZONE_ID_SHANGHAI).toInstant();
 
-        long takeOutCount = takeOutRecordRepository.countByOperatorIdAndCreateTimeBetween(userId, start, end);
-        long addCount = countAddRecordsByOperatorIdAndTimeRange(userId, start, end);
+        long takeOutCount = takeOutRecordRepository.countByOperator_IdAndCreateTimeBetween(userId, start, end);
+        long addCount = countAddRecordsByOperator_IdAndTimeRange(userId, start, end);
 
         if (addCount == 0) {
             // 没有新增食材，视为满分（没有浪费）
@@ -283,9 +283,9 @@ public class FreshnessScoreServiceImpl implements FreshnessScoreService {
     /**
      * 统计指定用户在时间范围内的添加记录数量。
      */
-    private long countAddRecordsByOperatorIdAndTimeRange(Long userId, Instant start, Instant end) {
+    private long countAddRecordsByOperator_IdAndTimeRange(Long userId, Instant start, Instant end) {
         // 添加记录表没有直接的按时间范围计数方法，使用JPA派生查询
-        return addRecordRepository.countByOperatorIdAndCreateTimeBetween(userId, start, end);
+        return addRecordRepository.countByOperator_IdAndCreateTimeBetween(userId, start, end);
     }
 
     /**
@@ -308,7 +308,7 @@ public class FreshnessScoreServiceImpl implements FreshnessScoreService {
         if (fridgeIds.isEmpty()) {
             return 100.0;
         }
-        List<BizFridgeCapacityRate> rates = capacityRateRepository.findByFridgeIdIn(fridgeIds);
+        List<BizFridgeCapacityRate> rates = capacityRateRepository.findByFridge_IdIn(fridgeIds);
         if (rates.isEmpty()) {
             return 100.0;
         }
@@ -355,9 +355,9 @@ public class FreshnessScoreServiceImpl implements FreshnessScoreService {
                               List<BizFridge> fridges,
                               double freshnessScore, double turnoverScore,
                               double expiredControlScore, double capacityScore) {
-        DailyFreshnessSnapshot snapshot = snapshotRepository
-                .findByUserIdAndSnapshotDate(userId, today)
-                .orElse(new DailyFreshnessSnapshot());
+        BizDailyFreshnessSnapshot snapshot = snapshotRepository
+                .findByUser_IdAndSnapshotDate(userId, today)
+                .orElse(new BizDailyFreshnessSnapshot());
 
         snapshot.setUserId(userId);
         snapshot.setSnapshotDate(today);
@@ -388,7 +388,7 @@ public class FreshnessScoreServiceImpl implements FreshnessScoreService {
         }
 
         if (!fridges.isEmpty()) {
-            List<BizFridgeCapacityRate> rates = capacityRateRepository.findByFridgeIdIn(
+            List<BizFridgeCapacityRate> rates = capacityRateRepository.findByFridge_IdIn(
                     fridges.stream().map(BizFridge::getId).toList());
             double avgRate = rates.stream()
                     .mapToInt(BizFridgeCapacityRate::getRate)
@@ -408,7 +408,7 @@ public class FreshnessScoreServiceImpl implements FreshnessScoreService {
      */
     private void checkScoreBreakthrough(Long userId, int total, String grade, LocalDate today) {
         // 如果该等级历史上已经有记录，说明不是首次达到
-        long gradeCount = snapshotRepository.countByUserIdAndScoreGrade(userId, grade);
+        long gradeCount = snapshotRepository.countByUser_IdAndScoreGrade(userId, grade);
         if (gradeCount > 1) {
             // 当前快照保存前已经有该等级记录，不是首次
             return;
@@ -417,7 +417,7 @@ public class FreshnessScoreServiceImpl implements FreshnessScoreService {
         // 检查今日是否已发放过 SCORE_BREAKTHROUGH EXP（避免同一天多次调用重复发放）
         Instant start = today.atStartOfDay(ZONE_ID_SHANGHAI).toInstant();
         Instant end = today.plusDays(1).atStartOfDay(ZONE_ID_SHANGHAI).toInstant();
-        long todayCount = userExpLogRepository.countByUserIdAndActionTypeAndCreatedAtBetween(
+        long todayCount = userExpLogRepository.countByUser_IdAndActionTypeAndCreatedAtBetween(
                 userId, ExpActionType.SCORE_BREAKTHROUGH.name(), start, end);
         if (todayCount > 0) {
             return;
@@ -430,7 +430,7 @@ public class FreshnessScoreServiceImpl implements FreshnessScoreService {
     /**
      * 将快照实体转换为评分 VO。
      */
-    private FreshnessScoreVO convertToVO(DailyFreshnessSnapshot snapshot) {
+    private FreshnessScoreVO convertToVO(BizDailyFreshnessSnapshot snapshot) {
         return FreshnessScoreVO.builder()
                 .score(snapshot.getFreshnessScore() != null ? snapshot.getFreshnessScore() : 0)
                 .grade(snapshot.getScoreGrade() != null ? snapshot.getScoreGrade() : "-")

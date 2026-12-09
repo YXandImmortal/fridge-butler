@@ -130,8 +130,8 @@ public class MonthlyReportServiceImpl implements MonthlyReportService {
         YearMonthRange range = parseYearMonth(yearMonth);
 
         // 2. 查询当月快照
-        List<DailyFreshnessSnapshot> snapshots = snapshotRepository
-                .findByUserIdAndSnapshotDateBetweenOrderBySnapshotDateAsc(userId, range.startDate, range.endDate);
+        List<BizDailyFreshnessSnapshot> snapshots = snapshotRepository
+                .findByUser_IdAndSnapshotDateBetweenOrderBySnapshotDateAsc(userId, range.startDate, range.endDate);
 
         int avgScore = 0, maxScore = 0, minScore = 0;
         int expiredCount = 0, expiringCount = 0;
@@ -139,7 +139,7 @@ public class MonthlyReportServiceImpl implements MonthlyReportService {
             int totalScore = 0, count = 0;
             maxScore = snapshots.getFirst().getFreshnessScore() != null ? snapshots.getFirst().getFreshnessScore() : 0;
             minScore = maxScore;
-            for (DailyFreshnessSnapshot s : snapshots) {
+            for (BizDailyFreshnessSnapshot s : snapshots) {
                 Integer score = s.getFreshnessScore();
                 if (score != null) {
                     totalScore += score;
@@ -156,8 +156,8 @@ public class MonthlyReportServiceImpl implements MonthlyReportService {
         // 3. 统计当月添加/取出数量
         Instant monthStart = range.startDate.atStartOfDay(ZONE_ID_SHANGHAI).toInstant();
         Instant monthEnd = range.endDate.plusDays(1).atStartOfDay(ZONE_ID_SHANGHAI).toInstant();
-        long itemsAdded = addRecordRepository.countByOperatorIdAndCreateTimeBetween(userId, monthStart, monthEnd);
-        long itemsTakenOut = takeOutRecordRepository.countByOperatorIdAndCreateTimeBetween(userId, monthStart, monthEnd);
+        long itemsAdded = addRecordRepository.countByOperator_IdAndCreateTimeBetween(userId, monthStart, monthEnd);
+        long itemsTakenOut = takeOutRecordRepository.countByOperator_IdAndCreateTimeBetween(userId, monthStart, monthEnd);
 
         // 4. 获取月初/月末等级
         int levelStart = getLevelAtDate(userId, range.startDate);
@@ -179,8 +179,8 @@ public class MonthlyReportServiceImpl implements MonthlyReportService {
         BigDecimal waterSaved = savedKgBd.multiply(BigDecimal.valueOf(WATER_FACTOR)).setScale(2, RoundingMode.HALF_UP);
 
         // 9. 保存报告
-        MonthlyReport report = monthlyReportRepository.findByUserIdAndYearMonth(userId, yearMonth)
-                .orElse(new MonthlyReport());
+        BizMonthlyReport report = monthlyReportRepository.findByUser_IdAndYearMonth(userId, yearMonth)
+                .orElse(new BizMonthlyReport());
         report.setUserId(userId);
         report.setYearMonth(yearMonth);
         report.setAvgScore(avgScore);
@@ -212,7 +212,7 @@ public class MonthlyReportServiceImpl implements MonthlyReportService {
      */
     @Override
     public MonthlyReportVO getReport(Long userId, String yearMonth) {
-        return monthlyReportRepository.findByUserIdAndYearMonth(userId, yearMonth)
+        return monthlyReportRepository.findByUser_IdAndYearMonth(userId, yearMonth)
                 .map(this::convertToVO)
                 .orElse(null);
     }
@@ -223,7 +223,7 @@ public class MonthlyReportServiceImpl implements MonthlyReportService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public MonthlyReportRewardVO markAsViewed(Long userId, String yearMonth) {
-        MonthlyReport report = monthlyReportRepository.findByUserIdAndYearMonth(userId, yearMonth)
+        BizMonthlyReport report = monthlyReportRepository.findByUser_IdAndYearMonth(userId, yearMonth)
                 .orElse(null);
         if (report == null) {
             log.info("月度报告查看结算，报告不存在，用户ID：{}，年月：{}", userId, yearMonth);
@@ -265,8 +265,8 @@ public class MonthlyReportServiceImpl implements MonthlyReportService {
     private int getLevelAtDate(Long userId, LocalDate date) {
         // 当前设计：user_exp 只保存最新状态，无法回溯历史等级。
         // 简化处理：返回当前等级。如需精确历史等级，需额外维护历史表。
-        return userExpRepository.findByUserId(userId)
-                .map(UserExp::getCurrentLevel)
+        return userExpRepository.findByUser_Id(userId)
+                .map(BizUserExp::getCurrentLevel)
                 .orElse(1);
     }
 
@@ -275,11 +275,11 @@ public class MonthlyReportServiceImpl implements MonthlyReportService {
      * <p>基于当月每日快照的 current_streak 字段。由于快照中没有 streak 数据，
      * 这里简化为取月末 streak 或 user_streak 的当前值。</p>
      */
-    private int calculateMaxStreakInMonth(Long userId, List<DailyFreshnessSnapshot> snapshots) {
+    private int calculateMaxStreakInMonth(Long userId, List<BizDailyFreshnessSnapshot> snapshots) {
         // 当前快照表不包含 streak 数据，简化处理：取用户当前 max_streak
         // 如需精确，后续可在 FreshnessSnapshotJob 中保存 streak 到快照
-        return userStreakRepository.findByUserId(userId)
-                .map(UserStreak::getMaxStreak)
+        return userStreakRepository.findByUser_Id(userId)
+                .map(BizUserStreak::getMaxStreak)
                 .orElse(0);
     }
 
@@ -287,9 +287,9 @@ public class MonthlyReportServiceImpl implements MonthlyReportService {
      * 统计当月新解锁徽章数。
      */
     private int countNewBadgesInMonth(Long userId, Instant monthStart, Instant monthEnd) {
-        List<UserBadge> badges = userBadgeRepository.findByUserId(userId);
+        List<BizUserBadge> badges = userBadgeRepository.findByUser_Id(userId);
         int count = 0;
-        for (UserBadge badge : badges) {
+        for (BizUserBadge badge : badges) {
             if (badge.getUnlockedAt() != null
                     && !badge.getUnlockedAt().isBefore(monthStart)
                     && badge.getUnlockedAt().isBefore(monthEnd)) {
@@ -312,11 +312,11 @@ public class MonthlyReportServiceImpl implements MonthlyReportService {
         }
 
         // 收集当前过期物品作为样本
-        List<BizFridge> fridges = fridgeRepository.findByOwnerIdAndIsDeletedFalse(userId, Sort.unsorted());
+        List<BizFridge> fridges = fridgeRepository.findByOwner_IdAndIsDeletedFalse(userId, Sort.unsorted());
         List<String> itemLines = new ArrayList<>();
         int sampleCount = 0;
         for (BizFridge fridge : fridges) {
-            List<BizFridgeItem> items = itemRepository.findByFridgeIdAndIsDeletedFalse(fridge.getId());
+            List<BizFridgeItem> items = itemRepository.findByFridge_IdAndIsDeletedFalse(fridge.getId());
             LocalDate today = LocalDate.now(ZONE_ID_SHANGHAI);
             for (BizFridgeItem item : items) {
                 if (isItemExpired(item, today) && sampleCount < 10) {
@@ -382,7 +382,7 @@ public class MonthlyReportServiceImpl implements MonthlyReportService {
     /**
      * 将实体转换为 VO。
      */
-    private MonthlyReportVO convertToVO(MonthlyReport report) {
+    private MonthlyReportVO convertToVO(BizMonthlyReport report) {
         YearMonthRange range = parseYearMonth(report.getYearMonth());
         Instant monthStart = range.startDate.atStartOfDay(ZONE_ID_SHANGHAI).toInstant();
         Instant monthEnd = range.endDate.plusDays(1).atStartOfDay(ZONE_ID_SHANGHAI).toInstant();
@@ -412,7 +412,7 @@ public class MonthlyReportServiceImpl implements MonthlyReportService {
      * 构建空奖励 VO（报告不存在或已查看过）。
      */
     private MonthlyReportRewardVO buildEmptyRewardVO(Long userId) {
-        UserExp userExp = expService.getOrCreateUserExp(userId);
+        BizUserExp userExp = expService.getOrCreateUserExp(userId);
         LevelInfoVO levelInfo = expService.getLevelInfo(userId);
         return MonthlyReportRewardVO.builder()
                 .firstView(false)
@@ -469,9 +469,9 @@ public class MonthlyReportServiceImpl implements MonthlyReportService {
      * 查询指定月份新解锁的徽章列表。
      */
     private List<BadgeVO> findNewBadgesInMonth(Long userId, Instant monthStart, Instant monthEnd) {
-        List<UserBadge> badges = userBadgeRepository.findByUserId(userId);
+        List<BizUserBadge> badges = userBadgeRepository.findByUser_Id(userId);
         List<BadgeVO> result = new ArrayList<>();
-        for (UserBadge badge : badges) {
+        for (BizUserBadge badge : badges) {
             if (badge.getUnlockedAt() != null
                     && !badge.getUnlockedAt().isBefore(monthStart)
                     && badge.getUnlockedAt().isBefore(monthEnd)) {
@@ -484,7 +484,7 @@ public class MonthlyReportServiceImpl implements MonthlyReportService {
     /**
      * 将用户徽章记录转换为徽章 VO。
      */
-    private BadgeVO convertUserBadgeToVO(UserBadge userBadge) {
+    private BadgeVO convertUserBadgeToVO(BizUserBadge userBadge) {
         BadgeCode badgeCode = BadgeCode.fromCode(userBadge.getBadgeCode());
         if (badgeCode == null) {
             return BadgeVO.builder()

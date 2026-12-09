@@ -144,16 +144,16 @@ public class BadgeServiceImpl implements BadgeService {
     @Override
     public List<BadgeVO> getUserBadges(Long userId) {
         // 获取用户已解锁的徽章
-        List<UserBadge> unlockedBadges = userBadgeRepository.findByUserId(userId);
-        Map<String, UserBadge> unlockedMap = new java.util.HashMap<>();
-        for (UserBadge ub : unlockedBadges) {
+        List<BizUserBadge> unlockedBadges = userBadgeRepository.findByUser_Id(userId);
+        Map<String, BizUserBadge> unlockedMap = new java.util.HashMap<>();
+        for (BizUserBadge ub : unlockedBadges) {
             unlockedMap.put(ub.getBadgeCode(), ub);
         }
 
         // 构建全部徽章列表
         List<BadgeVO> result = new ArrayList<>();
         for (BadgeCode badgeCode : BadgeCode.values()) {
-            UserBadge ub = unlockedMap.get(badgeCode.getCode());
+            BizUserBadge ub = unlockedMap.get(badgeCode.getCode());
             result.add(BadgeVO.builder()
                     .code(badgeCode.getCode())
                     .name(badgeCode.getName())
@@ -173,7 +173,7 @@ public class BadgeServiceImpl implements BadgeService {
      */
     @Override
     public boolean hasBadge(Long userId, BadgeCode badgeCode) {
-        return userBadgeRepository.existsByUserIdAndBadgeCode(userId, badgeCode.getCode());
+        return userBadgeRepository.existsByUser_IdAndBadgeCode(userId, badgeCode.getCode());
     }
 
     /**
@@ -195,7 +195,7 @@ public class BadgeServiceImpl implements BadgeService {
             return;
         }
 
-        UserBadge userBadge = new UserBadge();
+        BizUserBadge userBadge = new BizUserBadge();
         userBadge.setUserId(userId);
         userBadge.setBadgeCode(badgeCode.getCode());
         userBadge.setUnlockedAt(Instant.now());
@@ -239,7 +239,7 @@ public class BadgeServiceImpl implements BadgeService {
             return;
         }
 
-        UserBadge userBadge = new UserBadge();
+        BizUserBadge userBadge = new BizUserBadge();
         userBadge.setUserId(userId);
         userBadge.setBadgeCode(badgeCode.getCode());
         userBadge.setUnlockedAt(Instant.now());
@@ -330,12 +330,12 @@ public class BadgeServiceImpl implements BadgeService {
      * 增加全局累计计数器（count_date 为 null）。
      */
     private void incrementGlobalCounter(Long userId, String counterType) {
-        UserActionCounter counter = userActionCounterRepository
-                .findByUserIdAndCounterTypeAndCountDateIsNull(userId, counterType)
+        BizUserActionCounter counter = userActionCounterRepository
+                .findByUser_IdAndCounterTypeAndCountDateIsNull(userId, counterType)
                 .orElse(null);
 
         if (counter == null) {
-            counter = new UserActionCounter();
+            counter = new BizUserActionCounter();
             counter.setUserId(userId);
             counter.setCounterType(counterType);
             counter.setCountValue(1);
@@ -355,12 +355,12 @@ public class BadgeServiceImpl implements BadgeService {
         if (count <= 0) {
             return;
         }
-        UserActionCounter counter = userActionCounterRepository
-                .findByUserIdAndCounterTypeAndCountDateIsNull(userId, counterType)
+        BizUserActionCounter counter = userActionCounterRepository
+                .findByUser_IdAndCounterTypeAndCountDateIsNull(userId, counterType)
                 .orElse(null);
 
         if (counter == null) {
-            counter = new UserActionCounter();
+            counter = new BizUserActionCounter();
             counter.setUserId(userId);
             counter.setCounterType(counterType);
             counter.setCountValue(count);
@@ -379,10 +379,10 @@ public class BadgeServiceImpl implements BadgeService {
     private void recordOrganizeDay(Long userId) {
         LocalDate today = LocalDate.now(ZONE_ID_SHANGHAI);
         boolean exists = userActionCounterRepository
-                .findByUserIdAndCounterTypeAndCountDate(userId, COUNTER_ORGANIZE_DAY, today)
+                .findByUser_IdAndCounterTypeAndCountDate(userId, COUNTER_ORGANIZE_DAY, today)
                 .isPresent();
         if (!exists) {
-            UserActionCounter counter = new UserActionCounter();
+            BizUserActionCounter counter = new BizUserActionCounter();
             counter.setUserId(userId);
             counter.setCounterType(COUNTER_ORGANIZE_DAY);
             counter.setCountValue(1);
@@ -454,14 +454,14 @@ public class BadgeServiceImpl implements BadgeService {
     // -------------------- 各徽章检查方法 --------------------
 
     private void checkFirstItem(Long userId) {
-        long count = addRecordRepository.countByOperatorId(userId);
+        long count = addRecordRepository.countByOperator_Id(userId);
         if (count >= 1) {
             self.unlockBadge(userId, BadgeCode.FIRST_ITEM);
         }
     }
 
     private void checkFridgeMaster(Long userId) {
-        long count = fridgeRepository.countByOwnerIdAndIsDeletedFalse(userId);
+        long count = fridgeRepository.countByOwner_IdAndIsDeletedFalse(userId);
         if (count >= 3) {
             self.unlockBadge(userId, BadgeCode.FRIDGE_MASTER);
         }
@@ -475,8 +475,8 @@ public class BadgeServiceImpl implements BadgeService {
     }
 
     private void checkProphet(Long userId) {
-        UserActionCounter counter = userActionCounterRepository
-                .findByUserIdAndCounterTypeAndCountDateIsNull(userId, COUNTER_PROPHET)
+        BizUserActionCounter counter = userActionCounterRepository
+                .findByUser_IdAndCounterTypeAndCountDateIsNull(userId, COUNTER_PROPHET)
                 .orElse(null);
         if (counter != null && counter.getCountValue() >= 10) {
             self.unlockBadge(userId, BadgeCode.PROPHET);
@@ -484,8 +484,8 @@ public class BadgeServiceImpl implements BadgeService {
     }
 
     private void checkChefCook(Long userId) {
-        UserActionCounter counter = userActionCounterRepository
-                .findByUserIdAndCounterTypeAndCountDateIsNull(userId, COUNTER_CHEF_COOK)
+        BizUserActionCounter counter = userActionCounterRepository
+                .findByUser_IdAndCounterTypeAndCountDateIsNull(userId, COUNTER_CHEF_COOK)
                 .orElse(null);
         if (counter != null && counter.getCountValue() >= 10) {
             self.unlockBadge(userId, BadgeCode.CHEF_COOK);
@@ -493,8 +493,8 @@ public class BadgeServiceImpl implements BadgeService {
     }
 
     private void checkDataMaster(Long userId) {
-        UserActionCounter counter = userActionCounterRepository
-                .findByUserIdAndCounterTypeAndCountDateIsNull(userId, COUNTER_DATA_CENTER)
+        BizUserActionCounter counter = userActionCounterRepository
+                .findByUser_IdAndCounterTypeAndCountDateIsNull(userId, COUNTER_DATA_CENTER)
                 .orElse(null);
         if (counter != null && counter.getCountValue() >= 50) {
             self.unlockBadge(userId, BadgeCode.DATA_MASTER);
@@ -502,8 +502,8 @@ public class BadgeServiceImpl implements BadgeService {
     }
 
     private void checkNightOwl(Long userId) {
-        UserActionCounter counter = userActionCounterRepository
-                .findByUserIdAndCounterTypeAndCountDateIsNull(userId, COUNTER_NIGHT_OWL)
+        BizUserActionCounter counter = userActionCounterRepository
+                .findByUser_IdAndCounterTypeAndCountDateIsNull(userId, COUNTER_NIGHT_OWL)
                 .orElse(null);
         if (counter != null && counter.getCountValue() >= 5) {
             self.unlockBadge(userId, BadgeCode.NIGHT_OWL);
@@ -511,8 +511,8 @@ public class BadgeServiceImpl implements BadgeService {
     }
 
     private void checkEarlyBird(Long userId) {
-        UserActionCounter counter = userActionCounterRepository
-                .findByUserIdAndCounterTypeAndCountDateIsNull(userId, COUNTER_EARLY_BIRD)
+        BizUserActionCounter counter = userActionCounterRepository
+                .findByUser_IdAndCounterTypeAndCountDateIsNull(userId, COUNTER_EARLY_BIRD)
                 .orElse(null);
         if (counter != null && counter.getCountValue() >= 5) {
             self.unlockBadge(userId, BadgeCode.EARLY_BIRD);
@@ -552,15 +552,15 @@ public class BadgeServiceImpl implements BadgeService {
     }
 
     private void checkDiamondButler(Long userId) {
-        long count = addRecordRepository.countByOperatorId(userId);
+        long count = addRecordRepository.countByOperator_Id(userId);
         if (count >= 500) {
             self.unlockBadge(userId, BadgeCode.DIAMOND_BUTLER);
         }
     }
 
     private void checkAiFriend(Long userId) {
-        UserActionCounter counter = userActionCounterRepository
-                .findByUserIdAndCounterTypeAndCountDateIsNull(userId, COUNTER_AI_FRIEND)
+        BizUserActionCounter counter = userActionCounterRepository
+                .findByUser_IdAndCounterTypeAndCountDateIsNull(userId, COUNTER_AI_FRIEND)
                 .orElse(null);
         if (counter != null && counter.getCountValue() >= 100) {
             self.unlockBadge(userId, BadgeCode.AI_FRIEND);
@@ -568,7 +568,7 @@ public class BadgeServiceImpl implements BadgeService {
     }
 
     private void checkOrganizeExpert(Long userId) {
-        long dayCount = userActionCounterRepository.countByUserIdAndCounterType(userId, COUNTER_ORGANIZE_DAY);
+        long dayCount = userActionCounterRepository.countByUser_IdAndCounterType(userId, COUNTER_ORGANIZE_DAY);
         if (dayCount >= 5) {
             self.unlockBadge(userId, BadgeCode.ORGANIZE_EXPERT);
         }
@@ -594,8 +594,8 @@ public class BadgeServiceImpl implements BadgeService {
         if (deviation == null) {
             return;
         }
-        UserActionCounter counter = userActionCounterRepository
-                .findByUserIdAndCounterTypeAndCountDateIsNull(userId, COUNTER_ACCURATE_PURCHASE_STREAK)
+        BizUserActionCounter counter = userActionCounterRepository
+                .findByUser_IdAndCounterTypeAndCountDateIsNull(userId, COUNTER_ACCURATE_PURCHASE_STREAK)
                 .orElse(null);
 
         // 偏差 ≤ 10% 视为精准
@@ -606,7 +606,7 @@ public class BadgeServiceImpl implements BadgeService {
         }
 
         if (counter == null) {
-            counter = new UserActionCounter();
+            counter = new BizUserActionCounter();
             counter.setUserId(userId);
             counter.setCounterType(COUNTER_ACCURATE_PURCHASE_STREAK);
         }
@@ -616,15 +616,15 @@ public class BadgeServiceImpl implements BadgeService {
     }
 
     private void checkFirstPurchasePlan(Long userId) {
-        long count = purchasePlanRepository.countByUserId(userId);
+        long count = purchasePlanRepository.countByUser_Id(userId);
         if (count >= 1) {
             self.unlockBadge(userId, BadgeCode.FIRST_PURCHASE_PLAN);
         }
     }
 
     private void checkBatchMaster(Long userId) {
-        UserActionCounter counter = userActionCounterRepository
-                .findByUserIdAndCounterTypeAndCountDateIsNull(userId, COUNTER_BATCH_ADD)
+        BizUserActionCounter counter = userActionCounterRepository
+                .findByUser_IdAndCounterTypeAndCountDateIsNull(userId, COUNTER_BATCH_ADD)
                 .orElse(null);
         if (counter != null && counter.getCountValue() >= 10) {
             self.unlockBadge(userId, BadgeCode.BATCH_MASTER);
@@ -632,8 +632,8 @@ public class BadgeServiceImpl implements BadgeService {
     }
 
     private void checkPartyPlanner(Long userId) {
-        UserActionCounter counter = userActionCounterRepository
-                .findByUserIdAndCounterTypeAndCountDateIsNull(userId, COUNTER_PURCHASE_PLAN_SPECIAL_COMPLETED)
+        BizUserActionCounter counter = userActionCounterRepository
+                .findByUser_IdAndCounterTypeAndCountDateIsNull(userId, COUNTER_PURCHASE_PLAN_SPECIAL_COMPLETED)
                 .orElse(null);
         if (counter != null && counter.getCountValue() >= 3) {
             self.unlockBadge(userId, BadgeCode.PARTY_PLANNER);
@@ -641,8 +641,8 @@ public class BadgeServiceImpl implements BadgeService {
     }
 
     private void checkZeroWasteShopper(Long userId) {
-        UserActionCounter counter = userActionCounterRepository
-                .findByUserIdAndCounterTypeAndCountDateIsNull(userId, COUNTER_ACCURATE_PURCHASE_STREAK)
+        BizUserActionCounter counter = userActionCounterRepository
+                .findByUser_IdAndCounterTypeAndCountDateIsNull(userId, COUNTER_ACCURATE_PURCHASE_STREAK)
                 .orElse(null);
         if (counter != null && counter.getCountValue() >= 5) {
             self.unlockBadge(userId, BadgeCode.ZERO_WASTE_SHOPPER);

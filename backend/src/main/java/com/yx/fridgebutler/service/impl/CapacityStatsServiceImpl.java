@@ -125,7 +125,7 @@ public class CapacityStatsServiceImpl implements CapacityStatsService {
             fridges = Collections.singletonList(fridge);
         } else {
             Sort sort = Sort.by(Sort.Direction.ASC, "createTime");
-            fridges = fridgeRepository.findByOwnerIdAndIsDeletedFalse(currentUserId, sort);
+            fridges = fridgeRepository.findByOwner_IdAndIsDeletedFalse(currentUserId, sort);
         }
 
         if (fridges.isEmpty()) {
@@ -139,7 +139,7 @@ public class CapacityStatsServiceImpl implements CapacityStatsService {
                 .map(BizFridge::getId)
                 .toList();
 
-        List<BizFridgeCapacityRate> caches = capacityRateRepository.findByFridgeIdIn(fridgeIds);
+        List<BizFridgeCapacityRate> caches = capacityRateRepository.findByFridge_IdIn(fridgeIds);
         Map<Long, BizFridgeCapacityRate> cacheMap = caches.stream()
                 .collect(Collectors.toMap(BizFridgeCapacityRate::getFridgeId, c -> c));
 
@@ -190,7 +190,7 @@ public class CapacityStatsServiceImpl implements CapacityStatsService {
         }
 
         // 重新查询缓存（包含刚同步计算的结果）
-        caches = capacityRateRepository.findByFridgeIdIn(fridgeIds);
+        caches = capacityRateRepository.findByFridge_IdIn(fridgeIds);
         cacheMap = caches.stream()
                 .collect(Collectors.toMap(BizFridgeCapacityRate::getFridgeId, c -> c));
 
@@ -230,7 +230,7 @@ public class CapacityStatsServiceImpl implements CapacityStatsService {
     private void calculateAndSave(BizFridge fridge) {
         Long fridgeId = fridge.getId();
 
-        Optional<BizFridgeCapacityRate> optionalCache = capacityRateRepository.findByFridgeId(fridgeId);
+        Optional<BizFridgeCapacityRate> optionalCache = capacityRateRepository.findByFridge_Id(fridgeId);
         if (optionalCache.isPresent()) {
             BizFridgeCapacityRate cache = optionalCache.get();
             if (!needRecalculate(fridge, cache)) {
@@ -240,7 +240,7 @@ public class CapacityStatsServiceImpl implements CapacityStatsService {
             }
         }
 
-        List<BizFridgeItem> items = itemRepository.findByFridgeIdAndIsDeletedFalse(fridgeId);
+        List<BizFridgeItem> items = itemRepository.findByFridge_IdAndIsDeletedFalse(fridgeId);
 
         if (fridge.getTotalCapacity() == null || fridge.getTotalCapacity() <= 0) {
             log.warn("冰箱总容量未设置，无法计算占用率，冰箱ID：{}", fridgeId);
@@ -265,7 +265,7 @@ public class CapacityStatsServiceImpl implements CapacityStatsService {
         } catch (Exception e) {
             log.error("AI 计算冰箱容量利用率失败，冰箱ID：{}", fridgeId, e);
             // 保存失败时的降级数据：如果有旧缓存则保留，否则存0
-            Optional<BizFridgeCapacityRate> oldCache = capacityRateRepository.findByFridgeId(fridgeId);
+            Optional<BizFridgeCapacityRate> oldCache = capacityRateRepository.findByFridge_Id(fridgeId);
             if (oldCache.isEmpty()) {
                 saveCache(fridge, 0, items.size());
             }
@@ -405,7 +405,7 @@ public class CapacityStatsServiceImpl implements CapacityStatsService {
      * @param itemCount 物品数量
      */
     private void saveCache(BizFridge fridge, int rate, int itemCount) {
-        Optional<BizFridgeCapacityRate> optional = capacityRateRepository.findByFridgeId(fridge.getId());
+        Optional<BizFridgeCapacityRate> optional = capacityRateRepository.findByFridge_Id(fridge.getId());
         BizFridgeCapacityRate cache = optional.orElseGet(() -> {
             BizFridgeCapacityRate c = new BizFridgeCapacityRate();
             c.setFridgeId(fridge.getId());
@@ -464,19 +464,19 @@ public class CapacityStatsServiceImpl implements CapacityStatsService {
         Instant lastTime = cache.getLastCalculateTime();
 
         // 3. 上次计算后有新增物品记录
-        if (addRecordRepository.existsByFridgeIdAndCreateTimeAfter(fridge.getId(), lastTime)) {
+        if (addRecordRepository.existsByFridge_IdAndCreateTimeAfter(fridge.getId(), lastTime)) {
             log.info("冰箱有新增物品记录，需要重新计算，冰箱ID：{}", fridge.getId());
             return true;
         }
 
         // 4. 上次计算后有取出物品记录
-        if (takeOutRecordRepository.existsByFridgeIdAndCreateTimeAfter(fridge.getId(), lastTime)) {
+        if (takeOutRecordRepository.existsByFridge_IdAndCreateTimeAfter(fridge.getId(), lastTime)) {
             log.info("冰箱有取出物品记录，需要重新计算，冰箱ID：{}", fridge.getId());
             return true;
         }
 
         // 5. 上次计算后有数量变更记录
-        if (changeRecordRepository.existsByFridgeIdAndCreateTimeAfterAndChangeType(
+        if (changeRecordRepository.existsByFridge_IdAndCreateTimeAfterAndChangeType(
                 fridge.getId(), lastTime, "UPDATE_NUM")) {
             log.info("冰箱有数量变更记录，需要重新计算，冰箱ID：{}", fridge.getId());
             return true;

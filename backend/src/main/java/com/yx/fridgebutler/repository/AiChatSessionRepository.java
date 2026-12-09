@@ -2,6 +2,8 @@ package com.yx.fridgebutler.repository;
 
 import com.yx.fridgebutler.entity.AiChatSession;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
@@ -22,7 +24,11 @@ public interface AiChatSessionRepository extends JpaRepository<AiChatSession, Lo
      * @param isDeleted 删除状态（0=未删除，1=已删除）
      * @return 符合条件的会话Optional对象
      */
-    Optional<AiChatSession> findBySessionIdAndUserIdAndIsDeleted(String sessionId, Long userId, Byte isDeleted);
+    @Query("SELECT s FROM AiChatSession s WHERE s.sessionId = :sessionId AND s.user.id = :userId AND s.isDeleted = :isDeleted")
+    Optional<AiChatSession> findBySessionSessionIdAndUserIdAndIsDeleted(
+            @Param("sessionId") String sessionId,
+            @Param("userId") Long userId,
+            @Param("isDeleted") Byte isDeleted);
 
     /**
      * 根据会话ID查询会话。
@@ -30,7 +36,8 @@ public interface AiChatSessionRepository extends JpaRepository<AiChatSession, Lo
      * @param sessionId 会话ID
      * @return 符合条件的会话Optional对象
      */
-    Optional<AiChatSession> findBySessionId(String sessionId);
+    @Query("SELECT s FROM AiChatSession s WHERE s.sessionId = :sessionId")
+    Optional<AiChatSession> findBySessionSessionId(@Param("sessionId") String sessionId);
 
     /**
      * 根据用户ID和删除状态查询会话列表，按最后活跃时间降序排列。
@@ -39,7 +46,7 @@ public interface AiChatSessionRepository extends JpaRepository<AiChatSession, Lo
      * @param isDeleted 删除状态（0=未删除，1=已删除）
      * @return 会话列表
      */
-    List<AiChatSession> findByUserIdAndIsDeletedOrderByLastActiveTimeDesc(Long userId, Byte isDeleted);
+    List<AiChatSession> findByUser_IdAndIsDeletedOrderByLastActiveTimeDesc(Long userId, Byte isDeleted);
 
     /**
      * 查询最后活跃时间早于指定时间且处于指定删除状态的会话列表。

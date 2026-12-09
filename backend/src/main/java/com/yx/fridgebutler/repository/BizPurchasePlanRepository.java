@@ -22,20 +22,20 @@ public interface BizPurchasePlanRepository extends JpaRepository<BizPurchasePlan
     /**
      * 查询用户的所有方案。
      */
-    List<BizPurchasePlan> findByUserId(Long userId, Sort sort);
+    List<BizPurchasePlan> findByUser_Id(Long userId, Sort sort);
 
     /**
      * 根据状态查询用户的方案。
      */
-    List<BizPurchasePlan> findByUserIdAndPlanStatus(Long userId, Byte planStatus, Sort sort);
+    List<BizPurchasePlan> findByUser_IdAndPlanStatus(Long userId, Byte planStatus, Sort sort);
 
     /**
      * 根据来源查询用户的方案。
      */
-    List<BizPurchasePlan> findByUserIdAndSource(Long userId, String source, Sort sort);
+    List<BizPurchasePlan> findByUser_IdAndSource(Long userId, String source, Sort sort);
 
     /**
      * 统计用户的方案数量。
      */
-    long countByUserId(Long userId);
+    long countByUser_Id(Long userId);
 }

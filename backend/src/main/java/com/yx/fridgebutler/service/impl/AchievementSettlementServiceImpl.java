@@ -1,6 +1,6 @@
 package com.yx.fridgebutler.service.impl;
 
-import com.yx.fridgebutler.entity.UserExp;
+import com.yx.fridgebutler.entity.BizUserExp;
 import com.yx.fridgebutler.service.AchievementSettlementService;
 import com.yx.fridgebutler.service.BadgeService;
 import com.yx.fridgebutler.service.ExpService;
@@ -77,7 +77,7 @@ public class AchievementSettlementServiceImpl implements AchievementSettlementSe
         }
 
         // 1. 记录结算前等级
-        UserExp userExpBefore = expService.getOrCreateUserExp(userId);
+        BizUserExp userExpBefore = expService.getOrCreateUserExp(userId);
         int levelBefore = userExpBefore.getCurrentLevel();
 
         // 2. 发放所有直接行为 EXP

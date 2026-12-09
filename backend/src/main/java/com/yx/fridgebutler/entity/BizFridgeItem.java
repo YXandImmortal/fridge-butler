@@ -3,130 +3,179 @@ package com.yx.fridgebutler.entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.hibernate.annotations.ColumnDefault;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
-/**
- * 冰箱物品实体类。
- * <p>对应数据库表 biz_fridge_item，用于存储冰箱中存放的物品信息，包括名称、数量、保质期、分类等。</p>
- */
+@Builder
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
 @Setter
 @Entity
-@Table(name = "biz_fridge_item")
+@Table(name = "biz_fridge_item", indexes = {
+        @Index(name = "idx_biz_fridge_item_fridge_id",
+                columnList = "fridge_id"),
+        @Index(name = "idx_biz_fridge_item_item_name",
+                columnList = "item_name"),
+        @Index(name = "idx_biz_fridge_item_item_unit_id",
+                columnList = "item_unit_id"),
+        @Index(name = "idx_biz_fridge_item_operator_id",
+                columnList = "operator_id"),
+        @Index(name = "idx_biz_fridge_item_category_id",
+                columnList = "category_id")})
 public class BizFridgeItem {
-
-    /**
-     * 物品ID，主键，自增。
-     */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Long id;
 
-    /**
-     * 冰箱ID，关联冰箱实体，必填。
-     */
     @NotNull
-    @Column(name = "fridge_id", nullable = false)
-    private Long fridgeId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "fridge_id", nullable = false)
+    private BizFridge fridge;
 
-    /**
-     * 物品名称，必填，最大长度50。
-     */
     @Size(max = 50)
     @NotNull
     @Column(name = "item_name", nullable = false, length = 50)
     private String itemName;
 
-    /**
-     * 物品单位ID，关联物品单位实体。
-     */
-    @Column(name = "item_unit_id")
-    private Long itemUnitId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.SET_NULL)
+    @JoinColumn(name = "item_unit_id")
+    private BizItemUnit itemUnit;
 
-    /**
-     * 入库日期，可选。
-     */
     @Column(name = "stored_date")
     private LocalDate storedDate;
 
-    /**
-     * 生产日期，可选。
-     */
     @Column(name = "production_date")
     private LocalDate productionDate;
 
-    /**
-     * 保质期天数，可选。
-     */
     @Column(name = "shelf_life_days")
     private Integer shelfLifeDays;
 
-    /**
-     * 操作人ID，关联系统用户，必填。
-     */
     @NotNull
-    @Column(name = "operator_id", nullable = false)
-    private Long operatorId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "operator_id", nullable = false)
+    private SysUser operator;
 
-    /**
-     * 分类ID，关联物品分类实体。
-     */
-    @Column(name = "category_id")
-    private Long categoryId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.SET_NULL)
+    @JoinColumn(name = "category_id")
+    private BizItemCategory category;
 
-    /**
-     * 物品数量，必填，精度为10位小数点后2位，默认值为 0.00。
-     */
     @NotNull
     @ColumnDefault("0.00")
     @Column(name = "item_num", nullable = false, precision = 10, scale = 2)
     private BigDecimal itemNum;
 
-    /**
-     * 备注信息，可选，默认值为空字符串，最大长度255。
-     */
     @Size(max = 255)
     @ColumnDefault("''")
     @Column(name = "remark")
     private String remark;
 
-    /**
-     * 存储位置，可选，如冷藏室、冷冻室等，最大长度50。
-     */
-    @Size(max = 50)
-    @Column(name = "storage_location", length = 50)
-    private String storageLocation;
-
-    /**
-     * 创建时间，默认为当前时间戳。
-     */
     @ColumnDefault("CURRENT_TIMESTAMP")
     @Column(name = "create_time")
     private Instant createTime;
 
-    /**
-     * 更新时间，默认为当前时间戳。
-     */
     @ColumnDefault("CURRENT_TIMESTAMP")
     @Column(name = "update_time")
     private Instant updateTime;
 
-    /**
-     * 是否删除，true 表示已删除，默认值为 false。
-     */
     @ColumnDefault("0")
     @Column(name = "is_deleted")
     private Boolean isDeleted;
 
+    @Size(max = 50)
+    @Column(name = "storage_location", length = 50)
+    private String storageLocation;
+
+    @OneToMany(mappedBy = "item")
+    private Set<BizItemAddRecord> bizItemAddRecords = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "item")
+    private Set<BizItemChangeRecord> bizItemChangeRecords = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "item")
+    private Set<BizItemTakeOutRecord> bizItemTakeOutRecords = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "item")
+    private Set<SysNotification> sysNotifications = new LinkedHashSet<>();
+
+
+
+
+    @Transient
+    public Long getFridgeId() {
+        return fridge != null ? fridge.getId() : null;
+    }
+
+    @Transient
+    public void setFridgeId(Long fridgeId) {
+        if (fridgeId == null) {
+            this.fridge = null;
+        } else {
+            BizFridge reference = new BizFridge();
+            reference.setId(fridgeId);
+            this.fridge = reference;
+        }
+    }
+
+
+    @Transient
+    public Long getItemUnitId() {
+        return itemUnit != null ? itemUnit.getId() : null;
+    }
+
+    @Transient
+    public void setItemUnitId(Long itemUnitId) {
+        if (itemUnitId == null) {
+            this.itemUnit = null;
+        } else {
+            BizItemUnit reference = new BizItemUnit();
+            reference.setId(itemUnitId);
+            this.itemUnit = reference;
+        }
+    }
+
+
+    @Transient
+    public Long getOperatorId() {
+        return operator != null ? operator.getId() : null;
+    }
+
+    @Transient
+    public void setOperatorId(Long operatorId) {
+        if (operatorId == null) {
+            this.operator = null;
+        } else {
+            SysUser reference = new SysUser();
+            reference.setId(operatorId);
+            this.operator = reference;
+        }
+    }
+
+
+    @Transient
+    public Long getCategoryId() {
+        return category != null ? category.getId() : null;
+    }
+
+    @Transient
+    public void setCategoryId(Long categoryId) {
+        if (categoryId == null) {
+            this.category = null;
+        } else {
+            BizItemCategory reference = new BizItemCategory();
+            reference.setId(categoryId);
+            this.category = reference;
+        }
+    }
 }

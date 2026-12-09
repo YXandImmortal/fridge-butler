@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
@@ -67,6 +68,7 @@ public class AIChatHistoryCleanupJob {
      * <p>将已软删且 last_active_time 早于 purgeDays 的会话及其消息彻底删除。</p>
      */
     @Scheduled(cron = "0 0 4 * * ?")
+    @Transactional(rollbackFor = Exception.class)
     public void purgeSoftDeletedData() {
         Instant cutoff = Instant.now().minusSeconds((long) purgeDays * 24 * 3600);
         List<AiChatSession> sessionsToPurge = sessionRepository
@@ -81,7 +83,7 @@ public class AIChatHistoryCleanupJob {
                 .map(AiChatSession::getSessionId)
                 .toList();
 
-        messageRepository.deleteBySessionIdIn(sessionIds);
+        messageRepository.deleteBySessionSessionIdIn(sessionIds);
         sessionRepository.deleteAll(sessionsToPurge);
         log.info("物理删除已软删 AI 会话 {} 条及其消息", sessionsToPurge.size());
     }

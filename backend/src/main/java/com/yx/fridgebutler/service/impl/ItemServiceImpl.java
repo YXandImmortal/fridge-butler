@@ -123,7 +123,7 @@ public class ItemServiceImpl implements ItemService {
         Long currentUserId = getCurrentUserId();
         log.info("查询物品分类列表，用户ID：{}", currentUserId);
 
-        List<BizItemCategory> categories = categoryRepository.findAllByOwnerIdOrSystemDefault(currentUserId);
+        List<BizItemCategory> categories = categoryRepository.findAllByOwner_IdOrSystemDefault(currentUserId);
 
         return categories.stream()
                 .sorted(Comparator.comparing(BizItemCategory::getIsSystemDefault))
@@ -254,7 +254,7 @@ public class ItemServiceImpl implements ItemService {
         Long currentUserId = getCurrentUserId();
         log.info("查询物品单位列表，用户ID：{}", currentUserId);
 
-        List<BizItemUnit> units = unitRepository.findAllByOwnerIdOrSystemDefault(currentUserId);
+        List<BizItemUnit> units = unitRepository.findAllByOwner_IdOrSystemDefault(currentUserId);
 
         // 收集所有单位类型ID，用于批量查询单位类型名称（过滤已删除）
         Set<Long> unitTypeIds = units.stream()
@@ -289,7 +289,7 @@ public class ItemServiceImpl implements ItemService {
         Long currentUserId = getCurrentUserId();
         log.info("查询单位类型列表，用户ID：{}", currentUserId);
 
-        List<BizUnitType> unitTypes = unitTypeRepository.findAllByOwnerIdOrSystemDefault(currentUserId);
+        List<BizUnitType> unitTypes = unitTypeRepository.findAllByOwner_IdOrSystemDefault(currentUserId);
 
         return unitTypes.stream()
                 .map(t -> UnitTypeVO.builder()
@@ -381,7 +381,7 @@ public class ItemServiceImpl implements ItemService {
         unitTypeRepository.save(unitType);
 
         // 同步软删除该类型下当前用户可用的单位
-        List<BizItemUnit> relatedUnits = unitRepository.findAllByUnitTypeIdAndOwnerIdOrSystemDefault(id, currentUserId);
+        List<BizItemUnit> relatedUnits = unitRepository.findAllByUnitType_IdAndOwnerIdOrSystemDefault(id, currentUserId);
         for (BizItemUnit unit : relatedUnits) {
             unit.setIsDeleted(true);
             unit.setUpdateTime(now);
@@ -549,14 +549,14 @@ public class ItemServiceImpl implements ItemService {
         // 保存添加记录
         String unitName = resolveUnitName(saved.getItemUnitId());
         BizItemAddRecord addRecord = BizItemAddRecord.builder()
-                .itemId(saved.getId())
-                .fridgeId(saved.getFridgeId())
+                .item(saved)
+                .fridge(saved.getFridge())
                 .itemName(saved.getItemName())
                 .addNum(saved.getItemNum())
                 .remainingNum(saved.getItemNum())
-                .operatorId(currentUserId)
+                .operator(userRepository.getReferenceById(currentUserId))
                 .createTime(Instant.now())
-                .itemUnitId(saved.getItemUnitId())
+                .itemUnit(saved.getItemUnit())
                 .unitName(unitName)
                 .build();
         addRecordRepository.save(addRecord);
@@ -650,8 +650,8 @@ public class ItemServiceImpl implements ItemService {
         LocalDate today = LocalDate.now(ZONE_ID_SHANGHAI);
         Instant start = today.atStartOfDay(ZONE_ID_SHANGHAI).toInstant();
         Instant end = today.plusDays(1).atStartOfDay(ZONE_ID_SHANGHAI).toInstant();
-        long takeOutCount = takeOutRecordRepository.countByOperatorIdAndCreateTimeBetween(currentUserId, start, end);
-        long changeCount = changeRecordRepository.countByOperatorIdAndCreateTimeBetween(currentUserId, start, end);
+        long takeOutCount = takeOutRecordRepository.countByOperator_IdAndCreateTimeBetween(currentUserId, start, end);
+        long changeCount = changeRecordRepository.countByOperator_IdAndCreateTimeBetween(currentUserId, start, end);
         long total = takeOutCount + changeCount;
 
         List<ExpActionRequest> actions = new ArrayList<>();
@@ -757,14 +757,14 @@ public class ItemServiceImpl implements ItemService {
         // 保存取出记录
         String unitName = resolveUnitName(item.getItemUnitId());
         BizItemTakeOutRecord record = BizItemTakeOutRecord.builder()
-                .itemId(item.getId())
-                .fridgeId(item.getFridgeId())
+                .item(item)
+                .fridge(item.getFridge())
                 .itemName(item.getItemName())
                 .takeOutNum(request.getTakeOutNum())
                 .remainingNum(remainingNum.compareTo(BigDecimal.ZERO) <= 0 ? BigDecimal.ZERO : remainingNum)
-                .operatorId(currentUserId)
+                .operator(userRepository.getReferenceById(currentUserId))
                 .createTime(Instant.now())
-                .itemUnitId(item.getItemUnitId())
+                .itemUnit(item.getItemUnit())
                 .unitName(unitName)
                 .build();
         takeOutRecordRepository.save(record);
@@ -774,8 +774,8 @@ public class ItemServiceImpl implements ItemService {
         LocalDate today = LocalDate.now(ZONE_ID_SHANGHAI);
         Instant start = today.atStartOfDay(ZONE_ID_SHANGHAI).toInstant();
         Instant end = today.plusDays(1).atStartOfDay(ZONE_ID_SHANGHAI).toInstant();
-        long takeOutCount = takeOutRecordRepository.countByOperatorIdAndCreateTimeBetween(currentUserId, start, end);
-        long changeCount = changeRecordRepository.countByOperatorIdAndCreateTimeBetween(currentUserId, start, end);
+        long takeOutCount = takeOutRecordRepository.countByOperator_IdAndCreateTimeBetween(currentUserId, start, end);
+        long changeCount = changeRecordRepository.countByOperator_IdAndCreateTimeBetween(currentUserId, start, end);
         long total = takeOutCount + changeCount;
 
         List<ExpActionRequest> actions = new ArrayList<>();
@@ -849,7 +849,7 @@ public class ItemServiceImpl implements ItemService {
         Set<Long> fridgeIds = itemEntities.stream()
                 .map(BizFridgeItem::getFridgeId)
                 .collect(Collectors.toSet());
-        List<BizFridge> userFridges = fridgeRepository.findByOwnerIdAndIsDeletedFalse(currentUserId, Sort.unsorted());
+        List<BizFridge> userFridges = fridgeRepository.findByOwner_IdAndIsDeletedFalse(currentUserId, Sort.unsorted());
         Set<Long> userFridgeIds = userFridges.stream()
                 .map(BizFridge::getId)
                 .collect(Collectors.toSet());
@@ -892,14 +892,14 @@ public class ItemServiceImpl implements ItemService {
 
             String unitName = resolveUnitName(item.getItemUnitId());
             BizItemTakeOutRecord record = BizItemTakeOutRecord.builder()
-                    .itemId(item.getId())
-                    .fridgeId(item.getFridgeId())
+                    .item(item)
+                    .fridge(item.getFridge())
                     .itemName(item.getItemName())
                     .takeOutNum(req.getTakeOutNum())
                     .remainingNum(remainingNum)
-                    .operatorId(currentUserId)
+                    .operator(userRepository.getReferenceById(currentUserId))
                     .createTime(now)
-                    .itemUnitId(item.getItemUnitId())
+                    .itemUnit(item.getItemUnit())
                     .unitName(unitName)
                     .build();
             recordsToSave.add(record);
@@ -913,8 +913,8 @@ public class ItemServiceImpl implements ItemService {
         LocalDate today = LocalDate.now(ZONE_ID_SHANGHAI);
         Instant start = today.atStartOfDay(ZONE_ID_SHANGHAI).toInstant();
         Instant end = today.plusDays(1).atStartOfDay(ZONE_ID_SHANGHAI).toInstant();
-        long takeOutCount = takeOutRecordRepository.countByOperatorIdAndCreateTimeBetween(currentUserId, start, end);
-        long changeCount = changeRecordRepository.countByOperatorIdAndCreateTimeBetween(currentUserId, start, end);
+        long takeOutCount = takeOutRecordRepository.countByOperator_IdAndCreateTimeBetween(currentUserId, start, end);
+        long changeCount = changeRecordRepository.countByOperator_IdAndCreateTimeBetween(currentUserId, start, end);
         long total = takeOutCount + changeCount;
 
         List<ExpActionRequest> actions = new ArrayList<>();
@@ -968,7 +968,7 @@ public class ItemServiceImpl implements ItemService {
         Instant startTime = startDate.atStartOfDay(ZONE_ID_SHANGHAI).toInstant();
 
         // 查询数据库中有记录的日期及次数
-        List<Object[]> dbResults = takeOutRecordRepository.countDailyByOperatorIdAndTimeRange(
+        List<Object[]> dbResults = takeOutRecordRepository.countDailyByOperator_IdAndTimeRange(
                 currentUserId, fridgeId, startTime);
 
         // 将查询结果转为 Map<日期, 次数>
@@ -1009,7 +1009,7 @@ public class ItemServiceImpl implements ItemService {
         Instant startTime = startDate.atStartOfDay(ZONE_ID_SHANGHAI).toInstant();
 
         // 查询数据库中有记录的日期及次数
-        List<Object[]> dbResults = addRecordRepository.countDailyByOperatorIdAndTimeRange(
+        List<Object[]> dbResults = addRecordRepository.countDailyByOperator_IdAndTimeRange(
                 currentUserId, fridgeId, startTime);
 
         // 将查询结果转为 Map<日期, 次数>
@@ -1053,7 +1053,7 @@ public class ItemServiceImpl implements ItemService {
         log.info("查询临期物品统计，用户ID：{}", currentUserId);
 
         // 获取当前用户所有冰箱ID
-        List<Long> fridgeIds = fridgeRepository.findByOwnerIdAndIsDeletedFalse(currentUserId, Sort.unsorted())
+        List<Long> fridgeIds = fridgeRepository.findByOwner_IdAndIsDeletedFalse(currentUserId, Sort.unsorted())
                 .stream()
                 .map(BizFridge::getId)
                 .toList();
@@ -1126,11 +1126,11 @@ public class ItemServiceImpl implements ItemService {
             // 校验冰箱是否属于当前用户
             fridgeRepository.findByIdAndOwnerIdAndIsDeletedFalse(request.getFridgeId(), currentUserId)
                     .orElseThrow(BusinessException::fridgeNotFound);
-            items = itemRepository.searchItemsByFridgeId(
+            items = itemRepository.searchItemsByFridge_Id(
                     request.getFridgeId(), likeKeyword, request.getCategoryId(), request.getUnitId(), request.getUnitTypeId(), sort);
         } else {
             // 获取当前用户所有冰箱ID
-            List<Long> fridgeIds = fridgeRepository.findByOwnerIdAndIsDeletedFalse(currentUserId, Sort.unsorted())
+            List<Long> fridgeIds = fridgeRepository.findByOwner_IdAndIsDeletedFalse(currentUserId, Sort.unsorted())
                     .stream()
                     .map(BizFridge::getId)
                     .toList();
@@ -1440,13 +1440,13 @@ public class ItemServiceImpl implements ItemService {
         String newStr = newValue == null ? null : newValue.toString();
         if (!Objects.equals(oldStr, newStr)) {
             BizItemChangeRecord record = BizItemChangeRecord.builder()
-                    .itemId(itemId)
-                    .fridgeId(fridgeId)
+                    .item(itemRepository.getReferenceById(itemId))
+                    .fridge(fridgeRepository.getReferenceById(fridgeId))
                     .changeType(changeType)
                     .fieldName(fieldName)
                     .oldValue(oldStr)
                     .newValue(newStr)
-                    .operatorId(operatorId)
+                    .operator(userRepository.getReferenceById(operatorId))
                     .createTime(Instant.now())
                     .build();
             changeRecordRepository.save(record);

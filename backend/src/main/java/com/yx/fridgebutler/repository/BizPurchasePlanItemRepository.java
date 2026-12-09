@@ -15,10 +15,10 @@ public interface BizPurchasePlanItemRepository extends JpaRepository<BizPurchase
     /**
      * 根据方案ID查询所有物品。
      */
-    List<BizPurchasePlanItem> findByPlanId(Long planId);
+    List<BizPurchasePlanItem> findByPlan_Id(Long planId);
 
     /**
      * 根据方案ID和状态查询物品。
      */
-    List<BizPurchasePlanItem> findByPlanIdAndStatus(Long planId, Byte status);
+    List<BizPurchasePlanItem> findByPlan_IdAndStatus(Long planId, Byte status);
 }

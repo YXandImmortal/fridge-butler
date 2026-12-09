@@ -344,11 +344,11 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
         Instant thirtyDaysAgo = Instant.now().minus(30, ChronoUnit.DAYS);
 
         // 近30天入库记录
-        List<BizItemAddRecord> addRecords = addRecordRepository.findByFridgeIdAndCreateTimeAfter(fridge.getId(), thirtyDaysAgo);
+        List<BizItemAddRecord> addRecords = addRecordRepository.findByFridge_IdAndCreateTimeAfter(fridge.getId(), thirtyDaysAgo);
         summary.setAddRecords(addRecords);
 
         // 近30天取出记录
-        List<BizItemTakeOutRecord> takeOutRecords = takeOutRecordRepository.findByFridgeIdAndCreateTimeAfter(fridge.getId(), thirtyDaysAgo);
+        List<BizItemTakeOutRecord> takeOutRecords = takeOutRecordRepository.findByFridge_IdAndCreateTimeAfter(fridge.getId(), thirtyDaysAgo);
         summary.setTakeOutRecords(takeOutRecords);
 
         // 高频消耗物品 Top 10
@@ -371,7 +371,7 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
         DataSummary summary = new DataSummary();
 
         // 当前库存
-        List<BizFridgeItem> items = itemRepository.findByFridgeIdAndIsDeletedFalse(fridge.getId());
+        List<BizFridgeItem> items = itemRepository.findByFridge_IdAndIsDeletedFalse(fridge.getId());
         summary.setItems(items);
 
         // 容量利用率

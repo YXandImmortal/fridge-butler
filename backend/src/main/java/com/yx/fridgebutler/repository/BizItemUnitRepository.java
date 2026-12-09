@@ -22,8 +22,8 @@ public interface BizItemUnitRepository extends JpaRepository<BizItemUnit, Long> 
      * @param ownerId 所有者ID
      * @return 未删除的系统默认单位或属于该用户的单位列表
      */
-    @Query("SELECT u FROM BizItemUnit u WHERE u.isDeleted = false AND (u.isSystemDefault = true OR u.ownerId = :ownerId)")
-    List<BizItemUnit> findAllByOwnerIdOrSystemDefault(@Param("ownerId") Long ownerId);
+    @Query("SELECT u FROM BizItemUnit u WHERE u.isDeleted = false AND (u.isSystemDefault = true OR u.owner.id = :ownerId)")
+    List<BizItemUnit> findAllByOwner_IdOrSystemDefault(@Param("ownerId") Long ownerId);
 
     /**
      * 根据单位ID、所有者ID查询未删除的单位。
@@ -58,8 +58,8 @@ public interface BizItemUnitRepository extends JpaRepository<BizItemUnit, Long> 
      * @param ownerId    所有者ID
      * @return 符合条件的未删除单位列表
      */
-    @Query("SELECT u FROM BizItemUnit u WHERE u.unitTypeId = :unitTypeId AND u.isDeleted = false AND (u.isSystemDefault = true OR u.ownerId = :ownerId)")
-    List<BizItemUnit> findAllByUnitTypeIdAndOwnerIdOrSystemDefault(
+    @Query("SELECT u FROM BizItemUnit u WHERE u.unitType.id = :unitTypeId AND u.isDeleted = false AND (u.isSystemDefault = true OR u.owner.id = :ownerId)")
+    List<BizItemUnit> findAllByUnitType_IdAndOwnerIdOrSystemDefault(
             @Param("unitTypeId") Long unitTypeId,
             @Param("ownerId") Long ownerId);
 }

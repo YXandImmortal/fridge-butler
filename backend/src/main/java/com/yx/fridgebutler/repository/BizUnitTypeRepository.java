@@ -22,8 +22,8 @@ public interface BizUnitTypeRepository extends JpaRepository<BizUnitType, Long> 
      * @param ownerId 所有者ID
      * @return 未删除的系统默认类型或属于该用户的类型列表
      */
-    @Query("SELECT t FROM BizUnitType t WHERE t.isDeleted = false AND (t.isSystemDefault = true OR t.ownerId = :ownerId)")
-    List<BizUnitType> findAllByOwnerIdOrSystemDefault(@Param("ownerId") Long ownerId);
+    @Query("SELECT t FROM BizUnitType t WHERE t.isDeleted = false AND (t.isSystemDefault = true OR t.owner.id = :ownerId)")
+    List<BizUnitType> findAllByOwner_IdOrSystemDefault(@Param("ownerId") Long ownerId);
 
     /**
      * 根据单位类型ID、所有者ID查询未删除的单位类型。

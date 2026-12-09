@@ -121,7 +121,7 @@ public class BadgeRetrofitInitializer implements ApplicationRunner {
         }
 
         // 3. 食材添加数量 → 初出茅庐 / 钻石管家
-        long addCount = addRecordRepository.countByOperatorId(userId);
+        long addCount = addRecordRepository.countByOperator_Id(userId);
         if (addCount >= 1) {
             badgeService.unlockBadge(userId, BadgeCode.FIRST_ITEM, true);
             any = true;
@@ -131,7 +131,7 @@ public class BadgeRetrofitInitializer implements ApplicationRunner {
         }
 
         // 4. 冰箱数量 → 冰箱达人
-        long fridgeCount = fridgeRepository.countByOwnerIdAndIsDeletedFalse(userId);
+        long fridgeCount = fridgeRepository.countByOwner_IdAndIsDeletedFalse(userId);
         if (fridgeCount >= 3) {
             badgeService.unlockBadge(userId, BadgeCode.FRIDGE_MASTER, true);
             any = true;

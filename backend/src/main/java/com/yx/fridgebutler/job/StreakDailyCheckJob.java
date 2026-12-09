@@ -3,7 +3,7 @@ package com.yx.fridgebutler.job;
 import com.yx.fridgebutler.entity.BizFridge;
 import com.yx.fridgebutler.entity.BizFridgeItem;
 import com.yx.fridgebutler.entity.SysUser;
-import com.yx.fridgebutler.entity.UserStreak;
+import com.yx.fridgebutler.entity.BizUserStreak;
 import com.yx.fridgebutler.enums.ExpActionType;
 import com.yx.fridgebutler.repository.BizFridgeItemRepository;
 import com.yx.fridgebutler.repository.BizFridgeRepository;
@@ -115,7 +115,7 @@ public class StreakDailyCheckJob {
      */
     private void processUserStreak(Long userId, LocalDate today) {
         // 1. 获取或创建 streak 记录，并检查月度保护重置
-        UserStreak streak = streakService.getOrCreateUserStreak(userId);
+        BizUserStreak streak = streakService.getOrCreateUserStreak(userId);
 
         // 防止重复判定
         if (today.equals(streak.getLastCheckDate())) {
@@ -197,9 +197,9 @@ public class StreakDailyCheckJob {
      * @return true 表示有过期物品
      */
     private boolean checkUserHasExpiredItems(Long userId, LocalDate today) {
-        List<BizFridge> fridges = fridgeRepository.findByOwnerIdAndIsDeletedFalse(userId, Sort.unsorted());
+        List<BizFridge> fridges = fridgeRepository.findByOwner_IdAndIsDeletedFalse(userId, Sort.unsorted());
         for (BizFridge fridge : fridges) {
-            List<BizFridgeItem> items = itemRepository.findByFridgeIdAndIsDeletedFalse(fridge.getId());
+            List<BizFridgeItem> items = itemRepository.findByFridge_IdAndIsDeletedFalse(fridge.getId());
             for (BizFridgeItem item : items) {
                 if (isItemExpired(item, today)) {
                     return true;

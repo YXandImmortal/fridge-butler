@@ -1,7 +1,7 @@
 package com.yx.fridgebutler.service.impl;
 
-import com.yx.fridgebutler.entity.UserExp;
-import com.yx.fridgebutler.entity.UserExpLog;
+import com.yx.fridgebutler.entity.BizUserExp;
+import com.yx.fridgebutler.entity.BizUserExpLog;
 import com.yx.fridgebutler.enums.ExpActionType;
 import com.yx.fridgebutler.repository.UserExpLogRepository;
 import com.yx.fridgebutler.repository.UserExpRepository;
@@ -150,7 +150,7 @@ public class ExpServiceImpl implements ExpService {
      */
     private ExpGainResult doAddExp(Long userId, ExpActionType actionType, Integer customExp,
                                    Long relatedId, String actionDesc, boolean bypassDailyCap) {
-        UserExp userExp = getOrCreateUserExp(userId);
+        BizUserExp userExp = getOrCreateUserExp(userId);
 
         // 1. 检查并重置每日经验值
         resetDailyExpIfNeeded(userExp);
@@ -215,7 +215,7 @@ public class ExpServiceImpl implements ExpService {
         userExpRepository.save(userExp);
 
         // 8. 记录日志
-        UserExpLog expLog = new UserExpLog();
+        BizUserExpLog expLog = new BizUserExpLog();
         expLog.setUserId(userId);
         expLog.setActionType(actionType.name());
         expLog.setActionDesc(actionDesc != null ? actionDesc : actionType.getDesc());
@@ -247,9 +247,9 @@ public class ExpServiceImpl implements ExpService {
      * {@inheritDoc}
      */
     @Override
-    public UserExp getOrCreateUserExp(Long userId) {
-        return userExpRepository.findByUserId(userId).orElseGet(() -> {
-            UserExp exp = new UserExp();
+    public BizUserExp getOrCreateUserExp(Long userId) {
+        return userExpRepository.findByUser_Id(userId).orElseGet(() -> {
+            BizUserExp exp = new BizUserExp();
             exp.setUserId(userId);
             exp.setCurrentExp(0);
             exp.setTotalExp(0);
@@ -267,7 +267,7 @@ public class ExpServiceImpl implements ExpService {
      */
     @Override
     public LevelInfoVO getLevelInfo(Long userId) {
-        UserExp userExp = getOrCreateUserExp(userId);
+        BizUserExp userExp = getOrCreateUserExp(userId);
         int level = userExp.getCurrentLevel();
         int required = getRequiredExpForNextLevel(level);
         double progress = required > 0
@@ -341,7 +341,7 @@ public class ExpServiceImpl implements ExpService {
      *
      * @param userExp 用户经验值记录
      */
-    private void resetDailyExpIfNeeded(UserExp userExp) {
+    private void resetDailyExpIfNeeded(BizUserExp userExp) {
         LocalDate today = LocalDate.now(ZONE_ID_SHANGHAI);
         if (userExp.getDailyExpDate() == null || !today.equals(userExp.getDailyExpDate())) {
             userExp.setDailyExpToday(0);
@@ -368,7 +368,7 @@ public class ExpServiceImpl implements ExpService {
      * @return true 表示已有历史记录
      */
     private boolean hasActionHistory(Long userId, ExpActionType actionType) {
-        return userExpLogRepository.countByUserIdAndActionType(userId, actionType.name()) > 0;
+        return userExpLogRepository.countByUser_IdAndActionType(userId, actionType.name()) > 0;
     }
 
     /**
@@ -396,7 +396,7 @@ public class ExpServiceImpl implements ExpService {
         LocalDate today = LocalDate.now(ZONE_ID_SHANGHAI);
         Instant start = today.atStartOfDay(ZONE_ID_SHANGHAI).toInstant();
         Instant end = today.plusDays(1).atStartOfDay(ZONE_ID_SHANGHAI).toInstant();
-        return userExpLogRepository.countByUserIdAndActionTypeAndCreatedAtBetween(userId, actionType, start, end);
+        return userExpLogRepository.countByUser_IdAndActionTypeAndCreatedAtBetween(userId, actionType, start, end);
     }
 
     /**
@@ -405,7 +405,7 @@ public class ExpServiceImpl implements ExpService {
      * @param userExp 用户经验值记录
      * @return 是否发生了升级
      */
-    private boolean checkLevelUp(UserExp userExp) {
+    private boolean checkLevelUp(BizUserExp userExp) {
         int required = getRequiredExpForNextLevel(userExp.getCurrentLevel());
         if (required > 0 && userExp.getCurrentExp() >= required) {
             int overflow = userExp.getCurrentExp() - required;
@@ -440,7 +440,7 @@ public class ExpServiceImpl implements ExpService {
      */
     @Override
     public org.springframework.data.domain.Page<com.yx.fridgebutler.vo.gamification.ExpLogVO> getExpLogPage(Long userId, org.springframework.data.domain.Pageable pageable) {
-        var page = userExpLogRepository.findByUserIdOrderByCreatedAtDesc(userId, pageable);
+        var page = userExpLogRepository.findByUser_IdOrderByCreatedAtDesc(userId, pageable);
         return page.map(log -> com.yx.fridgebutler.vo.gamification.ExpLogVO.builder()
                 .id(log.getId())
                 .actionType(log.getActionType())

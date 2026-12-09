@@ -15,5 +15,5 @@ public interface BizPurchasePlanTemplateItemRepository extends JpaRepository<Biz
     /**
      * 根据模板ID查询所有物品。
      */
-    List<BizPurchasePlanTemplateItem> findByTemplateId(Long templateId);
+    List<BizPurchasePlanTemplateItem> findByTemplate_Id(Long templateId);
 }

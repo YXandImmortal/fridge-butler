@@ -1,6 +1,6 @@
 package com.yx.fridgebutler.service;
 
-import com.yx.fridgebutler.entity.UserStreak;
+import com.yx.fridgebutler.entity.BizUserStreak;
 import com.yx.fridgebutler.vo.gamification.StreakInfoVO;
 
 /**
@@ -15,14 +15,14 @@ public interface StreakService {
      * @param userId 用户ID
      * @return 冰鲜连续天数记录
      */
-    UserStreak getOrCreateUserStreak(Long userId);
+    BizUserStreak getOrCreateUserStreak(Long userId);
 
     /**
      * 检查并重置月度保护次数（每月 1 号执行）。
      *
      * @param streak 冰鲜连续天数记录
      */
-    void resetMonthlyProtectIfNeeded(UserStreak streak);
+    void resetMonthlyProtectIfNeeded(BizUserStreak streak);
 
     /**
      * 使用一次保护次数。

@@ -5,6 +5,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 import org.hibernate.annotations.ColumnDefault;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -17,9 +19,13 @@ import java.time.LocalDate;
 @Setter
 @Entity
 @Table(name = "biz_purchase_plan_item", indexes = {
-        @Index(name = "idx_plan_id",
+        @Index(name = "idx_biz_purchase_plan_item_plan_id",
                 columnList = "plan_id"),
-        @Index(name = "idx_status",
+        @Index(name = "idx_biz_purchase_plan_item_category_id",
+                columnList = "category_id"),
+        @Index(name = "idx_biz_purchase_plan_item_item_unit_id",
+                columnList = "item_unit_id"),
+        @Index(name = "idx_biz_purchase_plan_item_status",
                 columnList = "status")})
 public class BizPurchasePlanItem {
     @Id
@@ -28,24 +34,29 @@ public class BizPurchasePlanItem {
     private Long id;
 
     @NotNull
-    @Column(name = "plan_id", nullable = false)
-    private Long planId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    @JoinColumn(name = "plan_id", nullable = false)
+    private BizPurchasePlan plan;
 
     @Size(max = 100)
     @NotNull
     @Column(name = "item_name", nullable = false, length = 100)
     private String itemName;
 
-    @Column(name = "category_id")
-    private Long categoryId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.SET_NULL)
+    @JoinColumn(name = "category_id")
+    private BizItemCategory category;
 
     @NotNull
     @Column(name = "planned_num", nullable = false, precision = 10, scale = 2)
     private BigDecimal plannedNum;
 
     @NotNull
-    @Column(name = "item_unit_id", nullable = false)
-    private Long itemUnitId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "item_unit_id", nullable = false)
+    private BizItemUnit itemUnit;
 
     @Column(name = "actual_num", precision = 10, scale = 2)
     private BigDecimal actualNum;
@@ -76,10 +87,62 @@ public class BizPurchasePlanItem {
     @ColumnDefault("CURRENT_TIMESTAMP")
     @Column(name = "update_time")
     private Instant updateTime;
+
     @NotNull
     @ColumnDefault("1")
     @Column(name = "store_in_fridge", nullable = false)
     private Boolean storeInFridge;
 
 
+
+
+    @Transient
+    public Long getPlanId() {
+        return plan != null ? plan.getId() : null;
+    }
+
+    @Transient
+    public void setPlanId(Long planId) {
+        if (planId == null) {
+            this.plan = null;
+        } else {
+            BizPurchasePlan reference = new BizPurchasePlan();
+            reference.setId(planId);
+            this.plan = reference;
+        }
+    }
+
+
+    @Transient
+    public Long getCategoryId() {
+        return category != null ? category.getId() : null;
+    }
+
+    @Transient
+    public void setCategoryId(Long categoryId) {
+        if (categoryId == null) {
+            this.category = null;
+        } else {
+            BizItemCategory reference = new BizItemCategory();
+            reference.setId(categoryId);
+            this.category = reference;
+        }
+    }
+
+
+    @Transient
+    public Long getItemUnitId() {
+        return itemUnit != null ? itemUnit.getId() : null;
+    }
+
+    @Transient
+    public void setItemUnitId(Long itemUnitId) {
+        if (itemUnitId == null) {
+            this.itemUnit = null;
+        } else {
+            BizItemUnit reference = new BizItemUnit();
+            reference.setId(itemUnitId);
+            this.itemUnit = reference;
+        }
+    }
 }

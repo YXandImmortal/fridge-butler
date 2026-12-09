@@ -77,8 +77,8 @@ public class ItemIntelligenceServiceImpl implements ItemIntelligenceService {
         log.info("AI 推荐物品，用户ID：{}，冰箱ID：{}，物品名称：{}", currentUserId, fridgeId, itemName);
 
         // 查询当前用户可用的分类和单位
-        List<BizItemCategory> categories = categoryRepository.findAllByOwnerIdOrSystemDefault(currentUserId);
-        List<BizItemUnit> units = unitRepository.findAllByOwnerIdOrSystemDefault(currentUserId);
+        List<BizItemCategory> categories = categoryRepository.findAllByOwner_IdOrSystemDefault(currentUserId);
+        List<BizItemUnit> units = unitRepository.findAllByOwner_IdOrSystemDefault(currentUserId);
 
         // 批量查询单位类型，用于展示
         List<Long> unitTypeIds = units.stream()

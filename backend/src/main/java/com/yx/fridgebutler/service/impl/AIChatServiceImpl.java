@@ -558,7 +558,7 @@ public class AIChatServiceImpl implements AIChatService {
         Long currentUserId = getCurrentUserId();
 
         // 获取当前用户所有冰箱ID
-        List<Long> fridgeIds = fridgeRepository.findByOwnerIdAndIsDeletedFalse(currentUserId, Sort.unsorted())
+        List<Long> fridgeIds = fridgeRepository.findByOwner_IdAndIsDeletedFalse(currentUserId, Sort.unsorted())
                 .stream().map(BizFridge::getId).toList();
 
         if (fridgeIds.isEmpty()) {
@@ -660,7 +660,7 @@ public class AIChatServiceImpl implements AIChatService {
         }
 
         // 2. 获取全量库存作为补充参考
-        List<Long> fridgeIds = fridgeRepository.findByOwnerIdAndIsDeletedFalse(currentUserId, Sort.unsorted())
+        List<Long> fridgeIds = fridgeRepository.findByOwner_IdAndIsDeletedFalse(currentUserId, Sort.unsorted())
                 .stream().map(BizFridge::getId).toList();
 
         Set<String> inventoryItems = new HashSet<>();
@@ -770,7 +770,7 @@ public class AIChatServiceImpl implements AIChatService {
                         targetItems.add(item);
                     }
                 } else if ("fridge".equals(att.getType())) {
-                    List<BizFridgeItem> fridgeItems = itemRepository.findByFridgeIdAndIsDeletedFalse(att.getId());
+                    List<BizFridgeItem> fridgeItems = itemRepository.findByFridge_IdAndIsDeletedFalse(att.getId());
                     targetItems.addAll(fridgeItems);
                 }
             }
@@ -798,7 +798,7 @@ public class AIChatServiceImpl implements AIChatService {
             // 尝试默认冰箱
             FridgeVO defaultFridge = fridgeService.getDefaultFridge();
             if (defaultFridge != null) {
-                List<BizFridgeItem> fridgeItems = itemRepository.findByFridgeIdAndIsDeletedFalse(defaultFridge.getId());
+                List<BizFridgeItem> fridgeItems = itemRepository.findByFridge_IdAndIsDeletedFalse(defaultFridge.getId());
                 if (!fridgeItems.isEmpty()) {
                     hasInventoryContext = true;
                     Set<Long> dfUnitIds = fridgeItems.stream()
@@ -1112,7 +1112,7 @@ public class AIChatServiceImpl implements AIChatService {
     public List<AIChatSessionVO> listSessions() {
         Long currentUserId = getCurrentUserId();
         List<AiChatSession> sessions = sessionRepository
-                .findByUserIdAndIsDeletedOrderByLastActiveTimeDesc(currentUserId, (byte) 0);
+                .findByUser_IdAndIsDeletedOrderByLastActiveTimeDesc(currentUserId, (byte) 0);
         return sessions.stream()
                 .map(s -> AIChatSessionVO.builder()
                         .sessionId(s.getSessionId())
@@ -1130,7 +1130,7 @@ public class AIChatServiceImpl implements AIChatService {
     public void deleteSession(String sessionId) {
         Long currentUserId = getCurrentUserId();
         AiChatSession session = sessionRepository
-                .findBySessionIdAndUserIdAndIsDeleted(sessionId, currentUserId, (byte) 0)
+                .findBySessionSessionIdAndUserIdAndIsDeleted(sessionId, currentUserId, (byte) 0)
                 .orElseThrow(BusinessException::notFound);
         session.setIsDeleted((byte) 1);
         sessionRepository.save(session);
@@ -1146,10 +1146,10 @@ public class AIChatServiceImpl implements AIChatService {
         Long currentUserId = getCurrentUserId();
 
         // 校验会话归属权（只能查看自己的会话）
-        sessionRepository.findBySessionIdAndUserIdAndIsDeleted(sessionId, currentUserId, (byte) 0)
+        sessionRepository.findBySessionSessionIdAndUserIdAndIsDeleted(sessionId, currentUserId, (byte) 0)
                 .orElseThrow(BusinessException::notFound);
 
-        List<AiChatMessage> messages = messageRepository.findBySessionIdOrderByCreateTimeAsc(sessionId);
+        List<AiChatMessage> messages = messageRepository.findBySessionSessionIdOrderByCreateTimeAsc(sessionId);
 
         return messages.stream()
                 .map(m -> AIChatMessageVO.builder()
@@ -1170,7 +1170,7 @@ public class AIChatServiceImpl implements AIChatService {
      */
     private AiChatSession findOrCreateSession(String sessionId, Long userId, String firstMessage) {
         Optional<AiChatSession> existing = sessionRepository
-                .findBySessionIdAndUserIdAndIsDeleted(sessionId, userId, (byte) 0);
+                .findBySessionSessionIdAndUserIdAndIsDeleted(sessionId, userId, (byte) 0);
         if (existing.isPresent()) {
             return existing.get();
         }
@@ -1182,7 +1182,7 @@ public class AIChatServiceImpl implements AIChatService {
             TransactionTemplate tmpl = new TransactionTemplate(transactionManager);
             tmpl.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
             return tmpl.execute(_ -> {
-                Optional<AiChatSession> sessionOpt = sessionRepository.findBySessionId(sessionId);
+                Optional<AiChatSession> sessionOpt = sessionRepository.findBySessionSessionId(sessionId);
                 if (sessionOpt.isPresent()) {
                     AiChatSession session = sessionOpt.get();
                     if (!session.getUserId().equals(userId)) {
@@ -1216,7 +1216,7 @@ public class AIChatServiceImpl implements AIChatService {
         Instant now = Instant.now();
         AiChatSession session = AiChatSession.builder()
                 .sessionId(sessionId)
-                .userId(userId)
+                .user(userRepository.getReferenceById(userId))
                 .title(title)
                 .lastActiveTime(now)
                 .isDeleted((byte) 0)
@@ -1248,7 +1248,7 @@ public class AIChatServiceImpl implements AIChatService {
         }
 
         AiChatMessage msg = AiChatMessage.builder()
-                .sessionId(sessionId)
+                .chatSession(sessionRepository.findBySessionSessionId(sessionId).orElseThrow(BusinessException::notFound))
                 .role("user")
                 .content(content)
                 .attachments(attachmentMaps)
@@ -1278,7 +1278,7 @@ public class AIChatServiceImpl implements AIChatService {
         }
 
         AiChatMessage msg = AiChatMessage.builder()
-                .sessionId(sessionId)
+                .chatSession(sessionRepository.findBySessionSessionId(sessionId).orElseThrow(BusinessException::notFound))
                 .role("assistant")
                 .content(reply.getText())
                 .messageType(reply.getMessageType())
@@ -1293,7 +1293,7 @@ public class AIChatServiceImpl implements AIChatService {
      * <p>用户历史消息若包含附件，会将附件上下文还原到 content 中，确保 LLM 理解完整上下文。</p>
      */
     private List<AIChatHistoryMessage> buildHistoryFromDb(String sessionId) {
-        List<AiChatMessage> messages = messageRepository.findBySessionIdOrderByCreateTimeAsc(sessionId);
+        List<AiChatMessage> messages = messageRepository.findBySessionSessionIdOrderByCreateTimeAsc(sessionId);
 
         // 滑动窗口截断：保留最近 N 轮对话（1轮 = 1问1答，约2条消息）
         int effectiveRounds = (maxHistoryRounds != null && maxHistoryRounds > 0) ? maxHistoryRounds : 10;
@@ -1390,7 +1390,7 @@ public class AIChatServiceImpl implements AIChatService {
             return;
         }
 
-        List<BizFridge> myFridges = fridgeRepository.findByOwnerIdAndIsDeletedFalse(userId, Sort.unsorted());
+        List<BizFridge> myFridges = fridgeRepository.findByOwner_IdAndIsDeletedFalse(userId, Sort.unsorted());
         Set<Long> myFridgeIdSet = myFridges.stream().map(BizFridge::getId).collect(Collectors.toSet());
 
         for (AIChatAttachment att : attachments) {
@@ -1426,7 +1426,7 @@ public class AIChatServiceImpl implements AIChatService {
             if ("fridge".equals(att.getType())) {
                 BizFridge fridge = fridgeRepository.findById(att.getId()).orElse(null);
                 if (fridge != null && !Boolean.TRUE.equals(fridge.getIsDeleted())) {
-                    List<BizFridgeItem> items = itemRepository.findByFridgeIdAndIsDeletedFalse(fridge.getId());
+                    List<BizFridgeItem> items = itemRepository.findByFridge_IdAndIsDeletedFalse(fridge.getId());
                     List<String> expiredDetails = new ArrayList<>();
                     List<String> expiringDetails = new ArrayList<>();
                     List<String> normalNames = new ArrayList<>();

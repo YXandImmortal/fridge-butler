@@ -2,7 +2,7 @@ package com.yx.fridgebutler.service.impl;
 
 import com.yx.fridgebutler.entity.BizFridge;
 import com.yx.fridgebutler.entity.BizFridgeItem;
-import com.yx.fridgebutler.entity.UserStreak;
+import com.yx.fridgebutler.entity.BizUserStreak;
 import com.yx.fridgebutler.repository.BizFridgeItemRepository;
 import com.yx.fridgebutler.repository.BizFridgeRepository;
 import com.yx.fridgebutler.repository.UserStreakRepository;
@@ -46,9 +46,9 @@ public class StreakServiceImpl implements StreakService {
      * {@inheritDoc}
      */
     @Override
-    public UserStreak getOrCreateUserStreak(Long userId) {
-        return userStreakRepository.findByUserId(userId).orElseGet(() -> {
-            UserStreak streak = new UserStreak();
+    public BizUserStreak getOrCreateUserStreak(Long userId) {
+        return userStreakRepository.findByUser_Id(userId).orElseGet(() -> {
+            BizUserStreak streak = new BizUserStreak();
             streak.setUserId(userId);
             streak.setCurrentStreak(0);
             streak.setMaxStreak(0);
@@ -73,7 +73,7 @@ public class StreakServiceImpl implements StreakService {
      */
     @Override
     @Transactional
-    public void resetMonthlyProtectIfNeeded(UserStreak streak) {
+    public void resetMonthlyProtectIfNeeded(BizUserStreak streak) {
         String currentMonth = LocalDate.now(ZONE_ID_SHANGHAI).format(MONTH_FORMATTER);
         if (currentMonth.equals(streak.getProtectResetMonth())) {
             return; // 本月已重置过
@@ -99,7 +99,7 @@ public class StreakServiceImpl implements StreakService {
     @Override
     @Transactional
     public boolean useProtect(Long userId) {
-        UserStreak streak = getOrCreateUserStreak(userId);
+        BizUserStreak streak = getOrCreateUserStreak(userId);
         if (streak.getProtectCountRemaining() <= 0) {
             log.warn("用户{}保护次数不足，无法使用保护", userId);
             return false;
@@ -118,7 +118,7 @@ public class StreakServiceImpl implements StreakService {
     @Override
     @Transactional
     public void incrementStreak(Long userId) {
-        UserStreak streak = getOrCreateUserStreak(userId);
+        BizUserStreak streak = getOrCreateUserStreak(userId);
         streak.setCurrentStreak(streak.getCurrentStreak() + 1);
         if (streak.getCurrentStreak() > streak.getMaxStreak()) {
             streak.setMaxStreak(streak.getCurrentStreak());
@@ -136,7 +136,7 @@ public class StreakServiceImpl implements StreakService {
     @Override
     @Transactional
     public void breakStreak(Long userId) {
-        UserStreak streak = getOrCreateUserStreak(userId);
+        BizUserStreak streak = getOrCreateUserStreak(userId);
         streak.setCurrentStreak(0);
         streak.setLastCheckResult((byte) 0);
         streak.setLastCheckDate(LocalDate.now(ZONE_ID_SHANGHAI));
@@ -150,7 +150,7 @@ public class StreakServiceImpl implements StreakService {
      */
     @Override
     public StreakInfoVO getStreakInfo(Long userId) {
-        UserStreak streak = getOrCreateUserStreak(userId);
+        BizUserStreak streak = getOrCreateUserStreak(userId);
         LocalDate today = LocalDate.now(ZONE_ID_SHANGHAI);
 
         // 冰鲜融化预警：当日有过期物品且未处理
@@ -181,9 +181,9 @@ public class StreakServiceImpl implements StreakService {
      */
     private boolean checkTodayHasExpiredItems(Long userId) {
         LocalDate today = LocalDate.now(ZONE_ID_SHANGHAI);
-        List<BizFridge> fridges = fridgeRepository.findByOwnerIdAndIsDeletedFalse(userId, Sort.unsorted());
+        List<BizFridge> fridges = fridgeRepository.findByOwner_IdAndIsDeletedFalse(userId, Sort.unsorted());
         for (BizFridge fridge : fridges) {
-            List<BizFridgeItem> items = itemRepository.findByFridgeIdAndIsDeletedFalse(fridge.getId());
+            List<BizFridgeItem> items = itemRepository.findByFridge_IdAndIsDeletedFalse(fridge.getId());
             for (BizFridgeItem item : items) {
                 if (isItemExpired(item, today)) {
                     return true;

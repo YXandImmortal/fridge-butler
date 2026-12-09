@@ -29,13 +29,13 @@ public interface SysNotificationRepository extends JpaRepository<SysNotification
      */
     @Query("""
             SELECT n FROM SysNotification n
-            WHERE n.userId = :userId
+            WHERE n.user.id = :userId
               AND n.isDeleted = 0
               AND (:type IS NULL OR :type = '' OR n.type = :type)
               AND (:status IS NULL OR n.status = :status)
             ORDER BY n.createTime DESC
             """)
-    List<SysNotification> findByUserIdAndTypeAndStatus(@Param("userId") Long userId, @Param("type") String type, @Param("status") Integer status, Pageable pageable);
+    List<SysNotification> findByUser_IdAndTypeAndStatus(@Param("userId") Long userId, @Param("type") String type, @Param("status") Integer status, Pageable pageable);
 
     /**
      * 统计指定用户的未读消息数量。
@@ -43,8 +43,8 @@ public interface SysNotificationRepository extends JpaRepository<SysNotification
      * @param userId 用户ID
      * @return 未读消息数量
      */
-    @Query("SELECT COUNT(n) FROM SysNotification n WHERE n.userId = :userId AND n.status = 0 AND n.isDeleted = 0")
-    long countUnreadByUserId(@Param("userId") Long userId);
+    @Query("SELECT COUNT(n) FROM SysNotification n WHERE n.user.id = :userId AND n.status = 0 AND n.isDeleted = 0")
+    long countUnreadByUser_Id(@Param("userId") Long userId);
 
     /**
      * 统计指定用户指定类型的未读消息数量。
@@ -53,8 +53,8 @@ public interface SysNotificationRepository extends JpaRepository<SysNotification
      * @param type   消息类型
      * @return 未读消息数量
      */
-    @Query("SELECT COUNT(n) FROM SysNotification n WHERE n.userId = :userId AND n.type = :type AND n.status = 0 AND n.isDeleted = 0")
-    long countUnreadByUserIdAndType(@Param("userId") Long userId, @Param("type") String type);
+    @Query("SELECT COUNT(n) FROM SysNotification n WHERE n.user.id = :userId AND n.type = :type AND n.status = 0 AND n.isDeleted = 0")
+    long countUnreadByUser_IdAndType(@Param("userId") Long userId, @Param("type") String type);
 
     /**
      * 判断指定冰箱是否存在指定类型的未读消息。
@@ -64,8 +64,8 @@ public interface SysNotificationRepository extends JpaRepository<SysNotification
      * @param type     消息类型
      * @return true 表示存在未读消息
      */
-    @Query("SELECT CASE WHEN COUNT(n) > 0 THEN true ELSE false END FROM SysNotification n WHERE n.fridgeId = :fridgeId AND n.type = :type AND n.status = 0 AND n.isDeleted = 0")
-    boolean existsUnreadByFridgeIdAndType(@Param("fridgeId") Long fridgeId, @Param("type") String type);
+    @Query("SELECT CASE WHEN COUNT(n) > 0 THEN true ELSE false END FROM SysNotification n WHERE n.fridge.id = :fridgeId AND n.type = :type AND n.status = 0 AND n.isDeleted = 0")
+    boolean existsUnreadByFridge_IdAndType(@Param("fridgeId") Long fridgeId, @Param("type") String type);
 
     /**
      * 判断指定用户指定物品是否存在指定类型的未读消息。
@@ -76,8 +76,8 @@ public interface SysNotificationRepository extends JpaRepository<SysNotification
      * @param type   消息类型
      * @return true 表示存在未读消息
      */
-    @Query("SELECT CASE WHEN COUNT(n) > 0 THEN true ELSE false END FROM SysNotification n WHERE n.userId = :userId AND n.itemId = :itemId AND n.type = :type AND n.status = 0 AND n.isDeleted = 0")
-    boolean existsUnreadByUserIdAndItemIdAndType(@Param("userId") Long userId, @Param("itemId") Long itemId, @Param("type") String type);
+    @Query("SELECT CASE WHEN COUNT(n) > 0 THEN true ELSE false END FROM SysNotification n WHERE n.user.id = :userId AND n.item.id = :itemId AND n.type = :type AND n.status = 0 AND n.isDeleted = 0")
+    boolean existsUnreadByUser_IdAndItemIdAndType(@Param("userId") Long userId, @Param("itemId") Long itemId, @Param("type") String type);
 
     /**
      * 根据消息ID和用户ID查询未删除的消息。
@@ -86,7 +86,7 @@ public interface SysNotificationRepository extends JpaRepository<SysNotification
      * @param userId 用户ID
      * @return 消息通知Optional对象
      */
-    @Query("SELECT n FROM SysNotification n WHERE n.id = :id AND n.userId = :userId AND n.isDeleted = 0")
+    @Query("SELECT n FROM SysNotification n WHERE n.id = :id AND n.user.id = :userId AND n.isDeleted = 0")
     Optional<SysNotification> findByIdAndUserId(@Param("id") Long id, @Param("userId") Long userId);
 
     /**
@@ -96,8 +96,8 @@ public interface SysNotificationRepository extends JpaRepository<SysNotification
      * @return 更新的记录数
      */
     @Modifying
-    @Query("UPDATE SysNotification n SET n.status = 1 WHERE n.userId = :userId AND n.status = 0 AND n.isDeleted = 0")
-    int markAllAsReadByUserId(@Param("userId") Long userId);
+    @Query("UPDATE SysNotification n SET n.status = 1 WHERE n.user.id = :userId AND n.status = 0 AND n.isDeleted = 0")
+    int markAllAsReadByUser_Id(@Param("userId") Long userId);
 
     /**
      * 软删除指定用户的消息通知。
@@ -107,7 +107,7 @@ public interface SysNotificationRepository extends JpaRepository<SysNotification
      * @return 更新的记录数
      */
     @Modifying
-    @Query("UPDATE SysNotification n SET n.isDeleted = 1 WHERE n.id = :id AND n.userId = :userId AND n.isDeleted = 0")
+    @Query("UPDATE SysNotification n SET n.isDeleted = 1 WHERE n.id = :id AND n.user.id = :userId AND n.isDeleted = 0")
     int softDeleteByIdAndUserId(@Param("id") Long id, @Param("userId") Long userId);
 
     /**
@@ -119,8 +119,8 @@ public interface SysNotificationRepository extends JpaRepository<SysNotification
      * @return 更新的记录数
      */
     @Modifying
-    @Query("UPDATE SysNotification n SET n.status = 1 WHERE n.fridgeId = :fridgeId AND n.type = :type AND n.status = 0 AND n.isDeleted = 0")
-    int markCapacityWarningAsReadByFridgeId(@Param("fridgeId") Long fridgeId, @Param("type") String type);
+    @Query("UPDATE SysNotification n SET n.status = 1 WHERE n.fridge.id = :fridgeId AND n.type = :type AND n.status = 0 AND n.isDeleted = 0")
+    int markCapacityWarningAsReadByFridge_Id(@Param("fridgeId") Long fridgeId, @Param("type") String type);
 
     /**
      * 判断指定时间内是否存在指定类型和标题的通知。
@@ -145,13 +145,13 @@ public interface SysNotificationRepository extends JpaRepository<SysNotification
      */
     @Query("""
             SELECT n FROM SysNotification n
-            WHERE n.userId = :userId
+            WHERE n.user.id = :userId
               AND n.type = :type
               AND n.status = 0
               AND n.isDeleted = 0
             ORDER BY n.createTime DESC
             """)
-    List<SysNotification> findUnreadByUserIdAndType(@Param("userId") Long userId, @Param("type") String type, Pageable pageable);
+    List<SysNotification> findUnreadByUser_IdAndType(@Param("userId") Long userId, @Param("type") String type, Pageable pageable);
 
     /**
      * 判断指定用户在指定时间之后是否存在指定类型的通知。
@@ -162,8 +162,8 @@ public interface SysNotificationRepository extends JpaRepository<SysNotification
      * @param since  时间阈值
      * @return true 表示存在
      */
-    @Query("SELECT CASE WHEN COUNT(n) > 0 THEN true ELSE false END FROM SysNotification n WHERE n.userId = :userId AND n.type = :type AND n.createTime >= :since")
-    boolean existsByUserIdAndTypeAndCreateTimeGreaterThanEqual(@Param("userId") Long userId, @Param("type") String type, @Param("since") Instant since);
+    @Query("SELECT CASE WHEN COUNT(n) > 0 THEN true ELSE false END FROM SysNotification n WHERE n.user.id = :userId AND n.type = :type AND n.createTime >= :since")
+    boolean existsByUser_IdAndTypeAndCreateTimeGreaterThanEqual(@Param("userId") Long userId, @Param("type") String type, @Param("since") Instant since);
 
     /**
      * 将指定用户指定类型的未读消息标记为已读。
@@ -174,8 +174,8 @@ public interface SysNotificationRepository extends JpaRepository<SysNotification
      * @return 更新的记录数
      */
     @Modifying
-    @Query("UPDATE SysNotification n SET n.status = 1, n.readTime = CURRENT_TIMESTAMP WHERE n.userId = :userId AND n.type = :type AND n.status = 0 AND n.isDeleted = 0")
-    int markAsReadByUserIdAndType(@Param("userId") Long userId, @Param("type") String type);
+    @Query("UPDATE SysNotification n SET n.status = 1, n.readTime = CURRENT_TIMESTAMP WHERE n.user.id = :userId AND n.type = :type AND n.status = 0 AND n.isDeleted = 0")
+    int markAsReadByUser_IdAndType(@Param("userId") Long userId, @Param("type") String type);
 
     /**
      * 将指定ID列表的未读消息标记为已读。

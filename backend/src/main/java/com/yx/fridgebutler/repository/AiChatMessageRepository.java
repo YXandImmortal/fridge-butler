@@ -2,6 +2,9 @@ package com.yx.fridgebutler.repository;
 
 import com.yx.fridgebutler.entity.AiChatMessage;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
@@ -19,12 +22,15 @@ public interface AiChatMessageRepository extends JpaRepository<AiChatMessage, Lo
      * @param sessionId 会话ID
      * @return 消息列表
      */
-    List<AiChatMessage> findBySessionIdOrderByCreateTimeAsc(String sessionId);
+    @Query("SELECT m FROM AiChatMessage m WHERE m.chatSession.sessionId = :sessionId ORDER   BY m.createTime ASC")
+    List<AiChatMessage> findBySessionSessionIdOrderByCreateTimeAsc(@Param("sessionId") String sessionId);
 
     /**
      * 根据会话ID列表批量删除消息。
      *
      * @param sessionIds 会话ID集合
      */
-    void deleteBySessionIdIn(Collection<String> sessionIds);
+    @Modifying
+    @Query("DELETE FROM AiChatMessage m WHERE m.chatSession.sessionId IN :sessionIds")
+    void deleteBySessionSessionIdIn(@Param("sessionIds") Collection<String> sessionIds);
 }

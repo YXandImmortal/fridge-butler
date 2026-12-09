@@ -77,7 +77,7 @@ public class NotificationServiceImpl implements NotificationService {
         log.info("查询消息列表，用户ID：{}，类型：{}，状态：{}，页码：{}，每页：{}", currentUserId, type, status, page, size);
 
         Pageable pageable = PageRequest.of(Math.max(page - 1, 0), Math.max(size, 1));
-        List<SysNotification> notifications = notificationRepository.findByUserIdAndTypeAndStatus(currentUserId, type, status, pageable);
+        List<SysNotification> notifications = notificationRepository.findByUser_IdAndTypeAndStatus(currentUserId, type, status, pageable);
 
         return notifications.stream()
                 .map(this::convertToVO)
@@ -90,7 +90,7 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     public Long getUnreadCount() {
         Long currentUserId = getCurrentUserId();
-        long count = notificationRepository.countUnreadByUserId(currentUserId);
+        long count = notificationRepository.countUnreadByUser_Id(currentUserId);
         log.info("查询未读消息数，用户ID：{}，未读数：{}", currentUserId, count);
         return count;
     }
@@ -104,15 +104,15 @@ public class NotificationServiceImpl implements NotificationService {
         log.info("查询消息摘要，用户ID：{}", currentUserId);
 
         return NotificationSummaryVO.builder()
-                .totalUnread(notificationRepository.countUnreadByUserId(currentUserId))
-                .expiredCount(notificationRepository.countUnreadByUserIdAndType(currentUserId, NotificationType.EXPIRED.name()))
-                .expiringCriticalCount(notificationRepository.countUnreadByUserIdAndType(currentUserId, NotificationType.EXPIRING_CRITICAL.name()))
-                .expiringWarningCount(notificationRepository.countUnreadByUserIdAndType(currentUserId, NotificationType.EXPIRING_WARNING.name()))
-                .expiringNoticeCount(notificationRepository.countUnreadByUserIdAndType(currentUserId, NotificationType.EXPIRING_NOTICE.name()))
-                .capacityWarningCount(notificationRepository.countUnreadByUserIdAndType(currentUserId, NotificationType.CAPACITY_WARNING.name()))
-                .importantNoticeCount(notificationRepository.countUnreadByUserIdAndType(currentUserId, NotificationType.IMPORTANT_NOTICE.name()))
-                .bindEmailReminderCount(notificationRepository.countUnreadByUserIdAndType(currentUserId, NotificationType.BIND_EMAIL_REMINDER.name()))
-                .systemNotificationCount(notificationRepository.countUnreadByUserIdAndType(currentUserId, NotificationType.SYSTEM.name()))
+                .totalUnread(notificationRepository.countUnreadByUser_Id(currentUserId))
+                .expiredCount(notificationRepository.countUnreadByUser_IdAndType(currentUserId, NotificationType.EXPIRED.name()))
+                .expiringCriticalCount(notificationRepository.countUnreadByUser_IdAndType(currentUserId, NotificationType.EXPIRING_CRITICAL.name()))
+                .expiringWarningCount(notificationRepository.countUnreadByUser_IdAndType(currentUserId, NotificationType.EXPIRING_WARNING.name()))
+                .expiringNoticeCount(notificationRepository.countUnreadByUser_IdAndType(currentUserId, NotificationType.EXPIRING_NOTICE.name()))
+                .capacityWarningCount(notificationRepository.countUnreadByUser_IdAndType(currentUserId, NotificationType.CAPACITY_WARNING.name()))
+                .importantNoticeCount(notificationRepository.countUnreadByUser_IdAndType(currentUserId, NotificationType.IMPORTANT_NOTICE.name()))
+                .bindEmailReminderCount(notificationRepository.countUnreadByUser_IdAndType(currentUserId, NotificationType.BIND_EMAIL_REMINDER.name()))
+                .systemNotificationCount(notificationRepository.countUnreadByUser_IdAndType(currentUserId, NotificationType.SYSTEM.name()))
                 .build();
     }
 
@@ -143,7 +143,7 @@ public class NotificationServiceImpl implements NotificationService {
         Long currentUserId = getCurrentUserId();
         log.info("标记全部消息已读，用户ID：{}", currentUserId);
 
-        int rows = notificationRepository.markAllAsReadByUserId(currentUserId);
+        int rows = notificationRepository.markAllAsReadByUser_Id(currentUserId);
         log.info("标记全部消息已读完成，用户ID：{}，更新数量：{}", currentUserId, rows);
     }
 
@@ -191,7 +191,7 @@ public class NotificationServiceImpl implements NotificationService {
         int createdCount = 0;
 
         for (BizFridge fridge : fridges) {
-            List<BizFridgeItem> items = itemRepository.findByFridgeIdAndIsDeletedFalse(fridge.getId());
+            List<BizFridgeItem> items = itemRepository.findByFridge_IdAndIsDeletedFalse(fridge.getId());
             for (BizFridgeItem item : items) {
                 if (item.getProductionDate() == null || item.getShelfLifeDays() == null) {
                     continue;
@@ -205,7 +205,7 @@ public class NotificationServiceImpl implements NotificationService {
                     continue;
                 }
 
-                boolean exists = notificationRepository.existsUnreadByUserIdAndItemIdAndType(
+                boolean exists = notificationRepository.existsUnreadByUser_IdAndItemIdAndType(
                         fridge.getOwnerId(), item.getId(), type.name());
                 if (exists) {
                     continue;
@@ -235,7 +235,7 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     @Transactional
     public void createCapacityWarningIfAbsent(BizFridge fridge, int rate) {
-        boolean exists = notificationRepository.existsUnreadByFridgeIdAndType(
+        boolean exists = notificationRepository.existsUnreadByFridge_IdAndType(
                 fridge.getId(), NotificationType.CAPACITY_WARNING.name());
         if (exists) {
             return;
@@ -261,7 +261,7 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     @Transactional
     public void clearCapacityWarning(Long fridgeId) {
-        int rows = notificationRepository.markCapacityWarningAsReadByFridgeId(
+        int rows = notificationRepository.markCapacityWarningAsReadByFridge_Id(
                 fridgeId, NotificationType.CAPACITY_WARNING.name());
         if (rows > 0) {
             log.info("清除容量预警通知，冰箱ID：{}，清除数量：{}", fridgeId, rows);
@@ -358,7 +358,7 @@ public class NotificationServiceImpl implements NotificationService {
             return;
         }
 
-        long existingCount = notificationRepository.countUnreadByUserIdAndType(
+        long existingCount = notificationRepository.countUnreadByUser_IdAndType(
                 userId, NotificationType.IMPORTANT_NOTICE.name());
         if (existingCount > 0) {
             log.info("用户 {} 已存在未读重要通知，跳过初始化", userId);
@@ -385,7 +385,7 @@ public class NotificationServiceImpl implements NotificationService {
     @Transactional
     public NotificationVO getLatestImportantNotice() {
         Long currentUserId = getCurrentUserId();
-        List<SysNotification> notifications = notificationRepository.findUnreadByUserIdAndType(
+        List<SysNotification> notifications = notificationRepository.findUnreadByUser_IdAndType(
                 currentUserId, NotificationType.IMPORTANT_NOTICE.name(), PageRequest.of(0, Integer.MAX_VALUE));
         if (notifications.isEmpty()) {
             return null;
@@ -423,7 +423,7 @@ public class NotificationServiceImpl implements NotificationService {
         LocalDate today = LocalDate.now(ZONE_ID_SHANGHAI);
         Instant todayStart = today.atStartOfDay(ZONE_ID_SHANGHAI).toInstant();
 
-        boolean exists = notificationRepository.existsByUserIdAndTypeAndCreateTimeGreaterThanEqual(
+        boolean exists = notificationRepository.existsByUser_IdAndTypeAndCreateTimeGreaterThanEqual(
                 userId, NotificationType.BIND_EMAIL_REMINDER.name(), todayStart);
         if (exists) {
             log.info("用户 {} 今天已收到绑定邮箱提醒，跳过", userId);
@@ -459,7 +459,7 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     @Transactional
     public void clearBindEmailReminder(Long userId) {
-        int rows = notificationRepository.markAsReadByUserIdAndType(
+        int rows = notificationRepository.markAsReadByUser_IdAndType(
                 userId, NotificationType.BIND_EMAIL_REMINDER.name());
         if (rows > 0) {
             log.info("清除用户 {} 的绑定邮箱提醒通知，数量：{}", userId, rows);

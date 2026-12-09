@@ -33,7 +33,7 @@ public interface BizItemAddRecordRepository extends JpaRepository<BizItemAddReco
             "GROUP BY DATE(create_time) " +
             "ORDER BY DATE(create_time)",
             nativeQuery = true)
-    List<Object[]> countDailyByOperatorIdAndTimeRange(
+    List<Object[]> countDailyByOperator_IdAndTimeRange(
             @Param("operatorId") Long operatorId,
             @Param("fridgeId") Long fridgeId,
             @Param("startTime") Instant startTime);
@@ -45,7 +45,7 @@ public interface BizItemAddRecordRepository extends JpaRepository<BizItemAddReco
      * @param createTime 时间阈值
      * @return true 表示有新增记录
      */
-    boolean existsByFridgeIdAndCreateTimeAfter(Long fridgeId, Instant createTime);
+    boolean existsByFridge_IdAndCreateTimeAfter(Long fridgeId, Instant createTime);
 
     /**
      * 统计指定用户的总添加记录数量。
@@ -53,7 +53,7 @@ public interface BizItemAddRecordRepository extends JpaRepository<BizItemAddReco
      * @param operatorId 操作人ID
      * @return 添加记录数量
      */
-    long countByOperatorId(Long operatorId);
+    long countByOperator_Id(Long operatorId);
 
     /**
      * 统计指定用户在指定时间范围内的添加记录数量。
@@ -63,7 +63,7 @@ public interface BizItemAddRecordRepository extends JpaRepository<BizItemAddReco
      * @param endTime    结束时间
      * @return 添加记录数量
      */
-    long countByOperatorIdAndCreateTimeBetween(Long operatorId, Instant startTime, Instant endTime);
+    long countByOperator_IdAndCreateTimeBetween(Long operatorId, Instant startTime, Instant endTime);
 
     /**
      * 查询指定冰箱在指定时间之后的添加记录。
@@ -72,5 +72,5 @@ public interface BizItemAddRecordRepository extends JpaRepository<BizItemAddReco
      * @param createTime 时间阈值
      * @return 添加记录列表
      */
-    List<BizItemAddRecord> findByFridgeIdAndCreateTimeAfter(Long fridgeId, Instant createTime);
+    List<BizItemAddRecord> findByFridge_IdAndCreateTimeAfter(Long fridgeId, Instant createTime);
 }

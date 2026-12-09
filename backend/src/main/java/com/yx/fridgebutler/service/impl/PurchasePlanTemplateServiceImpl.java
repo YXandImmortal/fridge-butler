@@ -106,7 +106,7 @@ public class PurchasePlanTemplateServiceImpl implements PurchasePlanTemplateServ
                 .orElseThrow(BusinessException::purchasePlanNotFound);
 
         // 获取方案物品
-        List<BizPurchasePlanItem> planItems = planItemRepository.findByPlanId(request.getPlanId());
+        List<BizPurchasePlanItem> planItems = planItemRepository.findByPlan_Id(request.getPlanId());
         if (planItems.isEmpty()) {
             throw BusinessException.purchasePlanEmptyItems();
         }
@@ -158,12 +158,12 @@ public class PurchasePlanTemplateServiceImpl implements PurchasePlanTemplateServ
 
         // 校验名称唯一（排除自身）
         if (!template.getTemplateName().equals(request.getTemplateName())
-                && templateRepository.existsByUserIdAndTemplateName(currentUserId, request.getTemplateName())) {
+                && templateRepository.existsByUser_IdAndTemplateName(currentUserId, request.getTemplateName())) {
             throw BusinessException.purchasePlanTemplateNameExists();
         }
 
         // 删除旧物品
-        List<BizPurchasePlanTemplateItem> oldItems = templateItemRepository.findByTemplateId(id);
+        List<BizPurchasePlanTemplateItem> oldItems = templateItemRepository.findByTemplate_Id(id);
         templateItemRepository.deleteAll(oldItems);
 
         // 保存新物品
@@ -189,7 +189,7 @@ public class PurchasePlanTemplateServiceImpl implements PurchasePlanTemplateServ
         BizPurchasePlanTemplate template = templateRepository.findByIdAndUserId(id, currentUserId)
                 .orElseThrow(BusinessException::purchasePlanTemplateNotFound);
 
-        List<BizPurchasePlanTemplateItem> items = templateItemRepository.findByTemplateId(id);
+        List<BizPurchasePlanTemplateItem> items = templateItemRepository.findByTemplate_Id(id);
         templateItemRepository.deleteAll(items);
         templateRepository.delete(template);
     }
@@ -200,7 +200,7 @@ public class PurchasePlanTemplateServiceImpl implements PurchasePlanTemplateServ
         BizPurchasePlanTemplate template = templateRepository.findByIdAndUserId(id, currentUserId)
                 .orElseThrow(BusinessException::purchasePlanTemplateNotFound);
 
-        List<BizPurchasePlanTemplateItem> items = templateItemRepository.findByTemplateId(id);
+        List<BizPurchasePlanTemplateItem> items = templateItemRepository.findByTemplate_Id(id);
         return convertToVO(template, items);
     }
 
@@ -208,11 +208,11 @@ public class PurchasePlanTemplateServiceImpl implements PurchasePlanTemplateServ
     public List<PurchasePlanTemplateVO> listTemplates() {
         Long currentUserId = UserContextUtil.getCurrentUserId();
         Sort sort = Sort.by(Sort.Direction.DESC, "createTime");
-        List<BizPurchasePlanTemplate> templates = templateRepository.findByUserId(currentUserId, sort);
+        List<BizPurchasePlanTemplate> templates = templateRepository.findByUser_Id(currentUserId, sort);
 
         return templates.stream()
                 .map(template -> {
-                    List<BizPurchasePlanTemplateItem> items = templateItemRepository.findByTemplateId(template.getId());
+                    List<BizPurchasePlanTemplateItem> items = templateItemRepository.findByTemplate_Id(template.getId());
                     return convertToVO(template, items);
                 })
                 .toList();
@@ -234,7 +234,7 @@ public class PurchasePlanTemplateServiceImpl implements PurchasePlanTemplateServ
                 .orElseThrow(BusinessException::fridgeNotFound);
 
         // 获取模板物品
-        List<BizPurchasePlanTemplateItem> templateItems = templateItemRepository.findByTemplateId(templateId);
+        List<BizPurchasePlanTemplateItem> templateItems = templateItemRepository.findByTemplate_Id(templateId);
 
         // 构建创建方案请求
         PurchasePlanCreateRequest planRequest = new PurchasePlanCreateRequest();
@@ -267,10 +267,10 @@ public class PurchasePlanTemplateServiceImpl implements PurchasePlanTemplateServ
         if (itemCount <= 0) {
             throw BusinessException.purchasePlanEmptyItems();
         }
-        if (templateRepository.countByUserId(userId) >= MAX_TEMPLATES_PER_USER) {
+        if (templateRepository.countByUser_Id(userId) >= MAX_TEMPLATES_PER_USER) {
             throw BusinessException.purchasePlanTemplateLimitReached();
         }
-        if (templateRepository.existsByUserIdAndTemplateName(userId, templateName)) {
+        if (templateRepository.existsByUser_IdAndTemplateName(userId, templateName)) {
             throw BusinessException.purchasePlanTemplateNameExists();
         }
     }

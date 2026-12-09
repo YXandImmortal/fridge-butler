@@ -22,15 +22,15 @@ public interface BizPurchasePlanTemplateRepository extends JpaRepository<BizPurc
     /**
      * 查询用户的所有模板。
      */
-    List<BizPurchasePlanTemplate> findByUserId(Long userId, Sort sort);
+    List<BizPurchasePlanTemplate> findByUser_Id(Long userId, Sort sort);
 
     /**
      * 统计用户的模板数量。
      */
-    long countByUserId(Long userId);
+    long countByUser_Id(Long userId);
 
     /**
      * 检查同一用户下是否存在指定名称的模板。
      */
-    boolean existsByUserIdAndTemplateName(Long userId, String templateName);
+    boolean existsByUser_IdAndTemplateName(Long userId, String templateName);
 }

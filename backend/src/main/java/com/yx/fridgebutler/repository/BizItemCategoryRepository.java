@@ -22,8 +22,8 @@ public interface BizItemCategoryRepository extends JpaRepository<BizItemCategory
      * @param ownerId 所有者ID
      * @return 未删除的系统默认分类或属于该用户的分类列表
      */
-    @Query("SELECT c FROM BizItemCategory c WHERE c.isDeleted = false AND (c.isSystemDefault = true OR c.ownerId = :ownerId)")
-    List<BizItemCategory> findAllByOwnerIdOrSystemDefault(@Param("ownerId") Long ownerId);
+    @Query("SELECT c FROM BizItemCategory c WHERE c.isDeleted = false AND (c.isSystemDefault = true OR c.owner.id = :ownerId)")
+    List<BizItemCategory> findAllByOwner_IdOrSystemDefault(@Param("ownerId") Long ownerId);
 
     /**
      * 根据分类ID、所有者ID查询未删除的分类。

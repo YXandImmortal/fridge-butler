@@ -7,6 +7,8 @@ import lombok.*;
 import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Instant;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 @Builder
 @AllArgsConstructor
@@ -15,11 +17,11 @@ import java.time.Instant;
 @Setter
 @Entity
 @Table(name = "biz_purchase_plan", indexes = {
-        @Index(name = "idx_user_id",
+        @Index(name = "idx_biz_purchase_plan_user_id",
                 columnList = "user_id"),
-        @Index(name = "idx_fridge_id",
+        @Index(name = "idx_biz_purchase_plan_fridge_id",
                 columnList = "fridge_id"),
-        @Index(name = "idx_status",
+        @Index(name = "idx_biz_purchase_plan_plan_status",
                 columnList = "plan_status")})
 public class BizPurchasePlan {
     @Id
@@ -28,12 +30,14 @@ public class BizPurchasePlan {
     private Long id;
 
     @NotNull
-    @Column(name = "user_id", nullable = false)
-    private Long userId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false)
+    private SysUser user;
 
     @NotNull
-    @Column(name = "fridge_id", nullable = false)
-    private Long fridgeId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "fridge_id", nullable = false)
+    private BizFridge fridge;
 
     @Size(max = 100)
     @NotNull
@@ -73,5 +77,42 @@ public class BizPurchasePlan {
     @Column(name = "update_time")
     private Instant updateTime;
 
+    @OneToMany(mappedBy = "plan")
+    private Set<BizPurchasePlanItem> bizPurchasePlanItems = new LinkedHashSet<>();
 
+
+
+
+    @Transient
+    public Long getUserId() {
+        return user != null ? user.getId() : null;
+    }
+
+    @Transient
+    public void setUserId(Long userId) {
+        if (userId == null) {
+            this.user = null;
+        } else {
+            SysUser reference = new SysUser();
+            reference.setId(userId);
+            this.user = reference;
+        }
+    }
+
+
+    @Transient
+    public Long getFridgeId() {
+        return fridge != null ? fridge.getId() : null;
+    }
+
+    @Transient
+    public void setFridgeId(Long fridgeId) {
+        if (fridgeId == null) {
+            this.fridge = null;
+        } else {
+            BizFridge reference = new BizFridge();
+            reference.setId(fridgeId);
+            this.fridge = reference;
+        }
+    }
 }
