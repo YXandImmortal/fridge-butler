@@ -41,10 +41,14 @@ import java.time.temporal.ChronoUnit;
 @Slf4j
 public class BadgeRetrofitInitializer implements ApplicationRunner {
 
-    /** 上海时区。 */
+    /**
+     * 上海时区。
+     */
     private static final ZoneId ZONE_ID_SHANGHAI = ZoneId.of("Asia/Shanghai");
 
-    /** 每页处理用户数。 */
+    /**
+     * 每页处理用户数。
+     */
     private static final int PAGE_SIZE = 100;
 
     @Autowired

@@ -48,7 +48,6 @@ import java.util.stream.Collectors;
 public class BizSystemDataInitializer implements ApplicationRunner {
 
 
-
     /**
      * 系统默认单位类型及其下属单位定义。
      * 使用 LinkedHashMap 保持稳定的遍历顺序。
@@ -93,19 +92,27 @@ public class BizSystemDataInitializer implements ApplicationRunner {
      */
     private static final Instant FRIDGE_TYPE_INIT_TIME = Instant.parse("2026-05-21T12:40:32Z");
 
-    /** 冰箱类型数据访问层 */
+    /**
+     * 冰箱类型数据访问层
+     */
     @Autowired
     private BizFridgeTypeRepository fridgeTypeRepository;
 
-    /** 单位类型数据访问层 */
+    /**
+     * 单位类型数据访问层
+     */
     @Autowired
     private BizUnitTypeRepository unitTypeRepository;
 
-    /** 物品分类数据访问层 */
+    /**
+     * 物品分类数据访问层
+     */
     @Autowired
     private BizItemCategoryRepository categoryRepository;
 
-    /** 物品单位数据访问层 */
+    /**
+     * 物品单位数据访问层
+     */
     @Autowired
     private BizItemUnitRepository itemUnitRepository;
 

@@ -19,18 +19,24 @@ import java.util.stream.Collectors;
  * AI 提示词模板加载器。
  * <p>从 {@code classpath:prompts/*.md} 加载提示词模板，支持定时热刷新。</p>
  * <p>使用方式：将 {@code .md} 文件放入 {@code src/main/resources/prompts/} 目录，
-  文件名（不含扩展名）即为模板 key。修改文件后最多 60 秒自动生效，无需重启服务。</p>
+ * 文件名（不含扩展名）即为模板 key。修改文件后最多 60 秒自动生效，无需重启服务。</p>
  */
 @Slf4j
 @Component
 public class PromptTemplateLoader {
 
-    /** 提示词模板文件通配路径 */
+    /**
+     * 提示词模板文件通配路径
+     */
     private static final String PROMPTS_PATH = "classpath:prompts/*.md";
 
-    /** 已加载的提示词模板缓存，key 为文件名（不含扩展名），value 为模板内容 */
+    /**
+     * 已加载的提示词模板缓存，key 为文件名（不含扩展名），value 为模板内容
+     */
     private final Map<String, String> prompts = new ConcurrentHashMap<>();
-    /** 资源路径解析器 */
+    /**
+     * 资源路径解析器
+     */
     private final PathMatchingResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
 
     /**

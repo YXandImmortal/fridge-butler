@@ -173,8 +173,8 @@ public final class EmailCaptchaManager {
     }
 
     /**
-         * 验证码缓存条目
-         */
-        private record CaptchaEntry(String code, long sendTime) {
+     * 验证码缓存条目
+     */
+    private record CaptchaEntry(String code, long sendTime) {
     }
 }

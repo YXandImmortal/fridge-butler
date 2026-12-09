@@ -43,25 +43,34 @@ import java.util.Set;
 public class AdminAccountInitializer implements ApplicationRunner {
 
 
-
-    /** 凭证文件时间格式器 */
+    /**
+     * 凭证文件时间格式器
+     */
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter
             .ofPattern("yyyy-MM-dd HH:mm:ss")
             .withZone(ZoneId.systemDefault());
 
-    /** 用户数据访问层 */
+    /**
+     * 用户数据访问层
+     */
     @Autowired
     private SysUserRepository userRepository;
 
-    /** 角色数据访问层 */
+    /**
+     * 角色数据访问层
+     */
     @Autowired
     private SysRoleRepository roleRepository;
 
-    /** 密码加密器 */
+    /**
+     * 密码加密器
+     */
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    /** 管理员自动初始化配置属性 */
+    /**
+     * 管理员自动初始化配置属性
+     */
     @Autowired
     private AdminAutoInitProperties properties;
 

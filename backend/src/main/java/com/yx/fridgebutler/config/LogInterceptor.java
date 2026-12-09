@@ -38,23 +38,35 @@ import java.util.concurrent.atomic.AtomicInteger;
 @Component
 public class LogInterceptor implements HandlerInterceptor {
 
-    /** 请求追踪 ID 在 MDC 和 request 属性中的键名 */
+    /**
+     * 请求追踪 ID 在 MDC 和 request 属性中的键名
+     */
     private static final String TRACE_ID_KEY = "traceId";
-    /** 请求开始时间在 request 属性中的键名 */
+    /**
+     * 请求开始时间在 request 属性中的键名
+     */
     private static final String START_TIME_KEY = "startTime";
 
-    /** 操作日志数据访问层 */
+    /**
+     * 操作日志数据访问层
+     */
     @Autowired
     private SysOperLogRepository sysOperLogRepository;
 
-    /** 高频轮询接口 URI 列表（这些接口会产生大量周期性请求日志） */
+    /**
+     * 高频轮询接口 URI 列表（这些接口会产生大量周期性请求日志）
+     */
     private static final Set<String> POLLING_URIS = Set.of(
             "/api/notification/unread-count",
             "/api/notification/list"
     );
-    /** 轮询接口日志采样率：每 N 次正常请求记录 1 次 INFO，其余降级为 DEBUG */
+    /**
+     * 轮询接口日志采样率：每 N 次正常请求记录 1 次 INFO，其余降级为 DEBUG
+     */
     private static final int POLLING_SAMPLE_RATE = 10;
-    /** 各轮询接口的请求计数器（按 URI 维度独立计数） */
+    /**
+     * 各轮询接口的请求计数器（按 URI 维度独立计数）
+     */
     private final Map<String, AtomicInteger> pollingCounters = new ConcurrentHashMap<>();
 
     /**

@@ -7,7 +7,6 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.OutputStream;
-
 import javax.imageio.ImageIO;
 
 /**
@@ -19,9 +18,13 @@ import javax.imageio.ImageIO;
 @Slf4j
 public final class ThemedSpecCaptcha extends Captcha {
 
-    /** 亮色主题背景色 - #FFFFFF 纯白 */
+    /**
+     * 亮色主题背景色 - #FFFFFF 纯白
+     */
     public static final int[] BG_LIGHT = new int[]{255, 255, 255};
-    /** 暗色主题背景色 - #1E293B 深蓝灰 */
+    /**
+     * 暗色主题背景色 - #1E293B 深蓝灰
+     */
     public static final int[] BG_DARK = new int[]{30, 41, 59};
 
     private Color backgroundColor = Color.WHITE;

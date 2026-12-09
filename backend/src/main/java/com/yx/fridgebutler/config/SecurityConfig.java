@@ -21,8 +21,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-
 import jakarta.servlet.DispatcherType;
+
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
@@ -44,10 +44,11 @@ import java.util.List;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    /** JWT 认证过滤器 */
+    /**
+     * JWT 认证过滤器
+     */
     @Autowired
     private JwtAuthenticationFilter jwtAuthenticationFilter;
-
 
 
     /**
@@ -60,7 +61,9 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    /** 允许跨域访问的来源列表，从配置项 cors.allowed-origins 读取 */
+    /**
+     * 允许跨域访问的来源列表，从配置项 cors.allowed-origins 读取
+     */
     @Value("${cors.allowed-origins:http://localhost:5173,http://10.0.2.2:8081}")
     private String allowedOrigins;
 

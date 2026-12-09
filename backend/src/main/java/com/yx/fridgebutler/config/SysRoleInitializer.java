@@ -34,7 +34,6 @@ import java.util.stream.Collectors;
 public class SysRoleInitializer implements ApplicationRunner {
 
 
-
     /**
      * 系统预设角色列表。
      * 顺序很重要：第一条应为超级管理员，第二条应为普通用户，
@@ -45,7 +44,9 @@ public class SysRoleInitializer implements ApplicationRunner {
             new RoleDef("普通用户", "USER", "拥有普通用户权限，可以通过注册创建")
     );
 
-    /** 角色数据访问层 */
+    /**
+     * 角色数据访问层
+     */
     @Autowired
     private SysRoleRepository roleRepository;
 

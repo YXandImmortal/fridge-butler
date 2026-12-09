@@ -27,10 +27,10 @@ public interface AchievementSettlementService {
     /**
      * 单行为 + 单徽章触发。
      *
-     * @param userId        用户ID
-     * @param actionType    直接经验行为类型
-     * @param badgeTrigger  徽章触发类型
-     * @param badgeContext  徽章上下文
+     * @param userId       用户ID
+     * @param actionType   直接经验行为类型
+     * @param badgeTrigger 徽章触发类型
+     * @param badgeContext 徽章上下文
      * @return 结算结果
      */
     AchievementSettlementResult settle(
@@ -42,9 +42,9 @@ public interface AchievementSettlementService {
     /**
      * 单行为 + 多徽章触发。
      *
-     * @param userId         用户ID
-     * @param actionType     直接经验行为类型
-     * @param badgeTriggers  徽章触发请求列表
+     * @param userId        用户ID
+     * @param actionType    直接经验行为类型
+     * @param badgeTriggers 徽章触发请求列表
      * @return 结算结果
      */
     AchievementSettlementResult settle(
@@ -56,9 +56,9 @@ public interface AchievementSettlementService {
      * 多行为 + 多徽章触发。
      * <p>适用于一次业务操作可能触发多个经验行为（如取出临期食材 + 整理奖励）。</p>
      *
-     * @param userId         用户ID
-     * @param actions        经验行为请求列表
-     * @param badgeTriggers  徽章触发请求列表
+     * @param userId        用户ID
+     * @param actions       经验行为请求列表
+     * @param badgeTriggers 徽章触发请求列表
      * @return 结算结果
      */
     AchievementSettlementResult settle(
@@ -70,8 +70,8 @@ public interface AchievementSettlementService {
      * 仅徽章触发（无直接经验行为）。
      * <p>适用于创建冰箱等本身不发 EXP，但可能因徽章解锁而发 EXP 的场景。</p>
      *
-     * @param userId         用户ID
-     * @param badgeTriggers  徽章触发请求列表
+     * @param userId        用户ID
+     * @param badgeTriggers 徽章触发请求列表
      * @return 结算结果
      */
     AchievementSettlementResult settleBadgesOnly(

@@ -25,7 +25,7 @@ public final class AiResponseUtils {
      *
      * @param response 原始模型响应
      * @return 清洗后的字符串，可能为空
-     */
+    */
     public static String cleanJsonResponse(String response) {
         if (response == null || response.isBlank()) {
             return "";

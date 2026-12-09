@@ -125,10 +125,10 @@ public interface NotificationService {
      * 创建一条系统通知。
      * <p>用于账户安全事件、新用户欢迎等场景，由系统自动触发。</p>
      *
-     * @param userId       用户ID
-     * @param title        通知标题
-     * @param content      通知内容
-     * @param actionType   点击动作类型
+     * @param userId     用户ID
+     * @param title      通知标题
+     * @param content    通知内容
+     * @param actionType 点击动作类型
      */
     void createSystemNotification(Long userId, String title, String content, String actionType);
 

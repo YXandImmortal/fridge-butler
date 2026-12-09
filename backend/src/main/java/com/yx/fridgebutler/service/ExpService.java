@@ -54,22 +54,22 @@ public interface ExpService {
     /**
      * 增加经验值（完整参数）。
      *
-     * @param userId      用户ID
-     * @param actionType  行为类型
-     * @param customExp   自定义经验值（null 则使用默认值）
-     * @param relatedId   关联业务ID
-     * @param actionDesc  行为描述
+     * @param userId     用户ID
+     * @param actionType 行为类型
+     * @param customExp  自定义经验值（null 则使用默认值）
+     * @param relatedId  关联业务ID
+     * @param actionDesc 行为描述
      */
     void addExp(Long userId, ExpActionType actionType, Integer customExp, Long relatedId, String actionDesc);
 
     /**
      * 增加经验值并返回实际获得值（完整参数）。
      *
-     * @param userId      用户ID
-     * @param actionType  行为类型
-     * @param customExp   自定义经验值（null 则使用默认值）
-     * @param relatedId   关联业务ID
-     * @param actionDesc  行为描述
+     * @param userId     用户ID
+     * @param actionType 行为类型
+     * @param customExp  自定义经验值（null 则使用默认值）
+     * @param relatedId  关联业务ID
+     * @param actionDesc 行为描述
      * @return 经验值发放结果
      */
     ExpGainResult addExpWithResult(Long userId, ExpActionType actionType, Integer customExp, Long relatedId, String actionDesc);
@@ -78,11 +78,11 @@ public interface ExpService {
      * 增加经验值（完整参数），不校验每日经验值上限。
      * <p>用于历史徽章补发等需要确保经验值必须发放到位的场景。</p>
      *
-     * @param userId      用户ID
-     * @param actionType  行为类型
-     * @param customExp   自定义经验值（null 则使用默认值）
-     * @param relatedId   关联业务ID
-     * @param actionDesc  行为描述
+     * @param userId     用户ID
+     * @param actionType 行为类型
+     * @param customExp  自定义经验值（null 则使用默认值）
+     * @param relatedId  关联业务ID
+     * @param actionDesc 行为描述
      */
     void addExpBypassDailyCap(Long userId, ExpActionType actionType, Integer customExp, Long relatedId, String actionDesc);
 

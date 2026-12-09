@@ -71,7 +71,7 @@ public final class CaptchaManager {
      * 仅 dev 环境允许通过配置关闭校验，其他环境始终执行原有校验。
      * </p>
      *
-     * @param captchaId  验证码ID
+     * @param captchaId 验证码ID
      * @param userInput 用户输入的验证码内容
      * @return 验证成功返回 true，失败返回 false
      */
