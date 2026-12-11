@@ -14,6 +14,7 @@ import com.yx.fridgebutler.repository.SysImportantNoticeRepository;
 import com.yx.fridgebutler.repository.SysNotificationRepository;
 import com.yx.fridgebutler.repository.SysRoleRepository;
 import com.yx.fridgebutler.repository.SysUserRepository;
+import com.yx.fridgebutler.vo.notification.ImportantNoticeVO;
 import com.yx.fridgebutler.vo.notification.NotificationSummaryVO;
 import com.yx.fridgebutler.vo.notification.NotificationVO;
 import org.junit.jupiter.api.AfterEach;
@@ -327,6 +328,93 @@ class NotificationServiceImplTest {
         assertThat(saved.getStatus()).isZero();
         assertThat(saved.getActionType()).isEqualTo("SECURITY");
         assertThat(saved.getIsDeleted()).isZero();
+    }
+
+    @Test
+    void shouldListImportantNoticesWithStatusAndTime() {
+        SysImportantNotice notice = SysImportantNotice.builder()
+                .id(1L)
+                .title("系统维护")
+                .content("今晚升级")
+                .priority((byte) 2)
+                .status((byte) 1)
+                .broadcastCount(3)
+                .broadcastTime(BASE_TIME)
+                .createTime(BASE_TIME)
+                .build();
+        when(importantNoticeRepository.findAllActiveOrderByCreateTimeDesc(any(Pageable.class)))
+                .thenReturn(List.of(notice));
+
+        List<ImportantNoticeVO> result = notificationService.listImportantNotices(0, 5);
+
+        assertThat(result).hasSize(1);
+        assertThat(result.getFirst().getStatus()).isEqualTo("CLOSED");
+        assertThat(result.getFirst().getBroadcastCount()).isEqualTo(3);
+        assertThat(result.getFirst().getCreateTime()).isEqualTo("2026-12-09 08:00:00");
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+        verify(importantNoticeRepository).findAllActiveOrderByCreateTimeDesc(captor.capture());
+        assertThat(captor.getValue().getPageNumber()).isZero();
+        assertThat(captor.getValue().getPageSize()).isEqualTo(5);
+    }
+
+    @Test
+    void shouldBroadcastNoticeByIdAndIncrementBroadcastCount() {
+        SysImportantNotice notice = SysImportantNotice.builder()
+                .id(1L).title("系统维护").content("今晚升级")
+                .status((byte) 0).broadcastCount(1).build();
+        when(importantNoticeRepository.findByIdAndIsDeleted(1L, (byte) 0))
+                .thenReturn(Optional.of(notice));
+        when(importantNoticeRepository.existsBroadcastByIdAndTime(eq(1L), any(Instant.class)))
+                .thenReturn(false);
+        when(roleRepository.findByRoleCode("SUPER_ADMIN"))
+                .thenReturn(Optional.of(SysRole.builder().id(1L).build()));
+        when(userRepository.findAll()).thenReturn(List.of(
+                user(7L, 2L, false), user(8L, 1L, false), user(9L, 2L, true)));
+
+        notificationService.broadcastImportantNoticeById(1L);
+
+        ArgumentCaptor<SysNotification> notificationCaptor = ArgumentCaptor.forClass(SysNotification.class);
+        verify(notificationRepository).save(notificationCaptor.capture());
+        assertThat(notificationCaptor.getValue().getUserId()).isEqualTo(7L);
+        assertThat(notificationCaptor.getValue().getTitle()).isEqualTo("系统维护");
+        assertThat(notice.getBroadcastCount()).isEqualTo(2);
+        assertThat(notice.getBroadcastTime()).isNotNull();
+        verify(importantNoticeRepository).save(notice);
+    }
+
+    @Test
+    void shouldRejectClosedOrRecentlyBroadcastTemplate() {
+        SysImportantNotice closed = SysImportantNotice.builder().id(1L).status((byte) 1).build();
+        when(importantNoticeRepository.findByIdAndIsDeleted(1L, (byte) 0))
+                .thenReturn(Optional.of(closed));
+        assertThatThrownBy(() -> notificationService.broadcastImportantNoticeById(1L))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(BusinessException.importantNoticeAlreadyClosed().getMessage());
+
+        SysImportantNotice recent = SysImportantNotice.builder().id(2L).status((byte) 0).build();
+        when(importantNoticeRepository.findByIdAndIsDeleted(2L, (byte) 0))
+                .thenReturn(Optional.of(recent));
+        when(importantNoticeRepository.existsBroadcastByIdAndTime(eq(2L), any(Instant.class)))
+                .thenReturn(true);
+        assertThatThrownBy(() -> notificationService.broadcastImportantNoticeById(2L))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(BusinessException.importantNoticeBroadcastTooFrequent().getMessage());
+
+        verify(notificationRepository, never()).save(any(SysNotification.class));
+        verify(userRepository, never()).findAll();
+    }
+
+    @Test
+    void shouldCloseImportantNotice() {
+        SysImportantNotice notice = SysImportantNotice.builder()
+                .id(1L).title("系统维护").status((byte) 0).build();
+        when(importantNoticeRepository.findByIdAndIsDeleted(1L, (byte) 0))
+                .thenReturn(Optional.of(notice));
+
+        notificationService.closeImportantNotice(1L);
+
+        assertThat(notice.getStatus()).isEqualTo((byte) 1);
+        verify(importantNoticeRepository).save(notice);
     }
 
     private BizFridgeItem item(Long id, String name, LocalDate productionDate, Integer shelfLifeDays) {
