@@ -12,6 +12,8 @@ import com.yx.fridgebutler.entity.BizItemCategory;
 import com.yx.fridgebutler.entity.BizItemUnit;
 import com.yx.fridgebutler.entity.BizPurchasePlan;
 import com.yx.fridgebutler.entity.BizPurchasePlanItem;
+import com.yx.fridgebutler.entity.SysUser;
+import com.yx.fridgebutler.dto.purchase.StorageLocationSuggestRequest;
 import com.yx.fridgebutler.enums.BadgeTriggerType;
 import com.yx.fridgebutler.enums.ExpActionType;
 import com.yx.fridgebutler.enums.PurchasePlanItemStatus;
@@ -44,6 +46,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Sort;
+import org.thymeleaf.context.Context;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 
 import java.math.BigDecimal;
@@ -330,6 +334,169 @@ class PurchasePlanServiceImplTest {
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.purchasePlanCannotSettle().getMessage());
         verify(planItemRepository, never()).findByPlan_Id(PLAN_ID);
+    }
+
+    @Test
+    void shouldGetPlanDetailsWithFridgeName() {
+        BizPurchasePlan plan = pendingPlan();
+        when(planRepository.findByIdAndUser_Id(PLAN_ID, USER_ID)).thenReturn(Optional.of(plan));
+        when(planItemRepository.findByPlan_Id(PLAN_ID)).thenReturn(List.of());
+        when(fridgeRepository.findById(FRIDGE_ID)).thenReturn(Optional.of(
+                BizFridge.builder().id(FRIDGE_ID).fridgeName("厨房冰箱").build()));
+
+        PurchasePlanVO result = planService.getPlan(PLAN_ID);
+
+        assertThat(result.getId()).isEqualTo(PLAN_ID);
+        assertThat(result.getFridgeName()).isEqualTo("厨房冰箱");
+        assertThat(result.getItems()).isEmpty();
+    }
+
+    @Test
+    void shouldListPlansUsingExpectedFilterAndSort() {
+        BizPurchasePlan plan = pendingPlan();
+        when(planRepository.findByUser_Id(eq(USER_ID), any(Sort.class))).thenReturn(List.of(plan));
+        when(planRepository.findByUser_IdAndPlanStatus(
+                eq(USER_ID), eq((byte) 1), any(Sort.class))).thenReturn(List.of(plan));
+        when(planItemRepository.findByPlan_Id(PLAN_ID)).thenReturn(List.of());
+
+        List<PurchasePlanVO> all = planService.listPlans(null);
+        List<PurchasePlanVO> pending = planService.listPlans((byte) 1);
+
+        assertThat(all).extracting(PurchasePlanVO::getId).containsExactly(PLAN_ID);
+        assertThat(pending).extracting(PurchasePlanVO::getId).containsExactly(PLAN_ID);
+        ArgumentCaptor<Sort> allSort = ArgumentCaptor.forClass(Sort.class);
+        ArgumentCaptor<Sort> statusSort = ArgumentCaptor.forClass(Sort.class);
+        verify(planRepository).findByUser_Id(eq(USER_ID), allSort.capture());
+        verify(planRepository).findByUser_IdAndPlanStatus(
+                eq(USER_ID), eq((byte) 1), statusSort.capture());
+        assertThat(allSort.getValue().getOrderFor("createTime").getDirection())
+                .isEqualTo(Sort.Direction.DESC);
+        assertThat(statusSort.getValue().getOrderFor("createTime").getDirection())
+                .isEqualTo(Sort.Direction.DESC);
+    }
+
+    @Test
+    void shouldRenderAndSendPendingPlanEmail() {
+        SysUser user = SysUser.builder().email(" Test@Example.COM ").build();
+        userContext.when(UserContextUtil::getCurrentUser).thenReturn(user);
+        BizPurchasePlan plan = pendingPlan();
+        plan.setSceneDesc("家庭补货");
+        when(planRepository.findByIdAndUser_Id(PLAN_ID, USER_ID)).thenReturn(Optional.of(plan));
+        when(planItemRepository.findByPlan_Id(PLAN_ID)).thenReturn(List.of(planItem(1L, "1", true)));
+        when(fridgeRepository.findById(FRIDGE_ID)).thenReturn(Optional.of(
+                BizFridge.builder().id(FRIDGE_ID).fridgeName("厨房冰箱").build()));
+        when(categoryRepository.findById(3L)).thenReturn(Optional.of(category()));
+        when(unitRepository.findById(5L)).thenReturn(Optional.of(unit()));
+        when(emailService.isEmailEnabled()).thenReturn(true);
+        when(templateEngine.process(eq("mail/purchase-plan"), any(Context.class)))
+                .thenReturn("<html>采购方案</html>");
+
+        planService.sendPlanEmail(PLAN_ID);
+
+        ArgumentCaptor<Context> contextCaptor = ArgumentCaptor.forClass(Context.class);
+        verify(templateEngine).process(eq("mail/purchase-plan"), contextCaptor.capture());
+        Context context = contextCaptor.getValue();
+        assertThat(context.getVariable("planName")).isEqualTo("周末采购");
+        assertThat(context.getVariable("createTime")).isEqualTo("2026年12月9日");
+        assertThat(context.getVariable("fridgeName")).isEqualTo("厨房冰箱");
+        assertThat(context.getVariable("sceneDesc")).isEqualTo("家庭补货");
+        List<?> items = (List<?>) context.getVariable("items");
+        assertThat(items).hasSize(1);
+        assertThat(items.getFirst()).hasFieldOrPropertyWithValue("plannedNum", "1")
+                .hasFieldOrPropertyWithValue("itemUnitName", "盒")
+                .hasFieldOrPropertyWithValue("categoryName", "乳制品");
+        verify(emailService).sendHtmlMail("test@example.com",
+                "【智鲜·引擎】采购方案：周末采购", "<html>采购方案</html>");
+    }
+
+    @Test
+    void shouldRejectEmailWhenAddressMissingOrServiceDisabled() {
+        SysUser withoutEmail = SysUser.builder().email(" ").build();
+        SysUser withEmail = SysUser.builder().email("valid@example.com").build();
+        userContext.when(UserContextUtil::getCurrentUser).thenReturn(withoutEmail, withEmail);
+
+        assertThatThrownBy(() -> planService.sendPlanEmail(PLAN_ID))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(BusinessException.emailNotBound().getMessage());
+        when(emailService.isEmailEnabled()).thenReturn(false);
+        assertThatThrownBy(() -> planService.sendPlanEmail(PLAN_ID))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(BusinessException.emailServiceUnavailable().getMessage());
+
+        verify(planRepository, never()).findByIdAndUser_Id(PLAN_ID, USER_ID);
+        verifyNoInteractions(templateEngine);
+    }
+
+    @Test
+    void shouldSettleNewItemWithAiSuggestedStorageLocation() {
+        PurchasePlanSettleItemRequest newItem = newSettleItem();
+        when(planRepository.findByIdAndUser_Id(PLAN_ID, USER_ID))
+                .thenReturn(Optional.of(pendingPlan()));
+        when(planItemRepository.findByPlan_Id(PLAN_ID)).thenReturn(List.of());
+        stubValidLookups();
+        when(itemRepository.save(any(BizFridgeItem.class))).thenAnswer(invocation -> {
+            BizFridgeItem saved = invocation.getArgument(0);
+            saved.setId(901L);
+            return saved;
+        });
+        when(purchaseIntelligenceService.suggestStorageLocations(anyList()))
+                .thenReturn(List.of("冷冻室"));
+        when(achievementSettlementService.settle(eq(USER_ID), anyList(), anyList()))
+                .thenReturn(AchievementSettlementResult.builder().badgesUnlocked(List.of()).build());
+
+        PurchasePlanSettleResultVO result = planService.settle(
+                PLAN_ID, new PurchasePlanSettleRequest(List.of(newItem)));
+
+        assertThat(result.getSettledCount()).isEqualTo(1);
+        assertThat(newItem.getStorageLocation()).isEqualTo("冷冻室");
+        verify(purchaseIntelligenceService).suggestStorageLocations(argThat(requests ->
+                requests.size() == 1
+                        && requests.getFirst().getItemName().equals("牛肉")
+                        && requests.getFirst().getCategoryName().equals("乳制品")
+                        && requests.getFirst().getShelfLifeDays().equals(5)));
+        List<BizPurchasePlanItem> savedItems = captureSavedPlanItems();
+        assertThat(savedItems).hasSize(1);
+        assertThat(savedItems.getFirst().getPlannedNum()).isEqualByComparingTo("2");
+        assertThat(savedItems.getFirst().getStoreInFridge()).isTrue();
+        assertThat(savedItems.getFirst().getStatus())
+                .isEqualTo(PurchasePlanItemStatus.STORED.getCode());
+    }
+
+    @Test
+    void shouldUseCategoryDefaultLocationWhenAiSuggestionFails() {
+        PurchasePlanSettleItemRequest newItem = newSettleItem();
+        when(planRepository.findByIdAndUser_Id(PLAN_ID, USER_ID))
+                .thenReturn(Optional.of(pendingPlan()));
+        when(planItemRepository.findByPlan_Id(PLAN_ID)).thenReturn(List.of());
+        stubValidLookups();
+        when(itemRepository.save(any(BizFridgeItem.class))).thenAnswer(invocation -> {
+            BizFridgeItem saved = invocation.getArgument(0);
+            saved.setId(902L);
+            return saved;
+        });
+        when(purchaseIntelligenceService.suggestStorageLocations(anyList()))
+                .thenThrow(new RuntimeException("AI unavailable"));
+        when(achievementSettlementService.settle(eq(USER_ID), anyList(), anyList()))
+                .thenReturn(AchievementSettlementResult.builder().badgesUnlocked(List.of()).build());
+
+        PurchasePlanSettleResultVO result = planService.settle(
+                PLAN_ID, new PurchasePlanSettleRequest(List.of(newItem)));
+
+        assertThat(result.getSettledCount()).isEqualTo(1);
+        assertThat(newItem.getStorageLocation()).isEqualTo("冷藏室");
+        assertThat(captureSavedPlanItems().getFirst().getStatus())
+                .isEqualTo(PurchasePlanItemStatus.STORED.getCode());
+    }
+
+    private PurchasePlanSettleItemRequest newSettleItem() {
+        PurchasePlanSettleItemRequest item = new PurchasePlanSettleItemRequest();
+        item.setItemName("牛肉");
+        item.setCategoryId(3L);
+        item.setItemUnitId(5L);
+        item.setSkip(false);
+        item.setActualNum(new BigDecimal("2"));
+        item.setShelfLifeDays(5);
+        return item;
     }
 
     private PurchasePlanCreateRequest createRequest() {
