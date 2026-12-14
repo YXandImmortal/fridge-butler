@@ -34,3 +34,6 @@ Thumbs.db
 # 日志
 logs/
 *.log
+
+# 重构交接文档（本地工作文档，不纳入版本控制）
+docs/refactor-handoff-2026-12-14.md
