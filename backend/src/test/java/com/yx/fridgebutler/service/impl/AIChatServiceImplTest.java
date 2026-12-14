@@ -454,7 +454,6 @@ class AIChatServiceImplTest {
 
     private AiChatSession prepareChat(List<AiChatMessage> history) {
         AiChatSession session = existingSession();
-        when(sessionRepository.findBySessionSessionId(SESSION_ID)).thenReturn(Optional.of(session));
         when(messageRepository.findBySessionSessionIdOrderByCreateTimeAsc(SESSION_ID)).thenReturn(history);
         when(achievementSettlementService.settle(eq(USER_ID), eq(ExpActionType.AI_CHAT), anyList()))
                 .thenReturn(settlement());
@@ -463,7 +462,6 @@ class AIChatServiceImplTest {
 
     private AiChatSession prepareWizard() {
         AiChatSession session = existingSession();
-        when(sessionRepository.findBySessionSessionId(SESSION_ID)).thenReturn(Optional.of(session));
         when(messageRepository.findBySessionSessionIdOrderByCreateTimeAsc(SESSION_ID)).thenReturn(List.of());
         return session;
     }

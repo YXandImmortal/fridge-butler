@@ -173,7 +173,6 @@ class AIChatServiceStreamTest {
         session.setUserId(USER_ID);
         when(sessionRepository.findBySessionSessionIdAndUserIdAndIsDeleted(SESSION_ID, USER_ID, (byte) 0))
                 .thenReturn(Optional.of(session));
-        when(sessionRepository.findBySessionSessionId(SESSION_ID)).thenReturn(Optional.of(session));
         when(messageRepository.findBySessionSessionIdOrderByCreateTimeAsc(SESSION_ID)).thenReturn(List.of());
         when(achievementSettlementService.settle(eq(USER_ID), eq(ExpActionType.AI_CHAT), anyList()))
                 .thenReturn(AchievementSettlementResult.builder()

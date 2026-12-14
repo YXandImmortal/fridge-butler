@@ -58,6 +58,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -65,6 +66,8 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -277,6 +280,8 @@ public class AIChatServiceImpl implements AIChatService {
         }
 
         AiChatSession session = findOrCreateSession(sessionId, currentUserId, request.getMessage());
+        // sessionId 属于他人时会被替换为新建会话，后续读写必须使用实际归属当前用户的会话 ID
+        sessionId = session.getSessionId();
 
         // 2. 从数据库加载历史（优先于前端传的 history，支持跨页面刷新）
         List<AIChatHistoryMessage> dbHistory = buildHistoryFromDb(sessionId);
@@ -289,13 +294,13 @@ public class AIChatServiceImpl implements AIChatService {
         String attachmentContext = buildAttachmentContext(request.getAttachments());
 
         // 5. 保存用户消息
-        saveUserMessage(sessionId, userMessage, request.getAttachments());
+        saveUserMessage(session, userMessage, request.getAttachments());
 
         // === 向导流程优先处理：若前端处于冰箱创建向导中，直接后端状态驱动推进 ===
         if (request.getWizardContext() != null
                 && "fridge_creation".equals(request.getWizardContext().getType())) {
             AIChatReplyVO reply = handleFridgeCreationWizard(request);
-            saveAssistantMessage(sessionId, reply);
+            saveAssistantMessage(session, reply);
             session.setLastActiveTime(Instant.now());
             sessionRepository.save(session);
             List<String> suggestions = generateSuggestions(reply.getMessageType());
@@ -310,7 +315,7 @@ public class AIChatServiceImpl implements AIChatService {
         if (request.getWizardContext() != null
                 && "item_creation".equals(request.getWizardContext().getType())) {
             AIChatReplyVO reply = handleItemCreationWizard(request);
-            saveAssistantMessage(sessionId, reply);
+            saveAssistantMessage(session, reply);
             session.setLastActiveTime(Instant.now());
             sessionRepository.save(session);
             List<String> suggestions = generateSuggestions(reply.getMessageType());
@@ -354,7 +359,7 @@ public class AIChatServiceImpl implements AIChatService {
         }
 
         // 6. 保存 AI 回复
-        saveAssistantMessage(sessionId, reply);
+        saveAssistantMessage(session, reply);
 
         // 7. 更新会话最后活跃时间
         session.setLastActiveTime(Instant.now());
@@ -1239,7 +1244,7 @@ public class AIChatServiceImpl implements AIChatService {
     /**
      * 保存用户消息到数据库（支持附件）。
      */
-    private void saveUserMessage(String sessionId, String content, List<AIChatAttachment> attachments) {
+    private void saveUserMessage(AiChatSession session, String content, List<AIChatAttachment> attachments) {
         List<Map<String, Object>> attachmentMaps = null;
         if (attachments != null && !attachments.isEmpty()) {
             attachmentMaps = attachments.stream().map(att -> {
@@ -1258,7 +1263,7 @@ public class AIChatServiceImpl implements AIChatService {
         }
 
         AiChatMessage msg = AiChatMessage.builder()
-                .chatSession(sessionRepository.findBySessionSessionId(sessionId).orElseThrow(BusinessException::notFound))
+                .chatSession(session)
                 .role("user")
                 .content(content)
                 .attachments(attachmentMaps)
@@ -1270,7 +1275,7 @@ public class AIChatServiceImpl implements AIChatService {
     /**
      * 保存 AI 回复消息到数据库。
      */
-    private void saveAssistantMessage(String sessionId, AIChatReplyVO reply) {
+    private void saveAssistantMessage(AiChatSession session, AIChatReplyVO reply) {
         Map<String, Object> structuredData = null;
         if (reply.getData() != null) {
             if (reply.getData() instanceof Map<?, ?> map) {
@@ -1289,7 +1294,7 @@ public class AIChatServiceImpl implements AIChatService {
         }
 
         AiChatMessage msg = AiChatMessage.builder()
-                .chatSession(sessionRepository.findBySessionSessionId(sessionId).orElseThrow(BusinessException::notFound))
+                .chatSession(session)
                 .role("assistant")
                 .content(reply.getText())
                 .messageType(reply.getMessageType())
@@ -1686,6 +1691,8 @@ public class AIChatServiceImpl implements AIChatService {
         }
 
         AiChatSession session = findOrCreateSession(sessionId, currentUserId, request.getMessage());
+        // sessionId 属于他人时会被替换为新建会话，后续读写必须使用实际归属当前用户的会话 ID
+        sessionId = session.getSessionId();
 
         // 2. 加载历史
         List<AIChatHistoryMessage> dbHistory = buildHistoryFromDb(sessionId);
@@ -1698,7 +1705,7 @@ public class AIChatServiceImpl implements AIChatService {
         String attachmentContext = buildAttachmentContext(request.getAttachments());
 
         // 5. 保存用户消息
-        saveUserMessage(sessionId, userMessage, request.getAttachments());
+        saveUserMessage(session, userMessage, request.getAttachments());
 
         // 预声明 fullText（向导流程中也会用到）
         StringBuilder fullText = new StringBuilder();
@@ -1708,7 +1715,7 @@ public class AIChatServiceImpl implements AIChatService {
                 && "fridge_creation".equals(request.getWizardContext().getType())) {
             AIChatReplyVO reply = handleFridgeCreationWizard(request);
             streamStructuredReply(emitter, reply, fullText);
-            saveAssistantMessage(sessionId, reply);
+            saveAssistantMessage(session, reply);
             session.setLastActiveTime(Instant.now());
             sessionRepository.save(session);
             sendStreamDoneAndReward(emitter, sessionId, reply, new ArrayList<>(), currentUserId);
@@ -1720,7 +1727,7 @@ public class AIChatServiceImpl implements AIChatService {
                 && "item_creation".equals(request.getWizardContext().getType())) {
             AIChatReplyVO reply = handleItemCreationWizard(request);
             streamStructuredReply(emitter, reply, fullText);
-            saveAssistantMessage(sessionId, reply);
+            saveAssistantMessage(session, reply);
             session.setLastActiveTime(Instant.now());
             sessionRepository.save(session);
             sendStreamDoneAndReward(emitter, sessionId, reply, new ArrayList<>(), currentUserId);
@@ -1798,7 +1805,7 @@ public class AIChatServiceImpl implements AIChatService {
         }
 
         // 6. 保存 AI 回复
-        saveAssistantMessage(sessionId, reply);
+        saveAssistantMessage(session, reply);
 
         // 7. 更新会话
         session.setLastActiveTime(Instant.now());
@@ -1905,15 +1912,31 @@ public class AIChatServiceImpl implements AIChatService {
 
     private void sendStreamError(SseEmitter emitter, Throwable e) {
         try {
-            Map<String, Object> errorEvent = new LinkedHashMap<>();
-            errorEvent.put("code", 500);
-            errorEvent.put("message", e.getMessage() != null ? e.getMessage() : "未知错误");
-            emitter.send(SseEmitter.event().name("error").data(errorEvent));
+            emitter.send(SseEmitter.event().name("error").data(buildStreamErrorPayload(e)));
         } catch (Exception ex) {
             log.warn("发送 SSE 错误事件失败", ex);
         } finally {
             emitter.completeWithError(e);
         }
+    }
+
+    /**
+     * 构造 SSE 错误事件负载。
+     * <p>业务异常保留业务码与业务文案，便于前端区分越权、未登录等场景；
+     * 其他异常统一 500 + 通用文案，原始异常只写日志，避免把 SQL/JPA 等内部细节暴露给客户端。</p>
+     */
+    private Map<String, Object> buildStreamErrorPayload(Throwable e) {
+        Map<String, Object> errorEvent = new LinkedHashMap<>();
+        if (e instanceof BusinessException businessException) {
+            errorEvent.put("code", businessException.getCode() != null ? businessException.getCode() : 500);
+            errorEvent.put("message",
+                    businessException.getMessage() != null ? businessException.getMessage() : "未知错误");
+        } else {
+            log.error("AI 流式聊天内部异常", e);
+            errorEvent.put("code", 500);
+            errorEvent.put("message", "AI 服务繁忙，请稍后再试");
+        }
+        return errorEvent;
     }
 
     // ======================== 物品创建向导方法 ========================
@@ -2355,52 +2378,95 @@ public class AIChatServiceImpl implements AIChatService {
     }
 
     /**
+     * 容量数值匹配正则，用于从用户输入中提取第一个数字（支持小数）。
+     */
+    private static final Pattern CAPACITY_PATTERN = Pattern.compile("\\d+(?:\\.\\d+)?");
+
+    /**
+     * 冰箱总容量合理上限（升），超出视为无效输入。
+     */
+    private static final int MAX_TOTAL_CAPACITY = 10000;
+
+    /**
      * 从用户输入中解析容量数值。
+     * <p>只提取第一个数字，支持小数并四舍五入；无数字或超出上限时返回 null。</p>
      */
     private Integer parseCapacity(String message) {
         if (message == null || message.isBlank()) {
             return null;
         }
-        // 提取纯数字部分
-        String digits = message.replaceAll("[^0-9]", "");
-        if (digits.isEmpty()) {
+        Matcher matcher = CAPACITY_PATTERN.matcher(message);
+        if (!matcher.find()) {
             return null;
         }
-        try {
-            return Integer.parseInt(digits);
-        } catch (NumberFormatException e) {
+        // 正则已保证是合法数字，且超过上限时提前返回，不会触发整数溢出
+        BigDecimal value = new BigDecimal(matcher.group());
+        if (value.compareTo(BigDecimal.valueOf(MAX_TOTAL_CAPACITY)) > 0) {
             return null;
         }
+        return value.setScale(0, java.math.RoundingMode.HALF_UP).intValueExact();
     }
+
+    /**
+     * 跳过意图关键词（整句精确匹配，避免"无霜冷藏室"等正常内容被误判为跳过）。
+     */
+    private static final List<String> SKIP_INTENT_KEYWORDS = List.of(
+            "跳过", "skip", "不用填", "不填", "没有", "略过", "pass", "不需要", "算了");
+
+    /**
+     * 取消意图关键词（整句精确匹配，避免"结束语"等正常内容被误判为取消）。
+     */
+    private static final List<String> CANCEL_INTENT_KEYWORDS = List.of(
+            "取消", "cancel", "不创建了", "不建了", "放弃", "退出", "结束", "停止");
+
+    /**
+     * 意图判定允许的最大长度，超出即视为正常内容。
+     */
+    private static final int MAX_INTENT_LENGTH = 6;
+
+    /**
+     * 句末语气词与标点，归一化意图文本时剥离。
+     */
+    private static final Pattern INTENT_TRAILING_PATTERN =
+            Pattern.compile("[吧了呀啊哦呢嘛~！!。.,，、\\s]+$");
 
     /**
      * 判断用户输入是否为"跳过"意图。
      */
     private boolean isSkipIntent(String message) {
-        if (message == null || message.isBlank()) {
-            return false;
-        }
-        String lower = message.trim().toLowerCase();
-        return lower.contains("跳过") || lower.contains("skip")
-                || lower.contains("不用填") || lower.contains("不填")
-                || lower.contains("没有") || lower.contains("无")
-                || lower.contains("略过") || lower.contains("pass")
-                || lower.contains("不需要") || lower.contains("算了");
+        return matchesIntentKeyword(message, SKIP_INTENT_KEYWORDS);
     }
 
     /**
      * 判断用户输入是否为"取消"意图。
      */
     private boolean isCancelIntent(String message) {
+        return matchesIntentKeyword(message, CANCEL_INTENT_KEYWORDS);
+    }
+
+    /**
+     * 归一化后与关键词做整句精确匹配。
+     *
+     * @param message  用户输入
+     * @param keywords 意图关键词
+     * @return true 表示命中该意图
+     */
+    private boolean matchesIntentKeyword(String message, List<String> keywords) {
         if (message == null || message.isBlank()) {
             return false;
         }
-        String lower = message.trim().toLowerCase();
-        return lower.contains("取消") || lower.contains("cancel")
-                || lower.contains("不创建了") || lower.contains("不建了")
-                || lower.contains("放弃") || lower.contains("退出")
-                || lower.contains("结束") || lower.contains("停止");
+        String trimmed = message.trim().toLowerCase();
+        if (trimmed.isEmpty() || trimmed.length() > MAX_INTENT_LENGTH) {
+            return false;
+        }
+        if (keywords.contains(trimmed)) {
+            return true;
+        }
+        // 允许"跳过吧"这类带句末语气词的表达，但不能误伤"无霜冷藏室"这类正常内容
+        String stripped = INTENT_TRAILING_PATTERN.matcher(trimmed).replaceAll("").trim();
+        return !stripped.isEmpty() && keywords.contains(stripped);
     }
+
 
     /**
      * 新鲜度状态记录。
