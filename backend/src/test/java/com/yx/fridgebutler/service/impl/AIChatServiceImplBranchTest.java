@@ -1564,6 +1564,60 @@ class AIChatServiceImplBranchTest {
         assertThat(formDataOf(result)).containsEntry("itemName", "结束语练习本");
     }
 
+    /**
+     * 前端"跳过"按钮发送的是长短语，必须识别为跳过；
+     * 同时锁定语义：命中跳过时忽略前端已回传的非空值并强制写空。
+     */
+    @Test
+    void shouldRecognizeFrontendSkipPhrasesAndIgnoreSubmittedValues() {
+        AIChatDataVO capacity = aiChatService.chat(wizardRequest(FRIDGE_WIZARD, 2,
+                formData("name", "冰箱", "fridgeTypeId", 2, "totalCapacity", 300), "跳过容量"));
+        assertThat(mapData(capacity)).containsEntry("currentStep", 3);
+        assertThat(formDataOf(capacity)).containsEntry("totalCapacity", null);
+
+        AIChatDataVO isDefault = aiChatService.chat(wizardRequest(FRIDGE_WIZARD, 3,
+                formData("name", "冰箱", "isDefault", true), "跳过默认设置"));
+        assertThat(mapData(isDefault)).containsEntry("currentStep", 4);
+        assertThat(formDataOf(isDefault)).containsEntry("isDefault", false);
+
+        AIChatDataVO address = aiChatService.chat(wizardRequest(FRIDGE_WIZARD, 4,
+                formData("name", "冰箱", "address", "家", "remark", "备注"), "跳过地址和备注"));
+        assertThat(mapData(address)).containsEntry("currentStep", 5);
+        assertThat(formDataOf(address)).containsEntry("address", "").containsEntry("remark", "");
+
+        AIChatDataVO storage = aiChatService.chat(wizardRequest(ITEM_WIZARD, 3,
+                formData("itemName", "鸡蛋", "storageLocation", "冷藏室"), "跳过存放位置"));
+        assertThat(mapData(storage)).containsEntry("currentStep", 4);
+        assertThat(formDataOf(storage)).containsEntry("storageLocation", "");
+
+        AIChatDataVO shelfLife = aiChatService.chat(wizardRequest(ITEM_WIZARD, 4,
+                formData("itemName", "鸡蛋", "productionDate", "2026-12-01", "shelfLifeDays", 10),
+                "跳过生产日期和保质期"));
+        assertThat(mapData(shelfLife)).containsEntry("currentStep", 5);
+        assertThat(formDataOf(shelfLife)).containsEntry("productionDate", null)
+                .containsEntry("shelfLifeDays", null);
+
+        AIChatDataVO remark = aiChatService.chat(wizardRequest(ITEM_WIZARD, 5,
+                formData("itemName", "鸡蛋", "remark", "旧备注"), "跳过备注"));
+        assertThat(mapData(remark)).containsEntry("currentStep", 6);
+        assertThat(formDataOf(remark)).containsEntry("remark", "");
+    }
+
+    /**
+     * 宽泛关键词只做整句匹配，正常内容里出现"没有""不需要"不应被当作跳过。
+     */
+    @Test
+    void shouldNotTreatBroadSkipKeywordsInsideContentAsSkip() {
+        AIChatDataVO location = aiChatService.chat(wizardRequest(ITEM_WIZARD, 3,
+                formData("itemName", "鸡蛋", "storageLocation", "没有门的格子"), "没有门的格子"));
+        assertThat(formDataOf(location)).containsEntry("storageLocation", "没有门的格子");
+
+        AIChatDataVO address = aiChatService.chat(wizardRequest(FRIDGE_WIZARD, 4,
+                formData("name", "冰箱", "address", "不需要快递的地址", "remark", "备注"), "不需要快递的地址"));
+        assertThat(formDataOf(address)).containsEntry("address", "不需要快递的地址")
+                .containsEntry("remark", "备注");
+    }
+
     // ==================== 缺陷修复回归：容量解析 ====================
 
     @Test

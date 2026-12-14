@@ -1976,6 +1976,7 @@ public class AIChatServiceImpl implements AIChatService {
     /**
      * 处理物品创建向导的流程推进（纯后端状态驱动，不调用 LLM）。
      * <p>根据 wizardContext 中的 currentStep 和 formData 推进步骤。</p>
+     * <p>命中跳过意图时忽略前端已回传的值并强制写空：显式跳过优先于已填内容。</p>
      *
      * @param request AI 聊天请求（包含 wizardContext）
      * @return 向导卡片回复
@@ -2191,6 +2192,7 @@ public class AIChatServiceImpl implements AIChatService {
     /**
      * 处理冰箱创建向导的流程推进（纯后端状态驱动，不调用 LLM）。
      * <p>根据 wizardContext 中的 currentStep 和 formData 推进步骤。</p>
+     * <p>命中跳过意图时忽略前端已回传的值并强制写空：显式跳过优先于已填内容。</p>
      *
      * @param request AI 聊天请求（包含 wizardContext）
      * @return 向导卡片回复
@@ -2408,10 +2410,16 @@ public class AIChatServiceImpl implements AIChatService {
     }
 
     /**
-     * 跳过意图关键词（整句精确匹配，避免"无霜冷藏室"等正常内容被误判为跳过）。
+     * 允许前缀匹配的跳过关键词。
+     * <p>这些词不会出现在正常填写内容中，可安全识别前端"跳过容量""跳过地址和备注"等短语。</p>
      */
-    private static final List<String> SKIP_INTENT_KEYWORDS = List.of(
-            "跳过", "skip", "不用填", "不填", "没有", "略过", "pass", "不需要", "算了");
+    private static final List<String> SKIP_PREFIX_KEYWORDS = List.of(
+            "跳过", "skip", "略过", "pass", "不用填", "不填");
+
+    /**
+     * 只做整句匹配的宽泛跳过关键词，避免"没有""不需要"误伤正常内容。
+     */
+    private static final List<String> SKIP_EXACT_KEYWORDS = List.of("没有", "不需要", "算了");
 
     /**
      * 取消意图关键词（整句精确匹配，避免"结束语"等正常内容被误判为取消）。
@@ -2420,9 +2428,9 @@ public class AIChatServiceImpl implements AIChatService {
             "取消", "cancel", "不创建了", "不建了", "放弃", "退出", "结束", "停止");
 
     /**
-     * 意图判定允许的最大长度，超出即视为正常内容。
+     * 前缀匹配允许的最大长度，超出即视为正常内容。
      */
-    private static final int MAX_INTENT_LENGTH = 6;
+    private static final int MAX_PREFIX_INTENT_LENGTH = 12;
 
     /**
      * 句末语气词与标点，归一化意图文本时剥离。
@@ -2432,39 +2440,47 @@ public class AIChatServiceImpl implements AIChatService {
 
     /**
      * 判断用户输入是否为"跳过"意图。
+     * <p>安全关键词允许前缀匹配（覆盖前端"跳过容量"等短语），宽泛关键词只做整句匹配。</p>
      */
     private boolean isSkipIntent(String message) {
-        return matchesIntentKeyword(message, SKIP_INTENT_KEYWORDS);
+        if (message == null || message.isBlank()) {
+            return false;
+        }
+        String trimmed = message.trim().toLowerCase();
+        return matchesSkipKeyword(trimmed) || matchesSkipKeyword(stripTrailingParticles(trimmed));
     }
 
     /**
      * 判断用户输入是否为"取消"意图。
      */
     private boolean isCancelIntent(String message) {
-        return matchesIntentKeyword(message, CANCEL_INTENT_KEYWORDS);
-    }
-
-    /**
-     * 归一化后与关键词做整句精确匹配。
-     *
-     * @param message  用户输入
-     * @param keywords 意图关键词
-     * @return true 表示命中该意图
-     */
-    private boolean matchesIntentKeyword(String message, List<String> keywords) {
         if (message == null || message.isBlank()) {
             return false;
         }
         String trimmed = message.trim().toLowerCase();
-        if (trimmed.isEmpty() || trimmed.length() > MAX_INTENT_LENGTH) {
+        return CANCEL_INTENT_KEYWORDS.contains(trimmed)
+                || CANCEL_INTENT_KEYWORDS.contains(stripTrailingParticles(trimmed));
+    }
+
+    /**
+     * 判断文本是否命中跳过意图：整句命中任意关键词，或以安全关键词开头且长度受限。
+     */
+    private boolean matchesSkipKeyword(String text) {
+        if (text.isEmpty()) {
             return false;
         }
-        if (keywords.contains(trimmed)) {
+        if (SKIP_EXACT_KEYWORDS.contains(text) || SKIP_PREFIX_KEYWORDS.contains(text)) {
             return true;
         }
-        // 允许"跳过吧"这类带句末语气词的表达，但不能误伤"无霜冷藏室"这类正常内容
-        String stripped = INTENT_TRAILING_PATTERN.matcher(trimmed).replaceAll("").trim();
-        return !stripped.isEmpty() && keywords.contains(stripped);
+        return text.length() <= MAX_PREFIX_INTENT_LENGTH
+                && SKIP_PREFIX_KEYWORDS.stream().anyMatch(text::startsWith);
+    }
+
+    /**
+     * 剥离句末语气词与标点。
+     */
+    private String stripTrailingParticles(String text) {
+        return INTENT_TRAILING_PATTERN.matcher(text).replaceAll("").trim();
     }
 
 
