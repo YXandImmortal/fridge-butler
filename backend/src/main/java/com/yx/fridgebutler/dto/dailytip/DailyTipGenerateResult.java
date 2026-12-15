@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
 
 /**
- * DeepSeek 生成每日小贴士的 JSON 响应映射。
+ * AI 模型生成每日小贴士的 JSON 响应映射。
  */
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)

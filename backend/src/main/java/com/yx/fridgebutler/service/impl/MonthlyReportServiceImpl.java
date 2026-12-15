@@ -6,11 +6,7 @@ import com.yx.fridgebutler.entity.*;
 import com.yx.fridgebutler.enums.BadgeCode;
 import com.yx.fridgebutler.enums.ExpActionType;
 import com.yx.fridgebutler.repository.*;
-import com.yx.fridgebutler.service.AchievementSettlementService;
-import com.yx.fridgebutler.service.ExpService;
-import com.yx.fridgebutler.service.MonthlyReportService;
-import com.yx.fridgebutler.service.DeepSeekService;
-import com.yx.fridgebutler.service.NotificationService;
+import com.yx.fridgebutler.service.*;
 import com.yx.fridgebutler.vo.gamification.AchievementSettlementResult;
 import com.yx.fridgebutler.vo.gamification.BadgeUnlockInfo;
 import com.yx.fridgebutler.vo.gamification.LevelInfoVO;
@@ -108,7 +104,7 @@ public class MonthlyReportServiceImpl implements MonthlyReportService {
     private UserBadgeRepository userBadgeRepository;
 
     @Autowired
-    private DeepSeekService deepSeekService;
+    private AiModelService aiModelService;
 
     @Autowired
     private ExpService expService;
@@ -355,7 +351,7 @@ public class MonthlyReportServiceImpl implements MonthlyReportService {
         }
 
         try {
-            String response = deepSeekService.chat(WASTE_ESTIMATE_SYSTEM_PROMPT, userPrompt);
+            String response = aiModelService.chat(WASTE_ESTIMATE_SYSTEM_PROMPT, userPrompt);
             String cleaned = AiResponseUtils.cleanJsonResponse(response);
             JSONObject root = JSONUtil.parseObj(cleaned);
             double wastedAmount = root.getDouble("wastedAmount", expiredCount * DEFAULT_WASTE_PRICE);

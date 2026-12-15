@@ -1,4 +1,4 @@
-package com.yx.fridgebutler.dto.deepseek;
+package com.yx.fridgebutler.dto.aimodel;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
@@ -6,11 +6,11 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * DeepSeek 流式响应中的单个数据块（SSE 事件）。
+ * AI 模型流式响应中的单个数据块（SSE 事件）。
  * <p>兼容 OpenAI streaming 格式。</p>
  */
 @Data
-public class DeepSeekStreamChunk {
+public class AiModelStreamChunk {
 
     /**
      * 响应唯一标识
@@ -35,7 +35,7 @@ public class DeepSeekStreamChunk {
     /**
      * 生成的选择列表
      */
-    private List<DeepSeekStreamChoice> choices;
+    private List<AiModelStreamChoice> choices;
 
     /**
      * 系统指纹

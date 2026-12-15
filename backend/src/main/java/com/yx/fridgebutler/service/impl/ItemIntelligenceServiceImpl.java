@@ -3,8 +3,8 @@ package com.yx.fridgebutler.service.impl;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.yx.fridgebutler.config.PromptTemplateLoader;
-import com.yx.fridgebutler.dto.deepseek.DeepSeekChatMessage;
-import com.yx.fridgebutler.dto.deepseek.DeepSeekChatRequest;
+import com.yx.fridgebutler.dto.aimodel.AiModelChatMessage;
+import com.yx.fridgebutler.dto.aimodel.AiModelChatRequest;
 import com.yx.fridgebutler.dto.item.ItemRecommendationResult;
 import com.yx.fridgebutler.entity.BizItemCategory;
 import com.yx.fridgebutler.entity.BizItemUnit;
@@ -12,7 +12,7 @@ import com.yx.fridgebutler.entity.BizUnitType;
 import com.yx.fridgebutler.repository.BizItemCategoryRepository;
 import com.yx.fridgebutler.repository.BizItemUnitRepository;
 import com.yx.fridgebutler.repository.BizUnitTypeRepository;
-import com.yx.fridgebutler.service.DeepSeekService;
+import com.yx.fridgebutler.service.AiModelService;
 import com.yx.fridgebutler.service.ItemIntelligenceService;
 import com.yx.fridgebutler.util.AiResponseUtils;
 import com.yx.fridgebutler.util.UserContextUtil;
@@ -61,7 +61,7 @@ public class ItemIntelligenceServiceImpl implements ItemIntelligenceService {
             """;
 
     @Autowired
-    private DeepSeekService deepSeekService;
+    private AiModelService aiModelService;
 
     @Autowired
     private PromptTemplateLoader promptLoader;
@@ -104,18 +104,18 @@ public class ItemIntelligenceServiceImpl implements ItemIntelligenceService {
 
         try {
             String systemPrompt = buildSystemPrompt(categories, units, unitTypeMap);
-            List<DeepSeekChatMessage> messages = List.of(
-                    DeepSeekChatMessage.builder().role("system").content(systemPrompt).build(),
-                    DeepSeekChatMessage.builder().role("user").content(itemName).build()
+            List<AiModelChatMessage> messages = List.of(
+                    AiModelChatMessage.builder().role("system").content(systemPrompt).build(),
+                    AiModelChatMessage.builder().role("user").content(itemName).build()
             );
 
-            DeepSeekChatRequest request = DeepSeekChatRequest.builder()
+            AiModelChatRequest request = AiModelChatRequest.builder()
                     .messages(messages)
                     .temperature(0.1)
                     .responseFormat(Map.of("type", "json_object"))
                     .build();
 
-            String response = deepSeekService.chat(request);
+            String response = aiModelService.chat(request);
             log.debug("AI 推荐原始响应：{}", response);
             return parseRecommendationResponse(response, itemName, validCategoryMap, validUnitMap, unitTypeMap);
         } catch (Exception e) {

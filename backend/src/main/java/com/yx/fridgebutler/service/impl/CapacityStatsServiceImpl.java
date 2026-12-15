@@ -18,8 +18,8 @@ import com.yx.fridgebutler.repository.BizItemTakeOutRecordRepository;
 import com.yx.fridgebutler.repository.BizItemUnitRepository;
 import com.yx.fridgebutler.repository.SysUserRepository;
 import com.yx.fridgebutler.config.PromptTemplateLoader;
+import com.yx.fridgebutler.service.AiModelService;
 import com.yx.fridgebutler.service.CapacityStatsService;
-import com.yx.fridgebutler.service.DeepSeekService;
 import com.yx.fridgebutler.service.NotificationService;
 import com.yx.fridgebutler.vo.fridge.CapacityStatsVO;
 import com.yx.fridgebutler.vo.fridge.FridgeCapacityRateVO;
@@ -84,7 +84,7 @@ public class CapacityStatsServiceImpl implements CapacityStatsService {
     private BizFridgeTypeRepository fridgeTypeRepository;
 
     @Autowired
-    private DeepSeekService deepSeekService;
+    private AiModelService aiModelService;
 
     @Autowired
     private NotificationService notificationService;
@@ -262,7 +262,7 @@ public class CapacityStatsServiceImpl implements CapacityStatsService {
         String systemMessage = promptLoader.getPrompt("capacity-estimate-system", fallbackSystemMessage);
 
         try {
-            String response = deepSeekService.chat(systemMessage, prompt);
+            String response = aiModelService.chat(systemMessage, prompt);
             int rate = parseRate(response);
             saveCache(fridge, rate, items.size());
             log.info("冰箱容量利用率计算完成，冰箱ID：{}，占用率：{}%", fridgeId, rate);

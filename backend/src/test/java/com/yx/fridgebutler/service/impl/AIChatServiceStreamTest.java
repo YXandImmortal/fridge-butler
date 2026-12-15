@@ -2,7 +2,7 @@ package com.yx.fridgebutler.service.impl;
 
 import com.yx.fridgebutler.config.PromptTemplateLoader;
 import com.yx.fridgebutler.dto.aichat.AIChatRequest;
-import com.yx.fridgebutler.dto.deepseek.DeepSeekChatRequest;
+import com.yx.fridgebutler.dto.aimodel.AiModelChatRequest;
 import com.yx.fridgebutler.entity.AiChatMessage;
 import com.yx.fridgebutler.entity.AiChatSession;
 import com.yx.fridgebutler.entity.SysUser;
@@ -13,10 +13,7 @@ import com.yx.fridgebutler.repository.BizFridgeItemRepository;
 import com.yx.fridgebutler.repository.BizFridgeRepository;
 import com.yx.fridgebutler.repository.BizItemUnitRepository;
 import com.yx.fridgebutler.repository.SysUserRepository;
-import com.yx.fridgebutler.service.AchievementSettlementService;
-import com.yx.fridgebutler.service.DeepSeekService;
-import com.yx.fridgebutler.service.FridgeService;
-import com.yx.fridgebutler.service.ItemService;
+import com.yx.fridgebutler.service.*;
 import com.yx.fridgebutler.vo.gamification.AchievementSettlementResult;
 import com.yx.fridgebutler.vo.gamification.LevelInfoVO;
 import org.junit.jupiter.api.AfterEach;
@@ -59,7 +56,7 @@ class AIChatServiceStreamTest {
     private static final String SESSION_ID = "sess_stream";
 
     @Mock
-    private DeepSeekService deepSeekService;
+    private AiModelService aiModelService;
 
     @Mock
     private FridgeService fridgeService;
@@ -117,7 +114,7 @@ class AIChatServiceStreamTest {
     @Test
     void shouldStreamStructuredReplyDoneAndRewardEvents() throws Exception {
         prepareChat();
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class)))
+        when(aiModelService.chat(any(AiModelChatRequest.class)))
                 .thenReturn("{\"intent\":\"fridge_list\",\"params\":{}}");
         when(fridgeService.listMyFridges()).thenReturn(List.of());
         SseEmitter emitter = mock(SseEmitter.class);
@@ -137,16 +134,16 @@ class AIChatServiceStreamTest {
     @Test
     void shouldStreamTextChunksAndPersistCombinedAssistantMessage() throws Exception {
         prepareChat();
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class)))
+        when(aiModelService.chat(any(AiModelChatRequest.class)))
                 .thenReturn("{\"intent\":\"text\",\"params\":{}}");
         doAnswer(invocation -> {
-            DeepSeekChatRequest chatRequest = invocation.getArgument(0);
+            AiModelChatRequest chatRequest = invocation.getArgument(0);
             assertThat(chatRequest.getStream()).isTrue();
             Consumer<String> chunkConsumer = invocation.getArgument(1);
             chunkConsumer.accept("你");
             chunkConsumer.accept("好");
             return null;
-        }).when(deepSeekService).chatStream(any(DeepSeekChatRequest.class), any());
+        }).when(aiModelService).chatStream(any(AiModelChatRequest.class), any());
         SseEmitter emitter = mock(SseEmitter.class);
         CountDownLatch completed = completionLatch(emitter);
 

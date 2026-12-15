@@ -1,13 +1,13 @@
-package com.yx.fridgebutler.dto.deepseek;
+package com.yx.fridgebutler.dto.aimodel;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 /**
- * DeepSeek Token 用量统计。
+ * AI 模型 Token 用量统计。
  */
 @Data
-public class DeepSeekUsage {
+public class AiModelUsage {
 
     /**
      * 输入（提示）token 数量
@@ -28,13 +28,13 @@ public class DeepSeekUsage {
     private Integer totalTokens;
 
     /**
-     * 输入 token 的缓存命中数量（DeepSeek 特有）
+     * 输入 token 的缓存命中数量（部分厂商特有）
      */
     @JsonProperty("prompt_cache_hit_tokens")
     private Integer promptCacheHitTokens;
 
     /**
-     * 输入 token 的缓存未命中数量（DeepSeek 特有）
+     * 输入 token 的缓存未命中数量（部分厂商特有）
      */
     @JsonProperty("prompt_cache_miss_tokens")
     private Integer promptCacheMissTokens;

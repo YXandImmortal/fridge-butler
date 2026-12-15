@@ -8,8 +8,8 @@ import com.yx.fridgebutler.dto.aichat.AIChatAttachment;
 import com.yx.fridgebutler.dto.aichat.AIChatHistoryMessage;
 import com.yx.fridgebutler.dto.aichat.AIChatRequest;
 import com.yx.fridgebutler.dto.aichat.AIChatWizardContext;
-import com.yx.fridgebutler.dto.deepseek.DeepSeekChatMessage;
-import com.yx.fridgebutler.dto.deepseek.DeepSeekChatRequest;
+import com.yx.fridgebutler.dto.aimodel.AiModelChatMessage;
+import com.yx.fridgebutler.dto.aimodel.AiModelChatRequest;
 import com.yx.fridgebutler.dto.item.ItemSearchRequest;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import com.yx.fridgebutler.entity.AiChatMessage;
@@ -30,7 +30,7 @@ import com.yx.fridgebutler.enums.BadgeTriggerType;
 import com.yx.fridgebutler.enums.ExpActionType;
 import com.yx.fridgebutler.service.AchievementSettlementService;
 import com.yx.fridgebutler.service.AIChatService;
-import com.yx.fridgebutler.service.DeepSeekService;
+import com.yx.fridgebutler.service.AiModelService;
 import com.yx.fridgebutler.util.AiResponseUtils;
 import com.yx.fridgebutler.service.FridgeService;
 import com.yx.fridgebutler.service.ItemService;
@@ -216,7 +216,7 @@ public class AIChatServiceImpl implements AIChatService {
             """;
 
     @Autowired
-    private DeepSeekService deepSeekService;
+    private AiModelService aiModelService;
 
     @Autowired
     private FridgeService fridgeService;
@@ -398,15 +398,15 @@ public class AIChatServiceImpl implements AIChatService {
      * @return 意图识别结果
      */
     private IntentResult recognizeIntent(String userMessage, List<AIChatHistoryMessage> history, String attachmentContext) {
-        List<DeepSeekChatMessage> messages = new ArrayList<>();
+        List<AiModelChatMessage> messages = new ArrayList<>();
         String intentPrompt = promptLoader.getPrompt("intent-recognition", INTENT_SYSTEM_PROMPT);
-        messages.add(DeepSeekChatMessage.builder().role("system").content(intentPrompt).build());
+        messages.add(AiModelChatMessage.builder().role("system").content(intentPrompt).build());
 
         if (history != null && !history.isEmpty()) {
             for (AIChatHistoryMessage msg : history) {
                 String normalizedRole = normalizeRole(msg.getRole());
                 if (normalizedRole != null) {
-                    messages.add(DeepSeekChatMessage.builder()
+                    messages.add(AiModelChatMessage.builder()
                             .role(normalizedRole)
                             .content(msg.getContent())
                             .build());
@@ -415,17 +415,17 @@ public class AIChatServiceImpl implements AIChatService {
         }
 
         String fullMessage = userMessage + attachmentContext;
-        messages.add(DeepSeekChatMessage.builder().role("user").content(fullMessage).build());
+        messages.add(AiModelChatMessage.builder().role("user").content(fullMessage).build());
 
         log.info("AI 意图识别 Prompt：\n{}", JSONUtil.toJsonStr(messages));
 
-        DeepSeekChatRequest request = DeepSeekChatRequest.builder()
+        AiModelChatRequest request = AiModelChatRequest.builder()
                 .messages(messages)
                 .temperature(0.1)
                 .responseFormat(Map.of("type", "json_object"))
                 .build();
 
-        String response = deepSeekService.chat(request);
+        String response = aiModelService.chat(request);
         return parseIntentJson(response);
     }
 
@@ -706,18 +706,18 @@ public class AIChatServiceImpl implements AIChatService {
         String userPrompt = promptBuilder.toString();
         log.info("AI 菜谱推荐 Prompt：\n{}", userPrompt);
 
-        List<DeepSeekChatMessage> recipeMessages = new ArrayList<>();
+        List<AiModelChatMessage> recipeMessages = new ArrayList<>();
         String recipePrompt = promptLoader.getPrompt("recipe-recommendation", RECIPE_SYSTEM_PROMPT);
-        recipeMessages.add(DeepSeekChatMessage.builder().role("system").content(recipePrompt).build());
-        recipeMessages.add(DeepSeekChatMessage.builder().role("user").content(userPrompt).build());
+        recipeMessages.add(AiModelChatMessage.builder().role("system").content(recipePrompt).build());
+        recipeMessages.add(AiModelChatMessage.builder().role("user").content(userPrompt).build());
 
-        DeepSeekChatRequest request = DeepSeekChatRequest.builder()
+        AiModelChatRequest request = AiModelChatRequest.builder()
                 .messages(recipeMessages)
                 .temperature(0.6)
                 .responseFormat(Map.of("type", "json_object"))
                 .build();
 
-        String response = deepSeekService.chat(request);
+        String response = aiModelService.chat(request);
         String cleaned = AiResponseUtils.cleanJsonResponse(response);
 
         try {
@@ -844,20 +844,20 @@ public class AIChatServiceImpl implements AIChatService {
         promptBuilder.append("\n用户原话：").append(userMessage);
 
         // 3. 调用 LLM
-        List<DeepSeekChatMessage> messages = new ArrayList<>();
+        List<AiModelChatMessage> messages = new ArrayList<>();
         String caloriePrompt = promptLoader.getPrompt("calorie-calculation", CALORIE_SYSTEM_PROMPT);
-        messages.add(DeepSeekChatMessage.builder().role("system").content(caloriePrompt).build());
-        messages.add(DeepSeekChatMessage.builder().role("user").content(promptBuilder.toString()).build());
+        messages.add(AiModelChatMessage.builder().role("system").content(caloriePrompt).build());
+        messages.add(AiModelChatMessage.builder().role("user").content(promptBuilder.toString()).build());
 
         log.info("AI 热量计算 Prompt：\n{}", JSONUtil.toJsonStr(messages));
 
-        DeepSeekChatRequest request = DeepSeekChatRequest.builder()
+        AiModelChatRequest request = AiModelChatRequest.builder()
                 .messages(messages)
                 .temperature(0.3)
                 .responseFormat(Map.of("type", "json_object"))
                 .build();
 
-        String response = deepSeekService.chat(request);
+        String response = aiModelService.chat(request);
         String cleaned = AiResponseUtils.cleanJsonResponse(response);
 
         // 4. 解析 JSON
@@ -1080,17 +1080,17 @@ public class AIChatServiceImpl implements AIChatService {
      * 处理通用文本对话。
      */
     private AIChatReplyVO handleText(String userMessage, List<AIChatHistoryMessage> history, String attachmentContext) {
-        List<DeepSeekChatMessage> messages = new ArrayList<>();
+        List<AiModelChatMessage> messages = new ArrayList<>();
 
         String chatPrompt = promptLoader.getPrompt("general-chat", GENERAL_CHAT_SYSTEM_PROMPT)
                 .replace("{{currentDate}}", LocalDate.now().toString());
-        messages.add(DeepSeekChatMessage.builder().role("system").content(chatPrompt).build());
+        messages.add(AiModelChatMessage.builder().role("system").content(chatPrompt).build());
 
         if (history != null && !history.isEmpty()) {
             for (AIChatHistoryMessage msg : history) {
                 String normalizedRole = normalizeRole(msg.getRole());
                 if (normalizedRole != null) {
-                    messages.add(DeepSeekChatMessage.builder()
+                    messages.add(AiModelChatMessage.builder()
                             .role(normalizedRole)
                             .content(msg.getContent())
                             .build());
@@ -1099,16 +1099,16 @@ public class AIChatServiceImpl implements AIChatService {
         }
 
         String fullMessage = userMessage + attachmentContext;
-        messages.add(DeepSeekChatMessage.builder().role("user").content(fullMessage).build());
+        messages.add(AiModelChatMessage.builder().role("user").content(fullMessage).build());
 
         log.info("AI 通用对话 Prompt：\n{}", JSONUtil.toJsonStr(messages));
 
-        DeepSeekChatRequest request = DeepSeekChatRequest.builder()
+        AiModelChatRequest request = AiModelChatRequest.builder()
                 .messages(messages)
                 .temperature(0.7)
                 .build();
 
-        String response = deepSeekService.chat(request);
+        String response = aiModelService.chat(request);
 
         return AIChatReplyVO.builder()
                 .messageType("text")
@@ -1863,17 +1863,17 @@ public class AIChatServiceImpl implements AIChatService {
     private AIChatReplyVO streamTextReply(String userMessage, List<AIChatHistoryMessage> history,
                                           SseEmitter emitter, StringBuilder fullText,
                                           String attachmentContext) {
-        List<DeepSeekChatMessage> messages = new ArrayList<>();
+        List<AiModelChatMessage> messages = new ArrayList<>();
 
         String chatPrompt = promptLoader.getPrompt("general-chat", GENERAL_CHAT_SYSTEM_PROMPT)
                 .replace("{{currentDate}}", LocalDate.now().toString());
-        messages.add(DeepSeekChatMessage.builder().role("system").content(chatPrompt).build());
+        messages.add(AiModelChatMessage.builder().role("system").content(chatPrompt).build());
 
         if (history != null && !history.isEmpty()) {
             for (AIChatHistoryMessage msg : history) {
                 String normalizedRole = normalizeRole(msg.getRole());
                 if (normalizedRole != null) {
-                    messages.add(DeepSeekChatMessage.builder()
+                    messages.add(AiModelChatMessage.builder()
                             .role(normalizedRole)
                             .content(msg.getContent())
                             .build());
@@ -1882,17 +1882,17 @@ public class AIChatServiceImpl implements AIChatService {
         }
 
         String fullMessage = userMessage + attachmentContext;
-        messages.add(DeepSeekChatMessage.builder().role("user").content(fullMessage).build());
+        messages.add(AiModelChatMessage.builder().role("user").content(fullMessage).build());
 
         log.info("AI 流式对话 Prompt：\n{}", JSONUtil.toJsonStr(messages));
 
-        DeepSeekChatRequest request = DeepSeekChatRequest.builder()
+        AiModelChatRequest request = AiModelChatRequest.builder()
                 .messages(messages)
                 .temperature(0.7)
                 .stream(true)
                 .build();
 
-        deepSeekService.chatStream(request, chunk -> {
+        aiModelService.chatStream(request, chunk -> {
             try {
                 Map<String, Object> textEvent = new LinkedHashMap<>();
                 textEvent.put("chunk", chunk);

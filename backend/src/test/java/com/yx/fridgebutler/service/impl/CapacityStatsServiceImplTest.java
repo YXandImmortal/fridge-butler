@@ -14,7 +14,7 @@ import com.yx.fridgebutler.repository.BizItemChangeRecordRepository;
 import com.yx.fridgebutler.repository.BizItemTakeOutRecordRepository;
 import com.yx.fridgebutler.repository.BizItemUnitRepository;
 import com.yx.fridgebutler.repository.SysUserRepository;
-import com.yx.fridgebutler.service.DeepSeekService;
+import com.yx.fridgebutler.service.AiModelService;
 import com.yx.fridgebutler.service.NotificationService;
 import com.yx.fridgebutler.vo.fridge.CapacityStatsVO;
 import org.junit.jupiter.api.AfterEach;
@@ -81,7 +81,7 @@ class CapacityStatsServiceImplTest {
     private BizFridgeTypeRepository fridgeTypeRepository;
 
     @Mock
-    private DeepSeekService deepSeekService;
+    private AiModelService aiModelService;
 
     @Mock
     private NotificationService notificationService;
@@ -117,7 +117,7 @@ class CapacityStatsServiceImplTest {
 
         assertThat(result.getAvgRate()).isZero();
         assertThat(result.getFridgeRates()).isEmpty();
-        verifyNoInteractions(capacityRateRepository, deepSeekService, executor);
+        verifyNoInteractions(capacityRateRepository, aiModelService, executor);
     }
 
     @Test
@@ -136,7 +136,7 @@ class CapacityStatsServiceImplTest {
 
         assertThat(result.getAvgRate()).isEqualTo(45);
         assertThat(result.getFridgeRates().getFirst().getItemCount()).isEqualTo(2);
-        verify(deepSeekService, never()).chat(anyString(), anyString());
+        verify(aiModelService, never()).chat(anyString(), anyString());
         verify(executor, never()).execute(any(Runnable.class));
     }
 
@@ -155,7 +155,7 @@ class CapacityStatsServiceImplTest {
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
         when(promptLoader.getPrompt(eq("capacity-estimate-system"), anyString()))
                 .thenAnswer(invocation -> invocation.getArgument(1));
-        when(deepSeekService.chat(anyString(), anyString())).thenReturn("约85%");
+        when(aiModelService.chat(anyString(), anyString())).thenReturn("约85%");
 
         CapacityStatsVO result = capacityStatsService.getCapacityStats(FRIDGE_ID);
 

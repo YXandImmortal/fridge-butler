@@ -1,7 +1,7 @@
 package com.yx.fridgebutler.service.impl;
 
 import com.yx.fridgebutler.config.PromptTemplateLoader;
-import com.yx.fridgebutler.dto.deepseek.DeepSeekChatRequest;
+import com.yx.fridgebutler.dto.aimodel.AiModelChatRequest;
 import com.yx.fridgebutler.dto.purchase.PurchaseRecommendRequest;
 import com.yx.fridgebutler.dto.purchase.StorageLocationSuggestRequest;
 import com.yx.fridgebutler.entity.BizFridge;
@@ -20,7 +20,7 @@ import com.yx.fridgebutler.repository.BizItemTakeOutRecordRepository;
 import com.yx.fridgebutler.repository.BizItemUnitRepository;
 import com.yx.fridgebutler.repository.BizUnitTypeRepository;
 import com.yx.fridgebutler.service.CapacityStatsService;
-import com.yx.fridgebutler.service.DeepSeekService;
+import com.yx.fridgebutler.service.AiModelService;
 import com.yx.fridgebutler.util.UserContextUtil;
 import com.yx.fridgebutler.vo.fridge.CapacityStatsVO;
 import com.yx.fridgebutler.vo.fridge.FridgeCapacityRateVO;
@@ -51,7 +51,6 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -69,7 +68,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
     private static final String STORAGE_LOCATION_PROMPT_KEY = "purchase-settle-storage-location";
 
     @Mock
-    private DeepSeekService deepSeekService;
+    private AiModelService aiModelService;
 
     @Mock
     private PromptTemplateLoader promptLoader;
@@ -132,7 +131,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
                 .hasMessage(BusinessException.fridgeNotFound().getMessage());
         verifyNoInteractions(itemRepository, addRecordRepository, takeOutRecordRepository,
                 categoryRepository, unitRepository, unitTypeRepository, capacityStatsService,
-                promptLoader, deepSeekService);
+                promptLoader, aiModelService);
     }
 
     @Test
@@ -146,7 +145,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
                 .hasMessage("不支持的推荐模式：weekly");
         verifyNoInteractions(itemRepository, addRecordRepository, takeOutRecordRepository,
                 categoryRepository, unitRepository, unitTypeRepository, capacityStatsService,
-                promptLoader, deepSeekService);
+                promptLoader, aiModelService);
     }
 
     // ======================== 存放位置推荐 ========================
@@ -155,7 +154,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
     void shouldReturnEmptyListWhenStorageLocationItemsNullOrEmpty() {
         assertThat(purchaseIntelligenceService.suggestStorageLocations(null)).isEmpty();
         assertThat(purchaseIntelligenceService.suggestStorageLocations(List.of())).isEmpty();
-        verifyNoInteractions(promptLoader, deepSeekService);
+        verifyNoInteractions(promptLoader, aiModelService);
     }
 
     @Test
@@ -166,7 +165,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
                 StorageLocationSuggestRequest.builder().itemName("速冻水饺").shelfLifeDays(180).build(),
                 StorageLocationSuggestRequest.builder().itemName("苹果").categoryName("   ").build());
         when(promptLoader.getPrompt(eq(STORAGE_LOCATION_PROMPT_KEY), anyString())).thenReturn("物品：\n{{items}}");
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class))).thenReturn("""
+        when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn("""
                 ```json
                 {"locations":[
                 {"index":0,"storageLocation":"冷藏室门架"},
@@ -180,8 +179,8 @@ class PurchaseIntelligenceServiceImplBranchTest {
         List<String> result = purchaseIntelligenceService.suggestStorageLocations(items);
 
         assertThat(result).containsExactly("冷藏室门架", "冷藏室", "冷冻室", "冷藏室抽屉");
-        ArgumentCaptor<DeepSeekChatRequest> captor = ArgumentCaptor.forClass(DeepSeekChatRequest.class);
-        verify(deepSeekService).chat(captor.capture());
+        ArgumentCaptor<AiModelChatRequest> captor = ArgumentCaptor.forClass(AiModelChatRequest.class);
+        verify(aiModelService).chat(captor.capture());
         String prompt = captor.getValue().getMessages().getFirst().getContent();
         assertThat(prompt).contains("0. 牛奶（分类：乳制品，保质期：7天）\n"
                 + "1. 盐（分类：调味）\n"
@@ -196,7 +195,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
                 StorageLocationSuggestRequest.builder().itemName("鸡蛋").build(),
                 StorageLocationSuggestRequest.builder().itemName("苹果").build());
         when(promptLoader.getPrompt(eq(STORAGE_LOCATION_PROMPT_KEY), anyString())).thenReturn("{{items}}");
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class))).thenReturn(
+        when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn(
                 (String) null,
                 "   ",
                 "{\"foo\":[]}",
@@ -238,7 +237,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
         assertThat(result.getInsufficientReason()).contains("当前冰箱数据较少");
         assertThat(result.getTips()).isEmpty();
         assertThat(result.getItems()).isEmpty();
-        verifyNoInteractions(promptLoader, deepSeekService);
+        verifyNoInteractions(promptLoader, aiModelService);
     }
 
     @Test
@@ -258,7 +257,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
         assertThat(result.getInsufficientReason()).contains("当前冰箱数据较少");
         assertThat(result.getTips()).isEmpty();
         assertThat(result.getItems()).isEmpty();
-        verifyNoInteractions(promptLoader, deepSeekService);
+        verifyNoInteractions(promptLoader, aiModelService);
     }
 
     @Test
@@ -276,7 +275,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
                 List.of(), List.of(), List.of());
         when(promptLoader.getPrompt(eq(DAILY_PROMPT_KEY), anyString()))
                 .thenReturn("分类:{{categories}}|单位:{{units}}|高频:{{frequentItems}}");
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class))).thenThrow(new RuntimeException("AI down"));
+        when(aiModelService.chat(any(AiModelChatRequest.class))).thenThrow(new RuntimeException("AI down"));
 
         PurchaseRecommendVO result = purchaseIntelligenceService.recommend(dailyRequest());
 
@@ -284,8 +283,8 @@ class PurchaseIntelligenceServiceImplBranchTest {
         assertThat(result.getInsufficientReason()).isEqualTo("AI 推荐服务暂不可用，请稍后再试或手动创建计划。");
         assertThat(result.getTips()).isEmpty();
         assertThat(result.getItems()).isEmpty();
-        ArgumentCaptor<DeepSeekChatRequest> captor = ArgumentCaptor.forClass(DeepSeekChatRequest.class);
-        verify(deepSeekService).chat(captor.capture());
+        ArgumentCaptor<AiModelChatRequest> captor = ArgumentCaptor.forClass(AiModelChatRequest.class);
+        verify(aiModelService).chat(captor.capture());
         assertThat(captor.getValue().getMessages().getFirst().getContent())
                 .contains("分类:（暂无可用分类）")
                 .contains("单位:（暂无可用单位）")
@@ -319,7 +318,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
                 List.of(unitType(6L, "数量", false), unitType(8L, "包装", true)));
         when(promptLoader.getPrompt(eq(DAILY_PROMPT_KEY), anyString()))
                 .thenReturn("库存:{{inventoryList}}入库:{{addRecords}}取出:{{takeOutRecords}}分类:{{categories}}单位:{{units}}");
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class))).thenReturn("""
+        when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn("""
                 ```json
                 {
                   "sufficientData": true,
@@ -392,8 +391,8 @@ class PurchaseIntelligenceServiceImplBranchTest {
         assertThat(fifth.getUnitId()).isNull();
         assertThat(fifth.getCategoryId()).isNull();
 
-        ArgumentCaptor<DeepSeekChatRequest> captor = ArgumentCaptor.forClass(DeepSeekChatRequest.class);
-        verify(deepSeekService).chat(captor.capture());
+        ArgumentCaptor<AiModelChatRequest> captor = ArgumentCaptor.forClass(AiModelChatRequest.class);
+        verify(aiModelService).chat(captor.capture());
         String prompt = captor.getValue().getMessages().getFirst().getContent();
         assertThat(prompt)
                 .contains("库存:1. 牛奶 2.5盒\n2. 盐\n3. 神秘 3\n4. 空白单位 1\n5. 苹果 0.5\n")
@@ -411,7 +410,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
     void shouldFallbackToEmptyResultForInvalidDailyResponses() {
         stubCurrentUser();
         stubDailyEnoughData();
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class))).thenReturn(
+        when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn(
                 (String) null,
                 "   ",
                 "{\"items\":[",
@@ -469,7 +468,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
     void shouldDefaultSufficientTrueAndEmptyTipsForNullNumericAndBlankTips() {
         stubCurrentUser();
         stubDailyEnoughData();
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class))).thenReturn(
+        when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn(
                 "{}",
                 "{\"tips\":123}",
                 "{\"tips\":\"   \"}");
@@ -517,7 +516,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
                 new PurchaseRecommendRequest(FRIDGE_ID, "SPECIAL", "火锅", null, -2)))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage("特殊场景模式下 estimatedPeople 必须大于 0");
-        verifyNoInteractions(promptLoader, deepSeekService, itemRepository, capacityStatsService);
+        verifyNoInteractions(promptLoader, aiModelService, itemRepository, capacityStatsService);
     }
 
     @Test
@@ -537,7 +536,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
                 new PurchaseRecommendRequest(FRIDGE_ID, "special", null, "unknown", 2)))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage("场景描述不能为空");
-        verifyNoInteractions(promptLoader, deepSeekService, itemRepository, capacityStatsService);
+        verifyNoInteractions(promptLoader, aiModelService, itemRepository, capacityStatsService);
     }
 
     @Test
@@ -551,7 +550,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
                 .isInstanceOf(BusinessException.class)
                 .hasMessage("场景描述不能为空");
         verify(promptLoader).getPrompt(eq("scene-hotpot"), isNull());
-        verifyNoInteractions(deepSeekService, itemRepository, capacityStatsService);
+        verifyNoInteractions(aiModelService, itemRepository, capacityStatsService);
     }
 
     @Test
@@ -568,7 +567,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
         when(promptLoader.getPrompt(eq(SPECIAL_PROMPT_KEY), anyString())).thenReturn(
                 "场景:{{sceneDesc}}|人数:{{estimatedPeople}}|库存:{{inventoryList}}|分类:{{categories}}|单位:{{units}}"
                         + "|容量:{{totalCapacity}}|利用率:{{capacityRate}}|提示:{{capacityHint}}|名称:{{fridgeName}}|日期:{{today}}");
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class))).thenReturn("""
+        when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn("""
                 {"sufficientData":true,"tips":"当天购买","items":[
                 {"itemName":"牛肉卷","plannedNum":2,"unitId":5,"categoryId":3,"isEssential":true,"storeInFridge":false,"reason":"主材"}
                 ]}
@@ -589,8 +588,8 @@ class PurchaseIntelligenceServiceImplBranchTest {
         assertThat(item.getStoreInFridge()).isFalse();
         assertThat(item.getReason()).isEqualTo("主材");
 
-        ArgumentCaptor<DeepSeekChatRequest> captor = ArgumentCaptor.forClass(DeepSeekChatRequest.class);
-        verify(deepSeekService).chat(captor.capture());
+        ArgumentCaptor<AiModelChatRequest> captor = ArgumentCaptor.forClass(AiModelChatRequest.class);
+        verify(aiModelService).chat(captor.capture());
         String prompt = captor.getValue().getMessages().getFirst().getContent();
         assertThat(prompt)
                 .contains("场景:周末火锅，4人；用户补充：还要买蘸料")
@@ -615,7 +614,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
         when(promptLoader.getPrompt(eq(SPECIAL_PROMPT_KEY), anyString())).thenReturn(
                 "总容量:{{totalCapacity}}|利用率:{{capacityRate}}|提示:{{capacityHint}}"
                         + "|库存:{{inventoryList}}|分类:{{categories}}|单位:{{units}}");
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class)))
+        when(aiModelService.chat(any(AiModelChatRequest.class)))
                 .thenReturn("{\"sufficientData\":true,\"tips\":[],\"items\":[]}");
 
         PurchaseRecommendVO result = purchaseIntelligenceService.recommend(
@@ -623,8 +622,8 @@ class PurchaseIntelligenceServiceImplBranchTest {
 
         assertThat(result.getSufficientData()).isTrue();
         assertThat(result.getItems()).isEmpty();
-        ArgumentCaptor<DeepSeekChatRequest> captor = ArgumentCaptor.forClass(DeepSeekChatRequest.class);
-        verify(deepSeekService).chat(captor.capture());
+        ArgumentCaptor<AiModelChatRequest> captor = ArgumentCaptor.forClass(AiModelChatRequest.class);
+        verify(aiModelService).chat(captor.capture());
         String prompt = captor.getValue().getMessages().getFirst().getContent();
         assertThat(prompt)
                 .contains("总容量:未设置")
@@ -643,14 +642,14 @@ class PurchaseIntelligenceServiceImplBranchTest {
         stubBasicData(capacityStats(70), List.of(), List.of(), List.of());
         when(promptLoader.getPrompt(eq(SPECIAL_PROMPT_KEY), anyString())).thenReturn(
                 "总容量:{{totalCapacity}}|利用率:{{capacityRate}}|提示:{{capacityHint}}");
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class)))
+        when(aiModelService.chat(any(AiModelChatRequest.class)))
                 .thenReturn("{\"sufficientData\":true,\"tips\":[],\"items\":[]}");
 
         purchaseIntelligenceService.recommend(
                 new PurchaseRecommendRequest(FRIDGE_ID, "special", "家庭聚餐", null, 3));
 
-        ArgumentCaptor<DeepSeekChatRequest> captor = ArgumentCaptor.forClass(DeepSeekChatRequest.class);
-        verify(deepSeekService).chat(captor.capture());
+        ArgumentCaptor<AiModelChatRequest> captor = ArgumentCaptor.forClass(AiModelChatRequest.class);
+        verify(aiModelService).chat(captor.capture());
         assertThat(captor.getValue().getMessages().getFirst().getContent())
                 .contains("总容量:未设置")
                 .contains("利用率:70%")
@@ -666,14 +665,14 @@ class PurchaseIntelligenceServiceImplBranchTest {
         stubBasicData(null, List.of(), List.of(), List.of());
         when(promptLoader.getPrompt(eq(SPECIAL_PROMPT_KEY), anyString())).thenReturn(
                 "总容量:{{totalCapacity}}|利用率:{{capacityRate}}|提示:{{capacityHint}}");
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class)))
+        when(aiModelService.chat(any(AiModelChatRequest.class)))
                 .thenReturn("{\"sufficientData\":true,\"tips\":[],\"items\":[]}");
 
         purchaseIntelligenceService.recommend(
                 new PurchaseRecommendRequest(FRIDGE_ID, "special", "家庭聚餐", null, 3));
 
-        ArgumentCaptor<DeepSeekChatRequest> captor = ArgumentCaptor.forClass(DeepSeekChatRequest.class);
-        verify(deepSeekService).chat(captor.capture());
+        ArgumentCaptor<AiModelChatRequest> captor = ArgumentCaptor.forClass(AiModelChatRequest.class);
+        verify(aiModelService).chat(captor.capture());
         assertThat(captor.getValue().getMessages().getFirst().getContent())
                 .contains("总容量:200 升")
                 .contains("利用率:未统计")
@@ -688,7 +687,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
         stubBasicData(capacityStats(50), List.of(), List.of(), List.of());
         when(promptLoader.getPrompt(eq(SPECIAL_PROMPT_KEY), anyString())).thenReturn("场景:{{sceneDesc}}");
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class))).thenThrow(new RuntimeException("AI down"));
+        when(aiModelService.chat(any(AiModelChatRequest.class))).thenThrow(new RuntimeException("AI down"));
 
         PurchaseRecommendVO result = purchaseIntelligenceService.recommend(
                 new PurchaseRecommendRequest(FRIDGE_ID, "special", "家庭聚餐", null, 3));
@@ -711,7 +710,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
         stubBasicData(null, List.of(), List.of(), List.of());
         when(promptLoader.getPrompt(eq(SPECIAL_PROMPT_KEY), anyString())).thenReturn("场景:{{sceneDesc}}");
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class))).thenReturn(
+        when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn(
                 "{\"sufficientData\":false,\"insufficientReason\":\"冰箱太空了\",\"tips\":\"先买点基础食材\","
                         + "\"items\":[{\"itemName\":\"不应出现\"}]}");
 
@@ -734,7 +733,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
         stubBasicData(null, List.of(), List.of(), List.of());
         when(promptLoader.getPrompt(eq(SPECIAL_PROMPT_KEY), anyString())).thenReturn("场景:{{sceneDesc}}");
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class))).thenReturn("   ", "不是 JSON");
+        when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn("   ", "不是 JSON");
 
         List<PurchaseRecommendVO> results = List.of(
                 purchaseIntelligenceService.recommend(
@@ -769,7 +768,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
 
         assertThat(result.getSufficientData()).isFalse();
         assertThat(result.getInsufficientReason()).contains("数据较少");
-        verifyNoInteractions(deepSeekService);
+        verifyNoInteractions(aiModelService);
     }
 
     /**
@@ -783,7 +782,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
         stubBasicData(null, null, null, null);
         when(promptLoader.getPrompt(eq(SPECIAL_PROMPT_KEY), anyString()))
                 .thenReturn("库存:{{inventoryList}}|分类:{{categories}}|单位:{{units}}");
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class)))
+        when(aiModelService.chat(any(AiModelChatRequest.class)))
                 .thenReturn("{\"sufficientData\":true,\"tips\":[],\"items\":[]}");
 
         PurchaseRecommendVO result = purchaseIntelligenceService.recommend(
@@ -864,7 +863,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
 
     private void stubDailyWithResponse(String response) {
         stubDailyEnoughData();
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class))).thenReturn(response);
+        when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn(response);
     }
 
     private void stubBasicData(CapacityStatsVO capacityStats,

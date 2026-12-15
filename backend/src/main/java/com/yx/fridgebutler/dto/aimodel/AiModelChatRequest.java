@@ -1,4 +1,4 @@
-package com.yx.fridgebutler.dto.deepseek;
+package com.yx.fridgebutler.dto.aimodel;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -11,25 +11,25 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * DeepSeek 对话请求体。
- * <p>兼容 OpenAI /chat/completions 接口格式，支持 DeepSeek 特有参数如 thinking、reasoning_effort。</p>
+ * AI 模型对话请求体。
+ * <p>兼容 OpenAI /chat/completions 接口格式，支持部分厂商特有参数如 thinking、reasoning_effort，由服务端按当前厂商裁剪。</p>
  */
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class DeepSeekChatRequest {
+public class AiModelChatRequest {
 
     /**
-     * 模型名称，例如 deepseek-v4-pro
+     * 模型名称，例如当前厂商提供的预设或自定义模型 ID
      */
     private String model;
 
     /**
      * 对话消息列表
      */
-    private List<DeepSeekChatMessage> messages;
+    private List<AiModelChatMessage> messages;
 
     /**
      * 采样温度，控制输出的随机性，范围 0~2，默认 0.7
@@ -48,13 +48,13 @@ public class DeepSeekChatRequest {
     private Boolean stream;
 
     /**
-     * 思考模式配置（DeepSeek 特有）。
+     * 思考模式配置（部分厂商特有）。
      * <p>例如 {"type": "enabled"} 表示启用思考过程。</p>
      */
     private Map<String, Object> thinking;
 
     /**
-     * 推理努力程度（DeepSeek 特有）：low、medium、high
+     * 推理努力程度（部分厂商特有）：low、medium、high
      */
     @JsonProperty("reasoning_effort")
     private String reasoningEffort;

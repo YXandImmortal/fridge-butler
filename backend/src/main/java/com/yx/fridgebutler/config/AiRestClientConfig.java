@@ -10,7 +10,7 @@ import org.springframework.web.client.RestClient;
  * <p>提供调用各厂商 OpenAI 兼容接口所需的 RestClient Bean。</p>
  */
 @Configuration
-public class DeepSeekConfig {
+public class AiRestClientConfig {
 
     /**
      * 创建用于调用 AI API 的 RestClient。
@@ -18,7 +18,7 @@ public class DeepSeekConfig {
      * @return RestClient 实例
      */
     @Bean
-    public RestClient deepSeekRestClient() {
+    public RestClient aiRestClient() {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(5000);
         factory.setReadTimeout(180000);

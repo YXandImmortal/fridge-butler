@@ -19,7 +19,7 @@ import com.yx.fridgebutler.repository.BizItemChangeRecordRepository;
 import com.yx.fridgebutler.repository.BizItemTakeOutRecordRepository;
 import com.yx.fridgebutler.repository.BizItemUnitRepository;
 import com.yx.fridgebutler.repository.SysUserRepository;
-import com.yx.fridgebutler.service.DeepSeekService;
+import com.yx.fridgebutler.service.AiModelService;
 import com.yx.fridgebutler.service.NotificationService;
 import com.yx.fridgebutler.vo.fridge.CapacityStatsVO;
 import org.junit.jupiter.api.AfterEach;
@@ -97,7 +97,7 @@ class CapacityStatsServiceImplBranchTest {
     private BizFridgeTypeRepository fridgeTypeRepository;
 
     @Mock
-    private DeepSeekService deepSeekService;
+    private AiModelService aiModelService;
 
     @Mock
     private NotificationService notificationService;
@@ -134,7 +134,7 @@ class CapacityStatsServiceImplBranchTest {
         assertThatThrownBy(() -> capacityStatsService.getCapacityStats(FRIDGE_ID))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.fridgeNotFound().getMessage());
-        verifyNoInteractions(capacityRateRepository, deepSeekService, executor);
+        verifyNoInteractions(capacityRateRepository, aiModelService, executor);
     }
 
     @Test
@@ -154,7 +154,7 @@ class CapacityStatsServiceImplBranchTest {
         assertThat(result.getAvgRate()).isEqualTo(56);
         assertThat(result.getFridgeRates().getFirst().getFridgeName()).isEqualTo("厨房冰箱");
         assertThat(result.getFridgeRates().getLast().getTotalCapacity()).isEqualTo(200);
-        verifyNoInteractions(deepSeekService, executor);
+        verifyNoInteractions(aiModelService, executor);
     }
 
     @Test
@@ -172,7 +172,7 @@ class CapacityStatsServiceImplBranchTest {
         assertThat(result.getFridgeRates().getFirst().getRate()).isZero();
         assertThat(result.getFridgeRates().getFirst().getItemCount()).isZero();
         verify(executor, never()).execute(any(Runnable.class));
-        verifyNoInteractions(deepSeekService);
+        verifyNoInteractions(aiModelService);
     }
 
     // ======================== 缓存过期与异步刷新 ========================
@@ -195,7 +195,7 @@ class CapacityStatsServiceImplBranchTest {
         assertThat(result.getAvgRate()).isEqualTo(45);
         assertThat(cache.getLastCalculateTime()).isAfter(Instant.now().minus(1, ChronoUnit.HOURS));
         verify(capacityRateRepository).save(cache);
-        verifyNoInteractions(deepSeekService, executor);
+        verifyNoInteractions(aiModelService, executor);
     }
 
     @Test
@@ -211,13 +211,13 @@ class CapacityStatsServiceImplBranchTest {
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
         when(promptLoader.getPrompt(eq("capacity-estimate-system"), anyString()))
                 .thenAnswer(invocation -> invocation.getArgument(1));
-        when(deepSeekService.chat(anyString(), anyString())).thenReturn("42");
+        when(aiModelService.chat(anyString(), anyString())).thenReturn("42");
 
         capacityStatsService.getCapacityStats(FRIDGE_ID);
 
         assertThat(cache.getRate()).isEqualTo(42);
         assertThat(cache.getItemCount()).isZero();
-        verify(deepSeekService).chat(anyString(), anyString());
+        verify(aiModelService).chat(anyString(), anyString());
         verify(capacityRateRepository).save(cache);
         verify(notificationService).clearCapacityWarning(FRIDGE_ID);
     }
@@ -236,7 +236,7 @@ class CapacityStatsServiceImplBranchTest {
         CapacityStatsVO result = capacityStatsService.getCapacityStats(null);
 
         assertThat(result.getAvgRate()).isEqualTo(56);
-        verifyNoInteractions(deepSeekService, executor, addRecordRepository,
+        verifyNoInteractions(aiModelService, executor, addRecordRepository,
                 takeOutRecordRepository, changeRecordRepository);
     }
 
@@ -251,13 +251,13 @@ class CapacityStatsServiceImplBranchTest {
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
         when(promptLoader.getPrompt(eq("capacity-estimate-system"), anyString()))
                 .thenAnswer(invocation -> invocation.getArgument(1));
-        when(deepSeekService.chat(anyString(), anyString())).thenReturn("30");
+        when(aiModelService.chat(anyString(), anyString())).thenReturn("30");
 
         capacityStatsService.getCapacityStats(FRIDGE_ID);
 
         assertThat(cache.getRate()).isEqualTo(30);
         assertThat(cache.getTotalCapacity()).isEqualTo(200);
-        verify(deepSeekService).chat(anyString(), anyString());
+        verify(aiModelService).chat(anyString(), anyString());
         verifyNoInteractions(addRecordRepository, takeOutRecordRepository, changeRecordRepository);
     }
 
@@ -274,13 +274,13 @@ class CapacityStatsServiceImplBranchTest {
                 .thenReturn(Optional.of(BizFridgeType.builder().id(5L).typeName("双门").build()));
         when(promptLoader.getPrompt(eq("capacity-estimate-system"), anyString()))
                 .thenAnswer(invocation -> invocation.getArgument(1));
-        when(deepSeekService.chat(anyString(), anyString())).thenReturn("35");
+        when(aiModelService.chat(anyString(), anyString())).thenReturn("35");
 
         capacityStatsService.getCapacityStats(FRIDGE_ID);
 
         assertThat(cache.getRate()).isEqualTo(35);
         assertThat(cache.getFridgeTypeId()).isEqualTo(5L);
-        verify(deepSeekService).chat(anyString(), anyString());
+        verify(aiModelService).chat(anyString(), anyString());
     }
 
     @Test
@@ -298,12 +298,12 @@ class CapacityStatsServiceImplBranchTest {
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
         when(promptLoader.getPrompt(eq("capacity-estimate-system"), anyString()))
                 .thenAnswer(invocation -> invocation.getArgument(1));
-        when(deepSeekService.chat(anyString(), anyString())).thenReturn("20");
+        when(aiModelService.chat(anyString(), anyString())).thenReturn("20");
 
         capacityStatsService.getCapacityStats(FRIDGE_ID);
 
         assertThat(cache.getRate()).isEqualTo(20);
-        verify(deepSeekService).chat(anyString(), anyString());
+        verify(aiModelService).chat(anyString(), anyString());
         verifyNoInteractions(changeRecordRepository);
     }
 
@@ -324,12 +324,12 @@ class CapacityStatsServiceImplBranchTest {
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
         when(promptLoader.getPrompt(eq("capacity-estimate-system"), anyString()))
                 .thenAnswer(invocation -> invocation.getArgument(1));
-        when(deepSeekService.chat(anyString(), anyString())).thenReturn("25");
+        when(aiModelService.chat(anyString(), anyString())).thenReturn("25");
 
         capacityStatsService.getCapacityStats(FRIDGE_ID);
 
         assertThat(cache.getRate()).isEqualTo(25);
-        verify(deepSeekService).chat(anyString(), anyString());
+        verify(aiModelService).chat(anyString(), anyString());
     }
 
     @Test
@@ -346,7 +346,7 @@ class CapacityStatsServiceImplBranchTest {
         capacityStatsService.getCapacityStats(FRIDGE_ID);
 
         verify(capacityRateRepository).save(cache);
-        verifyNoInteractions(deepSeekService, promptLoader, itemRepository);
+        verifyNoInteractions(aiModelService, promptLoader, itemRepository);
     }
 
     // ======================== 首次计算与降级 ========================
@@ -369,7 +369,7 @@ class CapacityStatsServiceImplBranchTest {
         assertThat(captor.getValue().getItemCount()).isEqualTo(2);
         assertThat(captor.getValue().getTotalCapacity()).isNull();
         verify(notificationService).clearCapacityWarning(FRIDGE_ID);
-        verifyNoInteractions(deepSeekService, promptLoader);
+        verifyNoInteractions(aiModelService, promptLoader);
     }
 
     @Test
@@ -381,7 +381,7 @@ class CapacityStatsServiceImplBranchTest {
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
         when(promptLoader.getPrompt(eq("capacity-estimate-system"), anyString()))
                 .thenAnswer(invocation -> invocation.getArgument(1));
-        when(deepSeekService.chat(anyString(), anyString())).thenThrow(new RuntimeException("ai down"));
+        when(aiModelService.chat(anyString(), anyString())).thenThrow(new RuntimeException("ai down"));
 
         capacityStatsService.getCapacityStats(FRIDGE_ID);
 
@@ -403,7 +403,7 @@ class CapacityStatsServiceImplBranchTest {
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
         when(promptLoader.getPrompt(eq("capacity-estimate-system"), anyString()))
                 .thenAnswer(invocation -> invocation.getArgument(1));
-        when(deepSeekService.chat(anyString(), anyString())).thenThrow(new RuntimeException("ai down"));
+        when(aiModelService.chat(anyString(), anyString())).thenThrow(new RuntimeException("ai down"));
 
         CapacityStatsVO result = capacityStatsService.getCapacityStats(FRIDGE_ID);
 
@@ -425,7 +425,7 @@ class CapacityStatsServiceImplBranchTest {
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
         when(promptLoader.getPrompt(eq("capacity-estimate-system"), anyString()))
                 .thenAnswer(invocation -> invocation.getArgument(1));
-        when(deepSeekService.chat(anyString(), anyString())).thenReturn("约120%");
+        when(aiModelService.chat(anyString(), anyString())).thenReturn("约120%");
 
         capacityStatsService.getCapacityStats(FRIDGE_ID);
 
@@ -444,7 +444,7 @@ class CapacityStatsServiceImplBranchTest {
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
         when(promptLoader.getPrompt(eq("capacity-estimate-system"), anyString()))
                 .thenAnswer(invocation -> invocation.getArgument(1));
-        when(deepSeekService.chat(anyString(), anyString())).thenReturn("无法估算");
+        when(aiModelService.chat(anyString(), anyString())).thenReturn("无法估算");
 
         capacityStatsService.getCapacityStats(FRIDGE_ID);
 
@@ -463,7 +463,7 @@ class CapacityStatsServiceImplBranchTest {
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
         when(promptLoader.getPrompt(eq("capacity-estimate-system"), anyString()))
                 .thenAnswer(invocation -> invocation.getArgument(1));
-        when(deepSeekService.chat(anyString(), anyString())).thenReturn("   ");
+        when(aiModelService.chat(anyString(), anyString())).thenReturn("   ");
 
         capacityStatsService.getCapacityStats(FRIDGE_ID);
 
@@ -481,7 +481,7 @@ class CapacityStatsServiceImplBranchTest {
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
         when(promptLoader.getPrompt(eq("capacity-estimate-system"), anyString()))
                 .thenAnswer(invocation -> invocation.getArgument(1));
-        when(deepSeekService.chat(anyString(), anyString())).thenReturn("99999999999999");
+        when(aiModelService.chat(anyString(), anyString())).thenReturn("99999999999999");
 
         capacityStatsService.getCapacityStats(FRIDGE_ID);
 
@@ -509,12 +509,12 @@ class CapacityStatsServiceImplBranchTest {
                 .thenReturn(Optional.of(BizFridgeType.builder().id(5L).typeName("双门").build()));
         when(promptLoader.getPrompt(eq("capacity-estimate-system"), anyString()))
                 .thenAnswer(invocation -> invocation.getArgument(1));
-        when(deepSeekService.chat(anyString(), anyString())).thenReturn("55");
+        when(aiModelService.chat(anyString(), anyString())).thenReturn("55");
 
         capacityStatsService.getCapacityStats(FRIDGE_ID);
 
         ArgumentCaptor<String> promptCaptor = ArgumentCaptor.forClass(String.class);
-        verify(deepSeekService).chat(anyString(), promptCaptor.capture());
+        verify(aiModelService).chat(anyString(), promptCaptor.capture());
         String prompt = promptCaptor.getValue();
         assertThat(prompt).contains(
                 "冰箱类型：双门",
@@ -538,12 +538,12 @@ class CapacityStatsServiceImplBranchTest {
                 item(1L, "牛奶", null, null, null)));
         when(promptLoader.getPrompt(eq("capacity-estimate-system"), anyString()))
                 .thenAnswer(invocation -> invocation.getArgument(1));
-        when(deepSeekService.chat(anyString(), anyString())).thenReturn("10");
+        when(aiModelService.chat(anyString(), anyString())).thenReturn("10");
 
         capacityStatsService.getCapacityStats(FRIDGE_ID);
 
         ArgumentCaptor<String> promptCaptor = ArgumentCaptor.forClass(String.class);
-        verify(deepSeekService).chat(anyString(), promptCaptor.capture());
+        verify(aiModelService).chat(anyString(), promptCaptor.capture());
         String prompt = promptCaptor.getValue();
         assertThat(prompt).contains("物品名称：牛奶", "数量：0");
         assertThat(prompt).doesNotContain("分类：", "冰箱备注");

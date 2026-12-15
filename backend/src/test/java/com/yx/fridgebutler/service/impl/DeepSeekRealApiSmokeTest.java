@@ -1,9 +1,9 @@
 package com.yx.fridgebutler.service.impl;
 
-import com.yx.fridgebutler.config.DeepSeekConfig;
+import com.yx.fridgebutler.config.AiRestClientConfig;
 import com.yx.fridgebutler.dto.ai.AiRuntimeConfig;
-import com.yx.fridgebutler.dto.deepseek.DeepSeekChatMessage;
-import com.yx.fridgebutler.dto.deepseek.DeepSeekChatRequest;
+import com.yx.fridgebutler.dto.aimodel.AiModelChatMessage;
+import com.yx.fridgebutler.dto.aimodel.AiModelChatRequest;
 import com.yx.fridgebutler.enums.AiProvider;
 import com.yx.fridgebutler.enums.AiRequestStatus;
 import com.yx.fridgebutler.service.AiConfigService;
@@ -44,7 +44,7 @@ class DeepSeekRealApiSmokeTest {
     @Mock
     private AiRequestStatsService requestStatsService;
 
-    private DeepSeekServiceImpl deepSeekService;
+    private AiModelServiceImpl deepSeekService;
     private String model;
 
     @BeforeEach
@@ -59,8 +59,8 @@ class DeepSeekRealApiSmokeTest {
                 0.1,
                 64
         ));
-        RestClient restClient = new DeepSeekConfig().deepSeekRestClient();
-        deepSeekService = new DeepSeekServiceImpl();
+        RestClient restClient = new AiRestClientConfig().aiRestClient();
+        deepSeekService = new AiModelServiceImpl();
         ReflectionTestUtils.setField(deepSeekService, "restClient", restClient);
         ReflectionTestUtils.setField(deepSeekService, "objectMapper", new ObjectMapper());
         ReflectionTestUtils.setField(deepSeekService, "aiConfigService", aiConfigService);
@@ -79,8 +79,8 @@ class DeepSeekRealApiSmokeTest {
     @Test
     void shouldReadShortRealSseStream() {
         List<String> chunks = new ArrayList<>();
-        DeepSeekChatRequest request = DeepSeekChatRequest.builder()
-                .messages(List.of(DeepSeekChatMessage.builder()
+        AiModelChatRequest request = AiModelChatRequest.builder()
+                .messages(List.of(AiModelChatMessage.builder()
                         .role("user")
                         .content("请只回复“你好”两个字，不要输出其他内容。")
                         .build()))

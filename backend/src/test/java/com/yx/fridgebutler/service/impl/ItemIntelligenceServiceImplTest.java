@@ -1,7 +1,7 @@
 package com.yx.fridgebutler.service.impl;
 
 import com.yx.fridgebutler.config.PromptTemplateLoader;
-import com.yx.fridgebutler.dto.deepseek.DeepSeekChatRequest;
+import com.yx.fridgebutler.dto.aimodel.AiModelChatRequest;
 import com.yx.fridgebutler.dto.item.ItemRecommendationResult;
 import com.yx.fridgebutler.entity.BizItemCategory;
 import com.yx.fridgebutler.entity.BizItemUnit;
@@ -9,7 +9,7 @@ import com.yx.fridgebutler.entity.BizUnitType;
 import com.yx.fridgebutler.repository.BizItemCategoryRepository;
 import com.yx.fridgebutler.repository.BizItemUnitRepository;
 import com.yx.fridgebutler.repository.BizUnitTypeRepository;
-import com.yx.fridgebutler.service.DeepSeekService;
+import com.yx.fridgebutler.service.AiModelService;
 import com.yx.fridgebutler.util.UserContextUtil;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,7 +22,6 @@ import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -38,7 +37,7 @@ class ItemIntelligenceServiceImplTest {
     private static final Long USER_ID = 7L;
 
     @Mock
-    private DeepSeekService deepSeekService;
+    private AiModelService aiModelService;
 
     @Mock
     private PromptTemplateLoader promptLoader;
@@ -80,7 +79,7 @@ class ItemIntelligenceServiceImplTest {
 
     @Test
     void shouldReturnValidRecommendationWithResolvedNamesAndPromptData() {
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class))).thenReturn("""
+        when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn("""
                 {"valid":true,"itemName":"牛奶","categoryId":3,"unitId":5,
                 "storageLocation":"冷藏室","storedDate":"2026-01-02","message":null}
                 """);
@@ -93,15 +92,15 @@ class ItemIntelligenceServiceImplTest {
         assertThat(result.getUnitTypeName()).isEqualTo("数量");
         assertThat(result.getStorageLocation()).isEqualTo("冷藏室");
         assertThat(result.getStoredDate().toString()).isEqualTo("2026-01-02");
-        ArgumentCaptor<DeepSeekChatRequest> captor = ArgumentCaptor.forClass(DeepSeekChatRequest.class);
-        verify(deepSeekService).chat(captor.capture());
+        ArgumentCaptor<AiModelChatRequest> captor = ArgumentCaptor.forClass(AiModelChatRequest.class);
+        verify(aiModelService).chat(captor.capture());
         assertThat(captor.getValue().getMessages().getFirst().getContent())
                 .contains("3: 乳制品").contains("5: 盒 (数量)");
     }
 
     @Test
     void shouldRejectUnknownIdsWithoutFallingBackToInvalidRecommendation() {
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class))).thenReturn("""
+        when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn("""
                 {"valid":true,"itemName":"牛奶","categoryId":999,"unitId":999,
                 "storageLocation":null,"storedDate":"bad-date"}
                 """);
@@ -118,13 +117,13 @@ class ItemIntelligenceServiceImplTest {
 
     @Test
     void shouldReturnInvalidMessageAndFallbackWhenAiFails() {
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class)))
+        when(aiModelService.chat(any(AiModelChatRequest.class)))
                 .thenReturn("{\"valid\":false,\"message\":\"该物品不适合放入冰箱保存\"}");
         ItemRecommendationResult invalid = itemIntelligenceService.recommend("石头", null);
         assertThat(invalid.isValid()).isFalse();
         assertThat(invalid.getMessage()).isEqualTo("该物品不适合放入冰箱保存");
 
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class)))
+        when(aiModelService.chat(any(AiModelChatRequest.class)))
                 .thenThrow(new RuntimeException("AI unavailable"));
         ItemRecommendationResult fallback = itemIntelligenceService.recommend("牛奶", null);
         assertThat(fallback.isValid()).isFalse();

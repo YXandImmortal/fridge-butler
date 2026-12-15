@@ -4,7 +4,7 @@ import com.yx.fridgebutler.config.PromptTemplateLoader;
 import com.yx.fridgebutler.dto.aichat.AIChatAttachment;
 import com.yx.fridgebutler.dto.aichat.AIChatRequest;
 import com.yx.fridgebutler.dto.aichat.AIChatWizardContext;
-import com.yx.fridgebutler.dto.deepseek.DeepSeekChatRequest;
+import com.yx.fridgebutler.dto.aimodel.AiModelChatRequest;
 import com.yx.fridgebutler.dto.item.ItemSearchRequest;
 import com.yx.fridgebutler.entity.AiChatMessage;
 import com.yx.fridgebutler.entity.AiChatSession;
@@ -20,10 +20,7 @@ import com.yx.fridgebutler.repository.BizFridgeItemRepository;
 import com.yx.fridgebutler.repository.BizFridgeRepository;
 import com.yx.fridgebutler.repository.BizItemUnitRepository;
 import com.yx.fridgebutler.repository.SysUserRepository;
-import com.yx.fridgebutler.service.AchievementSettlementService;
-import com.yx.fridgebutler.service.DeepSeekService;
-import com.yx.fridgebutler.service.FridgeService;
-import com.yx.fridgebutler.service.ItemService;
+import com.yx.fridgebutler.service.*;
 import com.yx.fridgebutler.vo.aichat.AIChatDataVO;
 import com.yx.fridgebutler.vo.aichat.AIChatMessageVO;
 import com.yx.fridgebutler.vo.aichat.AIChatSessionVO;
@@ -80,7 +77,7 @@ class AIChatServiceImplTest {
     private static final ZoneId ZONE = ZoneId.of("Asia/Shanghai");
 
     @Mock
-    private DeepSeekService deepSeekService;
+    private AiModelService aiModelService;
 
     @Mock
     private FridgeService fridgeService;
@@ -138,7 +135,7 @@ class AIChatServiceImplTest {
     @Test
     void shouldHandleFridgeListPersistMessagesAndReturnSettlement() {
         prepareChat(List.of());
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class)))
+        when(aiModelService.chat(any(AiModelChatRequest.class)))
                 .thenReturn("{\"intent\":\"fridge_list\",\"params\":{},\"confidence\":0.99}");
         when(fridgeService.listMyFridges()).thenReturn(List.of(fridge(1L, "厨房冰箱", 3)));
 
@@ -168,7 +165,7 @@ class AIChatServiceImplTest {
     @Test
     void shouldResolveFridgeNameAndSearchItemsWithFreshness() {
         prepareChat(List.of());
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class))).thenReturn(
+        when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn(
                 "{\"intent\":\"item_list\",\"params\":{\"keyword\":\"鸡蛋\",\"fridgeName\":\"厨房\"},\"confidence\":0.98}");
         when(fridgeService.listMyFridges()).thenReturn(List.of(fridge(1L, "厨房冰箱", 1)));
         ItemVO item = ItemVO.builder()
@@ -206,7 +203,7 @@ class AIChatServiceImplTest {
     @Test
     void shouldReturnEmptyExpiringAlertWithoutQueryingItemsWhenNoFridgeExists() {
         prepareChat(List.of());
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class)))
+        when(aiModelService.chat(any(AiModelChatRequest.class)))
                 .thenReturn("{\"intent\":\"expiring_alert\",\"params\":{}}");
         when(fridgeRepository.findByOwner_IdAndIsDeletedFalse(eq(USER_ID), any(Sort.class)))
                 .thenReturn(List.of());
@@ -223,7 +220,7 @@ class AIChatServiceImplTest {
     @Test
     void shouldParseRecipeResponseAndCollectRecipeBadgeTrigger() {
         prepareChat(List.of());
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class))).thenReturn(
+        when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn(
                 "{\"intent\":\"recipe_recommend\",\"params\":{}}",
                 "{\"recipes\":[{\"name\":\"番茄炒蛋\",\"difficulty\":\"简单\",\"cookTime\":\"10分钟\",\"matchedItems\":[\"番茄\",\"鸡蛋\"],\"missingItems\":[],\"description\":\"家常快手菜\"}],\"text\":\"推荐一道菜：\"}");
         when(fridgeRepository.findByOwner_IdAndIsDeletedFalse(eq(USER_ID), any(Sort.class)))
@@ -243,7 +240,7 @@ class AIChatServiceImplTest {
     @Test
     void shouldCalculateCaloriesWithoutInventoryContext() {
         prepareChat(List.of());
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class))).thenReturn(
+        when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn(
                 "{\"intent\":\"calorie_calculation\",\"params\":{}}",
                 "{\"totalCalories\":520,\"unit\":\"千卡\",\"serving\":\"1人份\",\"items\":[{\"name\":\"鸡蛋\",\"amount\":\"2个\",\"calories\":140,\"icon\":\"🥚\"}],\"nutrition\":{\"protein\":\"15g\",\"carbs\":\"25g\",\"fat\":\"12g\"},\"summary\":\"约520千卡。\"}");
         when(unitRepository.findAllById(anySet())).thenReturn(List.of());
@@ -262,7 +259,7 @@ class AIChatServiceImplTest {
     @Test
     void shouldBuildSevenDayTrendFromLatestStatistics() {
         prepareChat(List.of());
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class))).thenReturn(
+        when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn(
                 "{\"intent\":\"trend_chart\",\"params\":{\"type\":\"both\",\"days\":7}}");
         List<TakeOutDailyStatisticsVO> takeOutStats = statistics(8, 1);
         List<TakeOutDailyStatisticsVO> addStats = statistics(8, 2);
@@ -283,7 +280,7 @@ class AIChatServiceImplTest {
     @Test
     void shouldBuildHighRiskDeleteFridgeConfirmation() {
         prepareChat(List.of());
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class))).thenReturn(
+        when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn(
                 "{\"intent\":\"action_confirm\",\"params\":{\"action\":\"delete_fridge\",\"targetName\":\"厨房\"}}");
         when(fridgeService.listMyFridges()).thenReturn(List.of(fridge(1L, "厨房冰箱", 3)));
 
@@ -299,14 +296,14 @@ class AIChatServiceImplTest {
     @Test
     void shouldFallbackToTextWhenIntentJsonIsInvalid() {
         prepareChat(List.of());
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class)))
+        when(aiModelService.chat(any(AiModelChatRequest.class)))
                 .thenReturn("无法解析的响应", "这是普通文本回答");
 
         AIChatDataVO result = aiChatService.chat(request("你好"));
 
         assertThat(result.getReply().getMessageType()).isEqualTo("text");
         assertThat(result.getReply().getText()).isEqualTo("这是普通文本回答");
-        verify(deepSeekService, times(2)).chat(any(DeepSeekChatRequest.class));
+        verify(aiModelService, times(2)).chat(any(AiModelChatRequest.class));
     }
 
     @Test
@@ -320,13 +317,13 @@ class AIChatServiceImplTest {
         history.add(message("ai", "最近助手", null));
         prepareChat(history);
         ReflectionTestUtils.setField(aiChatService, "maxHistoryRounds", 1);
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class)))
+        when(aiModelService.chat(any(AiModelChatRequest.class)))
                 .thenReturn("{\"intent\":\"text\",\"params\":{}}", "回答");
 
         aiChatService.chat(request("继续"));
 
-        ArgumentCaptor<DeepSeekChatRequest> requestCaptor = ArgumentCaptor.forClass(DeepSeekChatRequest.class);
-        verify(deepSeekService, times(2)).chat(requestCaptor.capture());
+        ArgumentCaptor<AiModelChatRequest> requestCaptor = ArgumentCaptor.forClass(AiModelChatRequest.class);
+        verify(aiModelService, times(2)).chat(requestCaptor.capture());
         var messages = requestCaptor.getAllValues().get(0).getMessages();
         assertThat(messages).extracting(message -> message.getRole())
                 .containsExactly("system", "user", "assistant", "user");
@@ -405,7 +402,7 @@ class AIChatServiceImplTest {
         request.setAttachments(List.of(AIChatAttachment.builder().type("item").id(99L).name("鸡蛋").build()));
 
         assertThatThrownBy(() -> aiChatService.chat(request)).isInstanceOf(BusinessException.class);
-        verify(deepSeekService, never()).chat(any(DeepSeekChatRequest.class));
+        verify(aiModelService, never()).chat(any(AiModelChatRequest.class));
         verify(messageRepository, never()).save(any(AiChatMessage.class));
         verify(achievementSettlementService, never()).settle(
                 eq(USER_ID), eq(ExpActionType.AI_CHAT), anyList());
@@ -428,7 +425,7 @@ class AIChatServiceImplTest {
         assertThat(data.get("currentStep")).isEqualTo(1);
         assertThat(data.get("totalSteps")).isEqualTo(6);
         assertThat(data.get("formData")).isEqualTo(Map.of("name", "厨房冰箱"));
-        verify(deepSeekService, never()).chat(any(DeepSeekChatRequest.class));
+        verify(aiModelService, never()).chat(any(AiModelChatRequest.class));
         verify(achievementSettlementService, never()).settle(
                 eq(USER_ID), eq(ExpActionType.AI_CHAT), anyList());
     }
@@ -447,7 +444,7 @@ class AIChatServiceImplTest {
 
         assertThat(result.getReply().getMessageType()).isEqualTo("text");
         assertThat(result.getReply().getText()).contains("已取消添加物品");
-        verify(deepSeekService, never()).chat(any(DeepSeekChatRequest.class));
+        verify(aiModelService, never()).chat(any(AiModelChatRequest.class));
         verify(achievementSettlementService, never()).settle(
                 eq(USER_ID), eq(ExpActionType.AI_CHAT), anyList());
     }

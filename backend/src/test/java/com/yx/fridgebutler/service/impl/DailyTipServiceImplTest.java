@@ -4,7 +4,7 @@ import com.yx.fridgebutler.config.PromptTemplateLoader;
 import com.yx.fridgebutler.entity.SysDailyTip;
 import com.yx.fridgebutler.enums.DailyTipType;
 import com.yx.fridgebutler.repository.DailyTipRepository;
-import com.yx.fridgebutler.service.DeepSeekService;
+import com.yx.fridgebutler.service.AiModelService;
 import com.yx.fridgebutler.vo.dailytip.DailyTipVO;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -35,7 +35,7 @@ class DailyTipServiceImplTest {
     private PromptTemplateLoader promptLoader;
 
     @Mock
-    private DeepSeekService deepSeekService;
+    private AiModelService aiModelService;
 
     @InjectMocks
     private DailyTipServiceImpl dailyTipService;
@@ -63,7 +63,7 @@ class DailyTipServiceImplTest {
         assertThat(result.getAnswer()).isEqualTo("冰箱");
         assertThat(generated).isFalse();
         assertThat(dailyTipService.getTipByDate(today).getId()).isEqualTo(1L);
-        verify(deepSeekService, never()).chat(anyString(), anyString());
+        verify(aiModelService, never()).chat(anyString(), anyString());
         verify(dailyTipRepository, never()).save(any(SysDailyTip.class));
     }
 
@@ -73,7 +73,7 @@ class DailyTipServiceImplTest {
         when(dailyTipRepository.existsByTipDate(today)).thenReturn(false);
         when(promptLoader.getPrompt(eq("daily-tip"), anyString()))
                 .thenAnswer(invocation -> invocation.getArgument(1));
-        when(deepSeekService.chat(anyString(), anyString()))
+        when(aiModelService.chat(anyString(), anyString()))
                 .thenReturn("not-json")
                 .thenReturn("{\"type\":\"TIP\",\"emoji\":\"🥶\",\"title\":null,\"content\":\"先进的食物先取出。\",\"answer\":null}");
         when(dailyTipRepository.save(any(SysDailyTip.class)))
@@ -89,7 +89,7 @@ class DailyTipServiceImplTest {
         assertThat(captor.getValue().getEmoji()).isEqualTo("🥶");
         assertThat(captor.getValue().getContent()).isEqualTo("先进的食物先取出。");
         assertThat(captor.getValue().getAnswer()).isEmpty();
-        verify(deepSeekService, times(2)).chat(anyString(), anyString());
+        verify(aiModelService, times(2)).chat(anyString(), anyString());
     }
 
     @Test
@@ -98,7 +98,7 @@ class DailyTipServiceImplTest {
         when(dailyTipRepository.existsByTipDate(today)).thenReturn(false);
         when(promptLoader.getPrompt(eq("daily-tip"), anyString()))
                 .thenAnswer(invocation -> invocation.getArgument(1));
-        when(deepSeekService.chat(anyString(), anyString())).thenReturn("invalid", "{}");
+        when(aiModelService.chat(anyString(), anyString())).thenReturn("invalid", "{}");
         when(dailyTipRepository.save(any(SysDailyTip.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -111,6 +111,6 @@ class DailyTipServiceImplTest {
         assertThat(captor.getValue().getTitle()).isEqualTo("冰箱小贴士");
         assertThat(captor.getValue().getEmoji()).isEqualTo("🧊");
         assertThat(captor.getValue().getContent()).contains("冰箱门不要频繁开关");
-        verify(deepSeekService, times(2)).chat(anyString(), anyString());
+        verify(aiModelService, times(2)).chat(anyString(), anyString());
     }
 }

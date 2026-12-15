@@ -1,12 +1,12 @@
-package com.yx.fridgebutler.dto.deepseek;
+package com.yx.fridgebutler.dto.aimodel;
 
 import lombok.Data;
 
 /**
- * DeepSeek 流式响应中的增量消息内容。
+ * AI 模型流式响应中的增量消息内容。
  */
 @Data
-public class DeepSeekStreamDelta {
+public class AiModelStreamDelta {
 
     /**
      * 消息角色（流式首包可能包含）

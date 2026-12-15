@@ -4,8 +4,8 @@ import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.yx.fridgebutler.config.PromptTemplateLoader;
-import com.yx.fridgebutler.dto.deepseek.DeepSeekChatMessage;
-import com.yx.fridgebutler.dto.deepseek.DeepSeekChatRequest;
+import com.yx.fridgebutler.dto.aimodel.AiModelChatMessage;
+import com.yx.fridgebutler.dto.aimodel.AiModelChatRequest;
 import com.yx.fridgebutler.dto.purchase.PurchaseRecommendRequest;
 import com.yx.fridgebutler.dto.purchase.StorageLocationSuggestRequest;
 import com.yx.fridgebutler.entity.*;
@@ -13,7 +13,7 @@ import com.yx.fridgebutler.enums.SceneTemplate;
 import com.yx.fridgebutler.exception.BusinessException;
 import com.yx.fridgebutler.repository.*;
 import com.yx.fridgebutler.service.CapacityStatsService;
-import com.yx.fridgebutler.service.DeepSeekService;
+import com.yx.fridgebutler.service.AiModelService;
 import com.yx.fridgebutler.service.PurchaseIntelligenceService;
 import com.yx.fridgebutler.util.UserContextUtil;
 import com.yx.fridgebutler.vo.fridge.CapacityStatsVO;
@@ -63,7 +63,7 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
     private static final String STORAGE_LOCATION_PROMPT_KEY = "purchase-settle-storage-location";
 
     @Autowired
-    private DeepSeekService deepSeekService;
+    private AiModelService aiModelService;
 
     @Autowired
     private PromptTemplateLoader promptLoader;
@@ -120,18 +120,18 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
         String prompt = buildStorageLocationPrompt(items);
 
         try {
-            List<DeepSeekChatMessage> messages = List.of(
-                    DeepSeekChatMessage.builder().role("system").content(prompt).build(),
-                    DeepSeekChatMessage.builder().role("user").content("请推荐存放位置。").build()
+            List<AiModelChatMessage> messages = List.of(
+                    AiModelChatMessage.builder().role("system").content(prompt).build(),
+                    AiModelChatMessage.builder().role("user").content("请推荐存放位置。").build()
             );
 
-            DeepSeekChatRequest request = DeepSeekChatRequest.builder()
+            AiModelChatRequest request = AiModelChatRequest.builder()
                     .messages(messages)
                     .temperature(0.3)
                     .responseFormat(Map.of("type", "json_object"))
                     .build();
 
-            String response = deepSeekService.chat(request);
+            String response = aiModelService.chat(request);
             return parseStorageLocationResponse(response, items.size());
         } catch (Exception e) {
             log.warn("AI 存放位置推荐失败，物品数：{}", items.size(), e);
@@ -246,18 +246,18 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
 
         // 3. 调用 AI
         try {
-            List<DeepSeekChatMessage> messages = List.of(
-                    DeepSeekChatMessage.builder().role("system").content(prompt).build(),
-                    DeepSeekChatMessage.builder().role("user").content("请推荐本次日常采购清单。").build()
+            List<AiModelChatMessage> messages = List.of(
+                    AiModelChatMessage.builder().role("system").content(prompt).build(),
+                    AiModelChatMessage.builder().role("user").content("请推荐本次日常采购清单。").build()
             );
 
-            DeepSeekChatRequest request = DeepSeekChatRequest.builder()
+            AiModelChatRequest request = AiModelChatRequest.builder()
                     .messages(messages)
                     .temperature(0.3)
                     .responseFormat(Map.of("type", "json_object"))
                     .build();
 
-            String response = deepSeekService.chat(request);
+            String response = aiModelService.chat(request);
             return parseRecommendResponse(response, summary.getValidCategoryMap(), summary.getValidUnitMap(), summary.getUnitTypeMap());
         } catch (Exception e) {
             log.warn("日常采购推荐失败，降级返回空推荐，用户ID：{}，冰箱ID：{}", userId, fridge.getId(), e);
@@ -312,18 +312,18 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
 
         // 4. 调用 AI
         try {
-            List<DeepSeekChatMessage> messages = List.of(
-                    DeepSeekChatMessage.builder().role("system").content(prompt).build(),
-                    DeepSeekChatMessage.builder().role("user").content("请生成采购清单。").build()
+            List<AiModelChatMessage> messages = List.of(
+                    AiModelChatMessage.builder().role("system").content(prompt).build(),
+                    AiModelChatMessage.builder().role("user").content("请生成采购清单。").build()
             );
 
-            DeepSeekChatRequest chatRequest = DeepSeekChatRequest.builder()
+            AiModelChatRequest chatRequest = AiModelChatRequest.builder()
                     .messages(messages)
                     .temperature(0.3)
                     .responseFormat(Map.of("type", "json_object"))
                     .build();
 
-            String response = deepSeekService.chat(chatRequest);
+            String response = aiModelService.chat(chatRequest);
             // 特殊场景不做数据充足性预检，解析结果按 AI 返回与解析状态如实返回
             return parseRecommendResponse(response,
                     summary.getValidCategoryMap(), summary.getValidUnitMap(), summary.getUnitTypeMap());

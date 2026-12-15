@@ -567,7 +567,7 @@ public class BusinessException extends RuntimeException {
      *
      * @return AI 服务调用失败业务异常
      */
-    public static BusinessException deepSeekApiError() {
+    public static BusinessException aiApiError() {
         return new BusinessException(ResultCode.DEEPSEEK_API_ERROR);
     }
 
@@ -577,7 +577,7 @@ public class BusinessException extends RuntimeException {
      * @param detail 详细错误信息
      * @return AI 服务调用失败业务异常
      */
-    public static BusinessException deepSeekApiError(String detail) {
+    public static BusinessException aiApiError(String detail) {
         return new BusinessException(
                 ResultCode.DEEPSEEK_API_ERROR.getCode(),
                 ResultCode.DEEPSEEK_API_ERROR.getHttpStatus(),

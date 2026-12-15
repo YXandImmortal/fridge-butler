@@ -19,7 +19,7 @@ import com.yx.fridgebutler.repository.UserBadgeRepository;
 import com.yx.fridgebutler.repository.UserExpRepository;
 import com.yx.fridgebutler.repository.UserStreakRepository;
 import com.yx.fridgebutler.service.AchievementSettlementService;
-import com.yx.fridgebutler.service.DeepSeekService;
+import com.yx.fridgebutler.service.AiModelService;
 import com.yx.fridgebutler.service.ExpService;
 import com.yx.fridgebutler.service.NotificationService;
 import com.yx.fridgebutler.vo.gamification.AchievementSettlementResult;
@@ -87,7 +87,7 @@ class MonthlyReportServiceImplTest {
     private UserBadgeRepository userBadgeRepository;
 
     @Mock
-    private DeepSeekService deepSeekService;
+    private AiModelService aiModelService;
 
     @Mock
     private ExpService expService;
@@ -120,7 +120,7 @@ class MonthlyReportServiceImplTest {
         expiredItem.setProductionDate(LocalDate.now().minusDays(20));
         expiredItem.setShelfLifeDays(5);
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(1L)).thenReturn(List.of(expiredItem));
-        when(deepSeekService.chat(anyString(), anyString()))
+        when(aiModelService.chat(anyString(), anyString()))
                 .thenReturn("{\"wastedAmount\":10.0,\"wastedKg\":1.0}");
 
         MonthlyReportVO result = monthlyReportService.generate(USER_ID, YEAR_MONTH);
@@ -143,7 +143,7 @@ class MonthlyReportServiceImplTest {
         assertThat(result.getNewBadges()).hasSize(1);
         assertThat(result.getNewBadges().getFirst().getCode()).isEqualTo(BadgeCode.FIRST_ITEM.getCode());
         assertThat(result.isViewed()).isFalse();
-        verify(deepSeekService).chat(anyString(), argThat(prompt -> prompt.contains("牛奶") && prompt.contains("3 个食材过期")));
+        verify(aiModelService).chat(anyString(), argThat(prompt -> prompt.contains("牛奶") && prompt.contains("3 个食材过期")));
         ArgumentCaptor<BizMonthlyReport> reportCaptor = ArgumentCaptor.forClass(BizMonthlyReport.class);
         verify(monthlyReportRepository).save(reportCaptor.capture());
         assertThat(reportCaptor.getValue().getGeneratedAt()).isNotNull();
@@ -165,7 +165,7 @@ class MonthlyReportServiceImplTest {
         assertThat(result.getWastedAmount()).isEqualByComparingTo(BigDecimal.ZERO);
         assertThat(result.getSavedKg()).isEqualByComparingTo("0.00");
         assertThat(result.getNewBadges()).isEmpty();
-        verifyNoInteractions(deepSeekService, fridgeRepository, itemRepository);
+        verifyNoInteractions(aiModelService, fridgeRepository, itemRepository);
     }
 
     @Test
@@ -173,7 +173,7 @@ class MonthlyReportServiceImplTest {
         stubGenerateBasics(List.of(snapshot(70, 2, 0)), 0L, 0L, 1, 0, List.of());
         when(fridgeRepository.findByOwner_IdAndIsDeletedFalse(eq(USER_ID), any(Sort.class)))
                 .thenReturn(List.of());
-        when(deepSeekService.chat(anyString(), anyString())).thenThrow(new RuntimeException("模拟失败"));
+        when(aiModelService.chat(anyString(), anyString())).thenThrow(new RuntimeException("模拟失败"));
 
         MonthlyReportVO result = monthlyReportService.generate(USER_ID, YEAR_MONTH);
 

@@ -3,19 +3,19 @@ package com.yx.fridgebutler.service.impl;
 import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
+import com.yx.fridgebutler.service.AiModelService;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
 import com.yx.fridgebutler.dto.ai.AiRuntimeConfig;
-import com.yx.fridgebutler.dto.deepseek.DeepSeekChatMessage;
-import com.yx.fridgebutler.dto.deepseek.DeepSeekChatRequest;
-import com.yx.fridgebutler.dto.deepseek.DeepSeekChatResponse;
+import com.yx.fridgebutler.dto.aimodel.AiModelChatMessage;
+import com.yx.fridgebutler.dto.aimodel.AiModelChatRequest;
+import com.yx.fridgebutler.dto.aimodel.AiModelChatResponse;
 import com.yx.fridgebutler.enums.AiProvider;
 import com.yx.fridgebutler.enums.AiRequestStatus;
 import com.yx.fridgebutler.exception.BusinessException;
 import com.yx.fridgebutler.service.AiConfigService;
 import com.yx.fridgebutler.service.AiRequestStatsService;
-import com.yx.fridgebutler.service.DeepSeekService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -40,7 +40,7 @@ import java.util.function.Consumer;
 
 @Slf4j
 @Service
-public class DeepSeekServiceImpl implements DeepSeekService {
+public class AiModelServiceImpl implements AiModelService {
 
     private static final String CHAT_COMPLETIONS_PATH = "/chat/completions";
 
@@ -63,8 +63,8 @@ public class DeepSeekServiceImpl implements DeepSeekService {
 
     @Override
     public String chat(String userMessage) {
-        List<DeepSeekChatMessage> messages = new ArrayList<>();
-        messages.add(DeepSeekChatMessage.builder()
+        List<AiModelChatMessage> messages = new ArrayList<>();
+        messages.add(AiModelChatMessage.builder()
                 .role("user")
                 .content(userMessage)
                 .build());
@@ -73,12 +73,12 @@ public class DeepSeekServiceImpl implements DeepSeekService {
 
     @Override
     public String chat(String systemMessage, String userMessage) {
-        List<DeepSeekChatMessage> messages = new ArrayList<>();
-        messages.add(DeepSeekChatMessage.builder()
+        List<AiModelChatMessage> messages = new ArrayList<>();
+        messages.add(AiModelChatMessage.builder()
                 .role("system")
                 .content(systemMessage)
                 .build());
-        messages.add(DeepSeekChatMessage.builder()
+        messages.add(AiModelChatMessage.builder()
                 .role("user")
                 .content(userMessage)
                 .build());
@@ -86,30 +86,30 @@ public class DeepSeekServiceImpl implements DeepSeekService {
     }
 
     @Override
-    public String chat(List<DeepSeekChatMessage> messages) {
-        DeepSeekChatRequest request = DeepSeekChatRequest.builder()
+    public String chat(List<AiModelChatMessage> messages) {
+        AiModelChatRequest request = AiModelChatRequest.builder()
                 .messages(messages)
                 .build();
         return chat(request);
     }
 
     @Override
-    public String chat(DeepSeekChatRequest request) {
+    public String chat(AiModelChatRequest request) {
         AiRuntimeConfig config = aiConfigService.getRuntimeConfig();
         fillDefaults(request, config);
         Instant requestTime = Instant.now();
-        DeepSeekChatResponse response = executeComplete(request, config, requestTime);
+        AiModelChatResponse response = executeComplete(request, config, requestTime);
 
         if (response.getChoices() == null || response.getChoices().isEmpty()) {
             recordRequest(config, request.getModel(), AiRequestStatus.FAILURE, requestTime);
             log.error("AI 响应中无有效选择项，厂商：{}，模型：{}", config.getProvider(), request.getModel());
-            throw BusinessException.deepSeekApiError("响应中无有效内容");
+            throw BusinessException.aiApiError("响应中无有效内容");
         }
         var firstChoice = response.getChoices().getFirst();
         if (firstChoice.getMessage() == null) {
             recordRequest(config, request.getModel(), AiRequestStatus.FAILURE, requestTime);
             log.error("AI 响应中消息体为空，厂商：{}，模型：{}", config.getProvider(), request.getModel());
-            throw BusinessException.deepSeekApiError("响应中消息体为空");
+            throw BusinessException.aiApiError("响应中消息体为空");
         }
         String content = firstChoice.getMessage().getContent();
         recordRequest(config, request.getModel(), AiRequestStatus.SUCCESS, requestTime);
@@ -122,19 +122,19 @@ public class DeepSeekServiceImpl implements DeepSeekService {
     }
 
     @Override
-    public DeepSeekChatResponse chatComplete(DeepSeekChatRequest request) {
+    public AiModelChatResponse chatComplete(AiModelChatRequest request) {
         AiRuntimeConfig config = aiConfigService.getRuntimeConfig();
         fillDefaults(request, config);
         Instant requestTime = Instant.now();
-        DeepSeekChatResponse response = executeComplete(request, config, requestTime);
+        AiModelChatResponse response = executeComplete(request, config, requestTime);
         // 不做内容校验：HTTP 成功且有响应体即视为成功
         recordRequest(config, request.getModel(), AiRequestStatus.SUCCESS, requestTime);
         return response;
     }
 
     @Override
-    public void chatStream(List<DeepSeekChatMessage> messages, Consumer<String> onChunk) {
-        DeepSeekChatRequest request = DeepSeekChatRequest.builder()
+    public void chatStream(List<AiModelChatMessage> messages, Consumer<String> onChunk) {
+        AiModelChatRequest request = AiModelChatRequest.builder()
                 .messages(messages)
                 .stream(true)
                 .build();
@@ -142,32 +142,32 @@ public class DeepSeekServiceImpl implements DeepSeekService {
     }
 
     @Override
-    public void chatStream(DeepSeekChatRequest request, Consumer<String> onChunk) {
+    public void chatStream(AiModelChatRequest request, Consumer<String> onChunk) {
         AiRuntimeConfig config = aiConfigService.getRuntimeConfig();
         fillDefaults(request, config);
         request.setStream(true);
         executeStream(request, config, onChunk);
     }
 
-    private DeepSeekChatResponse executeComplete(DeepSeekChatRequest request, AiRuntimeConfig config,
-                                               Instant requestTime) {
+    private AiModelChatResponse executeComplete(AiModelChatRequest request, AiRuntimeConfig config,
+                                                Instant requestTime) {
         String url = buildUrl(config.getBaseUrl());
         String requestBody = serializeRequest(request, config.getProvider());
         HttpHeaders headers = createHeaders(config.getApiKey(), false);
         log.debug("调用 AI API，厂商：{}，URL：{}，模型：{}", config.getProvider(), url, request.getModel());
 
         try {
-            ResponseEntity<DeepSeekChatResponse> response = restClient.post()
+            ResponseEntity<AiModelChatResponse> response = restClient.post()
                     .uri(url)
                     .headers(requestHeaders -> requestHeaders.addAll(headers))
                     .body(requestBody)
                     .retrieve()
-                    .toEntity(DeepSeekChatResponse.class);
-            DeepSeekChatResponse body = response.getBody();
+                    .toEntity(AiModelChatResponse.class);
+            AiModelChatResponse body = response.getBody();
             if (body == null) {
                 recordRequest(config, request.getModel(), AiRequestStatus.FAILURE, requestTime);
                 log.error("AI API 返回空响应体，厂商：{}，HTTP 状态：{}", config.getProvider(), response.getStatusCode());
-                throw BusinessException.deepSeekApiError("API 返回空响应");
+                throw BusinessException.aiApiError("API 返回空响应");
             }
             // 成功统计由调用方在内容校验通过后记录
             return body;
@@ -177,15 +177,15 @@ public class DeepSeekServiceImpl implements DeepSeekService {
             recordRequest(config, request.getModel(), AiRequestStatus.FAILURE, requestTime);
             log.error("AI API 调用失败，厂商：{}，模型：{}，HTTP 状态：{}",
                     config.getProvider(), request.getModel(), e.getStatusCode(), e);
-            throw BusinessException.deepSeekApiError("HTTP " + e.getStatusCode().value() + ": " + e.getStatusText());
+            throw BusinessException.aiApiError("HTTP " + e.getStatusCode().value() + ": " + e.getStatusText());
         } catch (Exception e) {
             recordRequest(config, request.getModel(), AiRequestStatus.FAILURE, requestTime);
             log.error("AI API 调用异常，厂商：{}，模型：{}", config.getProvider(), request.getModel(), e);
-            throw BusinessException.deepSeekApiError("请求失败，请稍后重试");
+            throw BusinessException.aiApiError("请求失败，请稍后重试");
         }
     }
 
-    private void executeStream(DeepSeekChatRequest request, AiRuntimeConfig config, Consumer<String> onChunk) {
+    private void executeStream(AiModelChatRequest request, AiRuntimeConfig config, Consumer<String> onChunk) {
         String url = buildUrl(config.getBaseUrl());
         String requestBody = serializeRequest(request, config.getProvider());
         HttpHeaders headers = createHeaders(config.getApiKey(), true);
@@ -203,7 +203,7 @@ public class DeepSeekServiceImpl implements DeepSeekService {
                             log.error("AI 流式 API 返回错误状态，厂商：{}，模型：{}，HTTP 状态：{}，响应片段：{}",
                                     config.getProvider(), request.getModel(), statusCode,
                                     readErrorBodyPreview(clientHttpResponse));
-                            throw BusinessException.deepSeekApiError(
+                            throw BusinessException.aiApiError(
                                     "HTTP " + statusCode.value() + ": " + statusText);
                         }
                         boolean completed = false;
@@ -245,7 +245,7 @@ public class DeepSeekServiceImpl implements DeepSeekService {
                             }
                         }
                         if (!completed) {
-                            throw BusinessException.deepSeekApiError("流式响应提前结束");
+                            throw BusinessException.aiApiError("流式响应提前结束");
                         }
                         return null;
                     }, true);
@@ -254,14 +254,14 @@ public class DeepSeekServiceImpl implements DeepSeekService {
             recordRequest(config, request.getModel(), AiRequestStatus.FAILURE, requestTime);
             log.error("AI 流式 API 调用失败，厂商：{}，模型：{}，HTTP 状态：{}",
                     config.getProvider(), request.getModel(), e.getStatusCode(), e);
-            throw BusinessException.deepSeekApiError("HTTP " + e.getStatusCode().value() + ": " + e.getStatusText());
+            throw BusinessException.aiApiError("HTTP " + e.getStatusCode().value() + ": " + e.getStatusText());
         } catch (BusinessException e) {
             recordRequest(config, request.getModel(), AiRequestStatus.FAILURE, requestTime);
             throw e;
         } catch (Exception e) {
             recordRequest(config, request.getModel(), AiRequestStatus.FAILURE, requestTime);
             log.error("AI 流式 API 调用异常，厂商：{}，模型：{}", config.getProvider(), request.getModel(), e);
-            throw BusinessException.deepSeekApiError("流式请求失败，请稍后重试");
+            throw BusinessException.aiApiError("流式请求失败，请稍后重试");
         }
     }
 
@@ -298,7 +298,7 @@ public class DeepSeekServiceImpl implements DeepSeekService {
         }
     }
 
-    private String serializeRequest(DeepSeekChatRequest request, AiProvider provider) {
+    private String serializeRequest(AiModelChatRequest request, AiProvider provider) {
         try {
             ObjectNode root = objectMapper.valueToTree(request);
             if (provider != AiProvider.DEEPSEEK) {
@@ -319,7 +319,7 @@ public class DeepSeekServiceImpl implements DeepSeekService {
             return objectMapper.writeValueAsString(root);
         } catch (Exception e) {
             log.error("AI 请求序列化失败，厂商：{}，模型：{}", provider, request.getModel(), e);
-            throw BusinessException.deepSeekApiError("请求序列化失败");
+            throw BusinessException.aiApiError("请求序列化失败");
         }
     }
 
@@ -338,9 +338,9 @@ public class DeepSeekServiceImpl implements DeepSeekService {
         return normalized + CHAT_COMPLETIONS_PATH;
     }
 
-    private void fillDefaults(DeepSeekChatRequest request, AiRuntimeConfig config) {
+    private void fillDefaults(AiModelChatRequest request, AiRuntimeConfig config) {
         if (request == null) {
-            throw BusinessException.deepSeekApiError("请求体不能为空");
+            throw BusinessException.aiApiError("请求体不能为空");
         }
         if (request.getModel() == null || request.getModel().isBlank()) {
             request.setModel(config.getModel());

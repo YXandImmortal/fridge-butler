@@ -1,7 +1,7 @@
 package com.yx.fridgebutler.service.impl;
 
 import com.yx.fridgebutler.config.PromptTemplateLoader;
-import com.yx.fridgebutler.dto.deepseek.DeepSeekChatRequest;
+import com.yx.fridgebutler.dto.aimodel.AiModelChatRequest;
 import com.yx.fridgebutler.dto.purchase.PurchaseRecommendRequest;
 import com.yx.fridgebutler.dto.purchase.StorageLocationSuggestRequest;
 import com.yx.fridgebutler.entity.BizFridge;
@@ -19,8 +19,8 @@ import com.yx.fridgebutler.repository.BizItemCategoryRepository;
 import com.yx.fridgebutler.repository.BizItemTakeOutRecordRepository;
 import com.yx.fridgebutler.repository.BizItemUnitRepository;
 import com.yx.fridgebutler.repository.BizUnitTypeRepository;
+import com.yx.fridgebutler.service.AiModelService;
 import com.yx.fridgebutler.service.CapacityStatsService;
-import com.yx.fridgebutler.service.DeepSeekService;
 import com.yx.fridgebutler.util.UserContextUtil;
 import com.yx.fridgebutler.vo.fridge.CapacityStatsVO;
 import com.yx.fridgebutler.vo.fridge.FridgeCapacityRateVO;
@@ -48,7 +48,6 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -59,7 +58,7 @@ class PurchaseIntelligenceServiceImplTest {
     private static final Long FRIDGE_ID = 20L;
 
     @Mock
-    private DeepSeekService deepSeekService;
+    private AiModelService aiModelService;
 
     @Mock
     private PromptTemplateLoader promptLoader;
@@ -120,7 +119,7 @@ class PurchaseIntelligenceServiceImplTest {
 
         assertThat(result.getSufficientData()).isFalse();
         assertThat(result.getItems()).isEmpty();
-        verify(deepSeekService, never()).chat(any(DeepSeekChatRequest.class));
+        verify(aiModelService, never()).chat(any(AiModelChatRequest.class));
     }
 
     @Test
@@ -136,7 +135,7 @@ class PurchaseIntelligenceServiceImplTest {
         stubBasicData();
         when(promptLoader.getPrompt(eq("purchase-daily-recommend"), anyString()))
                 .thenReturn("冰箱{{fridgeName}}利用率{{capacityRate}}");
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class))).thenReturn("""
+        when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn("""
                 {"sufficientData":true,"tips":["按需采购"],"items":[
                 {"itemName":"牛奶","plannedNum":2,"unitId":5,"categoryId":3,"isEssential":true,"storeInFridge":true,"reason":"补货"},
                 {"itemName":"未知","plannedNum":0,"unitId":999,"categoryId":999}
@@ -154,8 +153,8 @@ class PurchaseIntelligenceServiceImplTest {
         assertThat(result.getItems().get(1).getUnitId()).isNull();
         assertThat(result.getItems().get(1).getCategoryId()).isNull();
         assertThat(result.getItems().get(1).getPlannedNum()).isEqualByComparingTo("1");
-        ArgumentCaptor<DeepSeekChatRequest> captor = ArgumentCaptor.forClass(DeepSeekChatRequest.class);
-        verify(deepSeekService).chat(captor.capture());
+        ArgumentCaptor<AiModelChatRequest> captor = ArgumentCaptor.forClass(AiModelChatRequest.class);
+        verify(aiModelService).chat(captor.capture());
         assertThat(captor.getValue().getMessages().getFirst().getContent())
                 .contains("厨房冰箱").contains("50");
     }
@@ -168,7 +167,7 @@ class PurchaseIntelligenceServiceImplTest {
         when(promptLoader.getPrompt(eq("scene-hotpot"), isNull())).thenReturn("周末火锅，{{estimatedPeople}}人");
         when(promptLoader.getPrompt(eq("purchase-special-generate"), anyString()))
                 .thenReturn("场景：{{sceneDesc}}，人数：{{estimatedPeople}}");
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class))).thenReturn("""
+        when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn("""
                 {"sufficientData":true,"tips":[],"items":[
                 {"itemName":"牛肉卷","plannedNum":2,"unitId":5,"categoryId":3,"isEssential":true,"storeInFridge":true}
                 ]}
@@ -179,8 +178,8 @@ class PurchaseIntelligenceServiceImplTest {
 
         assertThat(result.getSufficientData()).isTrue();
         assertThat(result.getItems().getFirst().getItemName()).isEqualTo("牛肉卷");
-        ArgumentCaptor<DeepSeekChatRequest> captor = ArgumentCaptor.forClass(DeepSeekChatRequest.class);
-        verify(deepSeekService).chat(captor.capture());
+        ArgumentCaptor<AiModelChatRequest> captor = ArgumentCaptor.forClass(AiModelChatRequest.class);
+        verify(aiModelService).chat(captor.capture());
         assertThat(captor.getValue().getMessages().getFirst().getContent())
                 .contains("周末火锅，4人").contains("人数：4");
     }
@@ -194,7 +193,7 @@ class PurchaseIntelligenceServiceImplTest {
                 new PurchaseRecommendRequest(FRIDGE_ID, "special", "火锅", null, 0)))
                 .isInstanceOf(BusinessException.class)
                 .hasMessageContaining("estimatedPeople 必须大于 0");
-        verify(deepSeekService, never()).chat(any(DeepSeekChatRequest.class));
+        verify(aiModelService, never()).chat(any(AiModelChatRequest.class));
     }
 
     @Test
@@ -204,7 +203,7 @@ class PurchaseIntelligenceServiceImplTest {
                 StorageLocationSuggestRequest.builder().itemName("大米").build());
         when(promptLoader.getPrompt(eq("purchase-settle-storage-location"), anyString()))
                 .thenAnswer(invocation -> invocation.getArgument(1));
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class))).thenReturn("""
+        when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn("""
                 {"locations":[
                 {"index":0,"storageLocation":"冷藏室"},
                 {"index":1,"storageLocation":null},
@@ -215,7 +214,7 @@ class PurchaseIntelligenceServiceImplTest {
         List<String> result = purchaseIntelligenceService.suggestStorageLocations(items);
 
         assertThat(result).containsExactly("冷藏室", null);
-        when(deepSeekService.chat(any(DeepSeekChatRequest.class)))
+        when(aiModelService.chat(any(AiModelChatRequest.class)))
                 .thenThrow(new RuntimeException("AI unavailable"));
         assertThat(purchaseIntelligenceService.suggestStorageLocations(items))
                 .containsExactly(null, null);

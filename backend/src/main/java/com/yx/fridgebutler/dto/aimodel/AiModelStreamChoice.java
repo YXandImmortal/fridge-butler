@@ -1,13 +1,13 @@
-package com.yx.fridgebutler.dto.deepseek;
+package com.yx.fridgebutler.dto.aimodel;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 /**
- * DeepSeek 流式响应中的选择项。
+ * AI 模型流式响应中的选择项。
  */
 @Data
-public class DeepSeekStreamChoice {
+public class AiModelStreamChoice {
 
     /**
      * 选择项索引
@@ -17,7 +17,7 @@ public class DeepSeekStreamChoice {
     /**
      * 增量消息内容
      */
-    private DeepSeekStreamDelta delta;
+    private AiModelStreamDelta delta;
 
     /**
      * 生成结束原因

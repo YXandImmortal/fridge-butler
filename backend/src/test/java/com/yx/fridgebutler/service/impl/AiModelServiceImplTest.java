@@ -1,8 +1,8 @@
 package com.yx.fridgebutler.service.impl;
 
 import com.yx.fridgebutler.dto.ai.AiRuntimeConfig;
-import com.yx.fridgebutler.dto.deepseek.DeepSeekChatMessage;
-import com.yx.fridgebutler.dto.deepseek.DeepSeekChatRequest;
+import com.yx.fridgebutler.dto.aimodel.AiModelChatMessage;
+import com.yx.fridgebutler.dto.aimodel.AiModelChatRequest;
 import com.yx.fridgebutler.enums.AiProvider;
 import com.yx.fridgebutler.enums.AiRequestStatus;
 import com.yx.fridgebutler.exception.BusinessException;
@@ -36,7 +36,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 @ExtendWith(MockitoExtension.class)
-class DeepSeekServiceImplTest {
+class AiModelServiceImplTest {
 
     @Mock
     private AiConfigService aiConfigService;
@@ -44,7 +44,7 @@ class DeepSeekServiceImplTest {
     @Mock
     private AiRequestStatsService requestStatsService;
 
-    private DeepSeekServiceImpl deepSeekService;
+    private AiModelServiceImpl deepSeekService;
     private MockRestServiceServer server;
 
     @BeforeEach
@@ -52,7 +52,7 @@ class DeepSeekServiceImplTest {
         RestClient.Builder clientBuilder = RestClient.builder();
         server = MockRestServiceServer.bindTo(clientBuilder).build();
         RestClient restClient = clientBuilder.build();
-        deepSeekService = new DeepSeekServiceImpl();
+        deepSeekService = new AiModelServiceImpl();
         ReflectionTestUtils.setField(deepSeekService, "restClient", restClient);
         ReflectionTestUtils.setField(deepSeekService, "objectMapper", new ObjectMapper());
         ReflectionTestUtils.setField(deepSeekService, "aiConfigService", aiConfigService);
@@ -97,7 +97,7 @@ class DeepSeekServiceImplTest {
     void openAiRequestTransformsTokenAndReasoningParameters() {
         AiProvider provider = AiProvider.OPENAI;
         useProvider(provider);
-        DeepSeekChatRequest request = chatRequest();
+        AiModelChatRequest request = chatRequest();
         request.setThinking(Map.of("type", "enabled"));
         request.setTopP(0.9);
         server.expect(requestTo(provider.getBaseUrl() + "/chat/completions"))
@@ -129,7 +129,7 @@ class DeepSeekServiceImplTest {
                 .andExpect(jsonPath("$.stream").value(true))
                 .andRespond(withSuccess(sse, MediaType.TEXT_EVENT_STREAM));
         List<String> chunks = new ArrayList<>();
-        DeepSeekChatRequest request = chatRequest();
+        AiModelChatRequest request = chatRequest();
         request.setStream(true);
 
         deepSeekService.chatStream(request, chunks::add);
@@ -152,7 +152,7 @@ class DeepSeekServiceImplTest {
                 """;
         server.expect(requestTo(provider.getBaseUrl() + "/chat/completions"))
                 .andRespond(withSuccess(sse, MediaType.TEXT_EVENT_STREAM));
-        DeepSeekChatRequest request = chatRequest();
+        AiModelChatRequest request = chatRequest();
         request.setStream(true);
 
         assertThrows(BusinessException.class, () -> deepSeekService.chatStream(request, chunk -> {
@@ -174,7 +174,7 @@ class DeepSeekServiceImplTest {
                 .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
         server.expect(requestTo(provider.getBaseUrl() + "/chat/completions"))
                 .andRespond(withSuccess(chatResponse("成功"), MediaType.APPLICATION_JSON));
-        DeepSeekChatRequest request = chatRequest();
+        AiModelChatRequest request = chatRequest();
 
         assertThrows(BusinessException.class, () -> deepSeekService.chat(request));
         assertEquals("成功", deepSeekService.chat(request));
@@ -200,9 +200,9 @@ class DeepSeekServiceImplTest {
                 provider, provider.getBaseUrl(), provider.getDefaultModel(), "sk-test", 0.7, 4096));
     }
 
-    private DeepSeekChatRequest chatRequest() {
-        return DeepSeekChatRequest.builder()
-                .messages(List.of(DeepSeekChatMessage.builder().role("user").content("你好").build()))
+    private AiModelChatRequest chatRequest() {
+        return AiModelChatRequest.builder()
+                .messages(List.of(AiModelChatMessage.builder().role("user").content("你好").build()))
                 .build();
     }
 

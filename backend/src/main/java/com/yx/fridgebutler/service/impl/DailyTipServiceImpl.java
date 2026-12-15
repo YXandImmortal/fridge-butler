@@ -6,7 +6,7 @@ import com.yx.fridgebutler.entity.SysDailyTip;
 import com.yx.fridgebutler.enums.DailyTipType;
 import com.yx.fridgebutler.repository.DailyTipRepository;
 import com.yx.fridgebutler.config.PromptTemplateLoader;
-import com.yx.fridgebutler.service.DeepSeekService;
+import com.yx.fridgebutler.service.AiModelService;
 import com.yx.fridgebutler.service.DailyTipService;
 import com.yx.fridgebutler.util.AiResponseUtils;
 import com.yx.fridgebutler.vo.dailytip.DailyTipVO;
@@ -70,7 +70,7 @@ public class DailyTipServiceImpl implements DailyTipService {
     private PromptTemplateLoader promptLoader;
 
     @Autowired
-    private DeepSeekService deepSeekService;
+    private AiModelService aiModelService;
 
     /**
      * 随机数生成器，用于随机选择小贴士类型。
@@ -140,7 +140,7 @@ public class DailyTipServiceImpl implements DailyTipService {
 
         DailyTipGenerateResult result = null;
         for (int attempt = 1; attempt <= 2; attempt++) {
-            String response = deepSeekService.chat(systemPrompt, userPrompt);
+            String response = aiModelService.chat(systemPrompt, userPrompt);
             log.info("每日小贴士 AI 第{}次响应，date={}：{}", attempt, date, response);
             result = parseResponse(response);
             if (result != null) {

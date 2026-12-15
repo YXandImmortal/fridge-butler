@@ -1,9 +1,9 @@
 package com.yx.fridgebutler.service.impl;
 
 import com.yx.fridgebutler.dto.ai.AiRuntimeConfig;
-import com.yx.fridgebutler.dto.deepseek.DeepSeekChatMessage;
-import com.yx.fridgebutler.dto.deepseek.DeepSeekChatRequest;
-import com.yx.fridgebutler.dto.deepseek.DeepSeekChatResponse;
+import com.yx.fridgebutler.dto.aimodel.AiModelChatMessage;
+import com.yx.fridgebutler.dto.aimodel.AiModelChatRequest;
+import com.yx.fridgebutler.dto.aimodel.AiModelChatResponse;
 import com.yx.fridgebutler.enums.AiProvider;
 import com.yx.fridgebutler.enums.AiRequestStatus;
 import com.yx.fridgebutler.exception.BusinessException;
@@ -56,11 +56,11 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 /**
- * DeepSeekServiceImpl 分支与异常路径测试。
+ * AiModelServiceImpl 分支与异常路径测试。
  * <p>全部使用 MockRestServiceServer 拦截 RestClient，不会发起真实 HTTP 请求。</p>
  */
 @ExtendWith(MockitoExtension.class)
-class DeepSeekServiceImplBranchTest {
+class AiModelServiceImplBranchTest {
 
     private static final String BASE_URL = "https://api.example.test/v1";
     private static final String ENDPOINT = BASE_URL + "/chat/completions";
@@ -72,7 +72,7 @@ class DeepSeekServiceImplBranchTest {
     private AiRequestStatsService requestStatsService;
 
     @InjectMocks
-    private DeepSeekServiceImpl deepSeekService;
+    private AiModelServiceImpl deepSeekService;
 
     private MockRestServiceServer server;
 
@@ -136,9 +136,9 @@ class DeepSeekServiceImplBranchTest {
                 .andExpect(jsonPath("$.messages[0].role").value("system"))
                 .andExpect(jsonPath("$.messages[1].role").value("assistant"))
                 .andRespond(withSuccess(chatResponse("好的"), MediaType.APPLICATION_JSON));
-        List<DeepSeekChatMessage> messages = List.of(
-                DeepSeekChatMessage.builder().role("system").content("提示").build(),
-                DeepSeekChatMessage.builder().role("assistant").content("历史").build());
+        List<AiModelChatMessage> messages = List.of(
+                AiModelChatMessage.builder().role("system").content("提示").build(),
+                AiModelChatMessage.builder().role("assistant").content("历史").build());
 
         String result = deepSeekService.chat(messages);
 
@@ -156,9 +156,9 @@ class DeepSeekServiceImplBranchTest {
                 .andExpect(jsonPath("$.stream").value(false))
                 .andExpect(jsonPath("$.messages[0].content").value("你好"))
                 .andRespond(withSuccess(chatResponse("完整响应"), MediaType.APPLICATION_JSON));
-        DeepSeekChatRequest request = chatRequest();
+        AiModelChatRequest request = chatRequest();
 
-        DeepSeekChatResponse response = deepSeekService.chatComplete(request);
+        AiModelChatResponse response = deepSeekService.chatComplete(request);
 
         assertThat(response).isNotNull();
         assertThat(response.getId()).isEqualTo("chat-test");
@@ -179,7 +179,7 @@ class DeepSeekServiceImplBranchTest {
 
         assertThatThrownBy(() -> deepSeekService.chat(chatRequest()))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.deepSeekApiError("API 返回空响应").getMessage());
+                .hasMessage(BusinessException.aiApiError("API 返回空响应").getMessage());
 
         verify(requestStatsService).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
                 eq(AiRequestStatus.FAILURE), any(Instant.class));
@@ -194,7 +194,7 @@ class DeepSeekServiceImplBranchTest {
 
         assertThatThrownBy(() -> deepSeekService.chat(chatRequest()))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.deepSeekApiError("响应中无有效内容").getMessage());
+                .hasMessage(BusinessException.aiApiError("响应中无有效内容").getMessage());
 
         // 内容无效按失败统计，且不得记为成功
         verify(requestStatsService).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
@@ -212,7 +212,7 @@ class DeepSeekServiceImplBranchTest {
 
         assertThatThrownBy(() -> deepSeekService.chat(chatRequest()))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.deepSeekApiError("响应中无有效内容").getMessage());
+                .hasMessage(BusinessException.aiApiError("响应中无有效内容").getMessage());
 
         verify(requestStatsService).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
                 eq(AiRequestStatus.FAILURE), any(Instant.class));
@@ -229,7 +229,7 @@ class DeepSeekServiceImplBranchTest {
 
         assertThatThrownBy(() -> deepSeekService.chat(chatRequest()))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.deepSeekApiError("响应中消息体为空").getMessage());
+                .hasMessage(BusinessException.aiApiError("响应中消息体为空").getMessage());
 
         verify(requestStatsService).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
                 eq(AiRequestStatus.FAILURE), any(Instant.class));
@@ -256,9 +256,9 @@ class DeepSeekServiceImplBranchTest {
 
     @Test
     void nullRequestIsRejectedBeforeAnyHttpCall() {
-        assertThatThrownBy(() -> deepSeekService.chat((DeepSeekChatRequest) null))
+        assertThatThrownBy(() -> deepSeekService.chat((AiModelChatRequest) null))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.deepSeekApiError("请求体不能为空").getMessage());
+                .hasMessage(BusinessException.aiApiError("请求体不能为空").getMessage());
 
         verifyNoInteractions(requestStatsService);
         server.verify();
@@ -273,7 +273,7 @@ class DeepSeekServiceImplBranchTest {
                 .andExpect(jsonPath("$.max_tokens").value(100))
                 .andExpect(jsonPath("$.stream").value(true))
                 .andRespond(withSuccess(chatResponse("覆盖值"), MediaType.APPLICATION_JSON));
-        DeepSeekChatRequest request = chatRequest();
+        AiModelChatRequest request = chatRequest();
         request.setModel("   ");
         request.setTemperature(0.2);
         request.setMaxTokens(100);
@@ -299,7 +299,7 @@ class DeepSeekServiceImplBranchTest {
 
         assertThatThrownBy(() -> deepSeekService.chat(chatRequest()))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.deepSeekApiError("HTTP 502: Bad Gateway").getMessage());
+                .hasMessage(BusinessException.aiApiError("HTTP 502: Bad Gateway").getMessage());
 
         verify(requestStatsService).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
                 eq(AiRequestStatus.FAILURE), any(Instant.class));
@@ -314,7 +314,7 @@ class DeepSeekServiceImplBranchTest {
 
         assertThatThrownBy(() -> deepSeekService.chat(chatRequest()))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.deepSeekApiError("请求失败，请稍后重试").getMessage());
+                .hasMessage(BusinessException.aiApiError("请求失败，请稍后重试").getMessage());
 
         verify(requestStatsService).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
                 eq(AiRequestStatus.FAILURE), any(Instant.class));
@@ -329,7 +329,7 @@ class DeepSeekServiceImplBranchTest {
 
         assertThatThrownBy(() -> deepSeekService.chatComplete(chatRequest()))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.deepSeekApiError("请求失败，请稍后重试").getMessage());
+                .hasMessage(BusinessException.aiApiError("请求失败，请稍后重试").getMessage());
 
         verify(requestStatsService).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
                 eq(AiRequestStatus.FAILURE), any(Instant.class));
@@ -362,7 +362,7 @@ class DeepSeekServiceImplBranchTest {
 
         assertThatThrownBy(() -> deepSeekService.chat(chatRequest()))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.deepSeekApiError("HTTP 503: Service Unavailable").getMessage());
+                .hasMessage(BusinessException.aiApiError("HTTP 503: Service Unavailable").getMessage());
 
         server.verify();
     }
@@ -376,7 +376,7 @@ class DeepSeekServiceImplBranchTest {
                 .andExpect(jsonPath("$.thinking.type").value("enabled"))
                 .andExpect(jsonPath("$.reasoning_effort").value("high"))
                 .andRespond(withSuccess(chatResponse("深度思考"), MediaType.APPLICATION_JSON));
-        DeepSeekChatRequest request = chatRequest();
+        AiModelChatRequest request = chatRequest();
         request.setThinking(Map.of("type", "enabled"));
         request.setReasoningEffort("high");
 
@@ -394,11 +394,11 @@ class DeepSeekServiceImplBranchTest {
                 .andExpect(jsonPath("$.reasoning_effort").doesNotExist())
                 .andExpect(jsonPath("$.max_tokens").value(4096))
                 .andRespond(withSuccess(chatResponse("千问"), MediaType.APPLICATION_JSON));
-        DeepSeekChatRequest request = chatRequest();
+        AiModelChatRequest request = chatRequest();
         request.setThinking(Map.of("type", "enabled"));
         request.setReasoningEffort("high");
 
-        DeepSeekChatResponse response = deepSeekService.chatComplete(request);
+        AiModelChatResponse response = deepSeekService.chatComplete(request);
 
         assertThat(response.getChoices().getFirst().getMessage().getContent()).isEqualTo("千问");
         server.verify();
@@ -414,7 +414,7 @@ class DeepSeekServiceImplBranchTest {
                 .andExpect(jsonPath("$.top_p").value(0.8))
                 .andExpect(jsonPath("$.thinking").doesNotExist())
                 .andRespond(withSuccess(chatResponse("OpenAI"), MediaType.APPLICATION_JSON));
-        DeepSeekChatRequest request = chatRequest();
+        AiModelChatRequest request = chatRequest();
         request.setThinking(Map.of("type", "enabled"));
         request.setReasoningEffort("NONE");
         request.setTemperature(0.3);
@@ -436,7 +436,7 @@ class DeepSeekServiceImplBranchTest {
                 .andExpect(jsonPath("$.max_tokens").doesNotExist())
                 .andExpect(jsonPath("$.max_completion_tokens").doesNotExist())
                 .andRespond(withSuccess(chatResponse("无 token 上限"), MediaType.APPLICATION_JSON));
-        DeepSeekChatRequest request = chatRequest();
+        AiModelChatRequest request = chatRequest();
         request.setReasoningEffort("none");
 
         String result = deepSeekService.chat(request);
@@ -454,7 +454,7 @@ class DeepSeekServiceImplBranchTest {
 
         assertThatThrownBy(() -> deepSeekService.chatComplete(chatRequest()))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.deepSeekApiError("请求序列化失败").getMessage());
+                .hasMessage(BusinessException.aiApiError("请求序列化失败").getMessage());
 
         verifyNoInteractions(requestStatsService);
         server.verify();
@@ -495,7 +495,7 @@ class DeepSeekServiceImplBranchTest {
         List<String> chunks = new ArrayList<>();
 
         deepSeekService.chatStream(
-                List.of(DeepSeekChatMessage.builder().role("user").content("流式输入").build()),
+                List.of(AiModelChatMessage.builder().role("user").content("流式输入").build()),
                 chunks::add);
 
         assertThat(chunks).containsExactly("流", "式");
@@ -527,7 +527,7 @@ class DeepSeekServiceImplBranchTest {
                 .andRespond(withSuccess(sse, MediaType.TEXT_EVENT_STREAM));
         List<String> chunks = new ArrayList<>();
         // 请求中显式设为非流式，验证 chatStream 会强制改写为 true
-        DeepSeekChatRequest request = chatRequest();
+        AiModelChatRequest request = chatRequest();
         request.setStream(false);
 
         deepSeekService.chatStream(request, chunks::add);
@@ -552,7 +552,7 @@ class DeepSeekServiceImplBranchTest {
 
         assertThatThrownBy(() -> deepSeekService.chatStream(chatRequest(), chunks::add))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.deepSeekApiError("流式响应提前结束").getMessage());
+                .hasMessage(BusinessException.aiApiError("流式响应提前结束").getMessage());
 
         assertThat(chunks).containsExactly("半截");
         verify(requestStatsService).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
@@ -569,7 +569,7 @@ class DeepSeekServiceImplBranchTest {
 
         assertThatThrownBy(() -> deepSeekService.chatStream(chatRequest(), chunks::add))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.deepSeekApiError("HTTP 503: Service Unavailable").getMessage());
+                .hasMessage(BusinessException.aiApiError("HTTP 503: Service Unavailable").getMessage());
 
         // 错误响应体不得被当作 SSE chunk 回调
         assertThat(chunks).isEmpty();
@@ -587,7 +587,7 @@ class DeepSeekServiceImplBranchTest {
 
         assertThatThrownBy(() -> deepSeekService.chatStream(chatRequest(), chunks::add))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.deepSeekApiError("HTTP 429: Too Many Requests").getMessage());
+                .hasMessage(BusinessException.aiApiError("HTTP 429: Too Many Requests").getMessage());
 
         assertThat(chunks).isEmpty();
         verify(requestStatsService).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
@@ -604,7 +604,7 @@ class DeepSeekServiceImplBranchTest {
 
         assertThatThrownBy(() -> deepSeekService.chatStream(chatRequest(), chunks::add))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.deepSeekApiError("HTTP 401: Unauthorized").getMessage());
+                .hasMessage(BusinessException.aiApiError("HTTP 401: Unauthorized").getMessage());
 
         assertThat(chunks).isEmpty();
         verify(requestStatsService).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
@@ -621,7 +621,7 @@ class DeepSeekServiceImplBranchTest {
 
         assertThatThrownBy(() -> deepSeekService.chatStream(chatRequest(), chunks::add))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.deepSeekApiError("HTTP 500: Internal Server Error").getMessage());
+                .hasMessage(BusinessException.aiApiError("HTTP 500: Internal Server Error").getMessage());
 
         assertThat(chunks).isEmpty();
         verify(requestStatsService).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
@@ -643,7 +643,7 @@ class DeepSeekServiceImplBranchTest {
 
         assertThatThrownBy(() -> deepSeekService.chatStream(chatRequest(), chunk -> { }))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.deepSeekApiError("HTTP 503: 503 SERVICE_UNAVAILABLE").getMessage());
+                .hasMessage(BusinessException.aiApiError("HTTP 503: 503 SERVICE_UNAVAILABLE").getMessage());
 
         verify(requestStatsService).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
                 eq(AiRequestStatus.FAILURE), any(Instant.class));
@@ -662,7 +662,7 @@ class DeepSeekServiceImplBranchTest {
 
         assertThatThrownBy(() -> deepSeekService.chatStream(chatRequest(), chunk -> { }))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.deepSeekApiError("HTTP 503: 503 SERVICE_UNAVAILABLE").getMessage());
+                .hasMessage(BusinessException.aiApiError("HTTP 503: 503 SERVICE_UNAVAILABLE").getMessage());
 
         verify(requestStatsService).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
                 eq(AiRequestStatus.FAILURE), any(Instant.class));
@@ -681,7 +681,7 @@ class DeepSeekServiceImplBranchTest {
 
         assertThatThrownBy(() -> deepSeekService.chatStream(chatRequest(), chunk -> { }))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.deepSeekApiError("HTTP 503: Service Unavailable").getMessage());
+                .hasMessage(BusinessException.aiApiError("HTTP 503: Service Unavailable").getMessage());
 
         verify(requestStatsService).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
                 eq(AiRequestStatus.FAILURE), any(Instant.class));
@@ -703,7 +703,7 @@ class DeepSeekServiceImplBranchTest {
 
         assertThatThrownBy(() -> deepSeekService.chatStream(chatRequest(), chunk -> { }))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.deepSeekApiError("HTTP 503: Service Unavailable").getMessage());
+                .hasMessage(BusinessException.aiApiError("HTTP 503: Service Unavailable").getMessage());
 
         verify(requestStatsService).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
                 eq(AiRequestStatus.FAILURE), any(Instant.class));
@@ -717,7 +717,7 @@ class DeepSeekServiceImplBranchTest {
 
         assertThatThrownBy(() -> deepSeekService.chatStream(chatRequest(), chunk -> { }))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.deepSeekApiError("流式请求失败，请稍后重试").getMessage());
+                .hasMessage(BusinessException.aiApiError("流式请求失败，请稍后重试").getMessage());
 
         verify(requestStatsService).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
                 eq(AiRequestStatus.FAILURE), any(Instant.class));
@@ -751,9 +751,9 @@ class DeepSeekServiceImplBranchTest {
         return new AiRuntimeConfig(provider, BASE_URL, "cfg-model", "sk-test", 0.7, 4096);
     }
 
-    private DeepSeekChatRequest chatRequest() {
-        return DeepSeekChatRequest.builder()
-                .messages(List.of(DeepSeekChatMessage.builder().role("user").content("你好").build()))
+    private AiModelChatRequest chatRequest() {
+        return AiModelChatRequest.builder()
+                .messages(List.of(AiModelChatMessage.builder().role("user").content("你好").build()))
                 .build();
     }
 

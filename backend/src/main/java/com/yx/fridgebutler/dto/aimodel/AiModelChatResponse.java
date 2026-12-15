@@ -1,4 +1,4 @@
-package com.yx.fridgebutler.dto.deepseek;
+package com.yx.fridgebutler.dto.aimodel;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
@@ -6,11 +6,11 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * DeepSeek 对话响应体。
+ * AI 模型对话响应体。
  * <p>兼容 OpenAI /chat/completions 响应格式。</p>
  */
 @Data
-public class DeepSeekChatResponse {
+public class AiModelChatResponse {
 
     /**
      * 响应唯一标识
@@ -35,12 +35,12 @@ public class DeepSeekChatResponse {
     /**
      * 生成的选择列表
      */
-    private List<DeepSeekChoice> choices;
+    private List<AiModelChoice> choices;
 
     /**
      * Token 用量统计
      */
-    private DeepSeekUsage usage;
+    private AiModelUsage usage;
 
     /**
      * 系统指纹
