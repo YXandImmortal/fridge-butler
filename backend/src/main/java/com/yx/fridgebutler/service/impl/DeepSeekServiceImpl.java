@@ -97,18 +97,22 @@ public class DeepSeekServiceImpl implements DeepSeekService {
     public String chat(DeepSeekChatRequest request) {
         AiRuntimeConfig config = aiConfigService.getRuntimeConfig();
         fillDefaults(request, config);
-        DeepSeekChatResponse response = executeComplete(request, config);
+        Instant requestTime = Instant.now();
+        DeepSeekChatResponse response = executeComplete(request, config, requestTime);
 
         if (response.getChoices() == null || response.getChoices().isEmpty()) {
+            recordRequest(config, request.getModel(), AiRequestStatus.FAILURE, requestTime);
             log.error("AI 响应中无有效选择项，厂商：{}，模型：{}", config.getProvider(), request.getModel());
             throw BusinessException.deepSeekApiError("响应中无有效内容");
         }
         var firstChoice = response.getChoices().getFirst();
         if (firstChoice.getMessage() == null) {
+            recordRequest(config, request.getModel(), AiRequestStatus.FAILURE, requestTime);
             log.error("AI 响应中消息体为空，厂商：{}，模型：{}", config.getProvider(), request.getModel());
             throw BusinessException.deepSeekApiError("响应中消息体为空");
         }
         String content = firstChoice.getMessage().getContent();
+        recordRequest(config, request.getModel(), AiRequestStatus.SUCCESS, requestTime);
         log.info("AI 对话成功，厂商：{}，模型：{}，消耗 token：prompt={}, completion={}, total={}",
                 config.getProvider(), request.getModel(),
                 response.getUsage() != null ? response.getUsage().getPromptTokens() : "N/A",
@@ -121,7 +125,11 @@ public class DeepSeekServiceImpl implements DeepSeekService {
     public DeepSeekChatResponse chatComplete(DeepSeekChatRequest request) {
         AiRuntimeConfig config = aiConfigService.getRuntimeConfig();
         fillDefaults(request, config);
-        return executeComplete(request, config);
+        Instant requestTime = Instant.now();
+        DeepSeekChatResponse response = executeComplete(request, config, requestTime);
+        // 不做内容校验：HTTP 成功且有响应体即视为成功
+        recordRequest(config, request.getModel(), AiRequestStatus.SUCCESS, requestTime);
+        return response;
     }
 
     @Override
@@ -141,11 +149,11 @@ public class DeepSeekServiceImpl implements DeepSeekService {
         executeStream(request, config, onChunk);
     }
 
-    private DeepSeekChatResponse executeComplete(DeepSeekChatRequest request, AiRuntimeConfig config) {
+    private DeepSeekChatResponse executeComplete(DeepSeekChatRequest request, AiRuntimeConfig config,
+                                               Instant requestTime) {
         String url = buildUrl(config.getBaseUrl());
         String requestBody = serializeRequest(request, config.getProvider());
         HttpHeaders headers = createHeaders(config.getApiKey(), false);
-        Instant requestTime = Instant.now();
         log.debug("调用 AI API，厂商：{}，URL：{}，模型：{}", config.getProvider(), url, request.getModel());
 
         try {
@@ -161,7 +169,7 @@ public class DeepSeekServiceImpl implements DeepSeekService {
                 log.error("AI API 返回空响应体，厂商：{}，HTTP 状态：{}", config.getProvider(), response.getStatusCode());
                 throw BusinessException.deepSeekApiError("API 返回空响应");
             }
-            recordRequest(config, request.getModel(), AiRequestStatus.SUCCESS, requestTime);
+            // 成功统计由调用方在内容校验通过后记录
             return body;
         } catch (BusinessException e) {
             throw e;

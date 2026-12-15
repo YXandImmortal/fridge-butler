@@ -42,6 +42,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -195,6 +196,11 @@ class DeepSeekServiceImplBranchTest {
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.deepSeekApiError("响应中无有效内容").getMessage());
 
+        // 内容无效按失败统计，且不得记为成功
+        verify(requestStatsService).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
+                eq(AiRequestStatus.FAILURE), any(Instant.class));
+        verify(requestStatsService, never()).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
+                eq(AiRequestStatus.SUCCESS), any(Instant.class));
         server.verify();
     }
 
@@ -208,6 +214,10 @@ class DeepSeekServiceImplBranchTest {
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.deepSeekApiError("响应中无有效内容").getMessage());
 
+        verify(requestStatsService).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
+                eq(AiRequestStatus.FAILURE), any(Instant.class));
+        verify(requestStatsService, never()).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
+                eq(AiRequestStatus.SUCCESS), any(Instant.class));
         server.verify();
     }
 
@@ -221,6 +231,10 @@ class DeepSeekServiceImplBranchTest {
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.deepSeekApiError("响应中消息体为空").getMessage());
 
+        verify(requestStatsService).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
+                eq(AiRequestStatus.FAILURE), any(Instant.class));
+        verify(requestStatsService, never()).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
+                eq(AiRequestStatus.SUCCESS), any(Instant.class));
         server.verify();
     }
 
