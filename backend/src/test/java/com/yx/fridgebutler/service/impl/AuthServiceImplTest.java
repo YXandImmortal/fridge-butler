@@ -235,7 +235,7 @@ class AuthServiceImplTest {
         authService.sendEmailCaptcha(request, httpRequest);
 
         verify(emailService).sendTemplateMailSync(
-                "user@example.com", EmailTemplate.EMAIL_VERIFICATION, "123456");
+                "user@example.com", EmailTemplate.REGISTER_CAPTCHA, "123456");
     }
 
     @Test

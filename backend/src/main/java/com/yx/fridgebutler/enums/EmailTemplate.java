@@ -6,29 +6,38 @@ import lombok.Getter;
  * 邮件模板枚举
  * <p>
  * 定义系统中所有邮件通知的模板类型，统一管理和维护邮件主题、内容模板，
- * 便于后续扩展为基于 Velocity / Thymeleaf 的模板化邮件。
+ * 支持内联文本模板与 Thymeleaf 模板文件。
  * </p>
  */
 @Getter
 public enum EmailTemplate {
 
     /**
-     * 通用邮箱验证码邮件
-     * <p>可用于注册验证、忘记密码等多种场景。</p>
+     * 通用邮箱验证码邮件（内联 HTML 模板，用于绑定邮箱等场景）
      */
     EMAIL_VERIFICATION(
             "邮箱验证码",
             "您的验证码为：<b>{0}</b>，有效期 5 分钟。\n" +
-                    "如非本人操作，请忽略此邮件。"
+                    "如非本人操作，请忽略此邮件。",
+            null
     ),
 
     /**
-     * 密码重置验证码邮件
+     * 注册验证码邮件（Thymeleaf 模板 mail/register-captcha.html，变量：code、rotateDeg）
+     */
+    REGISTER_CAPTCHA(
+            "邮箱验证码",
+            null,
+            "mail/register-captcha"
+    ),
+
+    /**
+     * 密码重置验证码邮件（Thymeleaf 模板 mail/reset-captcha.html，变量：code、rotateDeg）
      */
     PASSWORD_RESET(
             "密码重置验证码",
-            "您正在尝试重置智鲜·引擎账号的密码，验证码为：<b>{0}</b>，有效期 5 分钟。\n" +
-                    "如非本人操作，请忽略此邮件。"
+            null,
+            "mail/reset-captcha"
     ),
 
     /**
@@ -36,7 +45,8 @@ public enum EmailTemplate {
      */
     SYSTEM_NOTIFICATION(
             "系统通知",
-            "{0}"
+            "{0}",
+            null
     ),
 
     /**
@@ -44,7 +54,8 @@ public enum EmailTemplate {
      */
     ITEM_EXPIRING_REMINDER(
             "食材临期提醒",
-            "您冰箱中的以下食材即将过期，请及时处理：\n{0}"
+            "您冰箱中的以下食材即将过期，请及时处理：\n{0}",
+            null
     );
 
     /**
@@ -53,17 +64,30 @@ public enum EmailTemplate {
     private final String subject;
 
     /**
-     * 邮件内容模板，使用 {0}、{1} 等占位符
+     * 内联邮件内容模板，使用 {0}、{1} 等占位符；文件模板时为 null
      */
     private final String template;
 
-    EmailTemplate(String subject, String template) {
+    /**
+     * Thymeleaf 模板路径（不含 .html 后缀）；内联模板时为 null
+     */
+    private final String templatePath;
+
+    EmailTemplate(String subject, String template, String templatePath) {
         this.subject = subject;
         this.template = template;
+        this.templatePath = templatePath;
     }
 
     /**
-     * 使用参数填充模板内容
+     * 是否使用 Thymeleaf 模板文件
+     */
+    public boolean isFileTemplate() {
+        return templatePath != null;
+    }
+
+    /**
+     * 使用参数填充内联模板内容（仅用于内联模板）
      *
      * @param args 替换占位符的参数
      * @return 填充后的邮件内容

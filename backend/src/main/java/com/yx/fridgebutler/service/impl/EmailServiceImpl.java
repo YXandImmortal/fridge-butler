@@ -14,9 +14,12 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.thymeleaf.context.Context;
+import org.thymeleaf.spring6.SpringTemplateEngine;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * 邮件服务实现类。
@@ -36,8 +39,17 @@ public class EmailServiceImpl implements EmailService {
             "550", "recipient", "non-existent", "mailbox unavailable",
             "user unknown", "does not exist", "address rejected", "invalid address", "5.1.1");
 
+    /**
+     * 随机倾角范围（±1~±6 度）
+     */
+    private static final int MIN_ROTATE_DEG = 1;
+    private static final int MAX_ROTATE_DEG = 6;
+
     @Autowired(required = false)
     private JavaMailSender mailSender;
+
+    @Autowired
+    private SpringTemplateEngine templateEngine;
 
     @Value("${spring.mail.username:}")
     private String fromAddress;
@@ -106,8 +118,13 @@ public class EmailServiceImpl implements EmailService {
             log.warn("邮件服务未启用，跳过发送模板邮件到：{}", to);
             return;
         }
-        String htmlContent = template.formatContent(args)
-                .replace("\n", "<br>");
+        String htmlContent;
+        try {
+            htmlContent = renderTemplateContent(template, args);
+        } catch (Exception e) {
+            log.error("渲染模板邮件失败，模板：{}，收件人：{}", template, to, e);
+            return;
+        }
         sendMailInternal(to, template.getSubject(), htmlContent, true);
     }
 
@@ -124,9 +141,37 @@ public class EmailServiceImpl implements EmailService {
             log.error("邮件服务未启用，无法发送模板邮件到：{}", to);
             throw BusinessException.emailServiceUnavailable();
         }
-        String htmlContent = template.formatContent(args)
-                .replace("\n", "<br>");
+        String htmlContent;
+        try {
+            htmlContent = renderTemplateContent(template, args);
+        } catch (Exception e) {
+            log.error("渲染模板邮件失败，模板：{}，收件人：{}", template, to, e);
+            throw BusinessException.emailServiceUnavailable();
+        }
         sendMailInternalSync(to, template.getSubject(), htmlContent);
+    }
+
+    /**
+     * 渲染邮件内容：文件模板使用 Thymeleaf，内联模板替换 {0} 占位符并将换行转为 br 标签。
+     */
+    private String renderTemplateContent(EmailTemplate template, Object... args) {
+        if (template.getTemplatePath() == null) {
+            return template.formatContent(args).replace("\n", "<br>");
+        }
+        Context context = new Context();
+        context.setVariable("code", args != null && args.length > 0 && args[0] != null
+                ? String.valueOf(args[0]) : "");
+        context.setVariable("rotateDeg", randomRotateDeg());
+        return templateEngine.process(template.getTemplatePath(), context);
+    }
+
+    /**
+     * 生成非零随机倾角（±1~±6 度），用于验证码邮件的票据倾斜效果。
+     */
+    private int randomRotateDeg() {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        int magnitude = random.nextInt(MIN_ROTATE_DEG, MAX_ROTATE_DEG + 1);
+        return random.nextBoolean() ? magnitude : -magnitude;
     }
 
     /**

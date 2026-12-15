@@ -15,11 +15,14 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.thymeleaf.context.Context;
+import org.thymeleaf.spring6.SpringTemplateEngine;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -34,6 +37,9 @@ class EmailServiceImplBranchTest {
 
     @Mock
     private JavaMailSender mailSender;
+
+    @Mock
+    private SpringTemplateEngine templateEngine;
 
     @InjectMocks
     private EmailServiceImpl emailService;
@@ -117,12 +123,13 @@ class EmailServiceImplBranchTest {
     void sendTemplateMailSendsRenderedHtmlWhenEnabled() throws Exception {
         MimeMessage message = new MimeMessage((jakarta.mail.Session) null);
         when(mailSender.createMimeMessage()).thenReturn(message);
+        when(templateEngine.process(eq("mail/reset-captcha"), any(Context.class)))
+                .thenReturn("<html>重置验证码 654321</html>");
 
         emailService.sendTemplateMail("to@example.com", EmailTemplate.PASSWORD_RESET, "654321");
 
         assertThat(message.getSubject()).isEqualTo("密码重置验证码");
-        String text = extractText(message);
-        assertThat(text).contains("<b>654321</b>").contains("<br>").doesNotContain("\n");
+        assertThat(extractText(message)).isEqualTo("<html>重置验证码 654321</html>");
         verify(mailSender).send(message);
     }
 

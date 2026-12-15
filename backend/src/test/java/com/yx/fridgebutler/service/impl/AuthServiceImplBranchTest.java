@@ -591,7 +591,7 @@ class AuthServiceImplBranchTest {
 
         authService.sendEmailCaptcha(request, httpRequest);
 
-        verify(emailService).sendTemplateMailSync("", EmailTemplate.EMAIL_VERIFICATION, "333333");
+        verify(emailService).sendTemplateMailSync("", EmailTemplate.REGISTER_CAPTCHA, "333333");
     }
 
     /**

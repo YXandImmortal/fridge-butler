@@ -478,7 +478,7 @@ public class AuthServiceImpl implements AuthService {
             return;
         }
 
-        emailService.sendTemplateMailSync(email, EmailTemplate.EMAIL_VERIFICATION, captcha);
+        emailService.sendTemplateMailSync(email, EmailTemplate.REGISTER_CAPTCHA, captcha);
         log.info("邮箱验证码已生成并发送，类型：{}，邮箱：{}", type, email);
     }
 

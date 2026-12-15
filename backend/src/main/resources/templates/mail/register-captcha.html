@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="color-scheme" content="light only"/>
+    <meta name="supported-color-schemes" content="light"/>
+    <title>注册验证码</title>
+    <!--
+        智鲜·引擎 · 注册验证码邮件（扁平票据风格）
+
+        配色取自前端设计令牌 frontend/src/styles/css-variables.scss：
+          color-primary-300 #64B5F6 / color-primary-400 #42A5F5 / color-primary-50 #E3F2FD / color-primary-200 #90CAF9
+          warn-color #FFB74D / badge-gold-text #8a6d0b / 浅琥珀底 #FFF5E0 / 浅琥珀虚线 #FFCC80
+          page-bg #f2f2f2 / paper-bg #fdfbf5
+          text-primary #2d3748 / text-secondary #606266 / text-tertiary #718096
+
+        验证码占位：Thymeleaf 变量 ${code}；未接入后端时直接打开本文件显示示例值 123456。
+
+        倾斜角度：Thymeleaf 变量 ${rotateDeg}（单位 deg，由发送端在 ±6° 内随机生成非零值），
+        通过 #ticket 的 th:style 注入 transform / -webkit-transform；未接入后端直接打开本文件时
+        保持默认角度 -3deg，底部脚本仅在浏览器预览时随机取值（邮件客户端普遍会剥离脚本）。
+
+        票据结构：一张表四列（色条 / 主券 / 撕线 / 副券），上下各一行缺口行，
+        缺口与圆角都靠单元格背景色与 border-radius 实现，不依赖绝对定位。
+    -->
+    <style>
+        .ticket {
+            transform: rotate(-3deg);
+            -webkit-transform: rotate(-3deg);
+        }
+
+        @media only screen and (max-width: 620px) {
+            .ticket {
+                transform: none !important;
+                -webkit-transform: none !important;
+            }
+
+            .ticket-table {
+                width: 100% !important;
+            }
+
+            .ticket-code {
+                font-size: 30px !important;
+                letter-spacing: 8px !important;
+                padding-left: 8px !important;
+            }
+        }
+    </style>
+</head>
+<body style="margin:0; padding:0; background-color:#f2f2f2;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; background-color:#f2f2f2;">
+    <tr>
+        <td align="center" style="padding:48px 16px 40px 16px;">
+
+            <!-- 票据主体：整张票据带随机倾角 -->
+            <div id="ticket" class="ticket" style="width:560px; max-width:100%; margin:0 auto; transform:rotate(-3deg); -webkit-transform:rotate(-3deg);" th:style="|width:560px; max-width:100%; margin:0 auto; transform:rotate(${rotateDeg}deg); -webkit-transform:rotate(${rotateDeg}deg);|">
+                <table role="presentation" class="ticket-table" width="560" cellpadding="0" cellspacing="0" border="0" style="width:560px; max-width:100%; background-color:#fdfbf5; border-radius:18px; box-shadow:0 12px 28px rgba(45,55,72,0.10);">
+
+                    <!-- 顶部缺口行 -->
+                    <tr>
+                        <td width="8" height="12" style="width:8px; height:12px; background-color:#64B5F6; border-radius:18px 0 0 0; font-size:0; line-height:0;">&nbsp;</td>
+                        <td height="12" style="height:12px; font-size:0; line-height:0;">&nbsp;</td>
+                        <td width="24" height="12" style="width:24px; height:12px; background-color:#f2f2f2; border-radius:0 0 12px 12px; font-size:0; line-height:0;">&nbsp;</td>
+                        <td width="150" height="12" style="width:150px; height:12px; background-color:#E3F2FD; border-radius:0 18px 0 0; font-size:0; line-height:0;">&nbsp;</td>
+                    </tr>
+
+                    <!-- 内容行：色条 / 主券 / 撕线 / 副券 -->
+                    <tr>
+                        <td width="8" style="width:8px; background-color:#64B5F6; font-size:0; line-height:0;">&nbsp;</td>
+
+                        <td valign="top" style="padding:22px 12px 22px 26px;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;">
+                                <tr>
+                                    <td align="left" valign="middle" style="font-size:12px; line-height:1;">
+                                        <span style="display:inline-block; padding:4px 10px; border-radius:999px; background-color:#E3F2FD; color:#42A5F5; font-size:12px; font-weight:600; letter-spacing:1px;">注册验证</span>
+                                    </td>
+                                    <td align="right" valign="middle" style="font-size:12px; color:#718096; letter-spacing:1px;">智鲜·引擎</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" style="padding:16px 0 0 0; font-size:20px; font-weight:700; color:#2d3748; line-height:1.4;">邮箱验证码</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" align="center" style="padding:14px 0 12px 0;">
+                                        <div style="background-color:#E3F2FD; border-radius:12px; padding:14px 8px;">
+                                            <span class="ticket-code" th:text="${code}" style="display:inline-block; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New', monospace; font-size:40px; font-weight:700; line-height:1.2; letter-spacing:14px; padding-left:14px; color:#2d3748;">123456</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" style="font-size:13px; color:#606266; line-height:1.7;">有效期 5 分钟，请在注册页面填写。</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" style="padding-top:4px; font-size:12px; color:#718096; line-height:1.7;">如非本人操作，请忽略此邮件。</td>
+                                </tr>
+                            </table>
+                        </td>
+
+                        <td width="24" style="width:24px; border-left:2px dashed #90CAF9; font-size:0; line-height:0;">&nbsp;</td>
+
+                        <td width="150" valign="middle" align="center" style="width:150px; padding:20px 18px; background-color:#E3F2FD;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;">
+                                <tr>
+                                    <td align="center" style="font-size:12px; font-weight:700; color:#42A5F5; letter-spacing:2px;">注册验证券</td>
+                                </tr>
+                                <tr>
+                                    <td align="center" style="padding:14px 0 12px 0;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="border-collapse:collapse;">
+                                            <tr>
+                                            <td width="6" style="width:6px; height:44px; background-color:#2d3748; font-size:0; line-height:0;">&nbsp;</td>
+                                            <td width="3" style="width:3px; font-size:0; line-height:0;">&nbsp;</td>
+                                            <td width="2" style="width:2px; height:44px; background-color:#2d3748; font-size:0; line-height:0;">&nbsp;</td>
+                                            <td width="3" style="width:3px; font-size:0; line-height:0;">&nbsp;</td>
+                                            <td width="8" style="width:8px; height:44px; background-color:#2d3748; font-size:0; line-height:0;">&nbsp;</td>
+                                            <td width="2" style="width:2px; font-size:0; line-height:0;">&nbsp;</td>
+                                            <td width="4" style="width:4px; height:44px; background-color:#2d3748; font-size:0; line-height:0;">&nbsp;</td>
+                                            <td width="3" style="width:3px; font-size:0; line-height:0;">&nbsp;</td>
+                                            <td width="2" style="width:2px; height:44px; background-color:#2d3748; font-size:0; line-height:0;">&nbsp;</td>
+                                            <td width="2" style="width:2px; font-size:0; line-height:0;">&nbsp;</td>
+                                            <td width="6" style="width:6px; height:44px; background-color:#2d3748; font-size:0; line-height:0;">&nbsp;</td>
+                                            <td width="3" style="width:3px; font-size:0; line-height:0;">&nbsp;</td>
+                                            <td width="4" style="width:4px; height:44px; background-color:#2d3748; font-size:0; line-height:0;">&nbsp;</td>
+                                            <td width="2" style="width:2px; font-size:0; line-height:0;">&nbsp;</td>
+                                            <td width="8" style="width:8px; height:44px; background-color:#2d3748; font-size:0; line-height:0;">&nbsp;</td>
+                                            <td width="3" style="width:3px; font-size:0; line-height:0;">&nbsp;</td>
+                                            <td width="2" style="width:2px; height:44px; background-color:#2d3748; font-size:0; line-height:0;">&nbsp;</td>
+                                            <td width="2" style="width:2px; font-size:0; line-height:0;">&nbsp;</td>
+                                            <td width="6" style="width:6px; height:44px; background-color:#2d3748; font-size:0; line-height:0;">&nbsp;</td>
+                                            <td width="3" style="width:3px; font-size:0; line-height:0;">&nbsp;</td>
+                                            <td width="4" style="width:4px; height:44px; background-color:#2d3748; font-size:0; line-height:0;">&nbsp;</td>
+                                            <td width="2" style="width:2px; font-size:0; line-height:0;">&nbsp;</td>
+                                            <td width="2" style="width:2px; height:44px; background-color:#2d3748; font-size:0; line-height:0;">&nbsp;</td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td align="center" style="font-size:11px; color:#718096; letter-spacing:1px;">5 分钟内有效</td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- 底部缺口行 -->
+                    <tr>
+                        <td width="8" height="12" style="width:8px; height:12px; background-color:#64B5F6; border-radius:0 0 0 18px; font-size:0; line-height:0;">&nbsp;</td>
+                        <td height="12" style="height:12px; font-size:0; line-height:0;">&nbsp;</td>
+                        <td width="24" height="12" style="width:24px; height:12px; background-color:#f2f2f2; border-radius:12px 12px 0 0; font-size:0; line-height:0;">&nbsp;</td>
+                        <td width="150" height="12" style="width:150px; height:12px; background-color:#E3F2FD; border-radius:0 0 18px 0; font-size:0; line-height:0;">&nbsp;</td>
+                    </tr>
+                </table>
+            </div>
+
+            <p style="margin:30px 0 0 0; font-size:12px; color:#718096; text-align:center;">此邮件由 智鲜·引擎 发送，请勿回复</p>
+        </td>
+    </tr>
+</table>
+
+<script>
+    (function () {
+        var el = document.getElementById('ticket');
+        if (!el) {
+            return;
+        }
+        var angles = [-6, -4.5, -3, 3, 4.5, 6];
+        var angle = angles[Math.floor(Math.random() * angles.length)];
+        el.style.transform = 'rotate(' + angle + 'deg)';
+        el.style.webkitTransform = 'rotate(' + angle + 'deg)';
+    })();
+</script>
+</body>
+</html>
