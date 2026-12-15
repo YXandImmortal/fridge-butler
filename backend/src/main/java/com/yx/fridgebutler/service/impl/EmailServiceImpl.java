@@ -15,6 +15,9 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+import java.util.Locale;
+
 /**
  * 邮件服务实现类。
  * <p>
@@ -25,6 +28,13 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 public class EmailServiceImpl implements EmailService {
+
+    /**
+     * 收件人相关错误关键字（不区分大小写），用于区分用户可修正的收件人问题与服务端问题。
+     */
+    private static final List<String> RECIPIENT_ERROR_KEYWORDS = List.of(
+            "550", "recipient", "non-existent", "mailbox unavailable",
+            "user unknown", "does not exist", "address rejected", "invalid address", "5.1.1");
 
     @Autowired(required = false)
     private JavaMailSender mailSender;
@@ -88,6 +98,10 @@ public class EmailServiceImpl implements EmailService {
     @Async("mailExecutor")
     @Override
     public void sendTemplateMail(String to, EmailTemplate template, Object... args) {
+        if (template == null) {
+            log.error("模板邮件的模板为空，跳过发送，收件人：{}", to);
+            return;
+        }
         if (!isEmailEnabled()) {
             log.warn("邮件服务未启用，跳过发送模板邮件到：{}", to);
             return;
@@ -102,6 +116,10 @@ public class EmailServiceImpl implements EmailService {
      */
     @Override
     public void sendTemplateMailSync(String to, EmailTemplate template, Object... args) {
+        if (template == null) {
+            log.error("模板邮件的模板为空，无法发送，收件人：{}", to);
+            throw BusinessException.emailServiceUnavailable();
+        }
         if (!isEmailEnabled()) {
             log.error("邮件服务未启用，无法发送模板邮件到：{}", to);
             throw BusinessException.emailServiceUnavailable();
@@ -133,7 +151,7 @@ public class EmailServiceImpl implements EmailService {
         } catch (MailException e) {
             String msg = e.getMessage();
             // SMTP 550 等收件人相关错误（邮箱不存在、被退信）→ 400，用户可修正
-            if (msg != null && (msg.contains("550") || msg.contains("recipient") || msg.contains("non-existent"))) {
+            if (isRecipientError(e)) {
                 log.error("邮件被拒收，收件人：{}，主题：{}，原因：{}", to, subject, msg);
                 throw BusinessException.emailSendFailed();
             }
@@ -144,6 +162,33 @@ public class EmailServiceImpl implements EmailService {
             log.error("构建邮件消息失败，收件人：{}，主题：{}，原因：{}", to, subject, e.getMessage(), e);
             throw BusinessException.emailServiceUnavailable();
         }
+    }
+
+    /**
+     * 判断是否为收件人相关错误（邮箱不存在、被退信、地址无效等）。
+     * <p>关键字匹配不区分大小写，并同时检查异常自身与最具体根因的消息。</p>
+     *
+     * @param e 邮件异常
+     * @return true 表示属于用户可修正的收件人问题
+     */
+    private boolean isRecipientError(MailException e) {
+        if (matchesRecipientKeyword(e.getMessage())) {
+            return true;
+        }
+        // getMostSpecificCause() 不会返回 null，无 cause 时返回异常自身
+        Throwable cause = e.getMostSpecificCause();
+        return cause != e && matchesRecipientKeyword(cause.getMessage());
+    }
+
+    /**
+     * 判断消息中是否包含收件人相关错误关键字（不区分大小写）。
+     */
+    private boolean matchesRecipientKeyword(String message) {
+        if (message == null || message.isBlank()) {
+            return false;
+        }
+        String lower = message.toLowerCase(Locale.ROOT);
+        return RECIPIENT_ERROR_KEYWORDS.stream().anyMatch(lower::contains);
     }
 
     /**

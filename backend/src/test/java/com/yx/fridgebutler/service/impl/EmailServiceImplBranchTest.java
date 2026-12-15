@@ -201,6 +201,73 @@ class EmailServiceImplBranchTest {
                 BusinessException.emailServiceUnavailable());
     }
 
+    @Test
+    void sendTemplateMailSyncMapsUppercaseRecipientMailExceptionToEmailSendFailed() {
+        assertSyncFailureMappedTo(new MailException("RECIPIENT NOT FOUND") {},
+                BusinessException.emailSendFailed());
+    }
+
+    @Test
+    void sendTemplateMailSyncMapsMixedCaseNonExistentMailExceptionToEmailSendFailed() {
+        assertSyncFailureMappedTo(new MailException("Non-Existent Mailbox") {},
+                BusinessException.emailSendFailed());
+    }
+
+    @Test
+    void sendTemplateMailSyncMapsUserUnknownMailExceptionToEmailSendFailed() {
+        assertSyncFailureMappedTo(new MailException("User unknown in virtual mailbox table") {},
+                BusinessException.emailSendFailed());
+    }
+
+    @Test
+    void sendTemplateMailSyncMapsAddressRejectedMailExceptionToEmailSendFailed() {
+        assertSyncFailureMappedTo(new MailException("550 5.1.1 Address rejected") {},
+                BusinessException.emailSendFailed());
+    }
+
+    @Test
+    void sendTemplateMailSyncMapsRecipientErrorFromCauseToEmailSendFailed() {
+        assertSyncFailureMappedTo(new MailException("send failed",
+                new IllegalStateException("550 5.1.1 User unknown")) {},
+                BusinessException.emailSendFailed());
+    }
+
+    @Test
+    void sendTemplateMailSyncMapsBlankMessageMailExceptionToServiceUnavailable() {
+        assertSyncFailureMappedTo(new MailException("   ") {},
+                BusinessException.emailServiceUnavailable());
+    }
+
+    @Test
+    void sendTemplateMailSyncMapsNonRecipientCauseToServiceUnavailable() {
+        assertSyncFailureMappedTo(new MailException("send failed",
+                new IllegalStateException("connection reset")) {},
+                BusinessException.emailServiceUnavailable());
+    }
+
+    /**
+     * 模板为 null 时异步发送直接跳过，不抛异常、不触达邮件发送器。
+     */
+    @Test
+    void sendTemplateMailSkipsWhenTemplateIsNull() {
+        assertThatCode(() -> emailService.sendTemplateMail("to@example.com", null, "123456"))
+                .doesNotThrowAnyException();
+
+        verifyNoInteractions(mailSender);
+    }
+
+    /**
+     * 模板为 null 时同步发送抛业务异常，不触达邮件发送器。
+     */
+    @Test
+    void sendTemplateMailSyncRejectsNullTemplate() {
+        assertThatThrownBy(() -> emailService.sendTemplateMailSync("to@example.com", null, "123456"))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(BusinessException.emailServiceUnavailable().getMessage());
+
+        verifyNoInteractions(mailSender);
+    }
+
     private void assertSyncFailureMappedTo(MailException exception, BusinessException expected) {
         MimeMessage message = new MimeMessage((jakarta.mail.Session) null);
         when(mailSender.createMimeMessage()).thenReturn(message);
