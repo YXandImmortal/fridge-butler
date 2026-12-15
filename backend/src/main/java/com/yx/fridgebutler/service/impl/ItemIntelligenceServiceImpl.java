@@ -75,6 +75,7 @@ public class ItemIntelligenceServiceImpl implements ItemIntelligenceService {
     @Autowired
     private BizUnitTypeRepository unitTypeRepository;
 
+    /** {@inheritDoc} */
     @Override
     public ItemRecommendationResult recommend(String itemName, Long fridgeId) {
         Long currentUserId = UserContextUtil.getCurrentUserId();

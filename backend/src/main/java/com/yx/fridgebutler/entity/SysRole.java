@@ -10,6 +10,10 @@ import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+/**
+ * SysRole 实体。
+ * <p>对应数据表 {@code sys_role}，系统角色，定义角色编码、名称与权限标识。</p>
+ */
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor

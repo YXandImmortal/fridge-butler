@@ -38,6 +38,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
+/**
+ * AI 大模型服务实现。
+ * <p>基于 OpenAI 兼容的 {@code /chat/completions} 协议调用当前配置的模型厂商（DeepSeek、通义千问、OpenAI），
+ * 支持同步对话、完整响应获取与 SSE 流式对话，并记录每次请求的统计信息。</p>
+ */
 @Slf4j
 @Service
 public class AiModelServiceImpl implements AiModelService {
@@ -49,18 +54,23 @@ public class AiModelServiceImpl implements AiModelService {
      */
     private static final int ERROR_BODY_PREVIEW_LIMIT = 500;
 
+    /** 通用 AI HTTP 客户端 */
     @Autowired
     private RestClient restClient;
 
+    /** JSON 序列化工具 */
     @Autowired
     private ObjectMapper objectMapper;
 
+    /** AI 全局配置服务 */
     @Autowired
     private AiConfigService aiConfigService;
 
+    /** AI 请求统计服务 */
     @Autowired
     private AiRequestStatsService requestStatsService;
 
+    /** {@inheritDoc} */
     @Override
     public String chat(String userMessage) {
         List<AiModelChatMessage> messages = new ArrayList<>();
@@ -71,6 +81,7 @@ public class AiModelServiceImpl implements AiModelService {
         return chat(messages);
     }
 
+    /** {@inheritDoc} */
     @Override
     public String chat(String systemMessage, String userMessage) {
         List<AiModelChatMessage> messages = new ArrayList<>();
@@ -85,6 +96,7 @@ public class AiModelServiceImpl implements AiModelService {
         return chat(messages);
     }
 
+    /** {@inheritDoc} */
     @Override
     public String chat(List<AiModelChatMessage> messages) {
         AiModelChatRequest request = AiModelChatRequest.builder()
@@ -93,6 +105,7 @@ public class AiModelServiceImpl implements AiModelService {
         return chat(request);
     }
 
+    /** {@inheritDoc} */
     @Override
     public String chat(AiModelChatRequest request) {
         AiRuntimeConfig config = aiConfigService.getRuntimeConfig();
@@ -121,6 +134,7 @@ public class AiModelServiceImpl implements AiModelService {
         return content;
     }
 
+    /** {@inheritDoc} */
     @Override
     public AiModelChatResponse chatComplete(AiModelChatRequest request) {
         AiRuntimeConfig config = aiConfigService.getRuntimeConfig();
@@ -132,6 +146,7 @@ public class AiModelServiceImpl implements AiModelService {
         return response;
     }
 
+    /** {@inheritDoc} */
     @Override
     public void chatStream(List<AiModelChatMessage> messages, Consumer<String> onChunk) {
         AiModelChatRequest request = AiModelChatRequest.builder()
@@ -141,6 +156,7 @@ public class AiModelServiceImpl implements AiModelService {
         chatStream(request, onChunk);
     }
 
+    /** {@inheritDoc} */
     @Override
     public void chatStream(AiModelChatRequest request, Consumer<String> onChunk) {
         AiRuntimeConfig config = aiConfigService.getRuntimeConfig();

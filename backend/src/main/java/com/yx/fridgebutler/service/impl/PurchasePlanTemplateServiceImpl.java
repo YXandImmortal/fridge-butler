@@ -68,6 +68,7 @@ public class PurchasePlanTemplateServiceImpl implements PurchasePlanTemplateServ
     @Autowired
     private BizUnitTypeRepository unitTypeRepository;
 
+    /** {@inheritDoc} */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public PurchasePlanTemplateVO createTemplate(PurchasePlanTemplateCreateRequest request) {
@@ -94,6 +95,7 @@ public class PurchasePlanTemplateServiceImpl implements PurchasePlanTemplateServ
         return convertToVO(savedTemplate, items);
     }
 
+    /** {@inheritDoc} */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public PurchasePlanTemplateVO savePlanAsTemplate(SavePlanAsTemplateRequest request) {
@@ -147,6 +149,7 @@ public class PurchasePlanTemplateServiceImpl implements PurchasePlanTemplateServ
         return convertToVO(savedTemplate, items);
     }
 
+    /** {@inheritDoc} */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public PurchasePlanTemplateVO updateTemplate(Long id, PurchasePlanTemplateUpdateRequest request) {
@@ -180,6 +183,7 @@ public class PurchasePlanTemplateServiceImpl implements PurchasePlanTemplateServ
         return convertToVO(template, newItems);
     }
 
+    /** {@inheritDoc} */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteTemplate(Long id) {
@@ -194,6 +198,7 @@ public class PurchasePlanTemplateServiceImpl implements PurchasePlanTemplateServ
         templateRepository.delete(template);
     }
 
+    /** {@inheritDoc} */
     @Override
     public PurchasePlanTemplateVO getTemplate(Long id) {
         Long currentUserId = UserContextUtil.getCurrentUserId();
@@ -204,6 +209,7 @@ public class PurchasePlanTemplateServiceImpl implements PurchasePlanTemplateServ
         return convertToVO(template, items);
     }
 
+    /** {@inheritDoc} */
     @Override
     public List<PurchasePlanTemplateVO> listTemplates() {
         Long currentUserId = UserContextUtil.getCurrentUserId();
@@ -218,6 +224,7 @@ public class PurchasePlanTemplateServiceImpl implements PurchasePlanTemplateServ
                 .toList();
     }
 
+    /** {@inheritDoc} */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public PurchasePlanVO useTemplate(Long templateId, UseTemplateRequest request) {

@@ -11,6 +11,10 @@ import org.hibernate.annotations.OnDeleteAction;
 import java.math.BigDecimal;
 import java.time.Instant;
 
+/**
+ * BizPurchasePlanTemplateItem 实体。
+ * <p>对应数据表 {@code biz_purchase_plan_template_item}，采购计划模板物品，记录模板中包含的物品项。</p>
+ */
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
@@ -75,11 +79,13 @@ public class BizPurchasePlanTemplateItem {
 
 
 
+    /** 获取关联 {@code template} 的 ID；关联对象为空时返回 {@code null}。 */
     @Transient
     public Long getTemplateId() {
         return template != null ? template.getId() : null;
     }
 
+    /** 按 ID 设置关联 {@code template} 的引用；ID 为 {@code null} 时清空关联对象。 */
     @Transient
     public void setTemplateId(Long templateId) {
         if (templateId == null) {
@@ -92,11 +98,13 @@ public class BizPurchasePlanTemplateItem {
     }
 
 
+    /** 获取关联 {@code category} 的 ID；关联对象为空时返回 {@code null}。 */
     @Transient
     public Long getCategoryId() {
         return category != null ? category.getId() : null;
     }
 
+    /** 按 ID 设置关联 {@code category} 的引用；ID 为 {@code null} 时清空关联对象。 */
     @Transient
     public void setCategoryId(Long categoryId) {
         if (categoryId == null) {
@@ -109,11 +117,13 @@ public class BizPurchasePlanTemplateItem {
     }
 
 
+    /** 获取关联 {@code itemUnit} 的 ID；关联对象为空时返回 {@code null}。 */
     @Transient
     public Long getItemUnitId() {
         return itemUnit != null ? itemUnit.getId() : null;
     }
 
+    /** 按 ID 设置关联 {@code itemUnit} 的引用；ID 为 {@code null} 时清空关联对象。 */
     @Transient
     public void setItemUnitId(Long itemUnitId) {
         if (itemUnitId == null) {

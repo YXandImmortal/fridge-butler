@@ -10,6 +10,10 @@ import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+/**
+ * BizUnitType 实体。
+ * <p>对应数据表 {@code biz_unit_type}，单位类型，定义重量、容量等计量类型及其归属。</p>
+ */
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
@@ -56,11 +60,13 @@ public class BizUnitType {
 
 
 
+    /** 获取关联 {@code owner} 的 ID；关联对象为空时返回 {@code null}。 */
     @Transient
     public Long getOwnerId() {
         return owner != null ? owner.getId() : null;
     }
 
+    /** 按 ID 设置关联 {@code owner} 的引用；ID 为 {@code null} 时清空关联对象。 */
     @Transient
     public void setOwnerId(Long ownerId) {
         if (ownerId == null) {

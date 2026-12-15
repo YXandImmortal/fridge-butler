@@ -9,6 +9,10 @@ import org.hibernate.annotations.OnDeleteAction;
 
 import java.time.Instant;
 
+/**
+ * BizFridgeCapacityRate 实体。
+ * <p>对应数据表 {@code biz_fridge_capacity_rate}，冰箱容量利用率，保存单个冰箱的容量占用统计结果。</p>
+ */
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
@@ -69,11 +73,13 @@ public class BizFridgeCapacityRate {
 
 
 
+    /** 获取关联 {@code fridge} 的 ID；关联对象为空时返回 {@code null}。 */
     @Transient
     public Long getFridgeId() {
         return fridge != null ? fridge.getId() : null;
     }
 
+    /** 按 ID 设置关联 {@code fridge} 的引用；ID 为 {@code null} 时清空关联对象。 */
     @Transient
     public void setFridgeId(Long fridgeId) {
         if (fridgeId == null) {

@@ -10,6 +10,10 @@ import org.hibernate.annotations.ColumnDefault;
 import java.time.Instant;
 import java.time.LocalDate;
 
+/**
+ * SysDailyTip 实体。
+ * <p>对应数据表 {@code sys_daily_tip}，每日小贴士，保存每日生成的贴士内容与日期。</p>
+ */
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor

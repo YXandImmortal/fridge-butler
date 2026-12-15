@@ -14,6 +14,10 @@ import java.time.LocalDate;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+/**
+ * BizFridgeItem 实体。
+ * <p>对应数据表 {@code biz_fridge_item}，冰箱物品，记录物品的分类、单位、存放位置与保质期信息。</p>
+ */
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
@@ -112,11 +116,13 @@ public class BizFridgeItem {
 
 
 
+    /** 获取关联 {@code fridge} 的 ID；关联对象为空时返回 {@code null}。 */
     @Transient
     public Long getFridgeId() {
         return fridge != null ? fridge.getId() : null;
     }
 
+    /** 按 ID 设置关联 {@code fridge} 的引用；ID 为 {@code null} 时清空关联对象。 */
     @Transient
     public void setFridgeId(Long fridgeId) {
         if (fridgeId == null) {
@@ -129,11 +135,13 @@ public class BizFridgeItem {
     }
 
 
+    /** 获取关联 {@code itemUnit} 的 ID；关联对象为空时返回 {@code null}。 */
     @Transient
     public Long getItemUnitId() {
         return itemUnit != null ? itemUnit.getId() : null;
     }
 
+    /** 按 ID 设置关联 {@code itemUnit} 的引用；ID 为 {@code null} 时清空关联对象。 */
     @Transient
     public void setItemUnitId(Long itemUnitId) {
         if (itemUnitId == null) {
@@ -146,11 +154,13 @@ public class BizFridgeItem {
     }
 
 
+    /** 获取关联 {@code operator} 的 ID；关联对象为空时返回 {@code null}。 */
     @Transient
     public Long getOperatorId() {
         return operator != null ? operator.getId() : null;
     }
 
+    /** 按 ID 设置关联 {@code operator} 的引用；ID 为 {@code null} 时清空关联对象。 */
     @Transient
     public void setOperatorId(Long operatorId) {
         if (operatorId == null) {
@@ -163,11 +173,13 @@ public class BizFridgeItem {
     }
 
 
+    /** 获取关联 {@code category} 的 ID；关联对象为空时返回 {@code null}。 */
     @Transient
     public Long getCategoryId() {
         return category != null ? category.getId() : null;
     }
 
+    /** 按 ID 设置关联 {@code category} 的引用；ID 为 {@code null} 时清空关联对象。 */
     @Transient
     public void setCategoryId(Long categoryId) {
         if (categoryId == null) {

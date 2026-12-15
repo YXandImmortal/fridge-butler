@@ -9,6 +9,10 @@ import org.hibernate.annotations.OnDeleteAction;
 
 import java.time.Instant;
 
+/**
+ * SysOperLog 实体。
+ * <p>对应数据表 {@code sys_oper_log}，系统操作日志，记录后台操作及请求信息。</p>
+ */
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
@@ -69,11 +73,13 @@ public class SysOperLog {
 
 
 
+    /** 获取关联 {@code user} 的 ID；关联对象为空时返回 {@code null}。 */
     @Transient
     public Long getUserId() {
         return user != null ? user.getId() : null;
     }
 
+    /** 按 ID 设置关联 {@code user} 的引用；ID 为 {@code null} 时清空关联对象。 */
     @Transient
     public void setUserId(Long userId) {
         if (userId == null) {

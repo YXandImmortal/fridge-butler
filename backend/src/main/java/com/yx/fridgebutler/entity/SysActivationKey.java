@@ -8,6 +8,10 @@ import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Instant;
 
+/**
+ * SysActivationKey 实体。
+ * <p>对应数据表 {@code sys_activation_key}，系统激活密钥，记录激活码、绑定用户与使用状态。</p>
+ */
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
@@ -61,11 +65,13 @@ public class SysActivationKey {
 
 
 
+    /** 获取关联 {@code boundUser} 的 ID；关联对象为空时返回 {@code null}。 */
     @Transient
     public Long getBoundUserId() {
         return boundUser != null ? boundUser.getId() : null;
     }
 
+    /** 按 ID 设置关联 {@code boundUser} 的引用；ID 为 {@code null} 时清空关联对象。 */
     @Transient
     public void setBoundUserId(Long boundUserId) {
         if (boundUserId == null) {

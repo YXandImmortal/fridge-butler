@@ -10,6 +10,10 @@ import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+/**
+ * BizItemCategory 实体。
+ * <p>对应数据表 {@code biz_item_category}，物品分类，支持系统默认分类与用户自定义分类。</p>
+ */
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
@@ -61,11 +65,13 @@ public class BizItemCategory {
 
 
 
+    /** 获取关联 {@code owner} 的 ID；关联对象为空时返回 {@code null}。 */
     @Transient
     public Long getOwnerId() {
         return owner != null ? owner.getId() : null;
     }
 
+    /** 按 ID 设置关联 {@code owner} 的引用；ID 为 {@code null} 时清空关联对象。 */
     @Transient
     public void setOwnerId(Long ownerId) {
         if (ownerId == null) {

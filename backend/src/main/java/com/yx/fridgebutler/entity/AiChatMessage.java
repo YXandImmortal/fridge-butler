@@ -14,6 +14,10 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * AiChatMessage 实体。
+ * <p>对应数据表 {@code ai_chat_message}，AI 对话消息，保存会话中的用户与助手消息内容。</p>
+ */
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
@@ -62,11 +66,13 @@ public class AiChatMessage {
 
 
 
+    /** 获取关联 {@code chatSession} 的 ID；关联对象为空时返回 {@code null}。 */
     @Transient
     public String getSessionId() {
         return chatSession != null ? chatSession.getSessionId() : null;
     }
 
+    /** 按 ID 设置关联 {@code chatSession} 的引用；ID 为 {@code null} 时清空关联对象。 */
     @Transient
     public void setSessionId(String sessionId) {
         if (sessionId == null) {

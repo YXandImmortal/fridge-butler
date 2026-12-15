@@ -21,15 +21,26 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * AI 请求统计服务实现。
+ * <p>将请求结果写入 {@code ai_request_log}；写入失败仅记录日志，不影响业务流程。
+ * 用量统计按 {@code Asia/Shanghai} 时区的自然日聚合趋势，并补齐无数据日期为 0。</p>
+ */
 @Slf4j
 @Service
 public class AiRequestStatsServiceImpl implements AiRequestStatsService {
 
+    /** 统计使用的时区（Asia/Shanghai） */
     private static final ZoneId ZONE_ID = ZoneId.of("Asia/Shanghai");
 
+    /** AI 请求日志仓储 */
     @Autowired
     private AiRequestLogRepository requestLogRepository;
 
+    /**
+     * {@inheritDoc}
+     * <p>使用独立事务（REQUIRES_NEW）写入请求日志，写入异常仅记录日志、不向上抛出。</p>
+     */
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void record(AiProvider provider, String model, AiRequestStatus status, Instant requestTime) {
@@ -45,6 +56,10 @@ public class AiRequestStatsServiceImpl implements AiRequestStatsService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>{@code days} 仅支持 7 或 30，趋势日期按上海时区聚合且补齐无数据日期。</p>
+     */
     @Override
     @Transactional(readOnly = true)
     public AiUsageStatsVO getUsage(Integer days) {

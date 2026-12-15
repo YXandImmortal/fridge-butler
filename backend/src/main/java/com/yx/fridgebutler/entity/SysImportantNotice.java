@@ -8,6 +8,10 @@ import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Instant;
 
+/**
+ * SysImportantNotice 实体。
+ * <p>对应数据表 {@code sys_important_notice}，重要通知，保存面向用户的系统公告信息。</p>
+ */
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor

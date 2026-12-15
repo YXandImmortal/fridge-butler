@@ -14,6 +14,11 @@ public record BadgeTriggerRequest(
         Object context
 ) {
 
+    /**
+     * 创建仅指定触发类型的徽章触发请求。
+     *
+     * @param triggerType 徽章触发类型
+     */
     public BadgeTriggerRequest(BadgeTriggerType triggerType) {
         this(triggerType, null);
     }

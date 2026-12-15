@@ -29,15 +29,29 @@ public final class ThemedSpecCaptcha extends Captcha {
 
     private Color backgroundColor = Color.WHITE;
 
+    /** 创建空画布验证码实例，宽高与字符长度由后续 setter 设置。 */
     public ThemedSpecCaptcha() {
     }
 
+    /**
+     * 创建指定宽高的验证码实例。
+     *
+     * @param width  图片宽度（像素）
+     * @param height 图片高度（像素）
+     */
     public ThemedSpecCaptcha(int width, int height) {
         this();
         setWidth(width);
         setHeight(height);
     }
 
+    /**
+     * 创建指定宽高和字符个数的验证码实例。
+     *
+     * @param width  图片宽度（像素）
+     * @param height 图片高度（像素）
+     * @param len    验证码字符个数
+     */
     public ThemedSpecCaptcha(int width, int height, int len) {
         this(width, height);
         setLen(len);
@@ -53,16 +67,25 @@ public final class ThemedSpecCaptcha extends Captcha {
         this.backgroundColor = new Color(rgb[0], rgb[1], rgb[2]);
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>使用当前设置的背景色将验证码绘制为 PNG 图片并写入输出流。</p>
+     */
     @Override
     public boolean out(OutputStream out) {
         return graphicsImage(textChar(), out);
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>返回带 {@code data:image/png;base64,} 前缀的 PNG Base64 字符串。</p>
+     */
     @Override
     public String toBase64() {
         return toBase64("data:image/png;base64,");
     }
 
+    /** 将验证码字符绘制为指定背景色的 PNG 图片并写入输出流。 */
     private boolean graphicsImage(char[] strs, OutputStream out) {
         BufferedImage bi = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
         Graphics2D g2d = (Graphics2D) bi.getGraphics();

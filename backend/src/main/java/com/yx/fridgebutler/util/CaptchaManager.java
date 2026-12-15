@@ -36,6 +36,7 @@ public final class CaptchaManager {
     @Value("${spring.profiles.active:}")
     private String activeProfiles;
 
+    /** 创建验证码管理器并启动定时清理任务（每 10 分钟清理一次过期验证码）。 */
     public CaptchaManager() {
         // 每10分钟清理一次过期验证码
         cleanupScheduler.scheduleAtFixedRate(this::cleanupExpiredCaptcha, 10, 10, TimeUnit.MINUTES);

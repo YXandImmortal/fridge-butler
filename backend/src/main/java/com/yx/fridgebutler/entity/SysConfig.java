@@ -8,6 +8,10 @@ import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Instant;
 
+/**
+ * SysConfig 实体。
+ * <p>对应数据表 {@code sys_config}，系统配置，以键值形式保存系统级配置项。</p>
+ */
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor

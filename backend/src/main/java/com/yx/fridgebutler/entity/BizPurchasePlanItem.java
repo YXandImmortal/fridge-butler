@@ -12,6 +12,10 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 
+/**
+ * BizPurchasePlanItem 实体。
+ * <p>对应数据表 {@code biz_purchase_plan_item}，采购方案物品，记录方案中单个物品的计划数量与结算信息。</p>
+ */
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
@@ -96,11 +100,13 @@ public class BizPurchasePlanItem {
 
 
 
+    /** 获取关联 {@code plan} 的 ID；关联对象为空时返回 {@code null}。 */
     @Transient
     public Long getPlanId() {
         return plan != null ? plan.getId() : null;
     }
 
+    /** 按 ID 设置关联 {@code plan} 的引用；ID 为 {@code null} 时清空关联对象。 */
     @Transient
     public void setPlanId(Long planId) {
         if (planId == null) {
@@ -113,11 +119,13 @@ public class BizPurchasePlanItem {
     }
 
 
+    /** 获取关联 {@code category} 的 ID；关联对象为空时返回 {@code null}。 */
     @Transient
     public Long getCategoryId() {
         return category != null ? category.getId() : null;
     }
 
+    /** 按 ID 设置关联 {@code category} 的引用；ID 为 {@code null} 时清空关联对象。 */
     @Transient
     public void setCategoryId(Long categoryId) {
         if (categoryId == null) {
@@ -130,11 +138,13 @@ public class BizPurchasePlanItem {
     }
 
 
+    /** 获取关联 {@code itemUnit} 的 ID；关联对象为空时返回 {@code null}。 */
     @Transient
     public Long getItemUnitId() {
         return itemUnit != null ? itemUnit.getId() : null;
     }
 
+    /** 按 ID 设置关联 {@code itemUnit} 的引用；ID 为 {@code null} 时清空关联对象。 */
     @Transient
     public void setItemUnitId(Long itemUnitId) {
         if (itemUnitId == null) {

@@ -22,33 +22,47 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * AI 全局配置服务实现。
+ * <p>全局配置以 JSON 保存在 {@code sys_config} 中，API 密钥通过 {@link AiApiKeyCipher} 加密后存储；
+ * 数据库中尚无全局配置时回退读取历史 {@code deepseek.*} 配置项。</p>
+ */
 @Slf4j
 @Service
 public class AiConfigServiceImpl implements AiConfigService {
 
+    /** 全局 AI 配置在 sys_config 中的配置键 */
     private static final String KEY_AI_GLOBAL_CONFIG = "ai.global_config";
 
+    /** 系统配置仓储 */
     @Autowired
     private SysConfigRepository sysConfigRepository;
 
+    /** API 密钥加解密组件 */
     @Autowired
     private AiApiKeyCipher apiKeyCipher;
 
+    /** 历史配置项 deepseek.api-key，仅用于未保存全局配置时的 DeepSeek 回退 */
     @Value("${deepseek.api-key:}")
     private String legacyApiKey;
 
+    /** 历史配置项 deepseek.base-url，作为 DeepSeek 回退的基础地址 */
     @Value("${deepseek.base-url:https://api.deepseek.com}")
     private String legacyBaseUrl;
 
+    /** 历史配置项 deepseek.model，作为 DeepSeek 回退的默认模型 */
     @Value("${deepseek.model:deepseek-v4-pro}")
     private String legacyModel;
 
+    /** 历史配置项 deepseek.temperature，未指定时的默认采样温度 */
     @Value("${deepseek.temperature:0.7}")
     private Double defaultTemperature;
 
+    /** 历史配置项 deepseek.max-tokens，未指定时的默认最大输出 token 数 */
     @Value("${deepseek.max-tokens:4096}")
     private Integer defaultMaxTokens;
 
+    /** {@inheritDoc} */
     @Override
     public List<AiProviderVO> listProviders() {
         return Arrays.stream(AiProvider.values())
@@ -61,6 +75,7 @@ public class AiConfigServiceImpl implements AiConfigService {
                 .toList();
     }
 
+    /** {@inheritDoc} */
     @Override
     public AiConfigVO getConfig() {
         AiStoredConfig storedConfig = readStoredConfig(findConfigEntity());
@@ -77,6 +92,7 @@ public class AiConfigServiceImpl implements AiConfigService {
         return toConfigVO(storedConfig);
     }
 
+    /** {@inheritDoc} */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public AiConfigVO updateConfig(AiConfigUpdateRequest request) {
@@ -137,6 +153,7 @@ public class AiConfigServiceImpl implements AiConfigService {
         return toConfigVO(updated);
     }
 
+    /** {@inheritDoc} */
     @Override
     public AiRuntimeConfig getRuntimeConfig() {
         AiStoredConfig storedConfig = readStoredConfig(findConfigEntity());

@@ -10,6 +10,10 @@ import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+/**
+ * AiChatSession 实体。
+ * <p>对应数据表 {@code ai_chat_session}，AI 对话会话，记录会话归属用户、标题与最后活跃时间。</p>
+ */
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
@@ -61,11 +65,13 @@ public class AiChatSession {
 
 
 
+    /** 获取关联 {@code user} 的 ID；关联对象为空时返回 {@code null}。 */
     @Transient
     public Long getUserId() {
         return user != null ? user.getId() : null;
     }
 
+    /** 按 ID 设置关联 {@code user} 的引用；ID 为 {@code null} 时清空关联对象。 */
     @Transient
     public void setUserId(Long userId) {
         if (userId == null) {

@@ -10,6 +10,10 @@ import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+/**
+ * BizFridgeType 实体。
+ * <p>对应数据表 {@code biz_fridge_type}，冰箱类型，定义系统默认冰箱类型。</p>
+ */
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor

@@ -115,6 +115,7 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
      */
     private static final DateTimeFormatter EMAIL_DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy年M月d日");
 
+    /** {@inheritDoc} */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public PurchasePlanVO createPlan(PurchasePlanCreateRequest request, PurchasePlanSource source) {
@@ -168,6 +169,7 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
         return vo;
     }
 
+    /** {@inheritDoc} */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public PurchasePlanVO updatePlan(Long id, PurchasePlanUpdateRequest request) {
@@ -204,6 +206,7 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
         return convertToVO(plan, newItems, fridge != null ? fridge.getFridgeName() : null);
     }
 
+    /** {@inheritDoc} */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deletePlan(Long id) {
@@ -222,6 +225,7 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
         planRepository.delete(plan);
     }
 
+    /** {@inheritDoc} */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void cancelPlan(Long id) {
@@ -240,6 +244,7 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
         planRepository.save(plan);
     }
 
+    /** {@inheritDoc} */
     @Override
     public PurchasePlanVO getPlan(Long id) {
         Long currentUserId = UserContextUtil.getCurrentUserId();
@@ -251,6 +256,7 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
         return convertToVO(plan, items, fridge != null ? fridge.getFridgeName() : null);
     }
 
+    /** {@inheritDoc} */
     @Override
     public List<PurchasePlanVO> listPlans(Byte planStatus) {
         Long currentUserId = UserContextUtil.getCurrentUserId();
@@ -272,6 +278,7 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
                 .toList();
     }
 
+    /** {@inheritDoc} */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public PurchasePlanSettleResultVO settle(Long planId, PurchasePlanSettleRequest request) {
@@ -442,6 +449,7 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
                 .build();
     }
 
+    /** {@inheritDoc} */
     @Override
     public void sendPlanEmail(Long id) {
         Long currentUserId = UserContextUtil.getCurrentUserId();

@@ -20,6 +20,10 @@ public final class UserContextUtil {
     @Autowired
     private SysUserRepository userRepository;
 
+    /**
+     * 初始化静态工具实例。
+     * <p>保存 Spring 管理的当前 Bean 实例，供静态方法访问仓储。</p>
+     */
     @PostConstruct
     public void init() {
         instance = this;

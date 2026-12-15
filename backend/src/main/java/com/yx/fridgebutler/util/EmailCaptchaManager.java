@@ -37,6 +37,7 @@ public final class EmailCaptchaManager {
 
     private final Random random = new Random();
 
+    /** 创建邮箱验证码管理器并启动定时清理任务（每 5 分钟清理一次过期验证码）。 */
     public EmailCaptchaManager() {
         // 每5分钟清理一次过期验证码
         cleanupScheduler.scheduleAtFixedRate(this::cleanupExpiredCaptcha, 5, 5, TimeUnit.MINUTES);

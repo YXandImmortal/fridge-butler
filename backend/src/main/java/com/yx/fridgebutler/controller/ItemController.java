@@ -86,6 +86,12 @@ public class ItemController {
         return Result.success(vo);
     }
 
+    /**
+     * 新增物品。
+     *
+     * @param request 物品创建请求
+     * @return 创建结果，包含物品 ID 与 EXP 信息
+     */
     @PostMapping("/create")
     public Result<ItemCreateVO> createItem(@Valid @RequestBody ItemCreateRequest request) {
         ItemCreateVO result = itemService.createItem(request);

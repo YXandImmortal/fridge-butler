@@ -10,6 +10,10 @@ import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+/**
+ * SysUser 实体。
+ * <p>对应数据表 {@code sys_user}，系统用户，保存账号、密码、角色、邮箱及激活状态等信息。</p>
+ */
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
@@ -157,11 +161,13 @@ public class SysUser {
 
 
 
+    /** 获取关联 {@code role} 的 ID；关联对象为空时返回 {@code null}。 */
     @Transient
     public Long getRoleId() {
         return role != null ? role.getId() : null;
     }
 
+    /** 按 ID 设置关联 {@code role} 的引用；ID 为 {@code null} 时清空关联对象。 */
     @Transient
     public void setRoleId(Long roleId) {
         if (roleId == null) {

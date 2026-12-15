@@ -9,6 +9,10 @@ import org.hibernate.annotations.ColumnDefault;
 import java.math.BigDecimal;
 import java.time.Instant;
 
+/**
+ * BizMonthlyReport 实体。
+ * <p>对应数据表 {@code biz_monthly_report}，月度报告，按用户与年月保存月度统计报告。</p>
+ */
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
@@ -105,11 +109,13 @@ public class BizMonthlyReport {
 
 
 
+    /** 获取关联 {@code user} 的 ID；关联对象为空时返回 {@code null}。 */
     @Transient
     public Long getUserId() {
         return user != null ? user.getId() : null;
     }
 
+    /** 按 ID 设置关联 {@code user} 的引用；ID 为 {@code null} 时清空关联对象。 */
     @Transient
     public void setUserId(Long userId) {
         if (userId == null) {

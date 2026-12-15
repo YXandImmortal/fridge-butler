@@ -585,6 +585,12 @@ public class BusinessException extends RuntimeException {
         );
     }
 
+    /**
+     * 创建 AI 配置错误异常（携带详细原因）。
+     *
+     * @param detail 详细错误信息
+     * @return AI 配置错误业务异常
+     */
     public static BusinessException aiConfigError(String detail) {
         return new BusinessException(
                 ResultCode.AI_CONFIG_ERROR.getCode(),
@@ -595,50 +601,110 @@ public class BusinessException extends RuntimeException {
 
     // ======================== 采购助手相关 ========================
 
+    /**
+     * 创建采购方案不存在异常。
+     *
+     * @return 采购方案不存在业务异常
+     */
     public static BusinessException purchasePlanNotFound() {
         return new BusinessException(ResultCode.PURCHASE_PLAN_NOT_FOUND);
     }
 
+    /**
+     * 创建采购方案不可修改异常。
+     *
+     * @return 采购方案当前状态不可修改业务异常
+     */
     public static BusinessException purchasePlanCannotUpdate() {
         return new BusinessException(ResultCode.PURCHASE_PLAN_CANNOT_UPDATE);
     }
 
+    /**
+     * 创建采购方案不可删除异常。
+     *
+     * @return 采购方案当前状态不可删除业务异常
+     */
     public static BusinessException purchasePlanCannotDelete() {
         return new BusinessException(ResultCode.PURCHASE_PLAN_CANNOT_DELETE);
     }
 
+    /**
+     * 创建采购方案不可取消异常。
+     *
+     * @return 采购方案当前状态不可取消业务异常
+     */
     public static BusinessException purchasePlanCannotCancel() {
         return new BusinessException(ResultCode.PURCHASE_PLAN_CANNOT_CANCEL);
     }
 
+    /**
+     * 创建采购方案不可结算异常。
+     *
+     * @return 采购方案当前状态不可结算业务异常
+     */
     public static BusinessException purchasePlanCannotSettle() {
         return new BusinessException(ResultCode.PURCHASE_PLAN_CANNOT_SETTLE);
     }
 
+    /**
+     * 创建采购方案不可发送邮件异常。
+     *
+     * @return 采购方案当前状态不可发送邮件业务异常
+     */
     public static BusinessException purchasePlanCannotSendEmail() {
         return new BusinessException(ResultCode.PURCHASE_PLAN_CANNOT_SEND_EMAIL);
     }
 
+    /**
+     * 创建采购方案物品不存在异常。
+     *
+     * @return 采购方案物品不存在业务异常
+     */
     public static BusinessException purchasePlanItemNotFound() {
         return new BusinessException(ResultCode.PURCHASE_PLAN_ITEM_NOT_FOUND);
     }
 
+    /**
+     * 创建采购方案物品未涵盖全部原有物品异常。
+     *
+     * @return 结算清单未覆盖全部方案物品业务异常
+     */
     public static BusinessException purchasePlanItemNotCovered() {
         return new BusinessException(ResultCode.PURCHASE_PLAN_ITEM_NOT_COVERED);
     }
 
+    /**
+     * 创建采购方案模板不存在异常。
+     *
+     * @return 采购方案模板不存在业务异常
+     */
     public static BusinessException purchasePlanTemplateNotFound() {
         return new BusinessException(ResultCode.PURCHASE_PLAN_TEMPLATE_NOT_FOUND);
     }
 
+    /**
+     * 创建采购方案模板数量已达上限异常。
+     *
+     * @return 采购方案模板数量达到上限业务异常
+     */
     public static BusinessException purchasePlanTemplateLimitReached() {
         return new BusinessException(ResultCode.PURCHASE_PLAN_TEMPLATE_LIMIT_REACHED);
     }
 
+    /**
+     * 创建采购方案模板名称已存在异常。
+     *
+     * @return 采购方案模板名称已存在业务异常
+     */
     public static BusinessException purchasePlanTemplateNameExists() {
         return new BusinessException(ResultCode.PURCHASE_PLAN_TEMPLATE_NAME_EXISTS);
     }
 
+    /**
+     * 创建采购方案物品清单为空异常。
+     *
+     * @return 采购方案物品清单为空业务异常
+     */
     public static BusinessException purchasePlanEmptyItems() {
         return new BusinessException(ResultCode.PURCHASE_PLAN_EMPTY_ITEMS);
     }

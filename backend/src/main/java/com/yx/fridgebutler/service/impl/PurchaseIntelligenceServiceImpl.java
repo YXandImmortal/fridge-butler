@@ -92,6 +92,7 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
     @Autowired
     private BizUnitTypeRepository unitTypeRepository;
 
+    /** {@inheritDoc} */
     @Override
     public PurchaseRecommendVO recommend(PurchaseRecommendRequest request) {
         Long currentUserId = UserContextUtil.getCurrentUserId();
@@ -111,6 +112,7 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
         }
     }
 
+    /** {@inheritDoc} */
     @Override
     public List<String> suggestStorageLocations(List<StorageLocationSuggestRequest> items) {
         if (items == null || items.isEmpty()) {
@@ -214,6 +216,7 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
         return result;
     }
 
+    /** {@inheritDoc} */
     @Override
     public List<SceneTemplateVO> listSceneTemplates() {
         return Arrays.stream(SceneTemplate.values())
@@ -918,6 +921,12 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
         private Map<Long, BizItemUnit> validUnitMap;
         private Map<Long, String> unitTypeMap;
 
+        /**
+         * 判断当前冰箱数据量是否达到 AI 推荐所需的充足阈值。
+         * <p>物品、入库记录、取出记录的数量均需达到阈值；集合已由聚合边界归一化，空记录按 0 计。</p>
+         *
+         * @return true 表示数据量充足
+         */
         public boolean isSufficient() {
             // items 已由聚合边界归一化，不会为 null
             return items.size() >= DATA_SUFFICIENCY_THRESHOLD

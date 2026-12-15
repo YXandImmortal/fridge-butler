@@ -51,6 +51,10 @@ public final class JwtUtil {
      */
     private SecretKey key;
 
+    /**
+     * 初始化 JWT 签名密钥。
+     * <p>校验配置密钥长度不少于 32 字节，并构建 HMAC SHA 签名密钥。</p>
+     */
     @PostConstruct
     public void init() {
         byte[] keyBytes = secret.getBytes(StandardCharsets.UTF_8);

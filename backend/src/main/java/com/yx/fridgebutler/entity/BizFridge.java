@@ -12,6 +12,10 @@ import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+/**
+ * BizFridge 实体。
+ * <p>对应数据表 {@code biz_fridge}，冰箱，记录用户冰箱的名称、类型与容量等基础信息。</p>
+ */
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
@@ -101,11 +105,13 @@ public class BizFridge {
 
 
 
+    /** 获取关联 {@code owner} 的 ID；关联对象为空时返回 {@code null}。 */
     @Transient
     public Long getOwnerId() {
         return owner != null ? owner.getId() : null;
     }
 
+    /** 按 ID 设置关联 {@code owner} 的引用；ID 为 {@code null} 时清空关联对象。 */
     @Transient
     public void setOwnerId(Long ownerId) {
         if (ownerId == null) {
@@ -118,11 +124,13 @@ public class BizFridge {
     }
 
 
+    /** 获取关联 {@code fridgeType} 的 ID；关联对象为空时返回 {@code null}。 */
     @Transient
     public Long getFridgeTypeId() {
         return fridgeType != null ? fridgeType.getId() : null;
     }
 
+    /** 按 ID 设置关联 {@code fridgeType} 的引用；ID 为 {@code null} 时清空关联对象。 */
     @Transient
     public void setFridgeTypeId(Long fridgeTypeId) {
         if (fridgeTypeId == null) {

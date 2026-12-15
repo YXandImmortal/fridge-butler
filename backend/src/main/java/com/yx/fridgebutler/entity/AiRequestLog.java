@@ -9,6 +9,10 @@ import lombok.*;
 
 import java.time.Instant;
 
+/**
+ * AiRequestLog 实体。
+ * <p>对应数据表 {@code ai_request_log}，AI 请求日志，记录每次模型调用的厂商、模型、状态与时间。</p>
+ */
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor

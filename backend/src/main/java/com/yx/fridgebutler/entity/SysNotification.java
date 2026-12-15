@@ -11,6 +11,10 @@ import org.hibernate.type.SqlTypes;
 import java.time.Instant;
 import java.util.Map;
 
+/**
+ * SysNotification 实体。
+ * <p>对应数据表 {@code sys_notification}，站内通知，记录与用户、物品或冰箱关联的提醒通知。</p>
+ */
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
@@ -97,11 +101,13 @@ public class SysNotification {
 
 
 
+    /** 获取关联 {@code user} 的 ID；关联对象为空时返回 {@code null}。 */
     @Transient
     public Long getUserId() {
         return user != null ? user.getId() : null;
     }
 
+    /** 按 ID 设置关联 {@code user} 的引用；ID 为 {@code null} 时清空关联对象。 */
     @Transient
     public void setUserId(Long userId) {
         if (userId == null) {
@@ -114,11 +120,13 @@ public class SysNotification {
     }
 
 
+    /** 获取关联 {@code fridge} 的 ID；关联对象为空时返回 {@code null}。 */
     @Transient
     public Long getFridgeId() {
         return fridge != null ? fridge.getId() : null;
     }
 
+    /** 按 ID 设置关联 {@code fridge} 的引用；ID 为 {@code null} 时清空关联对象。 */
     @Transient
     public void setFridgeId(Long fridgeId) {
         if (fridgeId == null) {
@@ -131,11 +139,13 @@ public class SysNotification {
     }
 
 
+    /** 获取关联 {@code item} 的 ID；关联对象为空时返回 {@code null}。 */
     @Transient
     public Long getItemId() {
         return item != null ? item.getId() : null;
     }
 
+    /** 按 ID 设置关联 {@code item} 的引用；ID 为 {@code null} 时清空关联对象。 */
     @Transient
     public void setItemId(Long itemId) {
         if (itemId == null) {

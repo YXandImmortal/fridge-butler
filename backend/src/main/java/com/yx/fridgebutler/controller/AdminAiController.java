@@ -14,33 +14,61 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * 超级管理员 AI 配置与用量统计接口。
+ * <p>提供 AI 厂商列表、全局 AI 配置读取与更新、模型调用用量统计查询接口。</p>
+ */
 @Slf4j
 @RestController
 @RequestMapping("/admin/ai")
 public class AdminAiController {
 
+    /** AI 全局配置服务 */
     @Autowired
     private AiConfigService aiConfigService;
 
+    /** AI 请求统计服务 */
     @Autowired
     private AiRequestStatsService requestStatsService;
 
+    /**
+     * 查询支持的 AI 厂商及预设模型列表。
+     *
+     * @return 厂商及其可用模型列表
+     */
     @GetMapping("/providers")
     public Result<List<AiProviderVO>> listProviders() {
         return Result.success(aiConfigService.listProviders());
     }
 
+    /**
+     * 查询当前全局 AI 配置（API 密钥仅返回脱敏信息）。
+     *
+     * @return 当前 AI 配置
+     */
     @GetMapping("/config")
     public Result<AiConfigVO> getConfig() {
         return Result.success(aiConfigService.getConfig());
     }
 
+    /**
+     * 更新全局 AI 配置（厂商、模型与可选的新 API 密钥）。
+     *
+     * @param request 配置更新请求
+     * @return 更新后的 AI 配置
+     */
     @PutMapping("/config")
     public Result<AiConfigVO> updateConfig(@Valid @RequestBody AiConfigUpdateRequest request) {
         log.info("管理员更新 AI 配置，厂商：{}，模型：{}", request.getProvider(), request.getModel());
         return Result.success(aiConfigService.updateConfig(request));
     }
 
+    /**
+     * 查询最近若干天内的 AI 调用用量统计。
+     *
+     * @param days 统计天数窗口，默认 7 天
+     * @return 用量统计结果
+     */
     @GetMapping("/usage")
     public Result<AiUsageStatsVO> getUsage(@RequestParam(defaultValue = "7") Integer days) {
         return Result.success(requestStatsService.getUsage(days));

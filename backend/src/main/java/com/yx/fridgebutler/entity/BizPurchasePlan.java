@@ -10,6 +10,10 @@ import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+/**
+ * BizPurchasePlan 实体。
+ * <p>对应数据表 {@code biz_purchase_plan}，采购方案，记录方案名称、状态、来源与完成进度。</p>
+ */
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
@@ -83,11 +87,13 @@ public class BizPurchasePlan {
 
 
 
+    /** 获取关联 {@code user} 的 ID；关联对象为空时返回 {@code null}。 */
     @Transient
     public Long getUserId() {
         return user != null ? user.getId() : null;
     }
 
+    /** 按 ID 设置关联 {@code user} 的引用；ID 为 {@code null} 时清空关联对象。 */
     @Transient
     public void setUserId(Long userId) {
         if (userId == null) {
@@ -100,11 +106,13 @@ public class BizPurchasePlan {
     }
 
 
+    /** 获取关联 {@code fridge} 的 ID；关联对象为空时返回 {@code null}。 */
     @Transient
     public Long getFridgeId() {
         return fridge != null ? fridge.getId() : null;
     }
 
+    /** 按 ID 设置关联 {@code fridge} 的引用；ID 为 {@code null} 时清空关联对象。 */
     @Transient
     public void setFridgeId(Long fridgeId) {
         if (fridgeId == null) {

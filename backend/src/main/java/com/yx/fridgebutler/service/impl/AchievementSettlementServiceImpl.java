@@ -33,6 +33,7 @@ public class AchievementSettlementServiceImpl implements AchievementSettlementSe
     @Autowired
     private BadgeService badgeService;
 
+    /** {@inheritDoc} */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public AchievementSettlementResult settle(
@@ -41,6 +42,7 @@ public class AchievementSettlementServiceImpl implements AchievementSettlementSe
         return settle(userId, List.of(new ExpActionRequest(actionType)), List.of());
     }
 
+    /** {@inheritDoc} */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public AchievementSettlementResult settle(
@@ -54,6 +56,7 @@ public class AchievementSettlementServiceImpl implements AchievementSettlementSe
                 List.of(new BadgeTriggerRequest(badgeTrigger, badgeContext)));
     }
 
+    /** {@inheritDoc} */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public AchievementSettlementResult settle(
@@ -63,6 +66,7 @@ public class AchievementSettlementServiceImpl implements AchievementSettlementSe
         return settle(userId, List.of(new ExpActionRequest(actionType)), badgeTriggers);
     }
 
+    /** {@inheritDoc} */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public AchievementSettlementResult settle(
@@ -135,6 +139,10 @@ public class AchievementSettlementServiceImpl implements AchievementSettlementSe
                 .build();
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>不发放直接行为经验，仅结算徽章触发与对应经验。</p>
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public AchievementSettlementResult settleBadgesOnly(
