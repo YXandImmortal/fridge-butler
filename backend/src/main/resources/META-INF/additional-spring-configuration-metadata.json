@@ -35,6 +35,48 @@
       "type": "java.lang.Boolean",
       "description": "是否启用图形验证码，默认开启。仅 dev profile 允许通过 CAPTCHA_ENABLED=false 关闭用于本地自动化测试，其他环境强制开启。",
       "defaultValue": true
+    },
+    {
+      "name": "job.streak-cron",
+      "type": "java.lang.String",
+      "description": "冰鲜连续天数每日判定任务的 cron 表达式（时区固定 Asia/Shanghai）。",
+      "defaultValue": "0 59 23 * * ?"
+    },
+    {
+      "name": "job.notification-cron",
+      "type": "java.lang.String",
+      "description": "临期/过期提醒生成任务的 cron 表达式（时区固定 Asia/Shanghai）。",
+      "defaultValue": "0 0 2 * * ?"
+    },
+    {
+      "name": "job.monthly-report-cron",
+      "type": "java.lang.String",
+      "description": "月度报告生成任务的 cron 表达式（时区固定 Asia/Shanghai）。",
+      "defaultValue": "0 0 9 1 * ?"
+    },
+    {
+      "name": "job.freshness-snapshot-cron",
+      "type": "java.lang.String",
+      "description": "每日保鲜评分快照生成任务的 cron 表达式（时区固定 Asia/Shanghai）。",
+      "defaultValue": "0 50 23 * * ?"
+    },
+    {
+      "name": "job.daily-tip-cron",
+      "type": "java.lang.String",
+      "description": "每日小贴士预生成任务的 cron 表达式（时区固定 Asia/Shanghai）。",
+      "defaultValue": "0 0 1 * * ?"
+    },
+    {
+      "name": "job.ai-chat-soft-delete-cron",
+      "type": "java.lang.String",
+      "description": "AI 聊天会话软删除任务的 cron 表达式（时区固定 Asia/Shanghai）。",
+      "defaultValue": "0 0 3 * * ?"
+    },
+    {
+      "name": "job.ai-chat-purge-cron",
+      "type": "java.lang.String",
+      "description": "AI 聊天会话物理清理任务的 cron 表达式（时区固定 Asia/Shanghai）。",
+      "defaultValue": "0 0 4 * * ?"
     }
   ]
 }

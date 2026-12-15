@@ -20,6 +20,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -34,6 +35,7 @@ import java.util.List;
  *   <li>有过期：尝试自动保护；保护失败则中断连续天数</li>
  *   <li>无过期：连续天数 +1，发放 NO_EXPIRE EXP 和 STREAK_BONUS EXP</li>
  * </ol>
+ * <p>每个用户独立事务执行：单用户中途异常会回滚该用户全部改动，并继续处理下一个用户。</p>
  * </p>
  */
 @Slf4j
@@ -70,10 +72,17 @@ public class StreakDailyCheckJob {
     private BadgeService badgeService;
 
     /**
+     * 事务模板，用于将单用户判定步骤包在同一事务中。
+     */
+    @Autowired
+    private TransactionTemplate transactionTemplate;
+
+    /**
      * 每日 23:59 执行冰鲜判定。
      */
-    @Scheduled(cron = "0 59 23 * * ?", zone = "Asia/Shanghai")
+    @Scheduled(cron = "${job.streak-cron:0 59 23 * * ?}", zone = "Asia/Shanghai")
     public void dailyStreakCheck() {
+        long startTime = System.currentTimeMillis();
         log.info("定时任务开始：每日冰鲜连续天数判定");
         LocalDate today = LocalDate.now(ZONE_ID_SHANGHAI);
         int page = 0;
@@ -91,7 +100,7 @@ public class StreakDailyCheckJob {
                     continue;
                 }
                 try {
-                    processUserStreak(user.getId(), today);
+                    transactionTemplate.executeWithoutResult(status -> processUserStreak(user.getId(), today));
                     totalProcessed++;
                 } catch (Exception e) {
                     log.error("冰鲜判定处理用户异常，用户ID：{}", user.getId(), e);
@@ -104,7 +113,8 @@ public class StreakDailyCheckJob {
             page++;
         }
 
-        log.info("定时任务完成：每日冰鲜连续天数判定，处理用户数量：{}", totalProcessed);
+        log.info("定时任务完成：每日冰鲜连续天数判定，处理用户数量：{}，耗时{}ms",
+                totalProcessed, System.currentTimeMillis() - startTime);
     }
 
     /**

@@ -166,6 +166,23 @@ public interface SysNotificationRepository extends JpaRepository<SysNotification
     boolean existsByUser_IdAndTypeAndCreateTimeGreaterThanEqual(@Param("userId") Long userId, @Param("type") String type, @Param("since") Instant since);
 
     /**
+     * 判断指定用户在指定时间之后是否存在指定通知类型与 actionType 的通知。
+     * <p>用于月度报告已生成但通知失败后的补发幂等判断。</p>
+     *
+     * @param userId     用户ID
+     * @param type       通知类型
+     * @param actionType 通知动作类型
+     * @param since      时间阈值
+     * @return true 表示存在
+     */
+    @Query("SELECT CASE WHEN COUNT(n) > 0 THEN true ELSE false END FROM SysNotification n WHERE n.user.id = :userId AND n.type = :type AND n.actionType = :actionType AND n.createTime >= :since")
+    boolean existsByUser_IdAndTypeAndActionTypeAndCreateTimeGreaterThanEqual(
+            @Param("userId") Long userId,
+            @Param("type") String type,
+            @Param("actionType") String actionType,
+            @Param("since") Instant since);
+
+    /**
      * 将指定用户指定类型的未读消息标记为已读。
      * <p>用于用户绑定邮箱后，自动清除对应的绑定邮箱提醒。</p>
      *

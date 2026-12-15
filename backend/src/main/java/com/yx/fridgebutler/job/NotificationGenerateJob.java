@@ -22,7 +22,7 @@ public class NotificationGenerateJob {
      * 每天凌晨 02:00 执行：生成临期和过期消息提醒。
      * <p>会自动去重，同一物品同一类型不会重复生成未读提醒。</p>
      */
-    @Scheduled(cron = "0 0 2 * * ?", zone = "Asia/Shanghai")
+    @Scheduled(cron = "${job.notification-cron:0 0 2 * * ?}", zone = "Asia/Shanghai")
     public void generateExpiringNotifications() {
         log.info("定时任务开始：生成临期/过期消息提醒");
         try {

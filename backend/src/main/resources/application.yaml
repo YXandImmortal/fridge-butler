@@ -79,6 +79,16 @@ deepseek:
   temperature: 0.7
   max-tokens: 4096
 
+# 定时任务 cron 配置（支持环境变量覆盖，时区固定 Asia/Shanghai）
+job:
+  streak-cron: "${JOB_STREAK_CRON:0 59 23 * * ?}"
+  notification-cron: "${JOB_NOTIFICATION_CRON:0 0 2 * * ?}"
+  monthly-report-cron: "${JOB_MONTHLY_REPORT_CRON:0 0 9 1 * ?}"
+  freshness-snapshot-cron: "${JOB_FRESHNESS_SNAPSHOT_CRON:0 50 23 * * ?}"
+  daily-tip-cron: "${JOB_DAILY_TIP_CRON:0 0 1 * * ?}"
+  ai-chat-soft-delete-cron: "${JOB_AI_CHAT_SOFT_DELETE_CRON:0 0 3 * * ?}"
+  ai-chat-purge-cron: "${JOB_AI_CHAT_PURGE_CRON:0 0 4 * * ?}"
+
 # 游戏化/成就系统配置
 gamification:
   exp:

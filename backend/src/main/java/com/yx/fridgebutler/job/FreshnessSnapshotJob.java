@@ -36,8 +36,9 @@ public class FreshnessSnapshotJob {
     /**
      * 每日 23:50（Asia/Shanghai）执行，提前于冰鲜判定任务并留出跨午夜缓冲。
      */
-    @Scheduled(cron = "0 50 23 * * ?", zone = "Asia/Shanghai")
+    @Scheduled(cron = "${job.freshness-snapshot-cron:0 50 23 * * ?}", zone = "Asia/Shanghai")
     public void dailySnapshot() {
+        long startTime = System.currentTimeMillis();
         LocalDate snapshotDate = LocalDate.now(ZONE_ID_SHANGHAI);
         log.info("定时任务开始：每日保鲜评分快照生成，业务日期：{}", snapshotDate);
         int page = 0;
@@ -68,6 +69,7 @@ public class FreshnessSnapshotJob {
             page++;
         }
 
-        log.info("定时任务完成：每日保鲜评分快照生成，处理用户数量：{}", totalProcessed);
+        log.info("定时任务完成：每日保鲜评分快照生成，业务日期：{}，处理用户数量：{}，耗时{}ms",
+                snapshotDate, totalProcessed, System.currentTimeMillis() - startTime);
     }
 }

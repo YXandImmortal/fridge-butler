@@ -1,6 +1,8 @@
 package com.yx.fridgebutler.job;
 
 import com.yx.fridgebutler.entity.SysUser;
+import com.yx.fridgebutler.enums.NotificationType;
+import com.yx.fridgebutler.repository.SysNotificationRepository;
 import com.yx.fridgebutler.repository.SysUserRepository;
 import com.yx.fridgebutler.service.MonthlyReportService;
 import com.yx.fridgebutler.service.NotificationService;
@@ -12,6 +14,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -30,6 +33,8 @@ public class MonthlyReportJob {
     private static final DateTimeFormatter YEAR_MONTH_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM");
     /** 分页大小。 */
     private static final int PAGE_SIZE = 100;
+    /** 月度报告通知动作类型。 */
+    private static final String MONTHLY_REPORT_ACTION_TYPE = "VIEW_MONTHLY_REPORT";
 
     @Autowired
     private SysUserRepository sysUserRepository;
@@ -40,19 +45,26 @@ public class MonthlyReportJob {
     @Autowired
     private NotificationService notificationService;
 
+    /** 消息通知数据访问层。 */
+    @Autowired
+    private SysNotificationRepository notificationRepository;
+
     /**
      * 每月 1 号 09:00 执行。
      */
-    @Scheduled(cron = "0 0 9 1 * ?", zone = "Asia/Shanghai")
+    @Scheduled(cron = "${job.monthly-report-cron:0 0 9 1 * ?}", zone = "Asia/Shanghai")
     public void generateMonthlyReports() {
         LocalDate today = LocalDate.now(ZONE_ID_SHANGHAI);
         // 上个月的年月
         LocalDate lastMonth = today.minusMonths(1);
         String yearMonth = lastMonth.format(YEAR_MONTH_FORMATTER);
+        Instant monthStart = today.withDayOfMonth(1).atStartOfDay(ZONE_ID_SHANGHAI).toInstant();
 
+        long startTime = System.currentTimeMillis();
         log.info("定时任务开始：月度报告生成，年月：{}", yearMonth);
         int page = 0;
         long totalProcessed = 0;
+        long totalNotified = 0;
 
         while (true) {
             Page<SysUser> userPage = sysUserRepository.findAll(
@@ -66,20 +78,31 @@ public class MonthlyReportJob {
                     continue;
                 }
                 try {
-                    // 检查是否已生成
-                    if (monthlyReportService.getReport(user.getId(), yearMonth) != null) {
+                    boolean reportExists = monthlyReportService.getReport(user.getId(), yearMonth) != null;
+                    boolean notificationExists = notificationRepository
+                            .existsByUser_IdAndTypeAndActionTypeAndCreateTimeGreaterThanEqual(
+                                    user.getId(), NotificationType.SYSTEM.name(),
+                                    MONTHLY_REPORT_ACTION_TYPE, monthStart);
+                    if (reportExists && notificationExists) {
                         continue;
                     }
-                    monthlyReportService.generate(user.getId(), yearMonth);
-                    totalProcessed++;
-
-                    // 推送通知
-                    notificationService.createSystemNotification(
-                            user.getId(),
-                            "📊 上月月度报告已生成",
-                            "你的 " + yearMonth + " 月度冰箱管理报告已生成，快来看看你的保鲜成绩吧！",
-                            "VIEW_MONTHLY_REPORT"
-                    );
+                    if (!reportExists) {
+                        monthlyReportService.generate(user.getId(), yearMonth);
+                        totalProcessed++;
+                    }
+                    if (!notificationExists) {
+                        try {
+                            notificationService.createSystemNotification(
+                                    user.getId(),
+                                    "📊 上月月度报告已生成",
+                                    "你的 " + yearMonth + " 月度冰箱管理报告已生成，快来看看你的保鲜成绩吧！",
+                                    MONTHLY_REPORT_ACTION_TYPE
+                            );
+                            totalNotified++;
+                        } catch (Exception e) {
+                            log.error("月度报告通知发送异常，用户ID：{}，年月：{}", user.getId(), yearMonth, e);
+                        }
+                    }
                 } catch (Exception e) {
                     log.error("月度报告生成异常，用户ID：{}，年月：{}", user.getId(), yearMonth, e);
                 }
@@ -91,6 +114,7 @@ public class MonthlyReportJob {
             page++;
         }
 
-        log.info("定时任务完成：月度报告生成，年月：{}，处理用户数量：{}", yearMonth, totalProcessed);
+        log.info("定时任务完成：月度报告生成，年月：{}，生成报告用户数量：{}，发送通知数量：{}，耗时{}ms",
+                yearMonth, totalProcessed, totalNotified, System.currentTimeMillis() - startTime);
     }
 }
