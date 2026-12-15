@@ -7,6 +7,12 @@
       "defaultValue": false
     },
     {
+      "name": "ai.prompts.external-dir",
+      "type": "java.lang.String",
+      "description": "AI 提示词模板外部覆盖目录；为空时仅使用 classpath:prompts 下的内置模板，配置后同名 .md 文件会覆盖内置模板并每 60 秒自动刷新。",
+      "defaultValue": ""
+    },
+    {
       "name": "system.role.init.enabled",
       "type": "java.lang.Boolean",
       "description": "是否启用系统预设角色自动初始化。首次部署时建议开启，确保 sys_role 表中有预设角色数据。",

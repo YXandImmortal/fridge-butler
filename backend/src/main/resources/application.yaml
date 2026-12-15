@@ -63,6 +63,9 @@ ai:
   chat:
     max-history-rounds: 10
   config-encryption-key: ${AI_CONFIG_SECRET:}
+  prompts:
+    # 提示词模板外部覆盖目录；为空时仅使用 classpath:prompts 下的内置模板，配置后同名 .md 覆盖内置模板并每 60 秒热刷新
+    external-dir: ${AI_PROMPTS_DIR:}
 
 deepseek:
   api-key: ${DEEPSEEK_API_KEY:}
