@@ -23,6 +23,7 @@ import com.yx.fridgebutler.service.NotificationService;
 import com.yx.fridgebutler.service.StreakService;
 import com.yx.fridgebutler.util.CaptchaManager;
 import com.yx.fridgebutler.util.EmailCaptchaManager;
+import com.yx.fridgebutler.util.IpRateLimiter;
 import com.yx.fridgebutler.util.JwtUtil;
 import com.yx.fridgebutler.vo.auth.LoginVO;
 import com.yx.fridgebutler.vo.gamification.AchievementSettlementResult;
@@ -44,6 +45,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -88,6 +90,9 @@ class AuthServiceImplBranchTest {
 
     @Mock
     private EmailCaptchaManager emailCaptchaManager;
+
+    @Mock
+    private IpRateLimiter ipRateLimiter;
 
     @Mock
     private ExpService expService;
@@ -457,44 +462,51 @@ class AuthServiceImplBranchTest {
     }
 
     @Test
-    void shouldRejectResetEmailCaptchaWhenEmailNotBound() {
+    void shouldSilentlyIgnoreResetEmailCaptchaWhenEmailNotBound() {
         EmailCaptchaRequest request = new EmailCaptchaRequest("missing@example.com", "RESET");
+        when(ipRateLimiter.tryAcquire(anyString())).thenReturn(true);
         when(emailService.isEmailEnabled()).thenReturn(true);
+        when(emailCaptchaManager.generateCaptcha("RESET", "missing@example.com")).thenReturn("222222");
         when(userRepository.findByEmail("missing@example.com")).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> authService.sendEmailCaptcha(request, httpRequest))
-                .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.emailNotBound().getMessage());
-        verifyNoInteractions(emailCaptchaManager);
+        authService.sendEmailCaptcha(request, httpRequest);
+
+        // 未绑定邮箱：不抛异常、不发信，对外与成功完全一致
+        verify(emailService, never()).sendTemplateMail(any(), any(), any());
+        verify(emailService, never()).sendTemplateMailSync(any(), any(), any());
     }
 
     @Test
-    void shouldRejectResetEmailCaptchaWhenBoundAccountDisabled() {
+    void shouldSilentlyIgnoreResetEmailCaptchaWhenBoundAccountDisabled() {
         EmailCaptchaRequest request = new EmailCaptchaRequest("user@example.com", "RESET");
         SysUser user = baseUser(USER_ID, "alice");
         user.setIsDeleted(true);
+        when(ipRateLimiter.tryAcquire(anyString())).thenReturn(true);
         when(emailService.isEmailEnabled()).thenReturn(true);
+        when(emailCaptchaManager.generateCaptcha("RESET", "user@example.com")).thenReturn("222222");
         when(userRepository.findByEmail("user@example.com")).thenReturn(Optional.of(user));
 
-        assertThatThrownBy(() -> authService.sendEmailCaptcha(request, httpRequest))
-                .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.userNotFound().getMessage());
-        verifyNoInteractions(emailCaptchaManager);
+        authService.sendEmailCaptcha(request, httpRequest);
+
+        // 已禁用账号：不抛异常、不发信，对外与成功完全一致
+        verify(emailService, never()).sendTemplateMail(any(), any(), any());
+        verify(emailService, never()).sendTemplateMailSync(any(), any(), any());
     }
 
     @Test
-    void shouldSendResetEmailCaptchaThroughGenericEndpointUsingVerificationTemplate() {
-        // 记录当前实现行为：通用接口 type=RESET 仍使用 EMAIL_VERIFICATION 模板（疑似缺陷，仅固化现状）
+    void shouldSendResetEmailCaptchaThroughGenericEndpointWithPasswordResetTemplate() {
         EmailCaptchaRequest request = new EmailCaptchaRequest(" User@Example.com ", "RESET");
         SysUser user = baseUser(USER_ID, "alice");
+        when(ipRateLimiter.tryAcquire(anyString())).thenReturn(true);
         when(emailService.isEmailEnabled()).thenReturn(true);
         when(userRepository.findByEmail("user@example.com")).thenReturn(Optional.of(user));
         when(emailCaptchaManager.generateCaptcha("RESET", "user@example.com")).thenReturn("222222");
 
         authService.sendEmailCaptcha(request, httpRequest);
 
-        verify(emailService).sendTemplateMailSync(
-                "user@example.com", EmailTemplate.EMAIL_VERIFICATION, "222222");
+        // 重置验证码使用密码重置模板并异步发送
+        verify(emailService).sendTemplateMail("user@example.com", EmailTemplate.PASSWORD_RESET, "222222");
+        verify(emailService, never()).sendTemplateMailSync(any(), any(), any());
     }
 
     @Test
@@ -539,48 +551,53 @@ class AuthServiceImplBranchTest {
     // ======================== sendPasswordResetCaptcha ========================
 
     @Test
-    void shouldRejectForgotPasswordWhenEmailNotBound() {
+    void shouldSilentlyIgnoreForgotPasswordWhenEmailNotBound() {
         ForgotPasswordRequest request = new ForgotPasswordRequest(" Reset@Example.com ");
+        when(ipRateLimiter.tryAcquire(anyString())).thenReturn(true);
+        when(emailService.isEmailEnabled()).thenReturn(true);
+        when(emailCaptchaManager.generateCaptcha("RESET", "reset@example.com")).thenReturn("654321");
         when(userRepository.findByEmail("reset@example.com")).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> authService.sendPasswordResetCaptcha(request, httpRequest))
-                .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.emailNotBound().getMessage());
-        verifyNoInteractions(emailService, emailCaptchaManager);
+        authService.sendPasswordResetCaptcha(request, httpRequest);
+
+        verify(emailService, never()).sendTemplateMail(any(), any(), any());
+        verify(emailService, never()).sendTemplateMailSync(any(), any(), any());
     }
 
     @Test
-    void shouldRejectForgotPasswordWhenBoundAccountDisabled() {
+    void shouldSilentlyIgnoreForgotPasswordWhenBoundAccountDisabled() {
         ForgotPasswordRequest request = new ForgotPasswordRequest("reset@example.com");
         SysUser user = baseUser(USER_ID, "alice");
         user.setIsDeleted(true);
+        when(ipRateLimiter.tryAcquire(anyString())).thenReturn(true);
+        when(emailService.isEmailEnabled()).thenReturn(true);
+        when(emailCaptchaManager.generateCaptcha("RESET", "reset@example.com")).thenReturn("654321");
         when(userRepository.findByEmail("reset@example.com")).thenReturn(Optional.of(user));
 
-        assertThatThrownBy(() -> authService.sendPasswordResetCaptcha(request, httpRequest))
-                .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.userNotFound().getMessage());
-        verifyNoInteractions(emailService, emailCaptchaManager);
+        authService.sendPasswordResetCaptcha(request, httpRequest);
+
+        verify(emailService, never()).sendTemplateMail(any(), any(), any());
+        verify(emailService, never()).sendTemplateMailSync(any(), any(), any());
     }
 
     @Test
     void shouldRejectForgotPasswordWhenEmailServiceDisabled() {
         ForgotPasswordRequest request = new ForgotPasswordRequest("reset@example.com");
-        SysUser user = baseUser(USER_ID, "alice");
-        when(userRepository.findByEmail("reset@example.com")).thenReturn(Optional.of(user));
+        when(ipRateLimiter.tryAcquire(anyString())).thenReturn(true);
         when(emailService.isEmailEnabled()).thenReturn(false);
 
         assertThatThrownBy(() -> authService.sendPasswordResetCaptcha(request, httpRequest))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.emailSendFailed().getMessage());
-        verifyNoInteractions(emailCaptchaManager);
-        verify(emailService, never()).sendTemplateMailSync(any(), any(), any());
+        // 邮件服务故障对所有邮箱一致，且不查询账号、不生成验证码
+        verifyNoInteractions(emailCaptchaManager, userRepository);
+        verify(emailService, never()).sendTemplateMail(any(), any(), any());
     }
 
     @Test
     void shouldRejectForgotPasswordWhenTooFrequent() {
         ForgotPasswordRequest request = new ForgotPasswordRequest("reset@example.com");
-        SysUser user = baseUser(USER_ID, "alice");
-        when(userRepository.findByEmail("reset@example.com")).thenReturn(Optional.of(user));
+        when(ipRateLimiter.tryAcquire(anyString())).thenReturn(true);
         when(emailService.isEmailEnabled()).thenReturn(true);
         when(emailCaptchaManager.generateCaptcha("RESET", "reset@example.com"))
                 .thenThrow(new IllegalStateException("发送过于频繁"));
@@ -588,61 +605,112 @@ class AuthServiceImplBranchTest {
         assertThatThrownBy(() -> authService.sendPasswordResetCaptcha(request, httpRequest))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.emailSendTooFrequent().getMessage());
-        verify(emailService, never()).sendTemplateMailSync(any(), any(), any());
+        verify(emailService, never()).sendTemplateMail(any(), any(), any());
+        verifyNoInteractions(userRepository);
+    }
+
+    /**
+     * 未绑定邮箱同样受频次限制，避免通过 429 差异探测账号是否存在。
+     */
+    @Test
+    void shouldApplyUniformRateLimitForUnboundEmail() {
+        EmailCaptchaRequest request = new EmailCaptchaRequest("missing@example.com", "RESET");
+        when(ipRateLimiter.tryAcquire(anyString())).thenReturn(true);
+        when(emailService.isEmailEnabled()).thenReturn(true);
+        when(emailCaptchaManager.generateCaptcha("RESET", "missing@example.com"))
+                .thenThrow(new IllegalStateException("发送过于频繁"));
+
+        assertThatThrownBy(() -> authService.sendEmailCaptcha(request, httpRequest))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(BusinessException.emailSendTooFrequent().getMessage());
+        verifyNoInteractions(userRepository);
+    }
+
+    /**
+     * IP 限流命中时直接拒绝，不触达邮件与账号查询。
+     */
+    @Test
+    void shouldRejectResetCaptchaWhenIpRateLimitExceeded() {
+        EmailCaptchaRequest request = new EmailCaptchaRequest("user@example.com", "RESET");
+        when(ipRateLimiter.tryAcquire(anyString())).thenReturn(false);
+
+        assertThatThrownBy(() -> authService.sendEmailCaptcha(request, httpRequest))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(BusinessException.emailSendTooFrequent().getMessage());
+        verifyNoInteractions(emailService, emailCaptchaManager, userRepository);
+    }
+
+    /**
+     * 邮件服务未启用时，未绑定邮箱与正常邮箱返回同一错误。
+     */
+    @Test
+    void shouldRejectResetCaptchaWithSameErrorWhenEmailServiceDisabled() {
+        EmailCaptchaRequest request = new EmailCaptchaRequest("missing@example.com", "RESET");
+        when(ipRateLimiter.tryAcquire(anyString())).thenReturn(true);
+        when(emailService.isEmailEnabled()).thenReturn(false);
+
+        assertThatThrownBy(() -> authService.sendEmailCaptcha(request, httpRequest))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(BusinessException.emailSendFailed().getMessage());
+        verifyNoInteractions(emailCaptchaManager, userRepository);
     }
 
     // ======================== resetPassword ========================
 
     @Test
-    void shouldRejectResetPasswordWhenEmailNotBound() {
+    void shouldRejectResetPasswordWithUniformErrorWhenEmailNotBound() {
         ResetPasswordRequest request = new ResetPasswordRequest(
                 "missing@example.com", "123456", "new-password", "new-password");
+        when(emailCaptchaManager.verifyCaptcha("RESET", "missing@example.com", "123456")).thenReturn(false);
         when(userRepository.findByEmail("missing@example.com")).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> authService.resetPassword(request, httpRequest))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.emailNotBound().getMessage());
-        verifyNoInteractions(emailCaptchaManager, passwordEncoder, notificationService);
+                .hasMessage(BusinessException.emailCaptchaError().getMessage());
+        verifyNoInteractions(passwordEncoder, notificationService);
+        verify(userRepository, never()).save(any(SysUser.class));
     }
 
     @Test
-    void shouldRejectResetPasswordWhenEmailIsNullAndNormalizedToEmpty() {
+    void shouldRejectResetPasswordWithUniformErrorWhenEmailIsNullAndNormalizedToEmpty() {
         ResetPasswordRequest request = new ResetPasswordRequest(
                 null, "123456", "new-password", "new-password");
+        when(emailCaptchaManager.verifyCaptcha("RESET", "", "123456")).thenReturn(false);
         when(userRepository.findByEmail("")).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> authService.resetPassword(request, httpRequest))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.emailNotBound().getMessage());
-        verifyNoInteractions(emailCaptchaManager, passwordEncoder);
+                .hasMessage(BusinessException.emailCaptchaError().getMessage());
+        verifyNoInteractions(passwordEncoder);
     }
 
     @Test
-    void shouldRejectResetPasswordWhenBoundAccountDisabled() {
+    void shouldRejectResetPasswordWithUniformErrorWhenBoundAccountDisabled() {
         ResetPasswordRequest request = new ResetPasswordRequest(
                 "reset@example.com", "123456", "new-password", "new-password");
         SysUser user = baseUser(USER_ID, "alice");
         user.setIsDeleted(true);
+        // 即使验证码正确，已禁用账号也必须与"验证码错误"返回同一错误，且不得重置密码
+        when(emailCaptchaManager.verifyCaptcha("RESET", "reset@example.com", "123456")).thenReturn(true);
         when(userRepository.findByEmail("reset@example.com")).thenReturn(Optional.of(user));
 
         assertThatThrownBy(() -> authService.resetPassword(request, httpRequest))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.userNotFound().getMessage());
-        verifyNoInteractions(emailCaptchaManager, passwordEncoder, notificationService);
+                .hasMessage(BusinessException.emailCaptchaError().getMessage());
+        verifyNoInteractions(passwordEncoder, notificationService);
+        verify(userRepository, never()).save(any(SysUser.class));
     }
 
     @Test
     void shouldRejectResetPasswordWhenNewPasswordsDoNotMatch() {
         ResetPasswordRequest request = new ResetPasswordRequest(
                 "reset@example.com", "123456", "new-password", "different-password");
-        SysUser user = baseUser(USER_ID, "alice");
-        when(userRepository.findByEmail("reset@example.com")).thenReturn(Optional.of(user));
 
         assertThatThrownBy(() -> authService.resetPassword(request, httpRequest))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.changePasswordNotMatch().getMessage());
-        verifyNoInteractions(emailCaptchaManager, passwordEncoder, notificationService);
-        verify(userRepository, never()).save(any(SysUser.class));
+        // 输入校验先行：不查询账号、不校验验证码，避免通过异常顺序泄露账号状态
+        verifyNoInteractions(emailCaptchaManager, passwordEncoder, notificationService, userRepository);
     }
 
     @Test

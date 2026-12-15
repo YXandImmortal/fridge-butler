@@ -23,6 +23,7 @@ import com.yx.fridgebutler.service.NotificationService;
 import com.yx.fridgebutler.service.StreakService;
 import com.yx.fridgebutler.util.CaptchaManager;
 import com.yx.fridgebutler.util.EmailCaptchaManager;
+import com.yx.fridgebutler.util.IpRateLimiter;
 import com.yx.fridgebutler.util.JwtUtil;
 import com.yx.fridgebutler.vo.auth.LoginVO;
 import com.yx.fridgebutler.vo.gamification.AchievementSettlementResult;
@@ -42,6 +43,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -80,6 +82,9 @@ class AuthServiceImplTest {
 
     @Mock
     private EmailCaptchaManager emailCaptchaManager;
+
+    @Mock
+    private IpRateLimiter ipRateLimiter;
 
     @Mock
     private ExpService expService;
@@ -236,6 +241,7 @@ class AuthServiceImplTest {
     void shouldSendPasswordResetCaptchaForActiveBoundAccount() {
         ForgotPasswordRequest request = new ForgotPasswordRequest(" Reset@Example.com ");
         SysUser user = user(USER_ID, "alice", false);
+        when(ipRateLimiter.tryAcquire(anyString())).thenReturn(true);
         when(userRepository.findByEmail("reset@example.com")).thenReturn(Optional.of(user));
         when(emailService.isEmailEnabled()).thenReturn(true);
         when(emailCaptchaManager.generateCaptcha("RESET", "reset@example.com"))
@@ -243,7 +249,7 @@ class AuthServiceImplTest {
 
         authService.sendPasswordResetCaptcha(request, httpRequest);
 
-        verify(emailService).sendTemplateMailSync(
+        verify(emailService).sendTemplateMail(
                 "reset@example.com", EmailTemplate.PASSWORD_RESET, "654321");
     }
 

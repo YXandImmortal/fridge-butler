@@ -25,7 +25,9 @@ import com.yx.fridgebutler.vo.gamification.AchievementSettlementResult;
 import com.yx.fridgebutler.vo.gamification.LevelInfoVO;
 import com.yx.fridgebutler.service.StreakService;
 import com.yx.fridgebutler.util.CaptchaManager;
+import com.yx.fridgebutler.util.ClientIpResolver;
 import com.yx.fridgebutler.util.EmailCaptchaManager;
+import com.yx.fridgebutler.util.IpRateLimiter;
 import com.yx.fridgebutler.util.JwtUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -37,6 +39,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Optional;
 
 /**
  * 认证服务实现类，处理用户登录、注册等认证相关业务逻辑。
@@ -75,10 +78,6 @@ public class AuthServiceImpl implements AuthService {
      * 注册业务类型。
      */
     private static final String TYPE_REGISTER = "REGISTER";
-    /**
-     * 绑定邮箱业务类型。
-     */
-    private static final String TYPE_BIND = "BIND";
 
     @Autowired
     private SysUserRepository userRepository;
@@ -106,6 +105,9 @@ public class AuthServiceImpl implements AuthService {
 
     @Autowired
     private EmailCaptchaManager emailCaptchaManager;
+
+    @Autowired
+    private IpRateLimiter ipRateLimiter;
 
     @Autowired
     private ExpService expService;
@@ -435,31 +437,23 @@ public class AuthServiceImpl implements AuthService {
         String type = request.getType();
         log.info("发送邮箱验证码请求，类型：{}，邮箱：{}", type, email);
 
+        // 密码重置走统一响应流程：不区分邮箱是否注册，避免账号枚举
+        // （必须早于邮件服务状态判断，保证未绑定邮箱与正常邮箱的响应完全一致）
+        if (TYPE_RESET.equals(type)) {
+            sendResetCaptcha(email, httpRequest);
+            return;
+        }
+
         // 检查邮件服务是否启用
         if (!emailService.isEmailEnabled()) {
             log.error("邮件服务未启用，无法发送验证码到：{}", email);
             throw BusinessException.emailSendFailed();
         }
 
-        // 根据业务类型进行前置校验
-        if (TYPE_REGISTER.equals(type)) {
-            if (userRepository.existsByEmail(email)) {
-                log.warn("发送注册验证码失败，邮箱已被注册：{}", email);
-                throw BusinessException.emailAlreadyBound();
-            }
-        } else if (TYPE_RESET.equals(type)) {
-            // 校验邮箱是否已绑定用户
-            SysUser user = userRepository.findByEmail(email)
-                    .orElseThrow(() -> {
-                        log.warn("发送密码重置验证码失败，邮箱未绑定账号：{}", email);
-                        return BusinessException.emailNotBound();
-                    });
-
-            // 校验账号是否被禁用
-            if (user.getIsDeleted() != null && user.getIsDeleted()) {
-                log.warn("发送密码重置验证码失败，邮箱绑定账号已被禁用：{}", email);
-                throw BusinessException.userNotFound();
-            }
+        // 注册类型前置校验
+        if (TYPE_REGISTER.equals(type) && userRepository.existsByEmail(email)) {
+            log.warn("发送注册验证码失败，邮箱已被注册：{}", email);
+            throw BusinessException.emailAlreadyBound();
         }
 
         try {
@@ -486,34 +480,50 @@ public class AuthServiceImpl implements AuthService {
     public void sendPasswordResetCaptcha(ForgotPasswordRequest request, HttpServletRequest httpRequest) {
         String email = normalizeEmail(request.getEmail());
         log.info("密码重置验证码请求，邮箱：{}", email);
+        sendResetCaptcha(email, httpRequest);
+    }
 
-        // 校验邮箱是否已绑定用户（不暴露账号是否存在，统一返回相同提示）
-        SysUser user = userRepository.findByEmail(email)
-                .orElseThrow(() -> {
-                    log.warn("密码重置失败，邮箱未绑定账号：{}", email);
-                    return BusinessException.emailNotBound();
-                });
-
-        // 校验账号是否被禁用
-        if (user.getIsDeleted() != null && user.getIsDeleted()) {
-            log.warn("密码重置失败，邮箱绑定账号已被禁用：{}", email);
-            throw BusinessException.userNotFound();
+    /**
+     * 发送密码重置验证码（统一响应，不泄露账号是否存在）。
+     * <p>邮箱未绑定、账号已禁用与正常账号对外返回完全相同的响应（HTTP 200 + 固定提示），
+     * 真实原因只写内部日志；IP 限流、邮件服务状态与 60 秒频次限制对所有邮箱一致，
+     * 避免通过差异响应或响应耗时探测账号状态。</p>
+     *
+     * @param email       已标准化的邮箱
+     * @param httpRequest HTTP 请求，用于解析客户端 IP
+     */
+    private void sendResetCaptcha(String email, HttpServletRequest httpRequest) {
+        // 按 IP 限流：对所有邮箱一致，防止批量探测与刷发信
+        if (!ipRateLimiter.tryAcquire(ClientIpResolver.resolve(httpRequest))) {
+            log.warn("重置验证码请求被 IP 限流拦截，邮箱：{}", email);
+            throw BusinessException.emailSendTooFrequent();
         }
 
-        // 检查邮件服务是否启用
+        // 邮件服务未启用：对所有邮箱返回同一错误，真实故障仍然可见
         if (!emailService.isEmailEnabled()) {
-            log.error("邮件服务未启用，无法发送密码重置验证码到：{}", email);
+            log.error("邮件服务未启用，无法发送重置验证码，邮箱：{}", email);
             throw BusinessException.emailSendFailed();
         }
 
+        // 统一占用发送名额：无论账号是否存在都走 60 秒频次限制，保证 429 对所有邮箱一致
+        String captcha;
         try {
-            String captcha = emailCaptchaManager.generateCaptcha("RESET", email);
-            emailService.sendTemplateMailSync(email, EmailTemplate.PASSWORD_RESET, captcha);
-            log.info("密码重置验证码已生成并发送，邮箱：{}", email);
+            captcha = emailCaptchaManager.generateCaptcha(TYPE_RESET, email);
         } catch (IllegalStateException e) {
-            log.warn("密码重置验证码发送过于频繁，邮箱：{}", email);
+            log.warn("重置验证码发送过于频繁，邮箱：{}", email);
             throw BusinessException.emailSendTooFrequent();
         }
+
+        // 账号维度：未绑定 / 已禁用 → 只记日志，不发送、不抛异常（对外与成功完全一致）
+        Optional<SysUser> user = userRepository.findByEmail(email);
+        if (user.isEmpty() || Boolean.TRUE.equals(user.get().getIsDeleted())) {
+            log.warn("重置验证码请求未命中可用账号（不发送、不对外区分），邮箱：{}", email);
+            return;
+        }
+
+        // 异步发送：发送失败只写日志，不产生差异响应，也压掉耗时差异
+        emailService.sendTemplateMail(email, EmailTemplate.PASSWORD_RESET, captcha);
+        log.info("重置验证码已生成并提交异步发送，邮箱：{}", email);
     }
 
     /**
@@ -521,11 +531,10 @@ public class AuthServiceImpl implements AuthService {
      * <p>
      * 重置密码流程：
      * <ol>
-     *   <li>校验邮箱是否已绑定用户</li>
-     *   <li>校验邮箱验证码是否正确</li>
-     *   <li>校验两次新密码是否一致</li>
+     *   <li>校验两次新密码是否一致（与账号无关，先行校验）</li>
+     *   <li>校验邮箱验证码，并确认账号存在且未被禁用；三者任一不满足均返回同一「验证码错误或已过期」，不泄露账号状态</li>
      *   <li>校验新密码不能与旧密码相同</li>
-     *   <li>更新密码及密码更新时间</li>
+     *   <li>更新密码及密码更新时间，并发送安全提醒通知</li>
      * </ol>
      */
     @Override
@@ -533,30 +542,20 @@ public class AuthServiceImpl implements AuthService {
         String email = normalizeEmail(request.getEmail());
         log.info("重置密码请求，邮箱：{}", email);
 
-        // 校验邮箱是否已绑定用户
-        SysUser user = userRepository.findByEmail(email)
-                .orElseThrow(() -> {
-                    log.warn("重置密码失败，邮箱未绑定账号：{}", email);
-                    return BusinessException.emailNotBound();
-                });
-
-        // 校验账号是否被禁用
-        if (user.getIsDeleted() != null && user.getIsDeleted()) {
-            log.warn("重置密码失败，邮箱绑定账号已被禁用：{}", email);
-            throw BusinessException.userNotFound();
-        }
-
-        // 校验两次新密码是否一致
+        // 与账号无关的输入校验先行
         if (!request.getNewPassword().equals(request.getConfirmPassword())) {
             log.warn("重置密码失败，两次新密码不一致，邮箱：{}", email);
             throw BusinessException.changePasswordNotMatch();
         }
 
-        // 校验邮箱验证码
-        if (!emailCaptchaManager.verifyCaptcha("RESET", email, request.getCaptcha())) {
-            log.warn("重置密码失败，邮箱验证码错误，邮箱：{}", email);
+        // 统一闸门：验证码错误 / 账号不存在 / 账号已禁用 → 同一固定错误，不泄露账号状态
+        boolean captchaValid = emailCaptchaManager.verifyCaptcha(TYPE_RESET, email, request.getCaptcha());
+        Optional<SysUser> userOpt = userRepository.findByEmail(email);
+        if (!captchaValid || userOpt.isEmpty() || Boolean.TRUE.equals(userOpt.get().getIsDeleted())) {
+            log.warn("重置密码失败（验证码无效或账号不可用，不对外区分），邮箱：{}", email);
             throw BusinessException.emailCaptchaError();
         }
+        SysUser user = userOpt.get();
 
         // 校验新密码不能与旧密码相同
         if (passwordEncoder.matches(request.getNewPassword(), user.getPassword())) {

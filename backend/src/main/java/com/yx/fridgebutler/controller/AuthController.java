@@ -99,7 +99,7 @@ public class AuthController {
     public Result<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request, HttpServletRequest httpRequest) {
         log.info("发送密码重置验证码请求，邮箱：{}，客户端IP：{}", request.getEmail(), getClientIp(httpRequest));
         authService.sendPasswordResetCaptcha(request, httpRequest);
-        return Result.success("密码重置验证码已发送，请查收邮件", null);
+        return Result.success("验证码已发送，请查收邮件", null);
     }
 
     /**
