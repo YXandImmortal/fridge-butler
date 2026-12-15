@@ -5,6 +5,11 @@ spring:
     name: fridge-butler-backend
   profiles:
     active: dev
+  task:
+    scheduling:
+      pool:
+        size: 4
+      thread-name-prefix: scheduling-
   flyway:
     enabled: true
     locations: classpath:db/migration

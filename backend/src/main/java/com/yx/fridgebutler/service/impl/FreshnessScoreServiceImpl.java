@@ -114,7 +114,16 @@ public class FreshnessScoreServiceImpl implements FreshnessScoreService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public FreshnessScoreVO calculate(Long userId) {
-        LocalDate today = LocalDate.now(ZONE_ID_SHANGHAI);
+        return calculate(userId, LocalDate.now(ZONE_ID_SHANGHAI));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public FreshnessScoreVO calculate(Long userId, LocalDate snapshotDate) {
+        LocalDate today = snapshotDate != null ? snapshotDate : LocalDate.now(ZONE_ID_SHANGHAI);
 
         // 获取用户所有冰箱
         List<BizFridge> fridges = fridgeRepository.findByOwner_IdAndIsDeletedFalse(userId, Sort.unsorted());

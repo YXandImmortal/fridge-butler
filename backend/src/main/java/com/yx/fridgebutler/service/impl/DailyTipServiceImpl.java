@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
@@ -28,6 +29,10 @@ import java.util.Random;
 @Service
 public class DailyTipServiceImpl implements DailyTipService {
 
+    /**
+     * 上海时区。
+     */
+    private static final ZoneId ZONE_ID_SHANGHAI = ZoneId.of("Asia/Shanghai");
     /**
      * 日期格式化器，格式为 yyyy-MM-dd。
      */
@@ -83,7 +88,7 @@ public class DailyTipServiceImpl implements DailyTipService {
      */
     @Override
     public DailyTipVO getTodayTip() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(ZONE_ID_SHANGHAI);
         Optional<SysDailyTip> optional = dailyTipRepository.findByTipDate(today);
         if (optional.isPresent()) {
             log.debug("命中数据库今日小贴士，date={}", today);
@@ -110,7 +115,7 @@ public class DailyTipServiceImpl implements DailyTipService {
      */
     @Override
     public boolean generateTodayTipIfAbsent() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(ZONE_ID_SHANGHAI);
         if (dailyTipRepository.existsByTipDate(today)) {
             log.info("今日小贴士已存在，跳过生成，date={}", today);
             return false;

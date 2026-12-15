@@ -45,7 +45,7 @@ public class AIChatHistoryCleanupJob {
      * 每天凌晨 3:00 执行：软删除超期会话。
      * <p>将 last_active_time 早于 retentionDays 的会话标记为已删除。</p>
      */
-    @Scheduled(cron = "0 0 3 * * ?")
+    @Scheduled(cron = "0 0 3 * * ?", zone = "Asia/Shanghai")
     public void softDeleteExpiredSessions() {
         Instant cutoff = Instant.now().minusSeconds((long) retentionDays * 24 * 3600);
         List<AiChatSession> expiredSessions = sessionRepository
@@ -67,7 +67,7 @@ public class AIChatHistoryCleanupJob {
      * 每天凌晨 4:00 执行：物理删除已软删的数据。
      * <p>将已软删且 last_active_time 早于 purgeDays 的会话及其消息彻底删除。</p>
      */
-    @Scheduled(cron = "0 0 4 * * ?")
+    @Scheduled(cron = "0 0 4 * * ?", zone = "Asia/Shanghai")
     @Transactional(rollbackFor = Exception.class)
     public void purgeSoftDeletedData() {
         Instant cutoff = Instant.now().minusSeconds((long) purgeDays * 24 * 3600);

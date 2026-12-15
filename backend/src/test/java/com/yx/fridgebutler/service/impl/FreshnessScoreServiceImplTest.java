@@ -190,6 +190,38 @@ class FreshnessScoreServiceImplTest {
         assertThat(freshnessScoreService.getScoreGrade(59)).isEqualTo("D");
     }
 
+    @Test
+    void shouldUseProvidedSnapshotDateWhenCalculating() {
+        LocalDate fixedDate = LocalDate.of(2026, 1, 15);
+        when(fridgeRepository.findByOwner_IdAndIsDeletedFalse(USER_ID, Sort.unsorted()))
+                .thenReturn(List.of(BizFridge.builder().id(FRIDGE_ID).build()));
+        List<BizFridgeItem> items = List.of(
+                item("新鲜牛奶", fixedDate, 10),
+                item("过期牛奶", fixedDate.minusDays(10), 5)
+        );
+        when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(items);
+        when(takeOutRecordRepository.countByOperator_IdAndCreateTimeBetween(
+                eq(USER_ID), any(), any())).thenReturn(5L);
+        when(addRecordRepository.countByOperator_IdAndCreateTimeBetween(
+                eq(USER_ID), any(), any())).thenReturn(10L);
+        when(capacityRateRepository.findByFridge_IdIn(List.of(FRIDGE_ID)))
+                .thenReturn(List.of(BizFridgeCapacityRate.builder().rate(70).build()));
+        when(snapshotRepository.findByUser_IdAndSnapshotDate(USER_ID, fixedDate))
+                .thenReturn(Optional.empty());
+        when(snapshotRepository.countByUser_IdAndScoreGrade(USER_ID, "C")).thenReturn(0L);
+        when(userExpLogRepository.countByUser_IdAndActionTypeAndCreatedAtBetween(
+                eq(USER_ID), eq(ExpActionType.SCORE_BREAKTHROUGH.name()), any(), any()))
+                .thenReturn(0L);
+
+        FreshnessScoreVO result = freshnessScoreService.calculate(USER_ID, fixedDate);
+
+        assertThat(result.getScore()).isEqualTo(65);
+        org.mockito.ArgumentCaptor<BizDailyFreshnessSnapshot> captor =
+                org.mockito.ArgumentCaptor.forClass(BizDailyFreshnessSnapshot.class);
+        verify(snapshotRepository).save(captor.capture());
+        assertThat(captor.getValue().getSnapshotDate()).isEqualTo(fixedDate);
+    }
+
     private BizFridgeItem item(String name, LocalDate productionDate, int shelfLifeDays) {
         return BizFridgeItem.builder()
                 .itemName(name)

@@ -43,7 +43,7 @@ public class MonthlyReportJob {
     /**
      * 每月 1 号 09:00 执行。
      */
-    @Scheduled(cron = "0 0 9 1 * ?")
+    @Scheduled(cron = "0 0 9 1 * ?", zone = "Asia/Shanghai")
     public void generateMonthlyReports() {
         LocalDate today = LocalDate.now(ZONE_ID_SHANGHAI);
         // 上个月的年月

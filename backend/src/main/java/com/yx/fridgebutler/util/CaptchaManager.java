@@ -1,5 +1,6 @@
 package com.yx.fridgebutler.util;
 
+import jakarta.annotation.PreDestroy;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -28,7 +29,7 @@ public final class CaptchaManager {
     private static final long CAPTCHA_EXPIRATION_MINUTES = 2;
 
     // 定时清理任务
-    private final ScheduledExecutorService cleanupScheduler = Executors.newSingleThreadScheduledExecutor();
+    private final ScheduledExecutorService cleanupScheduler = createCleanupScheduler();
 
     @Value("${captcha.enabled:true}")
     private boolean captchaEnabled;
@@ -40,6 +41,22 @@ public final class CaptchaManager {
     public CaptchaManager() {
         // 每10分钟清理一次过期验证码
         cleanupScheduler.scheduleAtFixedRate(this::cleanupExpiredCaptcha, 10, 10, TimeUnit.MINUTES);
+    }
+
+    /**
+     * 关闭定时清理调度器。
+     */
+    @PreDestroy
+    public void destroy() {
+        cleanupScheduler.shutdownNow();
+    }
+
+    private static ScheduledExecutorService createCleanupScheduler() {
+        return Executors.newSingleThreadScheduledExecutor(runnable -> {
+            Thread thread = new Thread(runnable, "captcha-cleanup");
+            thread.setDaemon(true);
+            return thread;
+        });
     }
 
     /**
@@ -111,7 +128,6 @@ public final class CaptchaManager {
     private void cleanupExpiredCaptcha() {
         // 由于我们使用了定时任务自动删除，这里主要是清理意外残留的验证码
         // 实际应用中，可以添加更复杂的清理逻辑
-        long currentTime = System.currentTimeMillis();
         // 简单的清理：如果缓存过大，清理部分旧数据
         if (captchaCache.size() > 1000) {
             captchaCache.clear();

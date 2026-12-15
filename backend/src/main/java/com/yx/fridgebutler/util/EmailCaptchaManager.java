@@ -1,5 +1,7 @@
 package com.yx.fridgebutler.util;
 
+import jakarta.annotation.PreDestroy;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
@@ -33,14 +35,43 @@ public final class EmailCaptchaManager {
     private final Map<String, CaptchaEntry> captchaCache = new ConcurrentHashMap<>();
 
     // 定时清理任务
-    private final ScheduledExecutorService cleanupScheduler = Executors.newSingleThreadScheduledExecutor();
+    private final ScheduledExecutorService cleanupScheduler;
 
     private final Random random = new Random();
 
-    /** 创建邮箱验证码管理器并启动定时清理任务（每 5 分钟清理一次过期验证码）。 */
+    /**
+     * 创建邮箱验证码管理器并启动定时清理任务（每 5 分钟清理一次过期验证码）。
+     */
+    @Autowired
     public EmailCaptchaManager() {
+        this(createCleanupScheduler());
+    }
+
+    /**
+     * 使用指定调度器构造邮箱验证码管理器（供测试注入）。
+     *
+     * @param cleanupScheduler 清理调度器
+     */
+    EmailCaptchaManager(ScheduledExecutorService cleanupScheduler) {
+        this.cleanupScheduler = cleanupScheduler;
         // 每5分钟清理一次过期验证码
         cleanupScheduler.scheduleAtFixedRate(this::cleanupExpiredCaptcha, 5, 5, TimeUnit.MINUTES);
+    }
+
+    /**
+     * 关闭定时清理调度器。
+     */
+    @PreDestroy
+    public void destroy() {
+        cleanupScheduler.shutdownNow();
+    }
+
+    private static ScheduledExecutorService createCleanupScheduler() {
+        return Executors.newSingleThreadScheduledExecutor(runnable -> {
+            Thread thread = new Thread(runnable, "email-captcha-cleanup");
+            thread.setDaemon(true);
+            return thread;
+        });
     }
 
     /**
@@ -68,9 +99,10 @@ public final class EmailCaptchaManager {
         CaptchaEntry entry = new CaptchaEntry(captchaCode, now);
         captchaCache.put(key, entry);
 
-        // 设置过期时间
-        cleanupScheduler.schedule(() -> captchaCache.remove(key),
-                CAPTCHA_EXPIRATION_MINUTES, TimeUnit.MINUTES);
+        // 设置过期时间：仅当缓存中仍是本次生成的验证码时才删除
+        cleanupScheduler.schedule(() -> {
+            captchaCache.remove(key, entry);
+        }, CAPTCHA_EXPIRATION_MINUTES, TimeUnit.MINUTES);
 
         return captchaCode;
     }

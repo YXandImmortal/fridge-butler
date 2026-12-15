@@ -187,7 +187,7 @@ public class NotificationServiceImpl implements NotificationService {
     @Transactional
     public void generateExpiringNotifications() {
         log.info("定时任务开始：生成临期/过期消息提醒");
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(ZONE_ID_SHANGHAI);
 
         List<BizFridge> fridges = fridgeRepository.findAll().stream()
                 .filter(f -> f.getIsDeleted() == null || !f.getIsDeleted())

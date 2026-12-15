@@ -11,14 +11,19 @@ import org.springframework.data.domain.Sort;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
+
 /**
  * 每日保鲜评分快照定时任务。
- * <p>每日 23:59:30 执行，遍历所有用户计算并保存当日保鲜评分快照。</p>
+ * <p>每日 23:50（Asia/Shanghai）执行，遍历所有用户计算并保存当日保鲜评分快照。</p>
  */
 @Slf4j
 @Component
 public class FreshnessSnapshotJob {
 
+    /** 上海时区。 */
+    private static final ZoneId ZONE_ID_SHANGHAI = ZoneId.of("Asia/Shanghai");
     /** 分页大小。 */
     private static final int PAGE_SIZE = 100;
 
@@ -29,11 +34,12 @@ public class FreshnessSnapshotJob {
     private FreshnessScoreService freshnessScoreService;
 
     /**
-     * 每日 23:59:30 执行，错峰于冰鲜判定任务。
+     * 每日 23:50（Asia/Shanghai）执行，提前于冰鲜判定任务并留出跨午夜缓冲。
      */
-    @Scheduled(cron = "30 59 23 * * ?")
+    @Scheduled(cron = "0 50 23 * * ?", zone = "Asia/Shanghai")
     public void dailySnapshot() {
-        log.info("定时任务开始：每日保鲜评分快照生成");
+        LocalDate snapshotDate = LocalDate.now(ZONE_ID_SHANGHAI);
+        log.info("定时任务开始：每日保鲜评分快照生成，业务日期：{}", snapshotDate);
         int page = 0;
         long totalProcessed = 0;
 
@@ -49,7 +55,7 @@ public class FreshnessSnapshotJob {
                     continue;
                 }
                 try {
-                    freshnessScoreService.calculate(user.getId());
+                    freshnessScoreService.calculate(user.getId(), snapshotDate);
                     totalProcessed++;
                 } catch (Exception e) {
                     log.error("保鲜评分快照生成异常，用户ID：{}", user.getId(), e);

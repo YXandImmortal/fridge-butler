@@ -22,14 +22,18 @@ public class DailyTipGenerateJob {
      * 每天凌晨 1:00 执行：预生成今日小贴士。
      * <p>如果已存在则跳过，保证高并发场景下的幂等性。</p>
      */
-    @Scheduled(cron = "0 0 1 * * ?")
+    @Scheduled(cron = "0 0 1 * * ?", zone = "Asia/Shanghai")
     public void generateDailyTip() {
         log.info("定时任务开始：预生成今日小贴士");
-        boolean generated = dailyTipService.generateTodayTipIfAbsent();
-        if (generated) {
-            log.info("定时任务完成：成功生成今日小贴士");
-        } else {
-            log.info("定时任务完成：今日小贴士已存在，无需生成");
+        try {
+            boolean generated = dailyTipService.generateTodayTipIfAbsent();
+            if (generated) {
+                log.info("定时任务完成：成功生成今日小贴士");
+            } else {
+                log.info("定时任务完成：今日小贴士已存在，无需生成");
+            }
+        } catch (Exception e) {
+            log.error("定时任务执行失败：预生成今日小贴士", e);
         }
     }
 }
