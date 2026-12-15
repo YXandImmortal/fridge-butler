@@ -324,11 +324,9 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
                     .build();
 
             String response = deepSeekService.chat(chatRequest);
-            PurchaseRecommendVO result = parseRecommendResponse(response,
+            // 特殊场景不做数据充足性预检，解析结果按 AI 返回与解析状态如实返回
+            return parseRecommendResponse(response,
                     summary.getValidCategoryMap(), summary.getValidUnitMap(), summary.getUnitTypeMap());
-            // 特殊场景默认数据充足
-            result.setSufficientData(true);
-            return result;
         } catch (Exception e) {
             log.warn("特殊场景采购生成失败，降级返回空推荐，用户ID：{}，冰箱ID：{}", userId, fridge.getId(), e);
             return PurchaseRecommendVO.builder()

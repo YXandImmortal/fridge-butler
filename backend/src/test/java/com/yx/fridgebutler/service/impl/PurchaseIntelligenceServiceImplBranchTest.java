@@ -699,6 +699,56 @@ class PurchaseIntelligenceServiceImplBranchTest {
         assertThat(result.getItems()).isEmpty();
     }
 
+    // ======================== 特殊场景失败如实对外 ========================
+
+    /**
+     * 特殊场景下 AI 明确声明数据不足时，应如实返回 false，而不是被后置覆盖成 true。
+     */
+    @Test
+    void shouldReportInsufficientWhenSpecialAiDeclaresInsufficientData() {
+        stubCurrentUser();
+        stubFridge(fridge(null));
+        when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
+        stubBasicData(null, List.of(), List.of(), List.of());
+        when(promptLoader.getPrompt(eq(SPECIAL_PROMPT_KEY), anyString())).thenReturn("场景:{{sceneDesc}}");
+        when(deepSeekService.chat(any(DeepSeekChatRequest.class))).thenReturn(
+                "{\"sufficientData\":false,\"insufficientReason\":\"冰箱太空了\",\"tips\":\"先买点基础食材\","
+                        + "\"items\":[{\"itemName\":\"不应出现\"}]}");
+
+        PurchaseRecommendVO result = purchaseIntelligenceService.recommend(
+                new PurchaseRecommendRequest(FRIDGE_ID, "special", "家庭聚餐", null, 3));
+
+        assertThat(result.getSufficientData()).isFalse();
+        assertThat(result.getInsufficientReason()).isEqualTo("冰箱太空了");
+        assertThat(result.getTips()).containsExactly("先买点基础食材");
+        assertThat(result.getItems()).isEmpty();
+    }
+
+    /**
+     * 特殊场景下响应为空或非法 JSON 时，应返回解析失败，而不是伪装成数据充足。
+     */
+    @Test
+    void shouldReportParseFailureForSpecialInsteadOfForcingSufficient() {
+        stubCurrentUser();
+        stubFridge(fridge(null));
+        when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
+        stubBasicData(null, List.of(), List.of(), List.of());
+        when(promptLoader.getPrompt(eq(SPECIAL_PROMPT_KEY), anyString())).thenReturn("场景:{{sceneDesc}}");
+        when(deepSeekService.chat(any(DeepSeekChatRequest.class))).thenReturn("   ", "不是 JSON");
+
+        List<PurchaseRecommendVO> results = List.of(
+                purchaseIntelligenceService.recommend(
+                        new PurchaseRecommendRequest(FRIDGE_ID, "special", "家庭聚餐", null, 3)),
+                purchaseIntelligenceService.recommend(
+                        new PurchaseRecommendRequest(FRIDGE_ID, "special", "家庭聚餐", null, 3)));
+
+        assertThat(results).allSatisfy(result -> {
+            assertThat(result.getSufficientData()).isFalse();
+            assertThat(result.getInsufficientReason()).isEqualTo("AI 推荐解析失败，请稍后再试。");
+            assertThat(result.getItems()).isEmpty();
+        });
+    }
+
     // ======================== 私有格式化兜底（当前流程不可达的防御分支） ========================
 
     @Test
