@@ -226,6 +226,7 @@ class AuthServiceImplTest {
     @Test
     void shouldSendRegistrationCaptchaWithNormalizedEmail() {
         EmailCaptchaRequest request = new EmailCaptchaRequest(" User@Example.com ", "REGISTER");
+        when(ipRateLimiter.tryAcquire(anyString())).thenReturn(true);
         when(emailService.isEmailEnabled()).thenReturn(true);
         when(userRepository.existsByEmail("user@example.com")).thenReturn(false);
         when(emailCaptchaManager.generateCaptcha("REGISTER", "user@example.com"))

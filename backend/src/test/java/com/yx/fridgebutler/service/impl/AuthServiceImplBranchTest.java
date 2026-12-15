@@ -295,17 +295,35 @@ class AuthServiceImplBranchTest {
     }
 
     @Test
-    void shouldRejectRegisterWhenEmailAlreadyBoundAfterNormalizing() {
+    void shouldRejectRegisterWhenEmailAlreadyBoundAfterValidEmailCaptcha() {
         RegisterRequest request = new RegisterRequest(
                 "new-user", "pw", "pw", null, " User@Example.com ", "123456", "ABCD", "captcha-id");
         when(captchaManager.verifyCaptcha("captcha-id", "ABCD")).thenReturn(true);
         when(userRepository.existsByUsername("new-user")).thenReturn(false);
+        when(emailCaptchaManager.verifyCaptcha("REGISTER", "user@example.com", "123456")).thenReturn(true);
         when(userRepository.existsByEmail("user@example.com")).thenReturn(true);
 
         assertThatThrownBy(() -> authService.registerUser(request, httpRequest))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.emailAlreadyBound().getMessage());
-        verifyNoInteractions(emailCaptchaManager);
+        verify(userRepository, never()).save(any(SysUser.class));
+    }
+
+    /**
+     * 没有有效邮箱验证码时不得查询邮箱是否已注册，避免通过错误差异枚举账号。
+     */
+    @Test
+    void shouldRejectRegisterWithEmailCaptchaErrorWhenEmailAlreadyRegisteredAndCaptchaWrong() {
+        RegisterRequest request = new RegisterRequest(
+                "new-user", "pw", "pw", null, "user@example.com", "000000", "ABCD", "captcha-id");
+        when(captchaManager.verifyCaptcha("captcha-id", "ABCD")).thenReturn(true);
+        when(userRepository.existsByUsername("new-user")).thenReturn(false);
+        when(emailCaptchaManager.verifyCaptcha("REGISTER", "user@example.com", "000000")).thenReturn(false);
+
+        assertThatThrownBy(() -> authService.registerUser(request, httpRequest))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(BusinessException.emailCaptchaError().getMessage());
+        verify(userRepository, never()).existsByEmail(any());
         verify(userRepository, never()).save(any(SysUser.class));
     }
 
@@ -315,7 +333,6 @@ class AuthServiceImplBranchTest {
                 "new-user", "pw", "pw", null, "user@example.com", null, "ABCD", "captcha-id");
         when(captchaManager.verifyCaptcha("captcha-id", "ABCD")).thenReturn(true);
         when(userRepository.existsByUsername("new-user")).thenReturn(false);
-        when(userRepository.existsByEmail("user@example.com")).thenReturn(false);
 
         assertThatThrownBy(() -> authService.registerUser(request, httpRequest))
                 .isInstanceOf(BusinessException.class)
@@ -330,7 +347,6 @@ class AuthServiceImplBranchTest {
                 "new-user", "pw", "pw", null, "user@example.com", "   ", "ABCD", "captcha-id");
         when(captchaManager.verifyCaptcha("captcha-id", "ABCD")).thenReturn(true);
         when(userRepository.existsByUsername("new-user")).thenReturn(false);
-        when(userRepository.existsByEmail("user@example.com")).thenReturn(false);
 
         assertThatThrownBy(() -> authService.registerUser(request, httpRequest))
                 .isInstanceOf(BusinessException.class)
@@ -345,7 +361,6 @@ class AuthServiceImplBranchTest {
                 "new-user", "pw", "pw", null, "user@example.com", "123456", "ABCD", "captcha-id");
         when(captchaManager.verifyCaptcha("captcha-id", "ABCD")).thenReturn(true);
         when(userRepository.existsByUsername("new-user")).thenReturn(false);
-        when(userRepository.existsByEmail("user@example.com")).thenReturn(false);
         when(emailCaptchaManager.verifyCaptcha("REGISTER", "user@example.com", "123456"))
                 .thenReturn(false);
 
@@ -439,6 +454,7 @@ class AuthServiceImplBranchTest {
     @Test
     void shouldRejectSendEmailCaptchaWhenEmailServiceDisabled() {
         EmailCaptchaRequest request = new EmailCaptchaRequest("user@example.com", "REGISTER");
+        when(ipRateLimiter.tryAcquire(anyString())).thenReturn(true);
         when(emailService.isEmailEnabled()).thenReturn(false);
 
         assertThatThrownBy(() -> authService.sendEmailCaptcha(request, httpRequest))
@@ -449,15 +465,35 @@ class AuthServiceImplBranchTest {
     }
 
     @Test
-    void shouldRejectRegisterEmailCaptchaWhenEmailAlreadyBound() {
+    void shouldNotRevealRegisteredEmailWhenRegisterCaptchaRequested() {
         EmailCaptchaRequest request = new EmailCaptchaRequest("user@example.com", "REGISTER");
+        when(ipRateLimiter.tryAcquire(anyString())).thenReturn(true);
         when(emailService.isEmailEnabled()).thenReturn(true);
+        when(emailCaptchaManager.generateCaptcha("REGISTER", "user@example.com")).thenReturn("111111");
         when(userRepository.existsByEmail("user@example.com")).thenReturn(true);
+
+        authService.sendEmailCaptcha(request, httpRequest);
+
+        // 已注册邮箱：不抛异常、不发信，对外与未注册完全一致
+        verify(emailService, never()).sendTemplateMailSync(any(), any(), any());
+    }
+
+    /**
+     * 已注册邮箱同样受频次限制，避免用 429 差异探测账号。
+     */
+    @Test
+    void shouldApplyUniformRateLimitForRegisteredEmailInRegisterCaptcha() {
+        EmailCaptchaRequest request = new EmailCaptchaRequest("user@example.com", "REGISTER");
+        when(ipRateLimiter.tryAcquire(anyString())).thenReturn(true);
+        when(emailService.isEmailEnabled()).thenReturn(true);
+        when(emailCaptchaManager.generateCaptcha("REGISTER", "user@example.com"))
+                .thenThrow(new IllegalStateException("发送过于频繁"));
 
         assertThatThrownBy(() -> authService.sendEmailCaptcha(request, httpRequest))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.emailAlreadyBound().getMessage());
-        verifyNoInteractions(emailCaptchaManager);
+                .hasMessage(BusinessException.emailSendTooFrequent().getMessage());
+
+        verify(userRepository, never()).existsByEmail(any());
         verify(emailService, never()).sendTemplateMailSync(any(), any(), any());
     }
 
@@ -517,8 +553,8 @@ class AuthServiceImplBranchTest {
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.emailCaptchaTypeUnsupported().getMessage());
 
-        // 未知类型在任何副作用之前被拒绝：不查库、不生成验证码、不发信
-        verifyNoInteractions(emailService, emailCaptchaManager, userRepository);
+        // 未知类型在任何副作用之前被拒绝：不查库、不生成验证码、不发信、不占用 IP 配额
+        verifyNoInteractions(emailService, emailCaptchaManager, userRepository, ipRateLimiter);
     }
 
     @Test
@@ -528,14 +564,14 @@ class AuthServiceImplBranchTest {
         assertThatThrownBy(() -> authService.sendEmailCaptcha(request, httpRequest))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.emailCaptchaTypeUnsupported().getMessage());
-        verifyNoInteractions(emailService, emailCaptchaManager, userRepository);
+        verifyNoInteractions(emailService, emailCaptchaManager, userRepository, ipRateLimiter);
     }
 
     @Test
     void shouldRejectSendEmailCaptchaWhenTooFrequent() {
         EmailCaptchaRequest request = new EmailCaptchaRequest("user@example.com", "REGISTER");
+        when(ipRateLimiter.tryAcquire(anyString())).thenReturn(true);
         when(emailService.isEmailEnabled()).thenReturn(true);
-        when(userRepository.existsByEmail("user@example.com")).thenReturn(false);
         when(emailCaptchaManager.generateCaptcha("REGISTER", "user@example.com"))
                 .thenThrow(new IllegalStateException("发送过于频繁"));
 
@@ -548,6 +584,7 @@ class AuthServiceImplBranchTest {
     @Test
     void shouldNormalizeNullEmailToEmptyStringInSendEmailCaptcha() {
         EmailCaptchaRequest request = new EmailCaptchaRequest(null, "REGISTER");
+        when(ipRateLimiter.tryAcquire(anyString())).thenReturn(true);
         when(emailService.isEmailEnabled()).thenReturn(true);
         when(userRepository.existsByEmail("")).thenReturn(false);
         when(emailCaptchaManager.generateCaptcha("REGISTER", "")).thenReturn("333333");
@@ -555,6 +592,37 @@ class AuthServiceImplBranchTest {
         authService.sendEmailCaptcha(request, httpRequest);
 
         verify(emailService).sendTemplateMailSync("", EmailTemplate.EMAIL_VERIFICATION, "333333");
+    }
+
+    /**
+     * 注册验证码同样受 IP 限流：命中后直接拒绝，不触达邮件、验证码生成与账号查询。
+     */
+    @Test
+    void shouldRejectRegisterCaptchaWhenIpRateLimitExceeded() {
+        EmailCaptchaRequest request = new EmailCaptchaRequest("user@example.com", "REGISTER");
+        when(ipRateLimiter.tryAcquire(anyString())).thenReturn(false);
+
+        assertThatThrownBy(() -> authService.sendEmailCaptcha(request, httpRequest))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(BusinessException.emailSendTooFrequent().getMessage());
+        verifyNoInteractions(emailService, emailCaptchaManager, userRepository);
+    }
+
+    /**
+     * 注册验证码的 IP 限流使用解析出的真实客户端 IP（取 X-Forwarded-For 首个地址）。
+     */
+    @Test
+    void shouldRateLimitRegisterCaptchaByResolvedClientIp() {
+        EmailCaptchaRequest request = new EmailCaptchaRequest("user@example.com", "REGISTER");
+        when(httpRequest.getHeader("X-Forwarded-For")).thenReturn("203.0.113.7, 10.0.0.1");
+        when(ipRateLimiter.tryAcquire("203.0.113.7")).thenReturn(false);
+
+        assertThatThrownBy(() -> authService.sendEmailCaptcha(request, httpRequest))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(BusinessException.emailSendTooFrequent().getMessage());
+
+        verify(ipRateLimiter).tryAcquire("203.0.113.7");
+        verifyNoInteractions(emailService, emailCaptchaManager, userRepository);
     }
 
     // ======================== sendPasswordResetCaptcha ========================

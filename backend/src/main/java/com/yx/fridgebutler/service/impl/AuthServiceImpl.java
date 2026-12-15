@@ -254,6 +254,7 @@ public class AuthServiceImpl implements AuthService {
      *   <li>校验两次输入的密码是否一致</li>
      *   <li>校验用户名是否已存在</li>
      *   <li>校验手机号格式及是否已存在（如有填写）</li>
+     *   <li>校验邮箱验证码与邮箱唯一性（如有填写；先校验验证码，避免账号枚举）</li>
      *   <li>校验默认角色是否存在</li>
      *   <li>创建新用户并保存（若开启密钥激活，则默认未激活）</li>
      *   <li>生成 JWT Token 并返回登录凭证（默认记住我）</li>
@@ -308,15 +309,8 @@ public class AuthServiceImpl implements AuthService {
             email = normalizeEmail(email);
         }
 
-        // 校验邮箱唯一性
-        if (email != null) {
-            if (userRepository.existsByEmail(email)) {
-                log.warn("普通用户注册失败，邮箱：{}已存在", email);
-                throw BusinessException.emailAlreadyBound();
-            }
-        }
-
         // 校验邮箱验证码：如果填写了邮箱，必须提供正确的验证码
+        // （必须早于邮箱唯一性校验：没有有效验证码就无法探测邮箱是否已被注册）
         String emailCaptcha = request.getEmailCaptcha();
         if (email != null) {
             if (emailCaptcha == null || emailCaptcha.isBlank()) {
@@ -326,6 +320,11 @@ public class AuthServiceImpl implements AuthService {
             if (!emailCaptchaManager.verifyCaptcha(TYPE_REGISTER, email, emailCaptcha)) {
                 log.warn("普通用户注册失败，邮箱验证码错误，邮箱：{}", email);
                 throw BusinessException.emailCaptchaError();
+            }
+            // 校验邮箱唯一性（放在验证码通过之后）
+            if (userRepository.existsByEmail(email)) {
+                log.warn("普通用户注册失败，邮箱：{}已存在", email);
+                throw BusinessException.emailAlreadyBound();
             }
         } else if (emailCaptcha != null && !emailCaptcha.isBlank()) {
             log.warn("普通用户注册失败，提供了邮箱验证码但未填写邮箱");
@@ -426,9 +425,11 @@ public class AuthServiceImpl implements AuthService {
      * <p>
      * 发送通用邮箱验证码流程：
      * <ol>
-     *   <li>根据业务类型进行前置校验（REGISTER 检查邮箱是否已被注册）</li>
-     *   <li>生成 6 位数字验证码（含 60 秒发送频率限制）</li>
-     *   <li>异步发送验证码邮件</li>
+     *   <li>RESET 走统一响应流程；未知业务类型直接拒绝</li>
+     *   <li>按 IP 限流（与重置路径共用配额，对所有邮箱一致，防止批量探测与刷发信）</li>
+     *   <li>生成 6 位数字验证码（含 60 秒发送频率限制，对所有邮箱一致）</li>
+     *   <li>邮箱已注册时不发送、也不报错，对外与未注册完全一致（避免账号枚举）</li>
+     *   <li>发送验证码邮件</li>
      * </ol>
      */
     @Override
@@ -450,26 +451,35 @@ public class AuthServiceImpl implements AuthService {
             throw BusinessException.emailCaptchaTypeUnsupported();
         }
 
+        // 按 IP 限流：与重置路径共用配额，防止批量探测与刷发信
+        if (!ipRateLimiter.tryAcquire(ClientIpResolver.resolve(httpRequest))) {
+            log.warn("注册验证码请求被 IP 限流拦截，邮箱：{}", email);
+            throw BusinessException.emailSendTooFrequent();
+        }
+
         // 检查邮件服务是否启用
         if (!emailService.isEmailEnabled()) {
             log.error("邮件服务未启用，无法发送验证码到：{}", email);
             throw BusinessException.emailSendFailed();
         }
 
-        // 注册类型前置校验（此时 type 已保证为 REGISTER）
-        if (userRepository.existsByEmail(email)) {
-            log.warn("发送注册验证码失败，邮箱已被注册：{}", email);
-            throw BusinessException.emailAlreadyBound();
-        }
-
+        // 统一占用发送名额：无论邮箱是否已注册都走 60 秒频次限制，避免用 429 差异探测账号
+        String captcha;
         try {
-            String captcha = emailCaptchaManager.generateCaptcha(type, email);
-            emailService.sendTemplateMailSync(email, EmailTemplate.EMAIL_VERIFICATION, captcha);
-            log.info("邮箱验证码已生成并发送，类型：{}，邮箱：{}", type, email);
+            captcha = emailCaptchaManager.generateCaptcha(type, email);
         } catch (IllegalStateException e) {
             log.warn("邮箱验证码发送过于频繁，类型：{}，邮箱：{}", type, email);
             throw BusinessException.emailSendTooFrequent();
         }
+
+        // 已注册邮箱：对外与未注册完全一致（不抛异常、不发信），避免账号枚举
+        if (userRepository.existsByEmail(email)) {
+            log.warn("注册验证码请求的邮箱已注册（不发送、不对外区分），邮箱：{}", email);
+            return;
+        }
+
+        emailService.sendTemplateMailSync(email, EmailTemplate.EMAIL_VERIFICATION, captcha);
+        log.info("邮箱验证码已生成并发送，类型：{}，邮箱：{}", type, email);
     }
 
     /**
