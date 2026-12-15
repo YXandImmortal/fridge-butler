@@ -29,7 +29,6 @@ public enum ResultCode {
      */
     LOGIN_SUCCESS(200, HttpStatus.OK, "登录成功"),
     LOGIN_FAILED_USER_INFO_WRONG(401, HttpStatus.UNAUTHORIZED, "用户名或密码错误"),
-    LOGIN_FAILED_ACCOUNT_DISABLED(403, HttpStatus.FORBIDDEN, "账号已被禁用"),
     USER_ACCOUNT_DISABLED(461, HttpStatus.FORBIDDEN, "账号已被禁用"),
     LOGIN_FAILED_ROLE_NOT_FOUND(404, HttpStatus.NOT_FOUND, "角色不存在"),
 
@@ -86,7 +85,6 @@ public enum ResultCode {
     TAKE_OUT_NUM_EXCEED(400, HttpStatus.BAD_REQUEST, "取出数量不能大于现有数量"),
     CATEGORY_NAME_EXISTS(400, HttpStatus.BAD_REQUEST, "分类名称已存在"),
     CATEGORY_NOT_EDITABLE(403, HttpStatus.FORBIDDEN, "系统默认分类不允许编辑"),
-    CATEGORY_IN_USE(400, HttpStatus.BAD_REQUEST, "该分类下存在物品，无法删除"),
     UNIT_TYPE_NOT_FOUND(404, HttpStatus.NOT_FOUND, "单位类型不存在"),
     UNIT_NAME_EXISTS(400, HttpStatus.BAD_REQUEST, "单位名称已存在"),
     UNIT_TYPE_NAME_EXISTS(400, HttpStatus.BAD_REQUEST, "单位类型名称已存在"),
@@ -118,6 +116,21 @@ public enum ResultCode {
     PURCHASE_PLAN_EMPTY_ITEMS(400, HttpStatus.BAD_REQUEST, "物品清单不能为空"),
 
     /**
+     * 采购参数校验状态码
+     * <p>采购方案与 AI 推荐入参校验使用</p>
+     */
+    PURCHASE_RECOMMEND_MODE_UNSUPPORTED(400, HttpStatus.BAD_REQUEST, "不支持的推荐模式"),
+    PURCHASE_SCENE_PEOPLE_INVALID(400, HttpStatus.BAD_REQUEST, "特殊场景模式下 estimatedPeople 必须大于 0"),
+    PURCHASE_SCENE_DESC_REQUIRED(400, HttpStatus.BAD_REQUEST, "场景描述不能为空"),
+    PURCHASE_SETTLE_ACTUAL_NUM_INVALID(400, HttpStatus.BAD_REQUEST, "非跳过项的实际数量必须大于0"),
+    PURCHASE_SETTLE_ITEM_NAME_REQUIRED(400, HttpStatus.BAD_REQUEST, "物品名称不能为空"),
+    PURCHASE_SETTLE_NEW_ITEM_CANNOT_SKIP(400, HttpStatus.BAD_REQUEST, "新增物品不能跳过"),
+    PURCHASE_SETTLE_NEW_ITEM_NAME_REQUIRED(400, HttpStatus.BAD_REQUEST, "新增物品名称不能为空"),
+    PURCHASE_SETTLE_NEW_ITEM_CATEGORY_REQUIRED(400, HttpStatus.BAD_REQUEST, "新增物品分类不能为空"),
+    PURCHASE_SETTLE_NEW_ITEM_UNIT_REQUIRED(400, HttpStatus.BAD_REQUEST, "新增物品单位不能为空"),
+    PURCHASE_SETTLE_NEW_ITEM_ACTUAL_NUM_INVALID(400, HttpStatus.BAD_REQUEST, "新增物品实际数量必须大于0"),
+
+    /**
      * 消息通知状态码
      * <p>消息提醒模块使用</p>
      */
@@ -128,7 +141,6 @@ public enum ResultCode {
      * <p>管理员后台功能使用</p>
      */
     ADMIN_CANNOT_DISABLE_SELF(403, HttpStatus.FORBIDDEN, "不能禁用或删除当前登录账号"),
-    ADMIN_RESET_PASSWORD_FAILED(500, HttpStatus.INTERNAL_SERVER_ERROR, "重置密码失败"),
 
     /**
      * 邮件相关状态码

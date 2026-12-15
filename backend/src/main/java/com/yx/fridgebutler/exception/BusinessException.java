@@ -326,15 +326,6 @@ public class BusinessException extends RuntimeException {
     }
 
     /**
-     * 创建分类正在使用中异常
-     *
-     * @return 该分类下存在物品，无法删除业务异常
-     */
-    public static BusinessException categoryInUse() {
-        return new BusinessException(ResultCode.CATEGORY_IN_USE);
-    }
-
-    /**
      * 创建单位类型不存在异常
      *
      * @return 单位类型不存在业务异常
@@ -467,12 +458,12 @@ public class BusinessException extends RuntimeException {
     }
 
     /**
-     * 创建账号未激活异常
+     * 创建激活密钥已销毁异常
      *
-     * @return 账号未激活业务异常
+     * @return 激活密钥已销毁业务异常
      */
-    public static BusinessException userNotActivated() {
-        return new BusinessException(ResultCode.USER_NOT_ACTIVATED);
+    public static BusinessException activationKeyDestroyed() {
+        return new BusinessException(ResultCode.ACTIVATION_KEY_DESTROYED);
     }
 
     // ======================== 邮件相关 ========================
@@ -707,6 +698,103 @@ public class BusinessException extends RuntimeException {
      */
     public static BusinessException purchasePlanEmptyItems() {
         return new BusinessException(ResultCode.PURCHASE_PLAN_EMPTY_ITEMS);
+    }
+
+    // ======================== 采购参数校验相关 ========================
+
+    /**
+     * 创建采购推荐模式不支持异常
+     *
+     * @param mode 请求的推荐模式
+     * @return 不支持的推荐模式业务异常
+     */
+    public static BusinessException purchaseRecommendModeUnsupported(String mode) {
+        return new BusinessException(
+                ResultCode.PURCHASE_RECOMMEND_MODE_UNSUPPORTED.getCode(),
+                ResultCode.PURCHASE_RECOMMEND_MODE_UNSUPPORTED.getHttpStatus(),
+                ResultCode.PURCHASE_RECOMMEND_MODE_UNSUPPORTED.getMessage() + "：" + mode
+        );
+    }
+
+    /**
+     * 创建特殊场景人数参数非法异常
+     *
+     * @return 特殊场景人数必须大于 0 业务异常
+     */
+    public static BusinessException purchaseScenePeopleInvalid() {
+        return new BusinessException(ResultCode.PURCHASE_SCENE_PEOPLE_INVALID);
+    }
+
+    /**
+     * 创建场景描述为空异常
+     *
+     * @return 场景描述不能为空业务异常
+     */
+    public static BusinessException purchaseSceneDescRequired() {
+        return new BusinessException(ResultCode.PURCHASE_SCENE_DESC_REQUIRED);
+    }
+
+    /**
+     * 创建非跳过项实际数量非法异常
+     *
+     * @return 非跳过项实际数量必须大于 0 业务异常
+     */
+    public static BusinessException purchaseSettleActualNumInvalid() {
+        return new BusinessException(ResultCode.PURCHASE_SETTLE_ACTUAL_NUM_INVALID);
+    }
+
+    /**
+     * 创建物品名称为空异常
+     *
+     * @return 物品名称不能为空业务异常
+     */
+    public static BusinessException purchaseSettleItemNameRequired() {
+        return new BusinessException(ResultCode.PURCHASE_SETTLE_ITEM_NAME_REQUIRED);
+    }
+
+    /**
+     * 创建新增物品不能跳过异常
+     *
+     * @return 新增物品不能跳过业务异常
+     */
+    public static BusinessException purchaseSettleNewItemCannotSkip() {
+        return new BusinessException(ResultCode.PURCHASE_SETTLE_NEW_ITEM_CANNOT_SKIP);
+    }
+
+    /**
+     * 创建新增物品名称为空异常
+     *
+     * @return 新增物品名称不能为空业务异常
+     */
+    public static BusinessException purchaseSettleNewItemNameRequired() {
+        return new BusinessException(ResultCode.PURCHASE_SETTLE_NEW_ITEM_NAME_REQUIRED);
+    }
+
+    /**
+     * 创建新增物品分类为空异常
+     *
+     * @return 新增物品分类不能为空业务异常
+     */
+    public static BusinessException purchaseSettleNewItemCategoryRequired() {
+        return new BusinessException(ResultCode.PURCHASE_SETTLE_NEW_ITEM_CATEGORY_REQUIRED);
+    }
+
+    /**
+     * 创建新增物品单位为空异常
+     *
+     * @return 新增物品单位不能为空业务异常
+     */
+    public static BusinessException purchaseSettleNewItemUnitRequired() {
+        return new BusinessException(ResultCode.PURCHASE_SETTLE_NEW_ITEM_UNIT_REQUIRED);
+    }
+
+    /**
+     * 创建新增物品实际数量非法异常
+     *
+     * @return 新增物品实际数量必须大于 0 业务异常
+     */
+    public static BusinessException purchaseSettleNewItemActualNumInvalid() {
+        return new BusinessException(ResultCode.PURCHASE_SETTLE_NEW_ITEM_ACTUAL_NUM_INVALID);
     }
 
 }

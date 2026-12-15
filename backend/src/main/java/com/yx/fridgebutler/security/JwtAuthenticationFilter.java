@@ -131,7 +131,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private void writeErrorResponse(HttpServletResponse response) throws IOException {
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
         response.setContentType("application/json;charset=UTF-8");
-        Result<Void> result = Result.error(ResultCode.USER_NOT_ACTIVATED.getCode(), ResultCode.USER_NOT_ACTIVATED.getMessage());
+        Result<Void> result = Result.error(ResultCode.USER_NOT_ACTIVATED);
         response.getWriter().write(JSONUtil.toJsonStr(result));
     }
 }

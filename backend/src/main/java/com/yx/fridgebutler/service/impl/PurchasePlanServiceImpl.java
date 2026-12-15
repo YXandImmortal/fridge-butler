@@ -30,7 +30,6 @@ import com.yx.fridgebutler.vo.purchase.PurchasePlanVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.thymeleaf.context.Context;
@@ -616,31 +615,31 @@ public class PurchasePlanServiceImpl implements PurchasePlanService {
             }
             if (!Boolean.TRUE.equals(settleItem.getSkip())) {
                 if (settleItem.getActualNum() == null || settleItem.getActualNum().compareTo(BigDecimal.ZERO) <= 0) {
-                    throw new BusinessException(400, HttpStatus.BAD_REQUEST, "非跳过项的实际数量必须大于0");
+                    throw BusinessException.purchaseSettleActualNumInvalid();
                 }
                 Long categoryIdToValidate = settleItem.getCategoryId() != null ? settleItem.getCategoryId() : existingItem.getCategoryId();
                 Long unitIdToValidate = settleItem.getItemUnitId() != null ? settleItem.getItemUnitId() : existingItem.getItemUnitId();
                 validateItemCategoryAndUnit(categoryIdToValidate, unitIdToValidate, validCategoryIds, validUnitIds);
                 if (settleItem.getItemName() != null && settleItem.getItemName().isBlank()) {
-                    throw new BusinessException(400, HttpStatus.BAD_REQUEST, "物品名称不能为空");
+                    throw BusinessException.purchaseSettleItemNameRequired();
                 }
             }
         } else {
             // 新增物品
             if (Boolean.TRUE.equals(settleItem.getSkip())) {
-                throw new BusinessException(400, HttpStatus.BAD_REQUEST, "新增物品不能跳过");
+                throw BusinessException.purchaseSettleNewItemCannotSkip();
             }
             if (settleItem.getItemName() == null || settleItem.getItemName().isBlank()) {
-                throw new BusinessException(400, HttpStatus.BAD_REQUEST, "新增物品名称不能为空");
+                throw BusinessException.purchaseSettleNewItemNameRequired();
             }
             if (settleItem.getCategoryId() == null) {
-                throw new BusinessException(400, HttpStatus.BAD_REQUEST, "新增物品分类不能为空");
+                throw BusinessException.purchaseSettleNewItemCategoryRequired();
             }
             if (settleItem.getItemUnitId() == null) {
-                throw new BusinessException(400, HttpStatus.BAD_REQUEST, "新增物品单位不能为空");
+                throw BusinessException.purchaseSettleNewItemUnitRequired();
             }
             if (settleItem.getActualNum() == null || settleItem.getActualNum().compareTo(BigDecimal.ZERO) <= 0) {
-                throw new BusinessException(400, HttpStatus.BAD_REQUEST, "新增物品实际数量必须大于0");
+                throw BusinessException.purchaseSettleNewItemActualNumInvalid();
             }
             validateItemCategoryAndUnit(settleItem.getCategoryId(), settleItem.getItemUnitId(), validCategoryIds, validUnitIds);
         }

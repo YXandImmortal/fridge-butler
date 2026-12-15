@@ -98,6 +98,18 @@ class ActivationKeyServiceImplTest {
     }
 
     @Test
+    void shouldRejectDestroyedKeyWithDestroyedError() {
+        SysActivationKey destroyed = SysActivationKey.builder().keyCode("DESTROYED").status("DESTROYED").build();
+        when(activationKeyRepository.findByKeyCode("DESTROYED")).thenReturn(Optional.of(destroyed));
+
+        assertThatThrownBy(() -> activationKeyService.verifyKey("destroyed", USER_ID))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(BusinessException.activationKeyDestroyed().getMessage());
+
+        verify(activationKeyRepository, never()).save(any(SysActivationKey.class));
+    }
+
+    @Test
     void shouldRejectUnknownKey() {
         when(activationKeyRepository.findByKeyCode("MISSING")).thenReturn(Optional.empty());
 

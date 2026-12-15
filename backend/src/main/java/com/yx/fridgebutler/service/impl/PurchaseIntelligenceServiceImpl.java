@@ -108,7 +108,7 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
         } else if ("special".equalsIgnoreCase(mode)) {
             return generateSpecial(currentUserId, fridge, request);
         } else {
-            throw new BusinessException(400, org.springframework.http.HttpStatus.BAD_REQUEST, "不支持的推荐模式：" + mode);
+            throw BusinessException.purchaseRecommendModeUnsupported(mode);
         }
     }
 
@@ -279,8 +279,7 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
     private PurchaseRecommendVO generateSpecial(Long userId, BizFridge fridge, PurchaseRecommendRequest request) {
         // 0. 特殊场景人数校验
         if (request.getEstimatedPeople() == null || request.getEstimatedPeople() <= 0) {
-            throw new BusinessException(400, org.springframework.http.HttpStatus.BAD_REQUEST,
-                    "特殊场景模式下 estimatedPeople 必须大于 0");
+            throw BusinessException.purchaseScenePeopleInvalid();
         }
 
         // 1. 确定场景描述
@@ -298,7 +297,7 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
             }
         }
         if (sceneDesc == null || sceneDesc.isBlank()) {
-            throw new BusinessException(400, org.springframework.http.HttpStatus.BAD_REQUEST, "场景描述不能为空");
+            throw BusinessException.purchaseSceneDescRequired();
         }
 
         // 提前解析场景描述中的人数占位符，便于日志与后续处理显示真实值

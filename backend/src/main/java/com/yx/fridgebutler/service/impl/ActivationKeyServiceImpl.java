@@ -80,7 +80,7 @@ public class ActivationKeyServiceImpl implements ActivationKeyService {
             }
             case "DESTROYED" -> {
                 log.warn("密钥验证失败，密钥已销毁：{}，用户ID：{}", keyCode, userId);
-                throw BusinessException.activationKeyInvalid();
+                throw BusinessException.activationKeyDestroyed();
             }
             default -> {
                 log.warn("密钥验证失败，密钥状态异常：{}，状态：{}，用户ID：{}", keyCode, key.getStatus(), userId);
