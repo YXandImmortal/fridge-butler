@@ -19,14 +19,17 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.ObjectMapper;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.SocketTimeoutException;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -544,20 +547,130 @@ class DeepSeekServiceImplBranchTest {
     }
 
     @Test
-    void chatStreamTreatsHttpErrorStatusAsPrematureEnd() {
+    void chatStreamMapsHttpErrorStatusToBusinessException() {
         when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
         server.expect(requestTo(ENDPOINT))
                 .andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+        List<String> chunks = new ArrayList<>();
 
-        // 生产代码使用 exchange(..., true)，不会应用 RestClient 的 HTTP 状态处理器，
-        // 因此 503 响应体被当作无 [DONE] 的空流处理，抛出“流式响应提前结束”。
-        assertThatThrownBy(() -> deepSeekService.chatStream(chatRequest(), chunk -> { }))
+        assertThatThrownBy(() -> deepSeekService.chatStream(chatRequest(), chunks::add))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.deepSeekApiError("流式响应提前结束").getMessage());
+                .hasMessage(BusinessException.deepSeekApiError("HTTP 503: Service Unavailable").getMessage());
 
+        // 错误响应体不得被当作 SSE chunk 回调
+        assertThat(chunks).isEmpty();
         verify(requestStatsService).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
                 eq(AiRequestStatus.FAILURE), any(Instant.class));
         server.verify();
+    }
+
+    @Test
+    void chatStreamMapsTooManyRequestsToBusinessException() {
+        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        server.expect(requestTo(ENDPOINT))
+                .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
+        List<String> chunks = new ArrayList<>();
+
+        assertThatThrownBy(() -> deepSeekService.chatStream(chatRequest(), chunks::add))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(BusinessException.deepSeekApiError("HTTP 429: Too Many Requests").getMessage());
+
+        assertThat(chunks).isEmpty();
+        verify(requestStatsService).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
+                eq(AiRequestStatus.FAILURE), any(Instant.class));
+        server.verify();
+    }
+
+    @Test
+    void chatStreamMapsUnauthorizedToBusinessException() {
+        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        server.expect(requestTo(ENDPOINT))
+                .andRespond(withStatus(HttpStatus.UNAUTHORIZED));
+        List<String> chunks = new ArrayList<>();
+
+        assertThatThrownBy(() -> deepSeekService.chatStream(chatRequest(), chunks::add))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(BusinessException.deepSeekApiError("HTTP 401: Unauthorized").getMessage());
+
+        assertThat(chunks).isEmpty();
+        verify(requestStatsService).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
+                eq(AiRequestStatus.FAILURE), any(Instant.class));
+        server.verify();
+    }
+
+    @Test
+    void chatStreamMapsInternalServerErrorToBusinessException() {
+        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        server.expect(requestTo(ENDPOINT))
+                .andRespond(withStatus(HttpStatus.INTERNAL_SERVER_ERROR));
+        List<String> chunks = new ArrayList<>();
+
+        assertThatThrownBy(() -> deepSeekService.chatStream(chatRequest(), chunks::add))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(BusinessException.deepSeekApiError("HTTP 500: Internal Server Error").getMessage());
+
+        assertThat(chunks).isEmpty();
+        verify(requestStatsService).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
+                eq(AiRequestStatus.FAILURE), any(Instant.class));
+        server.verify();
+    }
+
+    @Test
+    void chatStreamFallsBackToStatusCodeWhenStatusTextMissing() {
+        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        server.expect(requestTo(ENDPOINT)).andRespond(request -> {
+            ClientHttpResponse response = mock(ClientHttpResponse.class);
+            when(response.getStatusCode()).thenReturn(HttpStatus.SERVICE_UNAVAILABLE);
+            when(response.getStatusText()).thenReturn(null);
+            when(response.getBody()).thenReturn(
+                    new ByteArrayInputStream("busy".getBytes(StandardCharsets.UTF_8)));
+            return response;
+        });
+
+        assertThatThrownBy(() -> deepSeekService.chatStream(chatRequest(), chunk -> { }))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(BusinessException.deepSeekApiError("HTTP 503: 503 SERVICE_UNAVAILABLE").getMessage());
+
+        verify(requestStatsService).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
+                eq(AiRequestStatus.FAILURE), any(Instant.class));
+    }
+
+    @Test
+    void chatStreamFallsBackToStatusCodeWhenStatusTextThrows() {
+        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        server.expect(requestTo(ENDPOINT)).andRespond(request -> {
+            ClientHttpResponse response = mock(ClientHttpResponse.class);
+            when(response.getStatusCode()).thenReturn(HttpStatus.SERVICE_UNAVAILABLE);
+            when(response.getStatusText()).thenThrow(new IOException("status line broken"));
+            when(response.getBody()).thenReturn(new ByteArrayInputStream(new byte[0]));
+            return response;
+        });
+
+        assertThatThrownBy(() -> deepSeekService.chatStream(chatRequest(), chunk -> { }))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(BusinessException.deepSeekApiError("HTTP 503: 503 SERVICE_UNAVAILABLE").getMessage());
+
+        verify(requestStatsService).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
+                eq(AiRequestStatus.FAILURE), any(Instant.class));
+    }
+
+    @Test
+    void chatStreamKeepsStatusMessageWhenErrorBodyUnreadable() {
+        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        server.expect(requestTo(ENDPOINT)).andRespond(request -> {
+            ClientHttpResponse response = mock(ClientHttpResponse.class);
+            when(response.getStatusCode()).thenReturn(HttpStatus.SERVICE_UNAVAILABLE);
+            when(response.getStatusText()).thenReturn("Service Unavailable");
+            when(response.getBody()).thenThrow(new IOException("body closed"));
+            return response;
+        });
+
+        assertThatThrownBy(() -> deepSeekService.chatStream(chatRequest(), chunk -> { }))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(BusinessException.deepSeekApiError("HTTP 503: Service Unavailable").getMessage());
+
+        verify(requestStatsService).record(eq(AiProvider.DEEPSEEK), eq("cfg-model"),
+                eq(AiRequestStatus.FAILURE), any(Instant.class));
     }
 
     @Test

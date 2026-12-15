@@ -19,13 +19,18 @@ import com.yx.fridgebutler.service.DeepSeekService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
 import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -38,6 +43,11 @@ import java.util.function.Consumer;
 public class DeepSeekServiceImpl implements DeepSeekService {
 
     private static final String CHAT_COMPLETIONS_PATH = "/chat/completions";
+
+    /**
+     * 错误响应体写入日志的最大字符数，避免大响应体刷日志。
+     */
+    private static final int ERROR_BODY_PREVIEW_LIMIT = 500;
 
     @Autowired
     private RestClient restClient;
@@ -179,6 +189,15 @@ public class DeepSeekServiceImpl implements DeepSeekService {
                     .headers(requestHeaders -> requestHeaders.addAll(headers))
                     .body(requestBody)
                     .exchange((_, clientHttpResponse) -> {
+                        HttpStatusCode statusCode = clientHttpResponse.getStatusCode();
+                        if (!statusCode.is2xxSuccessful()) {
+                            String statusText = resolveStatusText(clientHttpResponse, statusCode);
+                            log.error("AI 流式 API 返回错误状态，厂商：{}，模型：{}，HTTP 状态：{}，响应片段：{}",
+                                    config.getProvider(), request.getModel(), statusCode,
+                                    readErrorBodyPreview(clientHttpResponse));
+                            throw BusinessException.deepSeekApiError(
+                                    "HTTP " + statusCode.value() + ": " + statusText);
+                        }
                         boolean completed = false;
                         try (BufferedReader reader = new BufferedReader(new InputStreamReader(
                                 clientHttpResponse.getBody(), StandardCharsets.UTF_8))) {
@@ -235,6 +254,39 @@ public class DeepSeekServiceImpl implements DeepSeekService {
             recordRequest(config, request.getModel(), AiRequestStatus.FAILURE, requestTime);
             log.error("AI 流式 API 调用异常，厂商：{}，模型：{}", config.getProvider(), request.getModel(), e);
             throw BusinessException.deepSeekApiError("流式请求失败，请稍后重试");
+        }
+    }
+
+    /**
+     * 解析 HTTP 状态文本；状态行缺少原因短语时回退到状态码自身描述，避免出现空尾巴。
+     */
+    private String resolveStatusText(ClientHttpResponse response, HttpStatusCode statusCode) {
+        try {
+            String statusText = response.getStatusText();
+            if (StringUtils.hasText(statusText)) {
+                return statusText;
+            }
+        } catch (IOException e) {
+            log.debug("读取 HTTP 状态文本失败，回退到状态码，状态：{}", statusCode, e);
+        }
+        return statusCode.toString();
+    }
+
+    /**
+     * 读取错误响应体的前若干字符，仅用于日志诊断，避免大响应体刷日志或耗尽内存。
+     */
+    private String readErrorBodyPreview(ClientHttpResponse response) {
+        // 不手动关闭流：exchange(..., true) 会在回调结束后关闭响应
+        try {
+            InputStream inputStream = response.getBody();
+            byte[] buffer = new byte[ERROR_BODY_PREVIEW_LIMIT];
+            int read = inputStream.read(buffer);
+            if (read <= 0) {
+                return "";
+            }
+            return new String(buffer, 0, read, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            return "(读取响应体失败：" + e.getMessage() + ")";
         }
     }
 
