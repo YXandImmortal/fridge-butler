@@ -24,13 +24,15 @@ public class DailyTipGenerateJob {
      */
     @Scheduled(cron = "${job.daily-tip-cron:0 0 1 * * ?}", zone = "Asia/Shanghai")
     public void generateDailyTip() {
+        long startTime = System.currentTimeMillis();
         log.info("定时任务开始：预生成今日小贴士");
         try {
             boolean generated = dailyTipService.generateTodayTipIfAbsent();
+            long elapsed = System.currentTimeMillis() - startTime;
             if (generated) {
-                log.info("定时任务完成：成功生成今日小贴士");
+                log.info("定时任务完成：成功生成今日小贴士，耗时{}ms", elapsed);
             } else {
-                log.info("定时任务完成：今日小贴士已存在，无需生成");
+                log.info("定时任务完成：今日小贴士已存在，无需生成，耗时{}ms", elapsed);
             }
         } catch (Exception e) {
             log.error("定时任务执行失败：预生成今日小贴士", e);

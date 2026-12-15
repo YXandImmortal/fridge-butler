@@ -49,22 +49,27 @@ public class AIChatHistoryCleanupJob {
     public void softDeleteExpiredSessions() {
         long startTime = System.currentTimeMillis();
         log.info("定时任务开始：软删除超期 AI 聊天会话，保留天数：{}", retentionDays);
-        Instant cutoff = Instant.now().minusSeconds((long) retentionDays * 24 * 3600);
-        List<AiChatSession> expiredSessions = sessionRepository
-                .findByLastActiveTimeBeforeAndIsDeleted(cutoff, (byte) 0);
+        try {
+            Instant cutoff = Instant.now().minusSeconds((long) retentionDays * 24 * 3600);
+            List<AiChatSession> expiredSessions = sessionRepository
+                    .findByLastActiveTimeBeforeAndIsDeleted(cutoff, (byte) 0);
 
-        if (expiredSessions.isEmpty()) {
-            log.debug("无超期 AI 会话需要软删除");
-            log.info("定时任务完成：软删除超期 AI 聊天会话，无待处理数据，耗时{}ms", System.currentTimeMillis() - startTime);
-            return;
-        }
+            if (expiredSessions.isEmpty()) {
+                log.debug("无超期 AI 会话需要软删除");
+                log.info("定时任务完成：软删除超期 AI 聊天会话，无待处理数据，耗时{}ms", System.currentTimeMillis() - startTime);
+                return;
+            }
 
-        for (AiChatSession session : expiredSessions) {
-            session.setIsDeleted((byte) 1);
+            for (AiChatSession session : expiredSessions) {
+                session.setIsDeleted((byte) 1);
+            }
+            sessionRepository.saveAll(expiredSessions);
+            log.info("定时任务完成：软删除超期 AI 会话 {} 条，cutoff={}，耗时{}ms",
+                    expiredSessions.size(), cutoff, System.currentTimeMillis() - startTime);
+        } catch (RuntimeException e) {
+            log.error("定时任务执行失败：软删除超期 AI 聊天会话", e);
+            throw e;
         }
-        sessionRepository.saveAll(expiredSessions);
-        log.info("定时任务完成：软删除超期 AI 会话 {} 条，cutoff={}，耗时{}ms",
-                expiredSessions.size(), cutoff, System.currentTimeMillis() - startTime);
     }
 
     /**
@@ -76,23 +81,28 @@ public class AIChatHistoryCleanupJob {
     public void purgeSoftDeletedData() {
         long startTime = System.currentTimeMillis();
         log.info("定时任务开始：物理删除已软删 AI 聊天会话，清理天数：{}", purgeDays);
-        Instant cutoff = Instant.now().minusSeconds((long) purgeDays * 24 * 3600);
-        List<AiChatSession> sessionsToPurge = sessionRepository
-                .findByLastActiveTimeBeforeAndIsDeleted(cutoff, (byte) 1);
+        try {
+            Instant cutoff = Instant.now().minusSeconds((long) purgeDays * 24 * 3600);
+            List<AiChatSession> sessionsToPurge = sessionRepository
+                    .findByLastActiveTimeBeforeAndIsDeleted(cutoff, (byte) 1);
 
-        if (sessionsToPurge.isEmpty()) {
-            log.debug("无已软删 AI 会话需要物理删除");
-            log.info("定时任务完成：物理删除已软删 AI 聊天会话，无待处理数据，耗时{}ms", System.currentTimeMillis() - startTime);
-            return;
+            if (sessionsToPurge.isEmpty()) {
+                log.debug("无已软删 AI 会话需要物理删除");
+                log.info("定时任务完成：物理删除已软删 AI 聊天会话，无待处理数据，耗时{}ms", System.currentTimeMillis() - startTime);
+                return;
+            }
+
+            List<String> sessionIds = sessionsToPurge.stream()
+                    .map(AiChatSession::getSessionId)
+                    .toList();
+
+            messageRepository.deleteBySessionSessionIdIn(sessionIds);
+            sessionRepository.deleteAll(sessionsToPurge);
+            log.info("定时任务完成：物理删除已软删 AI 会话 {} 条及其消息，耗时{}ms",
+                    sessionsToPurge.size(), System.currentTimeMillis() - startTime);
+        } catch (RuntimeException e) {
+            log.error("定时任务执行失败：物理清理 AI 聊天会话", e);
+            throw e;
         }
-
-        List<String> sessionIds = sessionsToPurge.stream()
-                .map(AiChatSession::getSessionId)
-                .toList();
-
-        messageRepository.deleteBySessionSessionIdIn(sessionIds);
-        sessionRepository.deleteAll(sessionsToPurge);
-        log.info("定时任务完成：物理删除已软删 AI 会话 {} 条及其消息，耗时{}ms",
-                sessionsToPurge.size(), System.currentTimeMillis() - startTime);
     }
 }

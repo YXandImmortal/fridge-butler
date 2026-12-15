@@ -24,10 +24,11 @@ public class NotificationGenerateJob {
      */
     @Scheduled(cron = "${job.notification-cron:0 0 2 * * ?}", zone = "Asia/Shanghai")
     public void generateExpiringNotifications() {
+        long startTime = System.currentTimeMillis();
         log.info("定时任务开始：生成临期/过期消息提醒");
         try {
             notificationService.generateExpiringNotifications();
-            log.info("定时任务完成：生成临期/过期消息提醒");
+            log.info("定时任务完成：生成临期/过期消息提醒，耗时{}ms", System.currentTimeMillis() - startTime);
         } catch (Exception e) {
             log.error("定时任务执行失败：生成临期/过期消息提醒", e);
         }

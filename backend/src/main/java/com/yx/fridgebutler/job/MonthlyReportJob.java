@@ -100,11 +100,11 @@ public class MonthlyReportJob {
                             );
                             totalNotified++;
                         } catch (Exception e) {
-                            log.error("月度报告通知发送异常，用户ID：{}，年月：{}", user.getId(), yearMonth, e);
+                            log.error("定时任务执行失败：月度报告通知发送异常，用户ID：{}，年月：{}", user.getId(), yearMonth, e);
                         }
                     }
                 } catch (Exception e) {
-                    log.error("月度报告生成异常，用户ID：{}，年月：{}", user.getId(), yearMonth, e);
+                    log.error("定时任务执行失败：月度报告生成异常，用户ID：{}，年月：{}", user.getId(), yearMonth, e);
                 }
             }
 

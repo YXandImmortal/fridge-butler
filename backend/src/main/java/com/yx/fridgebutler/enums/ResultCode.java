@@ -24,6 +24,14 @@ public enum ResultCode {
     METHOD_NOT_ALLOWED(405, HttpStatus.METHOD_NOT_ALLOWED, "请求方法不支持"),
 
     /**
+     * 通用请求错误与参数校验状态码
+     */
+    BAD_REQUEST(400, HttpStatus.BAD_REQUEST, "参数校验失败"),
+    DATE_FORMAT_ERROR(400, HttpStatus.BAD_REQUEST, "日期格式错误，请检查输入格式"),
+    DATA_CONFLICT(409, HttpStatus.CONFLICT, "数据冲突，请检查是否存在重复或关联数据"),
+    SERVER_ERROR(500, HttpStatus.INTERNAL_SERVER_ERROR, "服务器内部错误，请稍后重试"),
+
+    /**
      * 登录状态码
      * <p>登录模块使用</p>
      */

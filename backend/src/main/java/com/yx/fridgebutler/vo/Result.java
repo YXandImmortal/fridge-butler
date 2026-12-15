@@ -95,6 +95,22 @@ public class Result<T> {
     }
 
     /**
+     * 返回错误结果（基于结果码枚举并携带自定义错误信息）
+     *
+     * @param resultCode 结果码枚举，提供错误码
+     * @param message    自定义错误消息
+     * @param <T>        数据类型
+     * @return 错误响应结果
+     */
+    public static <T> Result<T> error(ResultCode resultCode, String message) {
+        return Result.<T>builder()
+                .code(resultCode.getCode())
+                .message(message)
+                .data(null)
+                .build();
+    }
+
+    /**
      * 返回错误结果（默认错误码）
      *
      * @param message 错误消息

@@ -103,7 +103,7 @@ public class StreakDailyCheckJob {
                     transactionTemplate.executeWithoutResult(status -> processUserStreak(user.getId(), today));
                     totalProcessed++;
                 } catch (Exception e) {
-                    log.error("冰鲜判定处理用户异常，用户ID：{}", user.getId(), e);
+                    log.error("定时任务执行失败：冰鲜判定处理用户异常，用户ID：{}", user.getId(), e);
                 }
             }
 

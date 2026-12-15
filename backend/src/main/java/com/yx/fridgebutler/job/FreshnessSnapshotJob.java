@@ -59,7 +59,7 @@ public class FreshnessSnapshotJob {
                     freshnessScoreService.calculate(user.getId(), snapshotDate);
                     totalProcessed++;
                 } catch (Exception e) {
-                    log.error("保鲜评分快照生成异常，用户ID：{}", user.getId(), e);
+                    log.error("定时任务执行失败：保鲜评分快照生成异常，用户ID：{}", user.getId(), e);
                 }
             }
 

@@ -10,7 +10,8 @@ import java.util.concurrent.ThreadPoolExecutor;
 
 /**
  * 异步任务配置类。
- * <p>启用 Spring 异步支持，并配置容量统计专用的线程池。</p>
+ * <p>启用 Spring 异步支持，并配置容量统计与邮件发送线程池；
+ * 应用优雅停机时等待已提交任务完成（最多 30 秒）后再关闭线程池。</p>
  */
 @Configuration
 @EnableAsync
@@ -30,6 +31,8 @@ public class AsyncConfig {
         executor.setQueueCapacity(100);
         executor.setThreadNamePrefix("capacity-stats-");
         executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
+        executor.setWaitForTasksToCompleteOnShutdown(true);
+        executor.setAwaitTerminationSeconds(30);
         executor.initialize();
         return executor;
     }
@@ -51,6 +54,8 @@ public class AsyncConfig {
         executor.setQueueCapacity(200);
         executor.setThreadNamePrefix("mail-sender-");
         executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
+        executor.setWaitForTasksToCompleteOnShutdown(true);
+        executor.setAwaitTerminationSeconds(30);
         executor.initialize();
         return executor;
     }

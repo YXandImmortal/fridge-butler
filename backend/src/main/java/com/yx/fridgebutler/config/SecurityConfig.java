@@ -121,14 +121,14 @@ public class SecurityConfig {
                             response.setStatus(HttpStatus.FORBIDDEN.value());
                             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
                             response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-                            Result<Void> result = Result.error(ResultCode.FORBIDDEN.getCode(), "权限不足，无法访问该资源");
+                            Result<Void> result = Result.error(ResultCode.FORBIDDEN);
                             response.getWriter().write(JSONUtil.toJsonStr(result));
                         })
                         .authenticationEntryPoint((_, response, _) -> {
                             response.setStatus(HttpStatus.UNAUTHORIZED.value());
                             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
                             response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-                            Result<Void> result = Result.error(ResultCode.UNAUTHORIZED.getCode(), "未授权，请先登录");
+                            Result<Void> result = Result.error(ResultCode.UNAUTHORIZED);
                             response.getWriter().write(JSONUtil.toJsonStr(result));
                         })
                 )

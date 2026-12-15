@@ -71,11 +71,11 @@ public class GlobalExceptionHandler {
             message = Objects.requireNonNull(e.getBindingResult().getFieldError("password")).getDefaultMessage();
         } else {
             FieldError fieldError = e.getBindingResult().getFieldError();
-            message = fieldError != null ? fieldError.getDefaultMessage() : "参数校验失败";
+            message = fieldError != null ? fieldError.getDefaultMessage() : ResultCode.BAD_REQUEST.getMessage();
         }
 
         log.warn("参数校验异常：{}", message);
-        return Result.error(400, message);
+        return Result.error(ResultCode.BAD_REQUEST, message);
     }
 
     /**
@@ -92,7 +92,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AccessDeniedException.class)
     public Result<Void> handleAccessDenied(AccessDeniedException e) {
         log.warn("权限不足：{}", e.getMessage());
-        return Result.error(ResultCode.FORBIDDEN.getCode(), "权限不足，无法访问该资源");
+        return Result.error(ResultCode.FORBIDDEN);
     }
 
     /**
@@ -112,7 +112,7 @@ public class GlobalExceptionHandler {
                 .map(error -> error.getField() + ": " + error.getDefaultMessage())
                 .collect(Collectors.joining(", "));
         log.warn("参数校验异常：{}", msg);
-        return Result.error(400, msg);
+        return Result.error(ResultCode.BAD_REQUEST, msg);
     }
 
     /**
@@ -128,7 +128,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public Result<Void> handleMethodNotSupported(HttpRequestMethodNotSupportedException e) {
         log.warn("请求方法不支持：{}", e.getMessage());
-        return Result.error(ResultCode.METHOD_NOT_ALLOWED.getCode(), "请求方法不支持: " + e.getMethod());
+        return Result.error(ResultCode.METHOD_NOT_ALLOWED);
     }
 
     /**
@@ -141,7 +141,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public Result<Void> handleIllegalArgument(IllegalArgumentException e) {
         log.warn("非法参数：{}", e.getMessage());
-        return Result.error(400, "请求参数非法：" + e.getMessage());
+        return Result.error(ResultCode.BAD_REQUEST, "请求参数非法：" + e.getMessage());
     }
 
     /**
@@ -154,7 +154,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DateTimeParseException.class)
     public Result<Void> handleDateTimeParse(DateTimeParseException e) {
         log.warn("日期格式错误：{}", e.getMessage());
-        return Result.error(400, "日期格式错误，请检查输入格式");
+        return Result.error(ResultCode.DATE_FORMAT_ERROR);
     }
 
     /**
@@ -167,7 +167,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public Result<Void> handleDataIntegrityViolation(DataIntegrityViolationException e) {
         log.warn("数据冲突：{}", e.getMessage());
-        return Result.error(409, "数据冲突，请检查是否存在重复或关联数据");
+        return Result.error(ResultCode.DATA_CONFLICT);
     }
 
     /**
@@ -184,6 +184,6 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public Result<Void> handleException(Exception e) {
         log.error("系统异常", e);
-        return Result.error(ResultCode.ERROR.getCode(), "服务器内部错误，请稍后重试");
+        return Result.error(ResultCode.SERVER_ERROR);
     }
 }
