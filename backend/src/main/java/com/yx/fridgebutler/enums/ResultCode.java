@@ -137,6 +137,7 @@ public enum ResultCode {
     EMAIL_NOT_BOUND(404, HttpStatus.NOT_FOUND, "该邮箱未绑定任何账号"),
     EMAIL_SEND_TOO_FREQUENT(429, HttpStatus.TOO_MANY_REQUESTS, "发送过于频繁，请稍后再试"),
     EMAIL_CAPTCHA_ERROR(400, HttpStatus.BAD_REQUEST, "验证码错误或已过期"),
+    EMAIL_CAPTCHA_TYPE_UNSUPPORTED(400, HttpStatus.BAD_REQUEST, "不支持的验证码业务类型"),
     EMAIL_SEND_FAILED(400, HttpStatus.BAD_REQUEST, "邮件发送失败，请检查邮箱地址是否正确或稍后重试"),
     EMAIL_SERVICE_UNAVAILABLE(503, HttpStatus.SERVICE_UNAVAILABLE, "邮件服务暂不可用，请稍后重试"),
     EMAIL_FORMAT_ERROR(400, HttpStatus.BAD_REQUEST, "邮箱格式不正确"),

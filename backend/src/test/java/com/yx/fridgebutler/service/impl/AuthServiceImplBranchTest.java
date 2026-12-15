@@ -510,16 +510,25 @@ class AuthServiceImplBranchTest {
     }
 
     @Test
-    void shouldSendEmailCaptchaForOtherTypeWithoutPrecheck() {
+    void shouldRejectUnsupportedCaptchaTypeWithoutSideEffects() {
         EmailCaptchaRequest request = new EmailCaptchaRequest(" user@example.com ", "BIND");
-        when(emailService.isEmailEnabled()).thenReturn(true);
-        when(emailCaptchaManager.generateCaptcha("BIND", "user@example.com")).thenReturn("111111");
 
-        authService.sendEmailCaptcha(request, httpRequest);
+        assertThatThrownBy(() -> authService.sendEmailCaptcha(request, httpRequest))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(BusinessException.emailCaptchaTypeUnsupported().getMessage());
 
-        verify(emailService).sendTemplateMailSync(
-                "user@example.com", EmailTemplate.EMAIL_VERIFICATION, "111111");
-        verifyNoInteractions(userRepository);
+        // 未知类型在任何副作用之前被拒绝：不查库、不生成验证码、不发信
+        verifyNoInteractions(emailService, emailCaptchaManager, userRepository);
+    }
+
+    @Test
+    void shouldRejectArbitraryUnknownCaptchaType() {
+        EmailCaptchaRequest request = new EmailCaptchaRequest("user@example.com", "OTHER");
+
+        assertThatThrownBy(() -> authService.sendEmailCaptcha(request, httpRequest))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(BusinessException.emailCaptchaTypeUnsupported().getMessage());
+        verifyNoInteractions(emailService, emailCaptchaManager, userRepository);
     }
 
     @Test

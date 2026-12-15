@@ -444,14 +444,20 @@ public class AuthServiceImpl implements AuthService {
             return;
         }
 
+        // 仅允许注册类型；未知类型直接拒绝，避免绕过前置校验发送验证码
+        if (!TYPE_REGISTER.equals(type)) {
+            log.warn("不支持的验证码业务类型：{}", type);
+            throw BusinessException.emailCaptchaTypeUnsupported();
+        }
+
         // 检查邮件服务是否启用
         if (!emailService.isEmailEnabled()) {
             log.error("邮件服务未启用，无法发送验证码到：{}", email);
             throw BusinessException.emailSendFailed();
         }
 
-        // 注册类型前置校验
-        if (TYPE_REGISTER.equals(type) && userRepository.existsByEmail(email)) {
+        // 注册类型前置校验（此时 type 已保证为 REGISTER）
+        if (userRepository.existsByEmail(email)) {
             log.warn("发送注册验证码失败，邮箱已被注册：{}", email);
             throw BusinessException.emailAlreadyBound();
         }

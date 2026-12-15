@@ -505,6 +505,15 @@ public class BusinessException extends RuntimeException {
     }
 
     /**
+     * 创建验证码业务类型不支持异常
+     *
+     * @return 验证码业务类型不支持业务异常
+     */
+    public static BusinessException emailCaptchaTypeUnsupported() {
+        return new BusinessException(ResultCode.EMAIL_CAPTCHA_TYPE_UNSUPPORTED);
+    }
+
+    /**
      * 创建邮件发送失败异常（收件人相关，如邮箱不存在、被SMTP拒收）。
      * <p>HTTP 状态码为 400，属于客户端可修正的错误。</p>
      *
