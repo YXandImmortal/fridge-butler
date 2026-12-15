@@ -339,6 +339,13 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
     }
 
     /**
+     * 将可能为 null 的列表归一化为空列表，避免聚合阶段直接解引用。
+     */
+    private static <T> List<T> safeList(List<T> list) {
+        return list == null ? List.of() : list;
+    }
+
+    /**
      * 聚合日常推荐所需数据。
      */
     private DataSummary aggregateData(BizFridge fridge) {
@@ -346,12 +353,12 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
 
         Instant thirtyDaysAgo = Instant.now().minus(30, ChronoUnit.DAYS);
 
-        // 近30天入库记录
-        List<BizItemAddRecord> addRecords = addRecordRepository.findByFridge_IdAndCreateTimeAfter(fridge.getId(), thirtyDaysAgo);
+        // 近30天入库记录（仓储返回 null 时归一化为空列表）
+        List<BizItemAddRecord> addRecords = safeList(addRecordRepository.findByFridge_IdAndCreateTimeAfter(fridge.getId(), thirtyDaysAgo));
         summary.setAddRecords(addRecords);
 
-        // 近30天取出记录
-        List<BizItemTakeOutRecord> takeOutRecords = takeOutRecordRepository.findByFridge_IdAndCreateTimeAfter(fridge.getId(), thirtyDaysAgo);
+        // 近30天取出记录（仓储返回 null 时归一化为空列表）
+        List<BizItemTakeOutRecord> takeOutRecords = safeList(takeOutRecordRepository.findByFridge_IdAndCreateTimeAfter(fridge.getId(), thirtyDaysAgo));
         summary.setTakeOutRecords(takeOutRecords);
 
         // 高频消耗物品 Top 10
@@ -373,8 +380,8 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
     private DataSummary aggregateBasicData(BizFridge fridge) {
         DataSummary summary = new DataSummary();
 
-        // 当前库存
-        List<BizFridgeItem> items = itemRepository.findByFridge_IdAndIsDeletedFalse(fridge.getId());
+        // 当前库存（仓储返回 null 时归一化为空列表）
+        List<BizFridgeItem> items = safeList(itemRepository.findByFridge_IdAndIsDeletedFalse(fridge.getId()));
         summary.setItems(items);
 
         // 容量利用率
@@ -394,8 +401,8 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
         summary.setTotalCapacity(fridge.getTotalCapacity());
 
         // 分类和单位：AI 推荐只使用系统默认分类/单位，避免用户测试数据干扰 AI 判断
-        List<BizItemCategory> categories = categoryRepository.findByIsSystemDefaultTrueAndIsDeletedFalse();
-        List<BizItemUnit> units = unitRepository.findByIsSystemDefaultTrueAndIsDeletedFalse();
+        List<BizItemCategory> categories = safeList(categoryRepository.findByIsSystemDefaultTrueAndIsDeletedFalse());
+        List<BizItemUnit> units = safeList(unitRepository.findByIsSystemDefaultTrueAndIsDeletedFalse());
 
         Map<Long, String> categoryMap = categories.stream()
                 .filter(c -> !Boolean.TRUE.equals(c.getIsDeleted()))
@@ -408,7 +415,7 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
                 .map(BizItemUnit::getUnitTypeId)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
-        Map<Long, String> unitTypeMap = unitTypeRepository.findAllById(unitTypeIds).stream()
+        Map<Long, String> unitTypeMap = safeList(unitTypeRepository.findAllById(unitTypeIds)).stream()
                 .filter(type -> !Boolean.TRUE.equals(type.getIsDeleted()))
                 .collect(Collectors.toMap(BizUnitType::getId, BizUnitType::getUnitTypeName));
 
@@ -912,6 +919,7 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
         private Map<Long, String> unitTypeMap;
 
         public boolean isSufficient() {
+            // items 已由聚合边界归一化，不会为 null
             return items.size() >= DATA_SUFFICIENCY_THRESHOLD
                     && (addRecords != null ? addRecords.size() : 0) >= DATA_SUFFICIENCY_THRESHOLD
                     && (takeOutRecords != null ? takeOutRecords.size() : 0) >= DATA_SUFFICIENCY_THRESHOLD;

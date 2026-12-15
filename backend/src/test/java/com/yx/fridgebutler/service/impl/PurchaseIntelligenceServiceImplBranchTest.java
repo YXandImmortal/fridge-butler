@@ -749,6 +749,50 @@ class PurchaseIntelligenceServiceImplBranchTest {
         });
     }
 
+    // ======================== 仓储返回 null 的健壮性 ========================
+
+    /**
+     * 仓储返回 null 时应归一化为空列表，日常推荐返回"数据不足"而不是抛 NPE。
+     */
+    @Test
+    void shouldTreatNullRepositoryResultsAsEmptyForDailyRecommend() {
+        stubCurrentUser();
+        stubFridge(fridge(100));
+        when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(null);
+        when(addRecordRepository.findByFridge_IdAndCreateTimeAfter(eq(FRIDGE_ID), any(Instant.class)))
+                .thenReturn(null);
+        when(takeOutRecordRepository.findByFridge_IdAndCreateTimeAfter(eq(FRIDGE_ID), any(Instant.class)))
+                .thenReturn(null);
+        stubBasicData(null, null, null, null);
+
+        PurchaseRecommendVO result = purchaseIntelligenceService.recommend(dailyRequest());
+
+        assertThat(result.getSufficientData()).isFalse();
+        assertThat(result.getInsufficientReason()).contains("数据较少");
+        verifyNoInteractions(deepSeekService);
+    }
+
+    /**
+     * 特殊场景下仓储返回 null 时同样不应抛 NPE，应正常构建 Prompt 并调用 AI。
+     */
+    @Test
+    void shouldTreatNullRepositoryResultsAsEmptyForSpecialRecommend() {
+        stubCurrentUser();
+        stubFridge(fridge(null));
+        when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(null);
+        stubBasicData(null, null, null, null);
+        when(promptLoader.getPrompt(eq(SPECIAL_PROMPT_KEY), anyString()))
+                .thenReturn("库存:{{inventoryList}}|分类:{{categories}}|单位:{{units}}");
+        when(deepSeekService.chat(any(DeepSeekChatRequest.class)))
+                .thenReturn("{\"sufficientData\":true,\"tips\":[],\"items\":[]}");
+
+        PurchaseRecommendVO result = purchaseIntelligenceService.recommend(
+                new PurchaseRecommendRequest(FRIDGE_ID, "special", "家庭聚餐", null, 3));
+
+        assertThat(result.getSufficientData()).isTrue();
+        assertThat(result.getItems()).isEmpty();
+    }
+
     // ======================== 私有格式化兜底（当前流程不可达的防御分支） ========================
 
     @Test
@@ -767,6 +811,19 @@ class PurchaseIntelligenceServiceImplBranchTest {
         Method cleanMethod = PurchaseIntelligenceServiceImpl.class.getDeclaredMethod("cleanJsonResponse", String.class);
         cleanMethod.setAccessible(true);
         assertThat(cleanMethod.invoke(purchaseIntelligenceService, (Object) null)).isEqualTo("");
+    }
+
+    /**
+     * 库存格式化方法的 null 兜底：聚合边界归一化后该分支在主流程中不再出现，仅作防御覆盖。
+     */
+    @Test
+    void shouldReturnEmptyInventoryFallbackForDirectlyInvokedInventoryFormatter() throws Exception {
+        Method inventoryMethod = PurchaseIntelligenceServiceImpl.class
+                .getDeclaredMethod("formatInventoryList", List.class, java.util.Map.class);
+        inventoryMethod.setAccessible(true);
+
+        assertThat(inventoryMethod.invoke(purchaseIntelligenceService, (Object) null, java.util.Map.of()))
+                .isEqualTo("（暂无库存）");
     }
 
     // ======================== 辅助方法 ========================
