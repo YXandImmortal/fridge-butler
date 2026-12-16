@@ -16,7 +16,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {computed} from 'vue'
 import {use, graphic} from 'echarts/core'
 import {CanvasRenderer} from 'echarts/renderers'
@@ -39,14 +40,14 @@ const props = defineProps({
     default: '近30天暂无入库记录'
   },
   data: {
-    type: Object,
+    type: Object as PropType<Record<string, any>>,
     default: () => ({dates: [], counts: []})
   }
 })
 
 const themeStore = useThemeStore()
 
-function hexToRgba(hex, alpha) {
+function hexToRgba(hex: any, alpha: any) {
   const r = parseInt(hex.slice(1, 3), 16)
   const g = parseInt(hex.slice(3, 5), 16)
   const b = parseInt(hex.slice(5, 7), 16)
@@ -56,9 +57,9 @@ function hexToRgba(hex, alpha) {
 const hasData = computed(() => {
   if (!props.data.dates || props.data.dates.length === 0) return false
   if (props.data.series && Array.isArray(props.data.series)) {
-    return props.data.series.some(s => Array.isArray(s.counts) && s.counts.some(c => c > 0))
+    return props.data.series.some((s: any) => Array.isArray(s.counts) && s.counts.some((c: any) => c > 0))
   }
-  return Array.isArray(props.data.counts) && props.data.counts.some(c => c > 0)
+  return Array.isArray(props.data.counts) && props.data.counts.some((c: any) => c > 0)
 })
 
 const chartOption = computed(() => {
@@ -67,7 +68,7 @@ const chartOption = computed(() => {
   const isMultiSeries = props.data.series && Array.isArray(props.data.series)
 
   const seriesList = isMultiSeries
-      ? props.data.series.map((s, index) => {
+      ? props.data.series.map((s: any, index: any) => {
         const color = s.color || colors.colors[index % colors.colors.length]
         return {
           name: s.name,
@@ -136,11 +137,11 @@ const chartOption = computed(() => {
       textStyle: {color: colors.textColor},
       axisPointer: {
         type: 'line',
-        lineStyle: {color: colors.primaryColor, width: 1, type: 'dashed'}
+        lineStyle: {color: (colors as any).primaryColor, width: 1, type: 'dashed'}
       }
     },
     legend: {
-      data: seriesList.map(s => s.name),
+      data: seriesList.map((s: any) => s.name),
       top: '2%',
       textStyle: {color: colors.subTextColor, fontSize: 12},
       itemWidth: 12,
@@ -161,7 +162,7 @@ const chartOption = computed(() => {
       axisLabel: {
         color: colors.subTextColor,
         fontSize: 11,
-        formatter: (value) => {
+        formatter: (value: any) => {
           if (typeof value === 'string' && value.includes('-')) {
             const d = new Date(value)
             return `${d.getMonth() + 1}/${d.getDate()}`

@@ -123,7 +123,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import ItemCategoryTour from '@/components/tour/ItemCategoryTour.vue'
 import {useTourStore, TOUR_SCENES} from '@/stores/tour'
 import {onMounted, ref, computed, watch} from 'vue'
@@ -137,7 +137,7 @@ import CustomButton from '@/components/ui/CustomButton.vue'
 const loading = ref(false)
 
 // 分类列表
-const categoryList = ref([])
+const categoryList = ref<any[]>([])
 
 // 系统默认分类折叠状态（默认折叠）
 const isSystemCollapsed = ref(true)
@@ -145,22 +145,22 @@ const isSystemCollapsed = ref(true)
 // 自定义分类
 const customCategories = computed(() =>
     categoryList.value
-        .filter(c => !c.isSystemDefault)
-        .sort((a, b) => a.id - b.id)
+        .filter((c: any) => !c.isSystemDefault)
+        .sort((a: any, b: any) => a.id - b.id)
 )
 
 // 系统默认分类
 const systemCategories = computed(() =>
     categoryList.value
-        .filter(c => c.isSystemDefault)
-        .sort((a, b) => a.id - b.id)
+        .filter((c: any) => c.isSystemDefault)
+        .sort((a: any, b: any) => a.id - b.id)
 )
 
 // 对话框控制
 const showDeleteDialog = ref(false)
 const showCreateDialog = ref(false)
 const showEditDialog = ref(false)
-const selectedCategory = ref(null)
+const selectedCategory = ref<any>(null)
 const createLoading = ref(false)
 const editLoading = ref(false)
 
@@ -174,7 +174,7 @@ const fetchCategoryList = async () => {
     } else {
       categoryList.value = []
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取分类列表失败:', error)
     showMessage.error('获取分类列表失败')
   } finally {
@@ -188,7 +188,7 @@ const handleCreate = () => {
 }
 
 // 创建提交
-const handleCreateSubmit = async ({value}) => {
+const handleCreateSubmit = async ({value}: any) => {
   createLoading.value = true
   try {
     const res = await createItemCategory({
@@ -201,7 +201,7 @@ const handleCreateSubmit = async ({value}) => {
     } else {
       showMessage.error(res.message || '创建失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('创建分类失败:', error)
     showMessage.error('创建失败')
   } finally {
@@ -210,7 +210,7 @@ const handleCreateSubmit = async ({value}) => {
 }
 
 // 编辑分类
-const handleEdit = (category) => {
+const handleEdit = (category: any) => {
   if (category.isSystemDefault) {
     showMessage.warning('系统默认分类不可编辑')
     return
@@ -220,7 +220,7 @@ const handleEdit = (category) => {
 }
 
 // 编辑提交
-const handleEditSubmit = async ({id, value}) => {
+const handleEditSubmit = async ({id, value}: any) => {
   editLoading.value = true
   try {
     const res = await updateItemCategory({
@@ -234,7 +234,7 @@ const handleEditSubmit = async ({id, value}) => {
     } else {
       showMessage.error(res.message || '修改失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('修改分类失败:', error)
     showMessage.error('修改失败')
   } finally {
@@ -243,7 +243,7 @@ const handleEditSubmit = async ({id, value}) => {
 }
 
 // 删除确认
-const handleDelete = (category) => {
+const handleDelete = (category: any) => {
   if (category.isSystemDefault) {
     showMessage.warning('系统默认分类不可删除')
     return
@@ -263,7 +263,7 @@ const confirmDelete = async () => {
     } else {
       showMessage.error(res.message || '删除失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('删除分类失败:', error)
     showMessage.error('删除失败')
   } finally {
@@ -276,10 +276,10 @@ onMounted(() => {
   fetchCategoryList()
 })
 // 页面引导
-const tourRef = ref(null)
+const tourRef = ref<any>(null)
 const tourStore = useTourStore()
 
-watch(() => tourStore.pendingStartScene, (scene) => {
+watch(() => tourStore.pendingStartScene, (scene: any) => {
   if (scene === TOUR_SCENES.ITEM_CATEGORY) {
     tourRef.value?.start()
   }

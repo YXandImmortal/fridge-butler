@@ -21,11 +21,11 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {ref, onMounted, watch} from 'vue'
 import axios from 'axios'
 import CustomInput from '../ui/CustomInput.vue'
-import {useThemeStore} from '@/stores/theme.js'
+import {useThemeStore} from '@/stores/theme'
 
 const props = defineProps({
   modelValue: {
@@ -68,7 +68,7 @@ const refreshCaptcha = async () => {
 
     captchaId.value = response.headers['x-captcha-id'] || ''
     captchaUrl.value = URL.createObjectURL(response.data)
-  } catch (error) {
+  } catch (error: any) {
     console.error('刷新验证码失败:', error)
   }
 }

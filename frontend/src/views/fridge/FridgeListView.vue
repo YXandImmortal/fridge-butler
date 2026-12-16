@@ -131,7 +131,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import FridgeListTour from '@/components/tour/FridgeListTour.vue'
 import {useTourStore, TOUR_SCENES} from '@/stores/tour'
 import {onMounted, reactive, ref, watch} from 'vue'
@@ -145,7 +145,7 @@ import CustomButton from "@/components/ui/CustomButton.vue";
 import SearchBar from "@/components/form/SearchBar.vue";
 import SortControl from "@/components/form/SortControl.vue";
 import CustomSelect from '@/components/ui/CustomSelect.vue'
-import {FRIDGE_TYPE_LIST} from '@/utils/fridgeTypeMap.js'
+import {FRIDGE_TYPE_LIST} from '@/utils/fridgeTypeMap'
 
 const router = useRouter()
 
@@ -153,7 +153,7 @@ const router = useRouter()
 const loading = ref(false)
 
 // 冰箱列表
-const fridgeList = ref([])
+const fridgeList = ref<any[]>([])
 
 // 搜索表单
 const searchForm = reactive({
@@ -163,7 +163,7 @@ const searchForm = reactive({
   fridgeTypeId: null
 })
 
-const fridgeTypeOptions = FRIDGE_TYPE_LIST.map(item => ({
+const fridgeTypeOptions = FRIDGE_TYPE_LIST.map((item: any) => ({
   label: item.name,
   value: item.id,
   icon: item.icon
@@ -184,7 +184,7 @@ const sortOrderOptions = [
 // 对话框控制
 const showCreateDialog = ref(false)
 const showDeleteDialog = ref(false)
-const selectedFridge = ref(null)
+const selectedFridge = ref<any>(null)
 const createLoading = ref(false)
 
 // 获取冰箱列表
@@ -197,7 +197,7 @@ const fetchFridgeList = async () => {
     } else {
       fridgeList.value = []
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取冰箱列表失败:', error)
     showMessage.error('获取冰箱列表失败')
   } finally {
@@ -229,14 +229,14 @@ const handleSearch = async () => {
     } else {
       fridgeList.value = []
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('查询冰箱列表失败:', error)
     showMessage.error('查询冰箱列表失败')
   }
 }
 
 // 查看详情
-const handleViewDetail = (id) => {
+const handleViewDetail = (id: any) => {
   router.push({
     name: 'fridge-detail',
     params: {
@@ -259,7 +259,7 @@ const handleAiCreate = () => {
 }
 
 // 创建提交
-const handleCreateSubmit = async ({fridgeName, remark, fridgeAddress, fridgeTypeId}) => {
+const handleCreateSubmit = async ({fridgeName, remark, fridgeAddress, fridgeTypeId}: any) => {
   createLoading.value = true
   try {
     const res = await createFridge({
@@ -281,7 +281,7 @@ const handleCreateSubmit = async ({fridgeName, remark, fridgeAddress, fridgeType
     } else {
       showMessage.error(res.message || '创建失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('创建冰箱失败:', error)
     showMessage.error('创建失败')
   } finally {
@@ -290,7 +290,7 @@ const handleCreateSubmit = async ({fridgeName, remark, fridgeAddress, fridgeType
 }
 
 // 删除确认
-const handleDelete = (fridge) => {
+const handleDelete = (fridge: any) => {
   selectedFridge.value = fridge
   showDeleteDialog.value = true
 }
@@ -306,7 +306,7 @@ const confirmDelete = async () => {
     } else {
       showMessage.error(res.message || '删除失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('删除冰箱失败:', error)
     showMessage.error('删除失败')
   } finally {
@@ -316,7 +316,7 @@ const confirmDelete = async () => {
 }
 
 // 格式化日期
-const formatDate = (dateStr) => {
+const formatDate = (dateStr: any) => {
   if (!dateStr) return '-'
   const date = new Date(dateStr)
   if (isNaN(date.getTime())) return dateStr
@@ -331,10 +331,10 @@ onMounted(() => {
   fetchFridgeList()
 })
 // 页面引导
-const tourRef = ref(null)
+const tourRef = ref<any>(null)
 const tourStore = useTourStore()
 
-watch(() => tourStore.pendingStartScene, (scene) => {
+watch(() => tourStore.pendingStartScene, (scene: any) => {
   if (scene === TOUR_SCENES.FRIDGE_LIST) {
     tourRef.value?.start()
   }

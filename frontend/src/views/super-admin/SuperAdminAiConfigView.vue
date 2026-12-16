@@ -127,7 +127,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
@@ -140,10 +140,10 @@ import CustomInput from '@/components/ui/CustomInput.vue'
 import CustomSelect from '@/components/ui/CustomSelect.vue'
 import CustomSegmented from '@/components/ui/CustomSegmented.vue'
 import StatCard from '@/components/data-center/StatCard.vue'
-import { getAiConfig, getAiProviders, getAiUsage, updateAiConfig } from '@/api/admin.js'
-import { getChartThemeColors } from '@/utils/data-analysis.js'
-import { useThemeStore } from '@/stores/theme.js'
-import showMessage from '@/utils/message.js'
+import { getAiConfig, getAiProviders, getAiUsage, updateAiConfig } from '@/api/admin'
+import { getChartThemeColors } from '@/utils/data-analysis'
+import { useThemeStore } from '@/stores/theme'
+import showMessage from '@/utils/message'
 
 use([CanvasRenderer, LineChart, GridComponent, TooltipComponent, LegendComponent, LegacyGridContainLabel])
 
@@ -151,7 +151,7 @@ const themeStore = useThemeStore()
 const configLoading = ref(false)
 const usageLoading = ref(false)
 const saving = ref(false)
-const providers = ref([])
+const providers = ref<any[]>([])
 const savedProvider = ref('DEEPSEEK')
 const usageDays = ref(7)
 const usage = ref({ requestTotal: 0, requestToday: 0, successTotal: 0, failureTotal: 0, trend: [] })
@@ -168,12 +168,12 @@ const usageDayOptions = [
   { label: '近 30 天', value: 30 }
 ]
 
-const providerOptions = computed(() => providers.value.map(item => ({
+const providerOptions = computed(() => providers.value.map((item: any) => ({
   label: item.providerName,
   value: item.provider
 })))
 
-const currentProvider = computed(() => providers.value.find(item => item.provider === configForm.provider))
+const currentProvider = computed(() => providers.value.find((item: any) => item.provider === configForm.provider))
 const providerChanged = computed(() => configForm.provider !== savedProvider.value)
 const apiKeyRequired = computed(() => providerChanged.value || !configForm.hasApiKey)
 const apiKeyPlaceholder = computed(() => {
@@ -183,19 +183,19 @@ const apiKeyPlaceholder = computed(() => {
 const availableModels = computed(() => {
   const models = [...(currentProvider.value?.models || [])]
   if (configForm.model && !models.includes(configForm.model)) models.push(configForm.model)
-  return models.map(model => ({ label: model, value: model }))
+  return models.map((model: any) => ({ label: model, value: model }))
 })
 
 const trendChartOption = computed(() => {
   const colors = getChartThemeColors(themeStore.theme === 'dark')
-  const dates = usage.value.trend.map(item => item.date)
+  const dates = usage.value.trend.map((item: any) => item.date)
   const seriesConfig = [
     { name: '总请求', field: 'totalCount', color: '#64B5F6' },
     { name: '成功', field: 'successCount', color: '#81C784' },
     { name: '失败', field: 'failureCount', color: '#E57373' }
   ]
   return {
-    color: seriesConfig.map(item => item.color),
+    color: seriesConfig.map((item: any) => item.color),
     tooltip: {
       trigger: 'axis',
       backgroundColor: colors.tooltipBg,
@@ -203,7 +203,7 @@ const trendChartOption = computed(() => {
       textStyle: { color: colors.textColor }
     },
     legend: {
-      data: seriesConfig.map(item => item.name),
+      data: seriesConfig.map((item: any) => item.name),
       top: '2%',
       textStyle: { color: colors.subTextColor, fontSize: 12 }
     },
@@ -216,7 +216,7 @@ const trendChartOption = computed(() => {
       axisLabel: {
         color: colors.subTextColor,
         fontSize: 11,
-        formatter: value => typeof value === 'string' ? value.slice(5).replace('-', '/') : value
+        formatter: (value: any) => typeof value === 'string' ? value.slice(5).replace('-', '/') : value
       }
     },
     yAxis: {
@@ -225,7 +225,7 @@ const trendChartOption = computed(() => {
       splitLine: { lineStyle: { color: colors.splitLineColor, type: 'dashed' } },
       axisLabel: { color: colors.subTextColor }
     },
-    series: seriesConfig.map(item => ({
+    series: seriesConfig.map((item: any) => ({
       name: item.name,
       type: 'line',
       smooth: true,
@@ -234,12 +234,12 @@ const trendChartOption = computed(() => {
       symbolSize: 6,
       lineStyle: { width: 2.5, color: item.color },
       itemStyle: { color: item.color },
-      data: usage.value.trend.map(row => row[item.field] ?? 0)
+      data: usage.value.trend.map((row: any) => row[item.field] ?? 0)
     }))
   }
 })
 
-const applyConfig = data => {
+const applyConfig = (data: any) => {
   configForm.provider = data.provider
   configForm.model = data.model || ''
   configForm.hasApiKey = Boolean(data.hasApiKey)
@@ -260,7 +260,7 @@ const fetchConfig = async () => {
     }
     providers.value = providerRes.data
     applyConfig(configRes.data)
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取 AI 配置失败:', error)
     showMessage.error(error.message || '获取 AI 配置失败')
   } finally {
@@ -286,7 +286,7 @@ const handleSave = async () => {
 
   saving.value = true
   try {
-    const payload = { provider: configForm.provider, model }
+    const payload: Record<string, any> = { provider: configForm.provider, model }
     if (configForm.apiKey.trim()) payload.apiKey = configForm.apiKey.trim()
     const res = await updateAiConfig(payload)
     if (res.code !== 200 || !res.data) {
@@ -295,7 +295,7 @@ const handleSave = async () => {
     }
     applyConfig(res.data)
     showMessage.success('AI 配置已保存并应用')
-  } catch (error) {
+  } catch (error: any) {
     console.error('保存 AI 配置失败:', error)
   } finally {
     saving.value = false
@@ -317,7 +317,7 @@ const fetchUsage = async () => {
     } else {
       showMessage.error(res.message || '获取 AI 请求用量失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取 AI 请求用量失败:', error)
   } finally {
     usageLoading.value = false

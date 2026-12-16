@@ -172,7 +172,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import ImportantNoticeDialog from '@/components/notification/ImportantNoticeDialog.vue'
 import NotificationTour from '@/components/tour/NotificationTour.vue'
 import {useTourStore, TOUR_SCENES} from '@/stores/tour'
@@ -206,26 +206,26 @@ const {
 } = notificationStore
 
 // ========== 重要通知弹窗 ==========
-const selectedImportantNotice = ref(null)
+const selectedImportantNotice = ref<any>(null)
 const showImportantNoticeDialog = computed({
   get: () => !!selectedImportantNotice.value,
-  set: (val) => {
+  set: (val: any) => {
     if (!val) selectedImportantNotice.value = null
   }
 })
 
-const handleNoticeClose = async (id) => {
+const handleNoticeClose = async (id: any) => {
   if (id) await readOne(id)
   selectedImportantNotice.value = null
 }
 
-const handleNoticeConfirm = async (id) => {
+const handleNoticeConfirm = async (id: any) => {
   if (id) await readOne(id)
   selectedImportantNotice.value = null
 }
 
 // ========== 优先级颜色 ==========
-const getPriorityColor = (priority) => {
+const getPriorityColor = (priority: any) => {
   switch (priority) {
     case 2:
       return 'var(--danger-color)'
@@ -237,7 +237,7 @@ const getPriorityColor = (priority) => {
 }
 
 // ========== Element Plus Tag 类型映射 ==========
-const getTagType = (type) => {
+const getTagType = (type: any) => {
   switch (type) {
     case 'EXPIRED':
     case 'EXPIRING_CRITICAL':
@@ -258,11 +258,11 @@ const getTagType = (type) => {
 }
 
 // ========== 时间格式化 ==========
-const formatTime = (timeStr) => {
+const formatTime = (timeStr: any) => {
   if (!timeStr) return ''
   const date = new Date(timeStr.replace(' ', 'T'))
   const now = new Date()
-  const diff = now - date
+  const diff = now.getTime() - date.getTime()
   const oneMinute = 60 * 1000
   const oneHour = 60 * oneMinute
   const oneDay = 24 * oneHour
@@ -279,7 +279,7 @@ const formatTime = (timeStr) => {
 }
 
 // ========== 事件处理 ==========
-const handleTypeChange = (type) => {
+const handleTypeChange = (type: any) => {
   fetchList(type)
 }
 
@@ -291,7 +291,7 @@ const handleRefresh = () => {
   showMessage.success('刷新成功')
 }
 
-const handleMarkRead = async (id) => {
+const handleMarkRead = async (id: any) => {
   const success = await readOne(id)
   if (success) {
     showMessage.success('已标记为已读')
@@ -305,28 +305,28 @@ const handleReadAll = async () => {
   }
 }
 
-const handleDelete = async (id) => {
+const handleDelete = async (id: any) => {
   const success = await removeOne(id)
   if (success) {
     showMessage.success('已删除')
   }
 }
 
-const handleBindEmail = async (notification) => {
+const handleBindEmail = async (notification: any) => {
   if (notification.status === 'UNREAD') {
     await readOne(notification.id)
   }
   router.push('/user/center?edit=email')
 }
 
-const handleViewGuide = async (notification) => {
+const handleViewGuide = async (notification: any) => {
   if (notification.status === 'UNREAD') {
     await readOne(notification.id)
   }
   tourStore.requestQuickGuide()
 }
 
-const handleCardClick = async (notification) => {
+const handleCardClick = async (notification: any) => {
   // 如果是未读，先标记已读
   if (notification.status === 'UNREAD') {
     await readOne(notification.id)
@@ -358,9 +358,9 @@ onUnmounted(() => {
   stopPolling()
 })
 // 页面引导
-const tourRef = ref(null)
+const tourRef = ref<any>(null)
 
-watch(() => tourStore.pendingStartScene, (scene) => {
+watch(() => tourStore.pendingStartScene, (scene: any) => {
   if (scene === TOUR_SCENES.NOTIFICATION) {
     tourRef.value?.start()
   }

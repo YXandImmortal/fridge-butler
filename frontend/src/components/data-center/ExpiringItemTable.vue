@@ -89,25 +89,26 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {useRouter} from 'vue-router'
 import {useThemeStore} from '@/stores/theme'
 import CustomButton from '@/components/ui/CustomButton.vue'
 
 const props = defineProps({
-  data: {type: Array, default: () => []}
+  data: {type: Array as PropType<any[]>, default: () => []}
 })
 
 const router = useRouter()
 const themeStore = useThemeStore()
 
-function getRemainingClass(days) {
+function getRemainingClass(days: any) {
   if (days <= 0) return 'expired'
   if (days <= 3) return 'critical'
   return 'warning'
 }
 
-function handleManage(row) {
+function handleManage(row: any) {
   router.push({
     name: 'fridge-items',
     params: {id: row.fridgeId}

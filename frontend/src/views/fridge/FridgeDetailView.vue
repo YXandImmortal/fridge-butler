@@ -157,7 +157,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import FridgeDetailTour from '@/components/tour/FridgeDetailTour.vue'
 import {useTourStore, TOUR_SCENES} from '@/stores/tour'
 import {onMounted, ref, watch} from 'vue'
@@ -169,14 +169,14 @@ import CustomButton from "@/components/ui/CustomButton.vue";
 import CustomInput from "@/components/ui/CustomInput.vue";
 import CustomSelect from '@/components/ui/CustomSelect.vue'
 import CustomSwitch from '@/components/ui/CustomSwitch.vue'
-import {FRIDGE_TYPE_LIST} from '@/utils/fridgeTypeMap.js'
+import {FRIDGE_TYPE_LIST} from '@/utils/fridgeTypeMap'
 
 const route = useRoute()
 const router = useRouter()
 
 // 冰箱数据
-const fridge = ref(null)
-const fridgeForm = ref(null)
+const fridge = ref<any>(null)
+const fridgeForm = ref<any>(null)
 const loading = ref(false)
 const saving = ref(false)
 
@@ -185,11 +185,11 @@ const showDeleteDialog = ref(false)
 const showSelectFridgeDialog = ref(false)
 
 // 冰箱选择列表
-const fridgeList = ref([])
-const selectedFridgeId = ref(null)
+const fridgeList = ref<any[]>([])
+const selectedFridgeId = ref<any>(null)
 const fridgeListLoading = ref(false)
 
-const fridgeTypeOptions = FRIDGE_TYPE_LIST.map(item => ({
+const fridgeTypeOptions = FRIDGE_TYPE_LIST.map((item: any) => ({
   label: item.name,
   value: item.id,
   icon: item.icon
@@ -205,7 +205,7 @@ const openSelectFridgeDialog = async () => {
     } else {
       fridgeList.value = []
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取冰箱列表失败:', error)
     fridgeList.value = []
   } finally {
@@ -249,7 +249,7 @@ const fetchFridgeDetail = async () => {
         })
         return
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('获取默认冰箱失败:', error)
     }
     await openSelectFridgeDialog()
@@ -267,7 +267,7 @@ const fetchFridgeDetail = async () => {
       fridge.value = null
       fridgeForm.value = null
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取冰箱详情失败:', error)
     showMessage.error('获取冰箱详情失败')
     fridge.value = null
@@ -306,7 +306,7 @@ const handleSave = async () => {
     } else {
       showMessage.error(res.message || '保存失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('保存冰箱信息失败:', error)
     showMessage.error('保存失败')
   } finally {
@@ -343,7 +343,7 @@ const confirmDelete = async () => {
     } else {
       showMessage.error(res.message || '删除失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('删除冰箱失败:', error)
     showMessage.error('删除失败')
   } finally {
@@ -352,7 +352,7 @@ const confirmDelete = async () => {
 }
 
 // 格式化日期时间
-const formatDateTime = (dateStr) => {
+const formatDateTime = (dateStr: any) => {
   if (!dateStr) return '-'
   const date = new Date(dateStr)
   if (isNaN(date.getTime())) return dateStr
@@ -372,17 +372,17 @@ onMounted(() => {
 // 监听路由参数变化，切换冰箱时重新获取详情
 watch(
     () => route.params.id,
-    (newId, oldId) => {
+    (newId: any, oldId: any) => {
       if (newId && newId !== oldId) {
         fetchFridgeDetail()
       }
     }
 )
 // 页面引导
-const tourRef = ref(null)
+const tourRef = ref<any>(null)
 const tourStore = useTourStore()
 
-watch(() => tourStore.pendingStartScene, (scene) => {
+watch(() => tourStore.pendingStartScene, (scene: any) => {
   if (scene === TOUR_SCENES.FRIDGE_DETAIL) {
     tourRef.value?.start()
   }

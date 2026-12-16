@@ -40,18 +40,19 @@
   </el-drawer>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 defineProps({
   visible: {
     type: Boolean,
     default: false
   },
   sessionId: {
-    type: String,
+    type: String as PropType<string | null>,
     default: null
   },
   sessions: {
-    type: Array,
+    type: Array as PropType<any[]>,
     default: () => []
   },
   sessionLoading: {
@@ -62,11 +63,11 @@ defineProps({
 
 defineEmits(['update:visible', 'new-session', 'switch-session', 'delete-session'])
 
-function formatSessionTime(timeStr) {
+function formatSessionTime(timeStr: any) {
   if (!timeStr) return ''
   const date = new Date(timeStr)
   const now = new Date()
-  const diff = now - date
+  const diff = now.getTime() - date.getTime()
   const oneDay = 24 * 60 * 60 * 1000
 
   if (diff < oneDay && date.getDate() === now.getDate()) {

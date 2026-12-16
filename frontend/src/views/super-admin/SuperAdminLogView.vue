@@ -110,15 +110,15 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import SearchBar from '@/components/form/SearchBar.vue'
 import CustomSelect from '@/components/ui/CustomSelect.vue'
 import CustomButton from '@/components/ui/CustomButton.vue'
 import CustomDatePicker from '@/components/ui/CustomDatePicker.vue'
 import LogDetailDialog from '@/components/super-admin/LogDetailDialog.vue'
-import { getLogList } from '@/api/admin.js'
-import showMessage from '@/utils/message.js'
+import { getLogList } from '@/api/admin'
+import showMessage from '@/utils/message'
 
 // ==================== 搜索与分页 ====================
 const loading = ref(false)
@@ -149,25 +149,25 @@ const pagination = reactive({
   total: 0
 })
 
-const logList = ref([])
+const logList = ref<any[]>([])
 
 // ==================== 详情对话框 ====================
 const detailVisible = ref(false)
-const selectedLog = ref(null)
+const selectedLog = ref<any>(null)
 
 // ==================== 标签类型 ====================
-const methodTagType = (method) => {
-  const map = {
+const methodTagType = (method: any): 'info' | 'success' | 'warning' | 'primary' | 'danger' => {
+  const map: Record<string, string> = {
     GET: 'primary',
     POST: 'success',
     PUT: 'warning',
     DELETE: 'danger',
     PATCH: 'info'
   }
-  return map[method] || 'info'
+  return (map[method] || 'info') as 'info' | 'success' | 'warning' | 'primary' | 'danger'
 }
 
-const statusTagType = (code) => {
+const statusTagType = (code: any): 'info' | 'success' | 'warning' | 'primary' | 'danger' => {
   if (code >= 200 && code < 300) return 'success'
   if (code >= 400 && code < 500) return 'warning'
   if (code >= 500) return 'danger'
@@ -178,7 +178,7 @@ const statusTagType = (code) => {
 const fetchLogList = async () => {
   loading.value = true
   try {
-    const params = {
+    const params: Record<string, any> = {
       page: pagination.page,
       size: pagination.size
     }
@@ -209,7 +209,7 @@ const fetchLogList = async () => {
       logList.value = []
       pagination.total = 0
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取日志列表失败:', error)
     showMessage.error('获取日志列表失败')
     logList.value = []
@@ -234,24 +234,24 @@ const handleReset = () => {
   fetchLogList()
 }
 
-const handleSizeChange = (size) => {
+const handleSizeChange = (size: any) => {
   pagination.size = size
   pagination.page = 1
   fetchLogList()
 }
 
-const handlePageChange = (page) => {
+const handlePageChange = (page: any) => {
   pagination.page = page
   fetchLogList()
 }
 
 // ==================== 查看详情 ====================
-const handleViewDetail = (row) => {
+const handleViewDetail = (row: any) => {
   selectedLog.value = row
   detailVisible.value = true
 }
 
-const handleRowClick = (row) => {
+const handleRowClick = (row: any) => {
   selectedLog.value = row
   detailVisible.value = true
 }

@@ -107,7 +107,7 @@
   </AuthLayout>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import AuthLayout from '@/layouts/AuthLayout.vue'
@@ -115,9 +115,9 @@ import AuthButtonGroup from '@/components/auth/AuthButtonGroup.vue'
 import CustomInput from '@/components/ui/CustomInput.vue'
 
 import CustomButton from '@/components/ui/CustomButton.vue'
-import request from '@/utils/request.js'
-import showMessage from '@/utils/message.js'
-import { getPublicConfig } from '@/api/system.js'
+import request from '@/utils/request'
+import showMessage from '@/utils/message'
+import { getPublicConfig } from '@/api/system'
 
 const router = useRouter()
 const formRef = ref()
@@ -125,7 +125,7 @@ const loading = ref(false)
 const step = ref(1)
 const adminEmail = ref('')
 const resendCountdown = ref(0)
-let resendTimer = null
+let resendTimer: any = null
 
 const form = reactive({
   email: '',
@@ -144,7 +144,7 @@ const maskedEmail = computed(() => {
 })
 
 // 密码验证
-const validatePassword = (rule, value, callback) => {
+const validatePassword = (rule: any, value: any, callback: any) => {
   if (value === '') {
     callback(new Error('请输入密码'))
   } else if (value.length < 8 || value.length > 20) {
@@ -165,7 +165,7 @@ const validatePassword = (rule, value, callback) => {
 }
 
 // 确认密码验证
-const validateConfirmPassword = (rule, value, callback) => {
+const validateConfirmPassword = (rule: any, value: any, callback: any) => {
   if (value === '') {
     callback(new Error('请再次输入密码'))
   } else if (value !== form.newPassword) {
@@ -203,7 +203,7 @@ onMounted(async () => {
     if (res.code === 200 && res.data) {
       adminEmail.value = res.data.adminEmail || ''
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取公开配置失败:', error)
   }
 })
@@ -249,7 +249,7 @@ const handleNextStep = async () => {
     } else {
       showMessage.error(res.message || '验证码发送失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('发送验证码失败:', error)
   } finally {
     loading.value = false
@@ -285,7 +285,7 @@ const handleReset = async () => {
     } else {
       showMessage.error(res.message || '密码重置失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('密码重置失败:', error)
   } finally {
     loading.value = false
@@ -314,7 +314,7 @@ const handleResend = async () => {
     } else {
       showMessage.error(res.message || '验证码发送失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('重新发送验证码失败:', error)
   }
 }

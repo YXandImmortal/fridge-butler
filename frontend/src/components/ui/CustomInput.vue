@@ -77,7 +77,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, computed, nextTick } from 'vue'
 import { useFormItem } from 'element-plus'
 
@@ -88,7 +88,7 @@ const props = defineProps({
   type: {
     type: String,
     default: 'text',
-    validator: (val) => {
+    validator: (val: any) => {
       const valid = ['text', 'password', 'textarea'].includes(val)
       if (!valid) {
         console.warn(
@@ -106,7 +106,7 @@ const props = defineProps({
   variant: {
     type: String,
     default: 'default',
-    validator: (val) => {
+    validator: (val: any) => {
       const valid = ['default', 'search'].includes(val)
       if (!valid) {
         console.warn(
@@ -122,7 +122,7 @@ const props = defineProps({
   size: {
     type: String,
     default: 'default',
-    validator: (val) => {
+    validator: (val: any) => {
       const valid = ['default', 'large', 'small'].includes(val)
       if (!valid) {
         console.warn(
@@ -149,8 +149,8 @@ const emit = defineEmits([
 
 const { formItem: elFormItem } = useFormItem()
 
-const inputRef = ref(null)
-const textareaRef = ref(null)
+const inputRef = ref<any>(null)
+const textareaRef = ref<any>(null)
 const isFocused = ref(false)
 const passwordVisible = ref(false)
 
@@ -170,7 +170,7 @@ const variantClass = computed(() => {
 })
 
 const containerStyle = computed(() => {
-  const style = {}
+  const style: Record<string, any> = {}
   if (props.width) style.width = props.width
   if (props.height && !isTextarea.value) {
     style['--custom-input-height'] = props.height
@@ -190,7 +190,7 @@ const currentLength = computed(() => String(props.modelValue || '').length)
 
 /* ---------- 事件处理 ---------- */
 
-function handleInput(e) {
+function handleInput(e: any) {
   const value = e.target.value
   if (value !== props.modelValue) {
     emit('update:modelValue', value)
@@ -201,12 +201,12 @@ function handleInput(e) {
   }
 }
 
-function handleFocus(e) {
+function handleFocus(e: any) {
   isFocused.value = true
   emit('focus', e)
 }
 
-function handleBlur(e) {
+function handleBlur(e: any) {
   isFocused.value = false
   emit('blur', e)
   if (props.validateEvent) {
@@ -228,11 +228,11 @@ function togglePassword() {
   passwordVisible.value = !passwordVisible.value
 }
 
-function handleKeyup(e) {
+function handleKeyup(e: any) {
   emit('keyup', e)
 }
 
-function handleKeydown(e) {
+function handleKeydown(e: any) {
   emit('keydown', e)
 }
 

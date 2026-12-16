@@ -9,7 +9,7 @@
   </svg>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {computed} from 'vue'
 
 const props = defineProps({
@@ -38,7 +38,7 @@ const iconClass = computed(() => {
 })
 
 const iconStyle = computed(() => {
-  const style = {}
+  const style: Record<string, any> = {}
   if (props.size) {
     const sizeValue = typeof props.size === 'number' ? `${props.size}px` : props.size
     style.width = sizeValue

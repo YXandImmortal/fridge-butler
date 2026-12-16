@@ -4,7 +4,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {computed} from 'vue'
 import VueMarkdown from 'vue-markdown-render'
 import hljs from 'highlight.js/lib/common'
@@ -31,24 +31,24 @@ const markdownOptions = computed(() => ({
   html: false,
   linkify: true,
   breaks: true,
-  highlight: (str, lang) => {
+  highlight: (str: any, lang: any) => {
     if (lang && hljs.getLanguage(lang)) {
       try {
         return hljs.highlight(str, {language: lang}).value
-      } catch (__) {
+      } catch (__: any) {
         // fall through
       }
     }
     // 语言未知或高亮失败时自动检测
     try {
       return hljs.highlightAuto(str).value
-    } catch (__) {
+    } catch (__: any) {
       return escapeHtml(str)
     }
   }
 }))
 
-function escapeHtml(text) {
+function escapeHtml(text: any) {
   return text
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')

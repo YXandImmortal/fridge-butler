@@ -177,22 +177,22 @@
   </header>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {onMounted, onUnmounted, ref, computed} from 'vue'
-import {useUserStore} from "@/stores/user.js"
-import {useSystemStore} from "@/stores/system.js"
-import {useNotificationStore} from "@/stores/notification.js"
-import {useTourStore, TOUR_SCENES} from "@/stores/tour.js"
-import {useGamificationStore} from "@/stores/gamification.js"
-import {consumePendingRewards} from "@/utils/gamificationNotify.js"
-import {getNotificationList, markAllAsRead, markAsRead} from "@/api/notification.js"
+import {useUserStore} from "@/stores/user"
+import {useSystemStore} from "@/stores/system"
+import {useNotificationStore} from "@/stores/notification"
+import {useTourStore, TOUR_SCENES} from "@/stores/tour"
+import {useGamificationStore} from "@/stores/gamification"
+import {consumePendingRewards} from "@/utils/gamificationNotify"
+import {getNotificationList, markAllAsRead, markAsRead} from "@/api/notification"
 import Logo from '../brand/Logo.vue'
 import Avatar from '../ui/Avatar.vue'
 import ThemeToggle from '../ui/ThemeToggle.vue'
 import CustomButton from '@/components/ui/CustomButton.vue'
 import ChangePasswordDialog from '@/components/ui/ChangePasswordDialog.vue'
 import SvgIcon from '@/components/ui/SvgIcon.vue'
-import router from "@/router/index.js";
+import router from "@/router/index";
 
 const userStore = useUserStore()
 const systemStore = useSystemStore()
@@ -234,8 +234,8 @@ const levelIconConfig = [
 
 const headerLevelIcons = computed(() => {
   const icons = gamificationStore.overview?.level?.icons || {}
-  const result = []
-  levelIconConfig.forEach(item => {
+  const result: any[] = []
+  levelIconConfig.forEach((item: any) => {
     const count = Math.max(0, parseInt(icons?.[item.key], 10) || 0)
     for (let i = 0; i < count; i++) {
       result.push({
@@ -280,7 +280,7 @@ const emit = defineEmits(['show-logout-dialog', 'start-quick-tour', 'show-guide-
 
 // 下拉面板相关
 const dropdownLoading = ref(false)
-const recentNotifications = ref([])
+const recentNotifications = ref<any[]>([])
 
 // 初始化用户信息和系统信息
 onMounted(async () => {
@@ -309,14 +309,14 @@ const handlePopoverShow = async () => {
       recentNotifications.value = Array.isArray(res.data) ? res.data : []
     }
     await notificationStore.fetchSummary()
-  } catch (error) {
+  } catch (error: any) {
     console.error('加载最近消息失败:', error)
   } finally {
     dropdownLoading.value = false
   }
 }
 
-const getPriorityColor = (priority) => {
+const getPriorityColor = (priority: any) => {
   switch (priority) {
     case 2:
       return 'var(--danger-color)'
@@ -327,11 +327,11 @@ const getPriorityColor = (priority) => {
   }
 }
 
-const formatTime = (timeStr) => {
+const formatTime = (timeStr: any) => {
   if (!timeStr) return ''
   const date = new Date(timeStr.replace(' ', 'T'))
   const now = new Date()
-  const diff = now - date
+  const diff = now.getTime() - date.getTime()
   const oneMinute = 60 * 1000
   const oneHour = 60 * oneMinute
   const oneDay = 24 * oneHour
@@ -347,7 +347,7 @@ const formatTime = (timeStr) => {
   return `${date.getMonth() + 1}/${date.getDate()}`
 }
 
-const handleNotificationClick = async (notification) => {
+const handleNotificationClick = async (notification: any) => {
   // 标记已读
   if (notification.status === 'UNREAD') {
     await markAsRead(notification.id)
@@ -371,7 +371,7 @@ const handleReadAll = async () => {
   await markAllAsRead()
   notificationStore.fetchUnreadCount()
   notificationStore.fetchSummary()
-  recentNotifications.value.forEach(n => n.status = 'READ')
+  recentNotifications.value.forEach((n: any) => n.status = 'READ')
 }
 
 const goToNotificationCenter = () => {

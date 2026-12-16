@@ -2,7 +2,7 @@
   <img src="../../assets/Logo.svg" alt="冰箱管理系统" class="logo-svg"/>
 </template>
 
-<script setup>
+<script setup lang="ts">
 // 组件逻辑
 </script>
 

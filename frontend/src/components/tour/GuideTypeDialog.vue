@@ -44,7 +44,7 @@
   </transition>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import CustomButton from '@/components/ui/CustomButton.vue'
 
 const props = defineProps({
@@ -72,7 +72,7 @@ const handleOverlayClick = () => {
   handleClose()
 }
 
-const handleModeChange = (mode) => {
+const handleModeChange = (mode: any) => {
   emit('update:modelValue', mode)
 }
 

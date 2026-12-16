@@ -88,7 +88,7 @@
   </el-tour>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {ref} from 'vue'
 import {useTourStore, TOUR_SCENES} from '@/stores/tour'
 
@@ -96,7 +96,7 @@ const props = defineProps({
   mode: {
     type: String,
     default: 'list',
-    validator: (value) => ['list', 'form'].includes(value)
+    validator: (value: any) => ['list', 'form'].includes(value)
   }
 })
 

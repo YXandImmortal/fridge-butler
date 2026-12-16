@@ -102,14 +102,14 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {computed, ref, watch, onMounted} from 'vue'
 import {useRouter} from 'vue-router'
-import {useSystemStore} from '@/stores/system.js'
+import {useSystemStore} from '@/stores/system'
 import Logo from '@/components/brand/Logo.vue'
 import AboutTour from '@/components/tour/AboutTour.vue'
-import {useTourStore, TOUR_SCENES} from '@/stores/tour.js'
-import {getPublicConfig} from '@/api/system.js'
+import {useTourStore, TOUR_SCENES} from '@/stores/tour'
+import {getPublicConfig} from '@/api/system'
 
 const router = useRouter()
 const systemStore = useSystemStore()
@@ -123,7 +123,7 @@ const fetchPublicConfig = async () => {
     if (res.code === 200 && res.data) {
       systemDescription.value = res.data.systemDescription || ''
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取公开配置失败:', error)
   }
 }
@@ -139,10 +139,10 @@ const goToUserIndex = () => {
 // 当前年份
 const currentYear = computed(() => new Date().getFullYear())
 
-const tourRef = ref(null)
+const tourRef = ref<any>(null)
 const tourStore = useTourStore()
 
-watch(() => tourStore.pendingStartScene, (scene) => {
+watch(() => tourStore.pendingStartScene, (scene: any) => {
   if (scene === TOUR_SCENES.ABOUT) {
     tourRef.value?.start()
   }

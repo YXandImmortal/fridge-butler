@@ -102,7 +102,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {computed} from 'vue'
 import LevelExpCard from './LevelExpCard.vue'
 import StreakCard from './StreakCard.vue'
@@ -111,11 +112,11 @@ import FreshnessHeatmap from './FreshnessHeatmap.vue'
 
 const props = defineProps({
   overview: {
-    type: Object,
+    type: Object as PropType<Record<string, any>>,
     default: null
   },
   settings: {
-    type: Object,
+    type: Object as PropType<Record<string, any>>,
     default: null
   },
   loading: {
@@ -140,8 +141,8 @@ const recentBadges = computed(() => {
   // 若后端未返回 recentBadges，则从 badges 中派生最近解锁的徽章
   const badges = props.overview?.badges || []
   return [...badges]
-      .filter((badge) => badge.unlocked)
-      .sort((a, b) => new Date(b.unlockedAt || 0) - new Date(a.unlockedAt || 0))
+      .filter((badge: any) => badge.unlocked)
+      .sort((a: any, b: any) => new Date(b.unlockedAt || 0).getTime() - new Date(a.unlockedAt || 0).getTime())
       .slice(0, 6)
 })
 

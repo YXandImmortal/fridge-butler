@@ -1,6 +1,6 @@
 <template>
   <button
-      :type="nativeType"
+      :type="nativeButtonType"
       :class="buttonClasses"
       :disabled="disabled || loading"
       @click="handleClick"
@@ -21,7 +21,7 @@
   </button>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {computed} from 'vue'
 import Logo from './Logo.vue'
 
@@ -29,12 +29,12 @@ const props = defineProps({
   type: {
     type: String,
     default: 'primary',
-    validator: (val) => ['default', 'primary', 'danger', 'link'].includes(val)
+    validator: (val: any) => ['default', 'primary', 'danger', 'link'].includes(val)
   },
   size: {
     type: String,
     default: 'default',
-    validator: (val) => ['default', 'large', 'small'].includes(val)
+    validator: (val: any) => ['default', 'large', 'small'].includes(val)
   },
   loading: {
     type: Boolean,
@@ -51,11 +51,12 @@ const props = defineProps({
   nativeType: {
     type: String,
     default: 'button',
-    validator: (val) => ['button', 'submit', 'reset'].includes(val)
+    validator: (val: any) => ['button', 'submit', 'reset'].includes(val)
   }
 })
 
 const emit = defineEmits(['click'])
+const nativeButtonType = computed(() => props.nativeType as 'button' | 'reset' | 'submit')
 
 const buttonClasses = computed(() => {
   const classes = ['logo-button']
@@ -72,7 +73,7 @@ const buttonClasses = computed(() => {
   return classes
 })
 
-const handleClick = (event) => {
+const handleClick = (event: any) => {
   if (props.loading || props.disabled) return
   emit('click', event)
 }

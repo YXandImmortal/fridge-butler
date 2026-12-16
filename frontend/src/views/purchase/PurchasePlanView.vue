@@ -225,7 +225,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {computed, nextTick, onMounted, ref, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import {useTourStore, TOUR_SCENES} from '@/stores/tour'
@@ -253,7 +253,7 @@ const tabs = [
 ]
 
 const activeTab = ref('create')
-const currentTabName = computed(() => tabs.find(t => t.value === activeTab.value)?.label || '')
+const currentTabName = computed(() => tabs.find((t: any) => t.value === activeTab.value)?.label || '')
 
 // 加载状态
 const loadingTemplates = ref(false)
@@ -264,12 +264,12 @@ const dailyLoading = ref(false)
 const specialLoading = ref(false)
 
 // 冰箱列表与当前选中冰箱
-const fridgeList = ref([])
-const fridgeOptions = computed(() => fridgeList.value.map(f => ({label: f.fridgeName, value: f.id})))
-const selectedFridgeId = ref(null)
+const fridgeList = ref<any[]>([])
+const fridgeOptions = computed(() => fridgeList.value.map((f: any) => ({label: f.fridgeName, value: f.id})))
+const selectedFridgeId = ref<any>(null)
 
 // 我的模板列表（后端限制最多 10 个）
-const templateList = ref([])
+const templateList = ref<any[]>([])
 
 // 特别采购表单
 const selectedSpecialTemplate = ref('')
@@ -279,24 +279,24 @@ const specialEstimatedPeople = ref(2)
 // 采购计划预览区
 const showPreview = ref(false)
 const previewPlanName = ref('新建采购计划')
-const previewItems = ref([])
+const previewItems = ref<any[]>([])
 const previewSource = ref('')
 const previewDateText = ref('')
-const previewTips = ref([])
+const previewTips = ref<any[]>([])
 const insufficientReason = ref('')
 const showInsufficientDialog = ref(false)
 const showDeleteTemplateDialog = ref(false)
-const deletingTemplate = ref(null)
+const deletingTemplate = ref<any>(null)
 
 const previewFridgeName = computed(() => {
-  const fridge = fridgeList.value.find(f => f.id === selectedFridgeId.value)
+  const fridge = fridgeList.value.find((f: any) => f.id === selectedFridgeId.value)
   return fridge ? fridge.fridgeName : ''
 })
 
 // 特殊场景模板列表
-const specialSceneTemplates = ref([])
+const specialSceneTemplates = ref<any[]>([])
 
-const handleTabChange = (value) => {
+const handleTabChange = (value: any) => {
   if (value === 'create' && templateList.value.length === 0) {
     fetchMyTemplates()
   }
@@ -313,21 +313,21 @@ const ensureFridgeSelected = () => {
   return true
 }
 
-const formatDate = (date) => {
+const formatDate = (date: any) => {
   const y = date.getFullYear()
   const m = date.getMonth() + 1
   const d = date.getDate()
   return `${y}年${m}月${d}日`
 }
 
-const stripTrailingZeros = (value) => {
+const stripTrailingZeros = (value: any) => {
   if (value === null || value === undefined || value === '') return '1'
   const num = Number(value)
   if (Number.isNaN(num)) return '1'
   return String(num)
 }
 
-const openPreview = (source, items = [], tips = []) => {
+const openPreview = (source: any, items: any = [], tips: any = []) => {
   previewSource.value = source
   previewDateText.value = formatDate(new Date())
   previewItems.value = items
@@ -356,7 +356,7 @@ const handleManualCreateAfterInsufficient = () => {
   openPreview('MANUAL_CREATE', [])
 }
 
-const normalizeRecommendItems = (items = []) => items.map((it, idx) => ({
+const normalizeRecommendItems = (items: any = []) => items.map((it: any, idx: any) => ({
   id: `ai-${idx}`,
   itemName: it.itemName,
   plannedNum: stripTrailingZeros(it.plannedNum),
@@ -368,7 +368,7 @@ const normalizeRecommendItems = (items = []) => items.map((it, idx) => ({
   storeInFridge: it.storeInFridge ?? true
 }))
 
-const normalizePlanItems = (items = []) => items.map((it, idx) => ({
+const normalizePlanItems = (items: any = []) => items.map((it: any, idx: any) => ({
   id: it.id ?? `tpl-${idx}`,
   itemName: it.itemName,
   plannedNum: stripTrailingZeros(it.plannedNum),
@@ -386,11 +386,11 @@ const handleCreatePlan = () => {
   openPreview('MANUAL_CREATE', [])
 }
 
-const handleTemplateDeleted = (id) => {
-  templateList.value = templateList.value.filter(t => t.id !== id)
+const handleTemplateDeleted = (id: any) => {
+  templateList.value = templateList.value.filter((t: any) => t.id !== id)
 }
 
-const handleUseTemplate = async (template) => {
+const handleUseTemplate = async (template: any) => {
   if (!ensureFridgeSelected()) return
   previewLoading.value = true
   try {
@@ -401,7 +401,7 @@ const handleUseTemplate = async (template) => {
     } else {
       showMessage.error(res.message || '获取模板详情失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取模板详情失败:', error)
     showMessage.error('获取模板详情失败')
   } finally {
@@ -430,7 +430,7 @@ const handleAIGenerateDaily = async () => {
     } else {
       showMessage.error(res.message || '生成推荐失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('日常采购推荐失败:', error)
     showMessage.error('日常采购推荐失败')
   } finally {
@@ -465,7 +465,7 @@ const handleAIGenerateSpecial = async () => {
     } else {
       showMessage.error(res.message || '生成场景采购计划失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('特别采购生成失败:', error)
     showMessage.error('特别采购生成失败')
   } finally {
@@ -479,7 +479,7 @@ const handlePreviewConfirm = async () => {
     showMessage.warning('请输入计划名称')
     return
   }
-  const validItems = previewItems.value.filter(i => i.itemName.trim() && Number(i.plannedNum) > 0)
+  const validItems = previewItems.value.filter((i: any) => i.itemName.trim() && Number(i.plannedNum) > 0)
   if (validItems.length === 0) {
     showMessage.warning('请至少添加一件有效物品')
     return
@@ -488,7 +488,7 @@ const handlePreviewConfirm = async () => {
     fridgeId: selectedFridgeId.value,
     planName: previewPlanName.value.trim(),
     sceneDesc: previewSource.value === 'SPECIAL_GENERATE' ? specialSceneDesc.value.trim() : undefined,
-    items: validItems.map(i => ({
+    items: validItems.map((i: any) => ({
       itemName: i.itemName.trim(),
       categoryId: i.categoryId,
       plannedNum: String(i.plannedNum),
@@ -510,7 +510,7 @@ const handlePreviewConfirm = async () => {
     } else {
       showMessage.error(res.message || '创建采购计划失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('创建采购计划失败:', error)
     showMessage.error('创建采购计划失败')
   }
@@ -526,7 +526,7 @@ const fetchMyTemplates = async () => {
     } else {
       templateList.value = []
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取采购计划模板失败:', error)
     showMessage.error('获取采购计划模板失败')
     templateList.value = []
@@ -545,7 +545,7 @@ const fetchSceneTemplates = async () => {
     } else {
       specialSceneTemplates.value = []
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取特殊场景模板失败:', error)
     showMessage.error('获取特殊场景模板失败')
     specialSceneTemplates.value = []
@@ -562,13 +562,13 @@ const fetchFridgeList = async () => {
     if (res.code === 200 && Array.isArray(res.data)) {
       fridgeList.value = res.data
       if (fridgeList.value.length > 0) {
-        const defaultFridge = fridgeList.value.find(f => f.isDefault)
+        const defaultFridge = fridgeList.value.find((f: any) => f.isDefault)
         selectedFridgeId.value = defaultFridge ? defaultFridge.id : fridgeList.value[0].id
       }
     } else {
       fridgeList.value = []
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取冰箱列表失败:', error)
     showMessage.error('获取冰箱列表失败')
     fridgeList.value = []
@@ -584,11 +584,11 @@ onMounted(() => {
 })
 
 // 页面引导
-const tourRef = ref(null)
+const tourRef = ref<any>(null)
 const tourStore = useTourStore()
 const tourMode = ref('creator')
 
-watch(() => tourStore.pendingStartScene, (scene) => {
+watch(() => tourStore.pendingStartScene, (scene: any) => {
   if (scene === TOUR_SCENES.PURCHASE_PLAN) {
     // 根据当前状态决定展示创建态还是预览态的指引
     tourMode.value = showPreview.value ? 'preview' : 'creator'
@@ -598,15 +598,15 @@ watch(() => tourStore.pendingStartScene, (scene) => {
   }
 })
 
-const handleSelectSpecialTemplate = (template) => {
+const handleSelectSpecialTemplate = (template: any) => {
   selectedSpecialTemplate.value = selectedSpecialTemplate.value === template.code ? '' : template.code
 }
 
-const hasRecommendFallback = (data) => {
+const hasRecommendFallback = (data: any) => {
   return data && Boolean(data.insufficientReason) && (!data.items || data.items.length === 0)
 }
 
-const handleDeleteTemplate = (template) => {
+const handleDeleteTemplate = (template: any) => {
   deletingTemplate.value = template
   showDeleteTemplateDialog.value = true
 }
@@ -617,13 +617,13 @@ const confirmDeleteTemplate = async () => {
     const res = await deletePurchaseTemplate(deletingTemplate.value.id)
     if (res.code === 200) {
       showMessage.success('删除模板成功')
-      templateList.value = templateList.value.filter(t => t.id !== deletingTemplate.value.id)
+      templateList.value = templateList.value.filter((t: any) => t.id !== deletingTemplate.value.id)
       deletingTemplate.value = null
       showDeleteTemplateDialog.value = false
     } else {
       showMessage.error(res.message || '删除模板失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('删除模板失败:', error)
     showMessage.error('删除模板失败')
   }

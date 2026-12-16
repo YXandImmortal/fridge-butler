@@ -15,7 +15,8 @@
   </transition>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {ref, onMounted} from 'vue'
 
 const props = defineProps({
@@ -36,7 +37,7 @@ const props = defineProps({
     default: 2500
   },
   onClose: {
-    type: Function,
+    type: Function as PropType<(...args: any[]) => any>,
     default: null
   }
 })

@@ -140,9 +140,9 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, reactive, onMounted, computed, watch } from 'vue'
-import { useUserStore } from '@/stores/user.js'
+import { useUserStore } from '@/stores/user'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import ResetPasswordResultDialog from '@/components/ui/ResetPasswordResultDialog.vue'
 import SearchBar from '@/components/form/SearchBar.vue'
@@ -150,8 +150,8 @@ import CustomSelect from '@/components/ui/CustomSelect.vue'
 import CustomButton from '@/components/ui/CustomButton.vue'
 import UserDetailDialog from '@/components/super-admin/UserDetailDialog.vue'
 import SortControl from '@/components/form/SortControl.vue'
-import { getUserList, updateUserStatus, resetUserPassword, getUserDetail } from '@/api/admin.js'
-import showMessage from '@/utils/message.js'
+import { getUserList, updateUserStatus, resetUserPassword, getUserDetail } from '@/api/admin'
+import showMessage from '@/utils/message'
 
 const userStore = useUserStore()
 const currentUserId = computed(() => userStore.userId)
@@ -187,7 +187,7 @@ const pagination = reactive({
   total: 0
 })
 
-const userList = ref([])
+const userList = ref<any[]>([])
 
 // ==================== 对话框控制 ====================
 const detailVisible = ref(false)
@@ -195,7 +195,7 @@ const resetPwdConfirmVisible = ref(false)
 const toggleStatusVisible = ref(false)
 const resetPwdResultVisible = ref(false)
 
-const selectedUser = ref(null)
+const selectedUser = ref<any>(null)
 const newPassword = ref('')
 
 const toggleActionText = computed(() => {
@@ -213,7 +213,7 @@ const toggleConfirmMessage = computed(() => {
 const fetchUserList = async () => {
   loading.value = true
   try {
-    const params = {
+    const params: Record<string, any> = {
       page: pagination.page,
       size: pagination.size
     }
@@ -243,7 +243,7 @@ const fetchUserList = async () => {
       userList.value = []
       pagination.total = 0
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取用户列表失败:', error)
     showMessage.error('获取用户列表失败')
     userList.value = []
@@ -272,19 +272,19 @@ const handleSortChange = () => {
   handleSearch()
 }
 
-const handleSizeChange = (size) => {
+const handleSizeChange = (size: any) => {
   pagination.size = size
   pagination.page = 1
   fetchUserList()
 }
 
-const handlePageChange = (page) => {
+const handlePageChange = (page: any) => {
   pagination.page = page
   fetchUserList()
 }
 
 // ==================== 查看详情 ====================
-const handleViewDetail = async (row) => {
+const handleViewDetail = async (row: any) => {
   selectedUser.value = row
   // 如果后端有详情接口，可以在这里调用获取更完整的信息
   try {
@@ -292,14 +292,14 @@ const handleViewDetail = async (row) => {
     if (res.code === 200 && res.data) {
       selectedUser.value = { ...row, ...res.data }
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取用户详情失败:', error)
   }
   detailVisible.value = true
 }
 
 // ==================== 重置密码 ====================
-const handleResetPassword = (row) => {
+const handleResetPassword = (row: any) => {
   selectedUser.value = row
   resetPwdConfirmVisible.value = true
 }
@@ -315,7 +315,7 @@ const confirmResetPassword = async () => {
     } else {
       showMessage.error(res.message || '重置失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('重置密码失败:', error)
     showMessage.error('重置密码失败')
   } finally {
@@ -334,7 +334,7 @@ const handleCopyPassword = async () => {
 }
 
 // ==================== 禁用/启用 ====================
-const handleToggleStatus = (row) => {
+const handleToggleStatus = (row: any) => {
   selectedUser.value = row
   toggleStatusVisible.value = true
 }
@@ -347,14 +347,14 @@ const confirmToggleStatus = async () => {
     if (res.code === 200) {
       showMessage.success(newStatus === true ? '用户已启用' : '用户已禁用')
       // 更新本地数据
-      const target = userList.value.find(u => u.id === selectedUser.value.id)
+      const target = userList.value.find((u: any) => u.id === selectedUser.value.id)
       if (target) {
         target.status = newStatus
       }
     } else {
       showMessage.error(res.message || '操作失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('更新用户状态失败:', error)
     showMessage.error('操作失败')
   } finally {

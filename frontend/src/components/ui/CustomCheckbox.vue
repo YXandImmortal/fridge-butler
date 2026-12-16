@@ -25,7 +25,7 @@
   </label>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, useSlots } from 'vue'
 
 const props = defineProps({
@@ -44,7 +44,7 @@ const props = defineProps({
   size: {
     type: String,
     default: 'default',
-    validator: (val) => ['default', 'large', 'small'].includes(val)
+    validator: (val: any) => ['default', 'large', 'small'].includes(val)
   },
   indeterminate: {
     type: Boolean,
@@ -98,7 +98,7 @@ const checkboxClasses = computed(() => {
 })
 
 const boxClasses = computed(() => {
-  const classes = []
+  const classes: any[] = []
   if (isChecked.value) classes.push('is-checked')
   if (props.indeterminate) classes.push('is-indeterminate')
   return classes
@@ -106,7 +106,7 @@ const boxClasses = computed(() => {
 
 /* ---------- 事件处理 ---------- */
 
-function handleClick(event) {
+function handleClick(event: any) {
   if (props.disabled) return
 
   const newChecked = !isChecked.value

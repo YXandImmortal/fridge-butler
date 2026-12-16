@@ -18,7 +18,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {computed} from 'vue'
 import SvgIcon from '@/components/ui/SvgIcon.vue'
 
@@ -36,7 +37,7 @@ const props = defineProps({
     default: 0
   },
   icons: {
-    type: Object,
+    type: Object as PropType<Record<string, any>>,
     default: () => ({})
   }
 })
@@ -51,11 +52,11 @@ const iconConfig = [
 
 const displayIcons = computed(() => {
   return iconConfig
-      .map(item => ({
+      .map((item: any) => ({
         ...item,
         count: Math.max(0, parseInt(props.icons?.[item.key], 10) || 0)
       }))
-      .filter(item => item.count > 0)
+      .filter((item: any) => item.count > 0)
 })
 
 const tooltipText = computed(() => {

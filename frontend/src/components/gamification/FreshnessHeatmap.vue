@@ -79,12 +79,13 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {computed} from 'vue'
 
 const props = defineProps({
   data: {
-    type: Array,
+    type: Array as PropType<any[]>,
     default: () => []
   }
 })
@@ -94,7 +95,7 @@ const CELL_GAP = 3
 const WEEKDAY_LABELS = ['一', '二', '三', '四', '五', '六', '日']
 
 const sortedData = computed(() => {
-  return [...props.data].sort((a, b) => new Date(a.date) - new Date(b.date))
+  return [...props.data].sort((a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime())
 })
 
 const cells = computed(() => {
@@ -105,7 +106,7 @@ const cells = computed(() => {
   const startDay = firstDate.getDay() || 7 // 周日=7
   const offset = startDay - 1 // 周一对齐需要补的空白天数
 
-  const emptyCells = Array.from({length: offset}, (_, i) => ({
+  const emptyCells = Array.from({length: offset}, (_: any, i: any) => ({
     key: `padding-${i}`,
     date: '',
     score: -1,
@@ -116,7 +117,7 @@ const cells = computed(() => {
     isPadding: true
   }))
 
-  const dataCells = sortedData.value.map((item) => {
+  const dataCells = sortedData.value.map((item: any) => {
     const hasData = item.score >= 0 && item.grade && item.grade !== '-'
     return {
       key: item.date,
@@ -148,10 +149,10 @@ const gridStyle = computed(() => {
 
 const monthLabels = computed(() => {
   if (sortedData.value.length === 0) return []
-  const labels = []
+  const labels: any[] = []
   let lastMonth = ''
 
-  sortedData.value.forEach((item) => {
+  sortedData.value.forEach((item: any) => {
     const date = new Date(item.date.replace(/-/g, '/'))
     const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
     if (monthKey !== lastMonth) {
@@ -163,10 +164,10 @@ const monthLabels = computed(() => {
     }
   })
 
-  const paddingOffset = cells.value.findIndex((cell) => !cell.isPadding)
+  const paddingOffset = cells.value.findIndex((cell: any) => !cell.isPadding)
 
-  return labels.map((label) => {
-    const dataIndex = sortedData.value.findIndex((item) => item.date === label.date)
+  return labels.map((label: any) => {
+    const dataIndex = sortedData.value.findIndex((item: any) => item.date === label.date)
     const cellIndex = paddingOffset + dataIndex
     const weekIndex = Math.floor(cellIndex / 7)
     return {

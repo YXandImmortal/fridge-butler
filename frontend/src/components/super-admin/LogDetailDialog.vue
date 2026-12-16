@@ -70,7 +70,8 @@
   </transition>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import CustomButton from '@/components/ui/CustomButton.vue'
 
 const props = defineProps({
@@ -79,7 +80,7 @@ const props = defineProps({
     default: false
   },
   log: {
-    type: Object,
+    type: Object as PropType<Record<string, any>>,
     default: null
   }
 })
@@ -94,18 +95,18 @@ const handleOverlayClick = () => {
   handleClose()
 }
 
-const methodTagType = (method) => {
-  const map = {
+const methodTagType = (method: any): 'info' | 'success' | 'warning' | 'primary' | 'danger' => {
+  const map: Record<string, string> = {
     GET: 'primary',
     POST: 'success',
     PUT: 'warning',
     DELETE: 'danger',
     PATCH: 'info'
   }
-  return map[method] || 'info'
+  return (map[method] || 'info') as 'info' | 'success' | 'warning' | 'primary' | 'danger'
 }
 
-const statusTagType = (code) => {
+const statusTagType = (code: any) => {
   if (code == null) return 'info'
   if (code >= 200 && code < 300) return 'success'
   if (code >= 400 && code < 500) return 'warning'
@@ -113,7 +114,7 @@ const statusTagType = (code) => {
   return 'info'
 }
 
-const formatJson = (str) => {
+const formatJson = (str: any) => {
   if (!str) return ''
   try {
     return JSON.stringify(JSON.parse(str), null, 2)

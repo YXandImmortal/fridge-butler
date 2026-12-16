@@ -90,7 +90,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import DataCenterTour from '@/components/tour/DataCenterTour.vue'
 import {useTourStore, TOUR_SCENES} from '@/stores/tour'
 import {ref, computed, onMounted, watch} from 'vue'
@@ -119,11 +119,11 @@ import {
 
 // ==================== 数据状态 ====================
 const loading = ref(false)
-const fridgeList = ref([])
-const itemList = ref([])
-const takeOutList = ref([])
-const addList = ref([])
-const capacityStats = ref(null)
+const fridgeList = ref<any[]>([])
+const itemList = ref<any[]>([])
+const takeOutList = ref<any[]>([])
+const addList = ref<any[]>([])
+const capacityStats = ref<any>(null)
 
 // ==================== 计算属性：聚合数据 ====================
 const overviewStats = computed(() => {
@@ -136,7 +136,7 @@ const fridgeBarData = computed(() => aggregateByFridge(fridgeList.value))
 const gaugeData = computed(() => {
   const rates = capacityStats.value?.fridgeRates
   if (!Array.isArray(rates)) return []
-  return rates.map(item => ({
+  return rates.map((item: any) => ({
     name: item.fridgeName,
     rate: item.rate,
     totalCapacity: item.totalCapacity,
@@ -146,20 +146,20 @@ const gaugeData = computed(() => {
 const categoryPieData = computed(() => aggregateByCategory(itemList.value))
 const freshnessPieData = computed(() => aggregateFreshness(itemList.value))
 const trendData = computed(() => {
-  let dates = []
-  let inboundCounts = []
+  let dates: any[] = []
+  let inboundCounts: any[] = []
 
   if (addList.value.length > 0) {
-    dates = addList.value.map(item => item.date)
-    inboundCounts = addList.value.map(item => item.count)
+    dates = addList.value.map((item: any) => item.date)
+    inboundCounts = addList.value.map((item: any) => item.count)
   } else {
     const inbound = computeInboundTrend(itemList.value)
     dates = inbound.dates
     inboundCounts = inbound.counts
   }
 
-  const takeOutMap = new Map(takeOutList.value.map(item => [item.date, item.count]))
-  const takeOutCounts = dates.map(date => takeOutMap.get(date) || 0)
+  const takeOutMap = new Map(takeOutList.value.map((item: any) => [item.date, item.count]))
+  const takeOutCounts = dates.map((date: any) => takeOutMap.get(date) || 0)
 
   return {
     dates,
@@ -179,15 +179,15 @@ const fetchData = async () => {
     const [fridgeRes, itemRes, takeOutRes, addRes, capacityRes] = await Promise.all([
       listMyFridges(),
       searchItems({}),
-      getRecent30DaysTakeOutStats().catch(err => {
+      getRecent30DaysTakeOutStats().catch((err: any) => {
         console.error('获取取出趋势失败:', err)
         return {code: -1, data: []}
       }),
-      getRecent30DaysAddStats().catch(err => {
+      getRecent30DaysAddStats().catch((err: any) => {
         console.error('获取入库趋势失败:', err)
         return {code: -1, data: []}
       }),
-      getCapacityStats().catch(err => {
+      getCapacityStats().catch((err: any) => {
         console.error('获取容量利用率失败:', err)
         return {code: -1, data: null}
       })
@@ -225,7 +225,7 @@ const fetchData = async () => {
     } else {
       capacityStats.value = null
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取数据中心数据失败:', error)
     showMessage.error('获取数据失败')
     fridgeList.value = []
@@ -244,16 +244,16 @@ onMounted(() => {
     try {
       const res = await enterDataCenter()
       notifyGamificationResult(res, '查看数据中心')
-    } catch (error) {
+    } catch (error: any) {
       console.error('数据中心进入结算失败:', error)
     }
   })
 })
 // 页面引导
-const tourRef = ref(null)
+const tourRef = ref<any>(null)
 const tourStore = useTourStore()
 
-watch(() => tourStore.pendingStartScene, (scene) => {
+watch(() => tourStore.pendingStartScene, (scene: any) => {
   if (scene === TOUR_SCENES.DATA_CENTER) {
     tourRef.value?.start()
   }

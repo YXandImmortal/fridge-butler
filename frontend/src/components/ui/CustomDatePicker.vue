@@ -293,7 +293,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 
 const props = defineProps({
@@ -304,7 +304,7 @@ const props = defineProps({
   type: {
     type: String,
     default: 'date',
-    validator: (val) => ['date', 'daterange'].includes(val)
+    validator: (val: any) => ['date', 'daterange'].includes(val)
   },
   placeholder: {
     type: String,
@@ -337,12 +337,12 @@ const props = defineProps({
   size: {
     type: String,
     default: 'default',
-    validator: (val) => ['default', 'large', 'small'].includes(val)
+    validator: (val: any) => ['default', 'large', 'small'].includes(val)
   },
   variant: {
     type: String,
     default: 'default',
-    validator: (val) => ['default', 'search'].includes(val)
+    validator: (val: any) => ['default', 'search'].includes(val)
   },
   width: {
     type: [String, Number],
@@ -353,7 +353,7 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'change'])
 
 // ---------- 基础状态 ----------
-const pickerRef = ref(null)
+const pickerRef = ref<any>(null)
 const isOpen = ref(false)
 const isRange = computed(() => props.type === 'daterange')
 
@@ -372,9 +372,9 @@ const rightViewYear = computed(() => rightViewDate.value.getFullYear())
 const rightViewMonth = computed(() => rightViewDate.value.getMonth())
 
 // 范围选择状态
-const rangeStart = ref(null) // 已确认的开始
-const rangeEnd = ref(null) // 已确认的结束
-const hoverDate = ref(null) // 悬停日期（用于预览范围）
+const rangeStart = ref<any>(null) // 已确认的开始
+const rangeEnd = ref<any>(null) // 已确认的结束
+const hoverDate = ref<any>(null) // 悬停日期（用于预览范围）
 const selecting = ref(false) // 是否正在选择（已选开始，等待结束）
 
 // 面板视图模式：date | month | year
@@ -388,14 +388,14 @@ const sizeClass = computed(() => props.size !== 'default' ? `cdp-size--${props.s
 const variantClass = computed(() => props.variant !== 'default' ? `cdp-variant--${props.variant}` : '')
 
 const containerStyle = computed(() => {
-  const style = {}
+  const style: Record<string, any> = {}
   if (props.width) style.width = props.width
   return style
 })
 
 // ---------- 值处理 ----------
 
-function formatDate(date) {
+function formatDate(date: any) {
   if (!date || isNaN(date.getTime())) return ''
   const y = date.getFullYear()
   const m = String(date.getMonth() + 1).padStart(2, '0')
@@ -403,7 +403,7 @@ function formatDate(date) {
   return `${y}-${m}-${d}`
 }
 
-function parseDate(str) {
+function parseDate(str: any) {
   if (!str) return null
   const d = new Date(str)
   if (isNaN(d.getTime())) return null
@@ -435,7 +435,7 @@ const hasValue = computed(() => {
 })
 
 // 同步外部值到内部状态
-watch(() => props.modelValue, (val) => {
+watch(() => props.modelValue, (val: any) => {
   if (isRange.value) {
     if (Array.isArray(val)) {
       rangeStart.value = parseDate(val[0])
@@ -449,13 +449,13 @@ watch(() => props.modelValue, (val) => {
 
 // ---------- 日历计算 ----------
 
-function getMonthCells(year, month) {
+function getMonthCells(year: any, month: any) {
   const firstDay = new Date(year, month, 1)
   const lastDay = new Date(year, month + 1, 0)
   const startWeekday = firstDay.getDay() // 0 = 周日
   const daysInMonth = lastDay.getDate()
 
-  const cells = []
+  const cells: any[] = []
 
   // 上月填充
   const prevLastDay = new Date(year, month, 0).getDate()
@@ -497,20 +497,20 @@ const rightCells = computed(() => getMonthCells(rightViewYear.value, rightViewMo
 
 // ---------- 日期比较 ----------
 
-function isSameDay(d1, d2) {
+function isSameDay(d1: any, d2: any) {
   if (!d1 || !d2) return false
   return d1.getFullYear() === d2.getFullYear() &&
     d1.getMonth() === d2.getMonth() &&
     d1.getDate() === d2.getDate()
 }
 
-function isBefore(d1, d2) {
+function isBefore(d1: any, d2: any) {
   const a = new Date(d1.getFullYear(), d1.getMonth(), d1.getDate())
   const b = new Date(d2.getFullYear(), d2.getMonth(), d2.getDate())
   return a.getTime() < b.getTime()
 }
 
-function isBetween(target, start, end) {
+function isBetween(target: any, start: any, end: any) {
   if (!start || !end) return false
   const t = new Date(target.getFullYear(), target.getMonth(), target.getDate())
   const s = new Date(start.getFullYear(), start.getMonth(), start.getDate())
@@ -522,8 +522,8 @@ function isBetween(target, start, end) {
 
 const today = new Date()
 
-function cellClasses(cell) {
-  const classes = []
+function cellClasses(cell: any) {
+  const classes: any[] = []
   if (!cell.currentMonth) classes.push('is-other-month')
   if (isSameDay(cell.date, today)) classes.push('is-today')
 
@@ -533,8 +533,8 @@ function cellClasses(cell) {
   return classes
 }
 
-function rangeCellClasses(cell) {
-  const classes = []
+function rangeCellClasses(cell: any) {
+  const classes: any[] = []
   if (!cell.currentMonth) classes.push('is-other-month')
   if (isSameDay(cell.date, today)) classes.push('is-today')
 
@@ -598,7 +598,7 @@ function nextMonth() {
   viewDate.value = d
 }
 
-function selectSingle(cell) {
+function selectSingle(cell: any) {
   if (!cell.currentMonth) {
     viewDate.value = new Date(cell.date.getFullYear(), cell.date.getMonth(), 1)
   }
@@ -619,7 +619,7 @@ function selectToday() {
 
 // ---------- 范围选择 ----------
 
-function selectRange(cell) {
+function selectRange(cell: any) {
   if (!cell.currentMonth) {
     viewDate.value = new Date(cell.date.getFullYear(), cell.date.getMonth(), 1)
   }
@@ -651,7 +651,7 @@ function selectRange(cell) {
   }
 }
 
-function handleRangeHover(cell) {
+function handleRangeHover(cell: any) {
   if (selecting.value) {
     hoverDate.value = cell.date
   }
@@ -719,7 +719,7 @@ const yearRangeStart = computed(() => {
 const yearRangeEnd = computed(() => yearRangeStart.value + 11)
 
 const yearRangeList = computed(() => {
-  const list = []
+  const list: any[] = []
   for (let y = yearRangeStart.value; y <= yearRangeEnd.value; y++) {
     list.push(y)
   }
@@ -739,12 +739,12 @@ function switchToDateView() {
   panelViewMode.value = 'date'
 }
 
-function selectYear(year) {
+function selectYear(year: any) {
   viewDate.value = new Date(year, viewMonth.value, 1)
   panelViewMode.value = 'month'
 }
 
-function selectMonth(month) {
+function selectMonth(month: any) {
   viewDate.value = new Date(viewYear.value, month, 1)
   panelViewMode.value = 'date'
 }
@@ -769,21 +769,21 @@ function nextYear() {
   viewDate.value = d
 }
 
-function monthClasses(m) {
-  const classes = []
+function monthClasses(m: any) {
+  const classes: any[] = []
   if (m - 1 === viewMonth.value) classes.push('is-current')
   return classes
 }
 
-function yearClasses(y) {
-  const classes = []
+function yearClasses(y: any) {
+  const classes: any[] = []
   if (y === viewYear.value) classes.push('is-current')
   return classes
 }
 
 // ---------- 点击外部关闭 ----------
 
-function handleClickOutside(event) {
+function handleClickOutside(event: any) {
   // 如果目标元素已被移除（视图切换导致的 DOM 重建），忽略
   if (!document.contains(event.target)) return
   if (pickerRef.value && !pickerRef.value.contains(event.target)) {

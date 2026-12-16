@@ -63,7 +63,8 @@
   </transition>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {computed, reactive, ref, watch} from 'vue'
 import CustomButton from '@/components/ui/CustomButton.vue'
 import CustomInput from '@/components/ui/CustomInput.vue'
@@ -90,7 +91,7 @@ const props = defineProps({
     default: 'icon-edit'
   },
   data: {
-    type: Object,
+    type: Object as PropType<Record<string, any>>,
     default: () => null
   },
   valueProp: {
@@ -141,7 +142,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:visible', 'submit'])
 
-const formRef = ref(null)
+const formRef = ref<any>(null)
 
 const form = reactive({
   value: '',
@@ -149,7 +150,7 @@ const form = reactive({
 })
 
 const rules = computed(() => {
-  const baseRules = {
+  const baseRules: Record<string, any> = {
     value: [
       {required: true, message: props.placeholder, trigger: 'blur'},
       {min: 1, max: props.maxlength, message: `长度为1-${props.maxlength}个字符`, trigger: 'blur'}
@@ -184,7 +185,7 @@ const initForm = () => {
   }
 }
 
-watch(() => props.visible, (val) => {
+watch(() => props.visible, (val: any) => {
   if (val) {
     initForm()
   } else {

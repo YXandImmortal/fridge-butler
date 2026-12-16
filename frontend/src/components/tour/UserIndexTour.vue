@@ -80,7 +80,7 @@
   </el-tour>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {ref} from 'vue'
 import {useTourStore, TOUR_SCENES} from '@/stores/tour'
 

@@ -197,9 +197,9 @@
               <span><i class="iconfont icon-time"/> {{ formatDateTime(plan.createTime) }}</span>
             </div>
             <div v-if="plan.planStatus === 2" class="plan-card-stats">
-              <span class="stat-stored">入库 {{ plan.items?.filter(it => it.status === 2).length || 0 }}</span>
-              <span class="stat-not-stored">不入库 {{ plan.items?.filter(it => it.status === 4).length || 0 }}</span>
-              <span class="stat-skipped">跳过 {{ plan.items?.filter(it => it.status === 3).length || 0 }}</span>
+              <span class="stat-stored">入库 {{ countPlanItems(plan, 2) }}</span>
+              <span class="stat-not-stored">不入库 {{ countPlanItems(plan, 4) }}</span>
+              <span class="stat-skipped">跳过 {{ countPlanItems(plan, 3) }}</span>
             </div>
             <div v-if="plan.planStatus === 3" class="plan-card-actions" @click.stop>
               <CustomButton type="danger" size="small" @click="handleDeletePlan(plan)">删除</CustomButton>
@@ -229,7 +229,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {computed, nextTick, onMounted, ref, watch} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import PurchaseCheckInDecisionRow from '@/components/purchase/PurchaseCheckInDecisionRow.vue'
@@ -250,45 +250,45 @@ const router = useRouter()
 
 const loading = ref(false)
 const baseDataLoading = ref(false)
-const plans = ref([])
+const plans = ref<any[]>([])
 const activeTab = ref('pending')
-const settleItems = ref([])
+const settleItems = ref<any[]>([])
 const settleLoading = ref(false)
 const currentStep = ref(1)
 const nextTempId = ref(1)
 
-const categoryList = ref([])
-const unitTypeList = ref([])
-const unitList = ref([])
+const categoryList = ref<any[]>([])
+const unitTypeList = ref<any[]>([])
+const unitList = ref<any[]>([])
 
 const showHistoryDetailDialog = ref(false)
-const selectedHistoryPlan = ref(null)
+const selectedHistoryPlan = ref<any>(null)
 
 const showDeleteDialog = ref(false)
-const deletingPlan = ref(null)
+const deletingPlan = ref<any>(null)
 
 const selectedPlanId = computed(() => Number(route.query.planId) || null)
-const selectedPlan = computed(() => plans.value.find(p => p.id === selectedPlanId.value) || null)
+const selectedPlan = computed(() => plans.value.find((p: any) => p.id === selectedPlanId.value) || null)
 
-const categoryOptions = computed(() => categoryList.value.map(c => ({
+const categoryOptions = computed(() => categoryList.value.map((c: any) => ({
   label: c.categoryName,
   value: c.id
 })))
 
-const unitTypeOptions = computed(() => unitTypeList.value.map(t => ({
+const unitTypeOptions = computed(() => unitTypeList.value.map((t: any) => ({
   label: t.unitTypeName,
   value: t.id
 })))
 
-const allUnitOptions = computed(() => unitList.value.map(u => ({
+const allUnitOptions = computed(() => unitList.value.map((u: any) => ({
   label: u.unitName,
   value: u.id,
   unitTypeId: u.unitTypeId
 })))
 
-const pendingPlans = computed(() => plans.value.filter(p => p.planStatus === 1))
-const completedPlans = computed(() => plans.value.filter(p => p.planStatus === 2))
-const cancelledPlans = computed(() => plans.value.filter(p => p.planStatus === 3))
+const pendingPlans = computed(() => plans.value.filter((p: any) => p.planStatus === 1))
+const completedPlans = computed(() => plans.value.filter((p: any) => p.planStatus === 2))
+const cancelledPlans = computed(() => plans.value.filter((p: any) => p.planStatus === 3))
 
 const tabOptions = computed(() => [
   {label: `待核对（${pendingPlans.value.length}）`, value: 'pending'},
@@ -296,7 +296,7 @@ const tabOptions = computed(() => [
   {label: `已取消（${cancelledPlans.value.length}）`, value: 'cancelled'}
 ])
 
-const tabKey = computed(() => tabOptions.value.map(o => o.label).join('|'))
+const tabKey = computed(() => tabOptions.value.map((o: any) => o.label).join('|'))
 
 const currentPlans = computed(() => {
   switch (activeTab.value) {
@@ -312,29 +312,30 @@ const currentPlans = computed(() => {
 })
 
 const currentTabLabel = computed(() => {
-  const map = {pending: '待核对', completed: '已完成', cancelled: '已取消'}
+  const map: Record<string, string> = {pending: '待核对', completed: '已完成', cancelled: '已取消'}
   return map[activeTab.value] || ''
 })
 
-const purchasedItems = computed(() => settleItems.value.filter(i => i.bought))
+const purchasedItems = computed(() => settleItems.value.filter((i: any) => i.bought))
+const countPlanItems = (plan: any, status: number) => plan.items?.filter((it: any) => it.status === status).length || 0
 
-const storedCount = computed(() => settleItems.value.filter(i => i.bought && i.storeInFridge).length)
-const notStoredCount = computed(() => settleItems.value.filter(i => i.bought && !i.storeInFridge).length)
-const skippedCount = computed(() => settleItems.value.filter(i => !i.bought).length)
+const storedCount = computed(() => settleItems.value.filter((i: any) => i.bought && i.storeInFridge).length)
+const notStoredCount = computed(() => settleItems.value.filter((i: any) => i.bought && !i.storeInFridge).length)
+const skippedCount = computed(() => settleItems.value.filter((i: any) => !i.bought).length)
 const totalCount = computed(() => settleItems.value.length)
 
 const storedPercent = computed(() => totalCount.value ? (storedCount.value / totalCount.value) * 100 : 0)
 const notStoredPercent = computed(() => totalCount.value ? (notStoredCount.value / totalCount.value) * 100 : 0)
 const skippedPercent = computed(() => totalCount.value ? (skippedCount.value / totalCount.value) * 100 : 0)
 
-const formatDecimal = (value) => {
+const formatDecimal = (value: any) => {
   if (value === null || value === undefined || value === '') return ''
   const num = parseFloat(value)
   if (Number.isNaN(num)) return value
   return Number(num.toFixed(2))
 }
 
-const formatDate = (date) => {
+const formatDate = (date: any) => {
   if (!date) return ''
   const d = new Date(date)
   if (isNaN(d.getTime())) return ''
@@ -344,20 +345,20 @@ const formatDate = (date) => {
   return `${y}-${m}-${day}`
 }
 
-const formatDateTime = (date) => {
+const formatDateTime = (date: any) => {
   if (!date) return ''
   const d = new Date(date)
   if (isNaN(d.getTime())) return ''
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
 
-const planStatusText = (status) => {
-  const map = {1: '待核对', 2: '已完成', 3: '已取消'}
+const planStatusText = (status: any) => {
+  const map: Record<string, string> = {1: '待核对', 2: '已完成', 3: '已取消'}
   return map[status] || '未知'
 }
 
-const planStatusClass = (status) => {
-  const map = {1: 'status-pending', 2: 'status-completed', 3: 'status-cancelled'}
+const planStatusClass = (status: any) => {
+  const map: Record<string, string> = {1: 'status-pending', 2: 'status-completed', 3: 'status-cancelled'}
   return map[status] || ''
 }
 
@@ -378,7 +379,7 @@ const loadBaseData = async () => {
     if (typeRes.code === 200 && Array.isArray(typeRes.data)) {
       unitTypeList.value = typeRes.data
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('加载基础数据失败:', error)
     showMessage.error('加载基础数据失败')
   } finally {
@@ -395,7 +396,7 @@ const fetchPlans = async () => {
     } else {
       plans.value = []
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取方案列表失败:', error)
     showMessage.error('获取方案列表失败')
     plans.value = []
@@ -432,15 +433,15 @@ const handleAddItem = () => {
   settleItems.value.push(createNewItem())
 }
 
-const handleRemoveItem = (item) => {
-  const index = settleItems.value.findIndex(i => i.tempId === item.tempId)
+const handleRemoveItem = (item: any) => {
+  const index = settleItems.value.findIndex((i: any) => i.tempId === item.tempId)
   if (index > -1) {
     settleItems.value.splice(index, 1)
   }
 }
 
 const handleBuyAll = () => {
-  settleItems.value.forEach(item => {
+  settleItems.value.forEach((item: any) => {
     if (!item.isNew) {
       item.bought = true
     }
@@ -448,45 +449,45 @@ const handleBuyAll = () => {
 }
 
 const handleSkipAll = () => {
-  settleItems.value.forEach(item => {
+  settleItems.value.forEach((item: any) => {
     if (!item.isNew) {
       item.bought = false
     }
   })
 }
 
-const handleItemFieldUpdate = (item, payload) => {
-  const target = settleItems.value.find(i => i.tempId === item.tempId)
+const handleItemFieldUpdate = (item: any, payload: any) => {
+  const target = settleItems.value.find((i: any) => i.tempId === item.tempId)
   if (!target) return
   const {field, value} = payload
 
   if (field === 'categoryId') {
     target.categoryId = value
-    const cat = categoryList.value.find(c => c.id === value)
+    const cat = categoryList.value.find((c: any) => c.id === value)
     target.categoryName = cat?.categoryName || ''
   } else if (field === 'unitTypeId') {
     target.unitTypeId = value
-    target.unitTypeName = unitTypeList.value.find(t => t.id === value)?.unitTypeName || ''
+    target.unitTypeName = unitTypeList.value.find((t: any) => t.id === value)?.unitTypeName || ''
     target.itemUnitId = null
     target.itemUnitName = ''
   } else if (field === 'itemUnitId') {
     target.itemUnitId = value
-    const unit = unitList.value.find(u => u.id === value)
+    const unit = unitList.value.find((u: any) => u.id === value)
     target.itemUnitName = unit?.unitName || ''
     if (unit && unit.unitTypeId && !target.unitTypeId) {
       target.unitTypeId = unit.unitTypeId
-      target.unitTypeName = unitTypeList.value.find(t => t.id === unit.unitTypeId)?.unitTypeName || ''
+      target.unitTypeName = unitTypeList.value.find((t: any) => t.id === unit.unitTypeId)?.unitTypeName || ''
     }
   } else {
     target[field] = value
   }
 }
 
-const initSettleItems = (plan) => {
-  settleItems.value = (plan?.items || []).map(it => {
+const initSettleItems = (plan: any) => {
+  settleItems.value = (plan?.items || []).map((it: any) => {
     let unitTypeId = it.unitTypeId ?? null
     if (!unitTypeId && it.itemUnitId && unitList.value.length) {
-      const unit = unitList.value.find(u => u.id === it.itemUnitId)
+      const unit = unitList.value.find((u: any) => u.id === it.itemUnitId)
       if (unit) unitTypeId = unit.unitTypeId
     }
     return {
@@ -519,7 +520,7 @@ const initForm = async () => {
     currentStep.value = 1
     return
   }
-  const plan = plans.value.find(p => p.id === selectedPlanId.value)
+  const plan = plans.value.find((p: any) => p.id === selectedPlanId.value)
   if (plan && plan.planStatus !== 1) {
     showMessage.warning('该方案不是待核对状态')
     backToList()
@@ -540,7 +541,7 @@ const initForm = async () => {
       showMessage.error(res.message || '获取方案详情失败')
       backToList()
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取方案详情失败:', error)
     showMessage.error('获取方案详情失败')
     backToList()
@@ -594,12 +595,12 @@ const goStep2 = () => {
 
 const buildSettlePayload = () => {
   return {
-    items: settleItems.value.map(it => {
+    items: settleItems.value.map((it: any) => {
       const base = {remark: it.remark || undefined}
       if (!it.bought && !it.isNew) {
         return {...base, planItemId: it.planItemId, skip: true}
       }
-      const entry = {
+      const entry: Record<string, any> = {
         ...base,
         planItemId: it.planItemId || undefined,
         skip: false,
@@ -638,7 +639,7 @@ const handleSettle = async () => {
     } else {
       showMessage.error(res.message || '结算失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('结算失败:', error)
     showMessage.error('结算失败')
   } finally {
@@ -646,7 +647,7 @@ const handleSettle = async () => {
   }
 }
 
-const enterPlan = (plan) => {
+const enterPlan = (plan: any) => {
   router.push(`/purchase/check-in?planId=${plan.id}`)
 }
 
@@ -654,16 +655,16 @@ const backToList = () => {
   router.replace('/purchase/check-in')
 }
 
-const handleTabChange = (val) => {
+const handleTabChange = (val: any) => {
   activeTab.value = val
 }
 
-const openHistoryDetail = (plan) => {
+const openHistoryDetail = (plan: any) => {
   selectedHistoryPlan.value = plan
   showHistoryDetailDialog.value = true
 }
 
-const handleDeletePlan = (plan) => {
+const handleDeletePlan = (plan: any) => {
   deletingPlan.value = plan
   showDeleteDialog.value = true
 }
@@ -678,7 +679,7 @@ const confirmDeletePlan = async () => {
     } else {
       showMessage.error(res.message || '删除失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('删除方案失败:', error)
     showMessage.error('删除方案失败')
   } finally {
@@ -706,12 +707,12 @@ onMounted(() => {
 })
 
 // 页面引导
-const tourRef = ref(null)
+const tourRef = ref<any>(null)
 const tourStore = useTourStore()
 const tourMode = ref('list')
 const isInFormMode = computed(() => !!selectedPlan.value && selectedPlan.value.planStatus === 1)
 
-watch(() => tourStore.pendingStartScene, (scene) => {
+watch(() => tourStore.pendingStartScene, (scene: any) => {
   if (scene === TOUR_SCENES.PURCHASE_CHECK_IN) {
     // 根据当前状态决定展示列表态还是核对流程态的指引
     tourMode.value = isInFormMode.value ? 'form' : 'list'

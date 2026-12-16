@@ -36,14 +36,14 @@
   </AuthLayout>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { useUserStore } from '@/stores/user.js'
+import { useUserStore } from '@/stores/user'
 import AuthLayout from '@/layouts/AuthLayout.vue'
 import CustomButton from '@/components/ui/CustomButton.vue'
-import { getPublicConfig } from '@/api/system.js'
-import showMessage from '@/utils/message.js'
+import { getPublicConfig } from '@/api/system'
+import showMessage from '@/utils/message'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -62,7 +62,7 @@ onMounted(async () => {
     if (res.code === 200 && res.data) {
       adminEmail.value = res.data.adminEmail || ''
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取公开配置失败:', error)
   }
 })

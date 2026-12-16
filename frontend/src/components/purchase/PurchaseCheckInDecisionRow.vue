@@ -86,7 +86,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {computed} from 'vue'
 import CustomInput from '@/components/ui/CustomInput.vue'
 import CustomInputNumber from '@/components/ui/CustomInputNumber.vue'
@@ -96,19 +97,19 @@ import CustomButton from '@/components/ui/CustomButton.vue'
 
 const props = defineProps({
   item: {
-    type: Object,
+    type: Object as PropType<Record<string, any>>,
     required: true
   },
   categoryOptions: {
-    type: Array,
+    type: Array as PropType<any[]>,
     default: () => []
   },
   unitTypeOptions: {
-    type: Array,
+    type: Array as PropType<any[]>,
     default: () => []
   },
   unitOptions: {
-    type: Array,
+    type: Array as PropType<any[]>,
     default: () => []
   }
 })
@@ -117,7 +118,7 @@ const emit = defineEmits(['update', 'remove'])
 
 const isDisabled = computed(() => !props.item.bought && !props.item.isNew)
 
-const formatDecimal = (value) => {
+const formatDecimal = (value: any) => {
   if (value === null || value === undefined || value === '') return ''
   const num = parseFloat(value)
   if (Number.isNaN(num)) return value
@@ -139,14 +140,14 @@ const statusClass = computed(() => statusMap.value.class)
 
 const currentUnitOptions = computed(() => {
   if (props.item.unitTypeId) {
-    return props.unitOptions.filter(o => o.unitTypeId === props.item.unitTypeId)
+    return props.unitOptions.filter((o: any) => o.unitTypeId === props.item.unitTypeId)
   }
   return props.unitOptions
 })
 
-const makeModel = (field) => computed({
+const makeModel = (field: any) => computed({
   get: () => props.item[field],
-  set: (value) => emit('update', {field, value})
+  set: (value: any) => emit('update', {field, value})
 })
 
 const nameModel = makeModel('itemName')

@@ -16,7 +16,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {computed} from 'vue'
 import {use} from 'echarts/core'
 import {CanvasRenderer} from 'echarts/renderers'
@@ -29,7 +30,7 @@ import {useThemeStore} from '@/stores/theme'
 use([CanvasRenderer, PieChart, TooltipComponent, LegendComponent])
 
 const props = defineProps({
-  data: {type: Array, default: () => []}
+  data: {type: Array as PropType<any[]>, default: () => []}
 })
 
 const themeStore = useThemeStore()

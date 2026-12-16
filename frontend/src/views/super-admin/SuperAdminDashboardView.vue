@@ -118,7 +118,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { use, graphic } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
@@ -127,10 +127,10 @@ import { GridComponent, TooltipComponent, LegendComponent } from 'echarts/compon
 import { LegacyGridContainLabel } from 'echarts/features'
 import VChart from 'vue-echarts'
 import StatCard from '@/components/data-center/StatCard.vue'
-import { getDashboardStats, getDashboardTrend, getLogList } from '@/api/admin.js'
-import { getChartThemeColors } from '@/utils/data-analysis.js'
-import { useThemeStore } from '@/stores/theme.js'
-import showMessage from '@/utils/message.js'
+import { getDashboardStats, getDashboardTrend, getLogList } from '@/api/admin'
+import { getChartThemeColors } from '@/utils/data-analysis'
+import { useThemeStore } from '@/stores/theme'
+import showMessage from '@/utils/message'
 
 use([CanvasRenderer, PieChart, LineChart, GridComponent, TooltipComponent, LegendComponent, LegacyGridContainLabel])
 
@@ -142,15 +142,15 @@ const stats = ref({
   totalFridges: 0,
   totalItems: 0
 })
-const trendRawData = ref([])
-const fridgeTypeData = ref([])
-const recentLogs = ref([])
+const trendRawData = ref<any[]>([])
+const fridgeTypeData = ref<any[]>([])
+const recentLogs = ref<any[]>([])
 
 const themeStore = useThemeStore()
 
 // ==================== 计算属性 ====================
 
-function hexToRgba(hex, alpha) {
+function hexToRgba(hex: any, alpha: any) {
   const r = parseInt(hex.slice(1, 3), 16)
   const g = parseInt(hex.slice(3, 5), 16)
   const b = parseInt(hex.slice(5, 7), 16)
@@ -165,8 +165,8 @@ const hasTrendData = computed(() => {
 // 折线图配置
 const trendChartOption = computed(() => {
   const colors = getChartThemeColors(themeStore.theme === 'dark')
-  const dates = trendRawData.value.map(item => item.date)
-  const counts = trendRawData.value.map(item => item.newUsers ?? 0)
+  const dates = trendRawData.value.map((item: any) => item.date)
+  const counts = trendRawData.value.map((item: any) => item.newUsers ?? 0)
 
   return {
     color: colors.colors,
@@ -177,7 +177,7 @@ const trendChartOption = computed(() => {
       textStyle: { color: colors.textColor },
       axisPointer: {
         type: 'line',
-        lineStyle: { color: colors.primaryColor, width: 1, type: 'dashed' }
+        lineStyle: { color: (colors as any).primaryColor, width: 1, type: 'dashed' }
       }
     },
     legend: {
@@ -202,7 +202,7 @@ const trendChartOption = computed(() => {
       axisLabel: {
         color: colors.subTextColor,
         fontSize: 11,
-        formatter: (value) => {
+        formatter: (value: any) => {
           if (typeof value === 'string' && value.includes('-')) {
             const d = new Date(value)
             return `${d.getMonth() + 1}/${d.getDate()}`
@@ -315,18 +315,18 @@ const pieChartOption = computed(() => {
 
 // ==================== 辅助函数 ====================
 
-const methodTagType = (method) => {
-  const map = {
+const methodTagType = (method: any): 'info' | 'success' | 'warning' | 'primary' | 'danger' => {
+  const map: Record<string, string> = {
     GET: 'primary',
     POST: 'success',
     PUT: 'warning',
     DELETE: 'danger',
     PATCH: 'info'
   }
-  return map[method] || 'info'
+  return (map[method] || 'info') as 'info' | 'success' | 'warning' | 'primary' | 'danger'
 }
 
-const statusTagType = (code) => {
+const statusTagType = (code: any): 'info' | 'success' | 'warning' | 'primary' | 'danger' => {
   if (code >= 200 && code < 300) return 'success'
   if (code >= 400 && code < 500) return 'warning'
   if (code >= 500) return 'danger'
@@ -338,15 +338,15 @@ const fetchData = async () => {
   loading.value = true
   try {
     const [statsRes, trendRes, logsRes] = await Promise.all([
-      getDashboardStats().catch(err => {
+      getDashboardStats().catch((err: any) => {
         console.error('获取统计数据失败:', err)
         return { code: -1, data: null }
       }),
-      getDashboardTrend(7).catch(err => {
+      getDashboardTrend(7).catch((err: any) => {
         console.error('获取趋势数据失败:', err)
         return { code: -1, data: [] }
       }),
-      getLogList({ page: 1, size: 10 }).catch(err => {
+      getLogList({ page: 1, size: 10 }).catch((err: any) => {
         console.error('获取日志数据失败:', err)
         return { code: -1, data: { list: [] } }
       })
@@ -378,7 +378,7 @@ const fetchData = async () => {
     } else {
       recentLogs.value = []
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取看板数据失败:', error)
     showMessage.error('获取数据失败')
   } finally {

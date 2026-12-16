@@ -198,16 +198,17 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {ref, computed, watch} from 'vue'
-import {getFridgeTypeById, FRIDGE_TYPE_LIST} from '@/utils/fridgeTypeMap.js'
+import {getFridgeTypeById, FRIDGE_TYPE_LIST} from '@/utils/fridgeTypeMap'
 import CustomButton from '@/components/ui/CustomButton.vue'
 import CustomSelect from '@/components/ui/CustomSelect.vue'
 import CustomSwitch from '@/components/ui/CustomSwitch.vue'
 
 const props = defineProps({
   data: {
-    type: Object,
+    type: Object as PropType<Record<string, any>>,
     required: true,
     default: () => ({
       currentStep: 0,
@@ -222,7 +223,7 @@ const props = defineProps({
 const emit = defineEmits(['step-submit', 'confirm', 'cancel', 'skip'])
 
 const inputValue = ref('')
-const inputValueNum = ref(null)
+const inputValueNum = ref<any>(null)
 const inputValueBool = ref(false)
 const remarkValue = ref('')
 const creating = ref(false)
@@ -253,7 +254,7 @@ const inputComponentType = computed(() => {
 const selectOptions = computed(() => {
   if (inputComponentType.value !== 'select') return []
   // 使用前端内置的冰箱类型数据，带图标
-  return FRIDGE_TYPE_LIST.map(item => ({
+  return FRIDGE_TYPE_LIST.map((item: any) => ({
     label: item.name,
     value: item.id,
     icon: item.icon
@@ -300,7 +301,7 @@ const canSkip = computed(() => {
 const hasFormData = computed(() => {
   const fd = props.data.formData
   if (!fd) return false
-  return Object.entries(fd).some(([key, v]) => {
+  return Object.entries(fd).some(([key, v]: any) => {
     if (key === 'isDefault') return v === true
     return v !== null && v !== undefined && v !== ''
   })
@@ -353,7 +354,7 @@ function handleNext() {
   stepSubmitting.value = true
   const config = currentInputConfig.value
   const field = config?.field
-  let value
+  let value: any
   const formData = {...props.data.formData}
 
   if (inputComponentType.value === 'number') {

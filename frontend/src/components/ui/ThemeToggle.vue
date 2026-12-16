@@ -37,8 +37,8 @@
   </button>
 </template>
 
-<script setup>
-import {useThemeStore} from '@/stores/theme.js'
+<script setup lang="ts">
+import {useThemeStore} from '@/stores/theme'
 
 const themeStore = useThemeStore()
 </script>

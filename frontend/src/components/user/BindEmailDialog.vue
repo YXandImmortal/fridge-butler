@@ -54,7 +54,7 @@
   </teleport>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {computed, reactive, ref, watch} from 'vue'
 import {useUserStore} from '@/stores/user'
 import {useNotificationStore} from '@/stores/notification'
@@ -81,7 +81,7 @@ const userStore = useUserStore()
 const notificationStore = useNotificationStore()
 const {updateUserEmail} = userStore
 
-const formRef = ref(null)
+const formRef = ref<any>(null)
 const loading = ref(false)
 
 const title = computed(() => props.currentEmail ? '修改邮箱' : '绑定邮箱')
@@ -91,7 +91,7 @@ const form = reactive({
   captcha: ''
 })
 
-const validateEmail = (rule, value, callback) => {
+const validateEmail = (rule: any, value: any, callback: any) => {
   const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
   if (!value) {
     callback(new Error('请输入邮箱地址'))
@@ -104,7 +104,7 @@ const validateEmail = (rule, value, callback) => {
   }
 }
 
-const validateEmailCaptcha = (rule, value, callback) => {
+const validateEmailCaptcha = (rule: any, value: any, callback: any) => {
   if (!value) {
     callback(new Error('请输入验证码'))
   } else if (!/^\d{6}$/.test(value)) {
@@ -129,7 +129,7 @@ const resetForm = () => {
   formRef.value?.resetFields()
 }
 
-watch(() => props.visible, (val) => {
+watch(() => props.visible, (val: any) => {
   if (val) {
     resetForm()
   }
@@ -166,7 +166,7 @@ const handleSubmit = async () => {
     } else {
       showMessage.error(res.message || '邮箱绑定失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('绑定邮箱失败:', error)
     if (!error.response) {
       showMessage.error(error.message || '绑定邮箱失败')

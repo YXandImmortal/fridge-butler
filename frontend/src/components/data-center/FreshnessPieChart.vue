@@ -16,7 +16,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {computed} from 'vue'
 import {use} from 'echarts/core'
 import {CanvasRenderer} from 'echarts/renderers'
@@ -29,12 +30,12 @@ import {useThemeStore} from '@/stores/theme'
 use([CanvasRenderer, PieChart, TooltipComponent, LegendComponent])
 
 const props = defineProps({
-  data: {type: Array, default: () => []}
+  data: {type: Array as PropType<any[]>, default: () => []}
 })
 
 const themeStore = useThemeStore()
 
-const statusColors = {
+const statusColors: Record<string, string> = {
   '新鲜': '#81C784',
   '一般': '#64B5F6',
   '临期': '#FFB74D',
@@ -44,7 +45,7 @@ const statusColors = {
 
 const chartOption = computed(() => {
   const colors = getChartThemeColors(themeStore.theme === 'dark')
-  const mappedData = props.data.map(d => ({
+  const mappedData = props.data.map((d: any) => ({
     ...d,
     itemStyle: {color: statusColors[d.name] || colors.colors[0]}
   }))

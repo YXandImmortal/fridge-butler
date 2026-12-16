@@ -29,10 +29,10 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {ref, computed, watch, onUnmounted} from 'vue'
-import request from '@/utils/request.js'
-import showMessage from '@/utils/message.js'
+import request from '@/utils/request'
+import showMessage from '@/utils/message'
 import CustomInput from '../ui/CustomInput.vue'
 import CustomButton from '../ui/CustomButton.vue'
 
@@ -48,7 +48,7 @@ const props = defineProps({
   captchaType: {
     type: String,
     default: 'REGISTER',
-    validator: (val) => ['REGISTER', 'RESET', 'BIND'].includes(val)
+    validator: (val: any) => ['REGISTER', 'RESET', 'BIND'].includes(val)
   },
   apiUrl: {
     type: String,
@@ -66,7 +66,7 @@ const isFocused = ref(false)
 const email = ref(props.modelValue || '')
 const sending = ref(false)
 const countdown = ref(0)
-let countdownTimer = null
+let countdownTimer: any = null
 
 // 邮箱格式校验
 const isEmailValid = computed(() => {
@@ -75,7 +75,7 @@ const isEmailValid = computed(() => {
 })
 
 // 同步父组件的 v-model
-watch(() => props.modelValue, (newVal) => {
+watch(() => props.modelValue, (newVal: any) => {
   if (newVal !== email.value) {
     email.value = newVal || ''
   }
@@ -85,14 +85,14 @@ function handleFocusIn() {
   isFocused.value = true
 }
 
-function handleFocusOut(e) {
+function handleFocusOut(e: any) {
   // 检查焦点是否真正离开组件（而非在内部 input/button 之间切换）
   if (!e.currentTarget.contains(e.relatedTarget)) {
     isFocused.value = false
   }
 }
 
-const handleEmailChange = (val) => {
+const handleEmailChange = (val: any) => {
   email.value = val || ''
   emit('update:modelValue', val)
 }
@@ -120,7 +120,7 @@ const handleSendCaptcha = async () => {
     } else {
       showMessage.error(res.message || '验证码发送失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     // 请求拦截器已统一处理错误提示，此处无需额外处理
     console.error('发送邮箱验证码失败:', error)
   } finally {

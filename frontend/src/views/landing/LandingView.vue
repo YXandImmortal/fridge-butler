@@ -251,7 +251,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {ref, onMounted, onUnmounted, reactive} from 'vue'
 import {useRouter} from 'vue-router'
 import {useSystemStore} from '@/stores/system'
@@ -275,11 +275,11 @@ const visibleSections = reactive({
   stats: false
 })
 
-const featuresSection = ref(null)
-const advantagesSection = ref(null)
-const statsSection = ref(null)
+const featuresSection = ref<any>(null)
+const advantagesSection = ref<any>(null)
+const statsSection = ref<any>(null)
 
-let observer = null
+let observer: any = null
 
 onMounted(async () => {
   await getSystemInfo()
@@ -287,8 +287,8 @@ onMounted(async () => {
   handleScroll()
 
   // 初始化 Intersection Observer
-  observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
+  observer = new IntersectionObserver((entries: any) => {
+    entries.forEach((entry: any) => {
       if (entry.isIntersecting) {
         if (entry.target === featuresSection.value) visibleSections.features = true
         if (entry.target === advantagesSection.value) visibleSections.advantages = true
@@ -322,7 +322,7 @@ let countUpStarted = false
 const startCountUp = () => {
   if (countUpStarted) return
   countUpStarted = true
-  stats.forEach(stat => {
+  stats.forEach((stat: any) => {
     const duration = 1500
     const steps = 60
     const increment = stat.value / steps

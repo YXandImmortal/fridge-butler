@@ -20,7 +20,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import CustomButton from '../ui/CustomButton.vue'
 import CustomInput from '../ui/CustomInput.vue'
 

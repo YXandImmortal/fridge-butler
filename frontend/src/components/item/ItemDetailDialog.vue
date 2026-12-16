@@ -160,7 +160,8 @@
   </transition>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {computed, reactive, ref, watch} from 'vue'
 import CustomButton from '@/components/ui/CustomButton.vue'
 import CustomInput from '@/components/ui/CustomInput.vue'
@@ -182,37 +183,37 @@ const props = defineProps({
     default: 'create' // 'create' | 'edit'
   },
   itemData: {
-    type: Object,
+    type: Object as PropType<Record<string, any>>,
     default: () => null
   },
   categoryList: {
-    type: Array,
+    type: Array as PropType<any[]>,
     default: () => []
   },
   unitList: {
-    type: Array,
+    type: Array as PropType<any[]>,
     default: () => []
   },
   unitTypeList: {
-    type: Array,
+    type: Array as PropType<any[]>,
     default: () => []
   },
   fridgeId: {
-    type: Number,
+    type: Number as PropType<number | null>,
     default: null
   },
   recommendData: {
-    type: Object,
+    type: Object as PropType<Record<string, any>>,
     default: () => null
   }
 })
 
 const emit = defineEmits(['update:visible', 'success'])
 
-const formRef = ref(null)
+const formRef = ref<any>(null)
 const submitting = ref(false)
 const shelfLifeMode = ref('day')
-const inputValue = ref(null)
+const inputValue = ref<any>(null)
 
 const shelfLifeOptions = [
   {label: '按天', value: 'day'},
@@ -220,7 +221,7 @@ const shelfLifeOptions = [
   {label: '按年', value: 'year'}
 ]
 
-const form = reactive({
+const form = reactive<any>({
   itemName: '',
   storageLocation: '',
   categoryId: null,
@@ -263,14 +264,14 @@ const rules = {
 }
 
 const categoryOptions = computed(() => {
-  return props.categoryList.map(cat => ({
+  return props.categoryList.map((cat: any) => ({
     label: cat.categoryName,
     value: cat.id
   }))
 })
 
 const unitTypeOptions = computed(() => {
-  return props.unitTypeList.map(ut => ({
+  return props.unitTypeList.map((ut: any) => ({
     label: ut.unitTypeName,
     value: ut.id
   }))
@@ -279,8 +280,8 @@ const unitTypeOptions = computed(() => {
 const unitOptions = computed(() => {
   if (!form.unitTypeId) return []
   return props.unitList
-      .filter(u => u.unitTypeId === form.unitTypeId)
-      .map(unit => ({
+      .filter((u: any) => u.unitTypeId === form.unitTypeId)
+      .map((unit: any) => ({
         label: unit.unitName,
         value: unit.id
       }))
@@ -303,7 +304,7 @@ const handleUnitTypeChange = () => {
   form.itemUnitId = null
 }
 
-const handleInputChange = (val) => {
+const handleInputChange = (val: any) => {
   if (val === null || val === undefined) {
     form.shelfLifeDays = null
     return
@@ -336,7 +337,7 @@ const handleModeChange = () => {
   }
 }
 
-const initShelfLifeMode = (days) => {
+const initShelfLifeMode = (days: any) => {
   if (!days || days <= 0) {
     shelfLifeMode.value = 'day'
     inputValue.value = null
@@ -394,7 +395,7 @@ const applyRecommendation = () => {
   }
 }
 
-watch(() => props.visible, (val) => {
+watch(() => props.visible, (val: any) => {
   if (val) {
     if (props.mode === 'edit' && props.itemData) {
       initFormFromItemData()
@@ -419,7 +420,7 @@ const handleSubmit = async () => {
 
   submitting.value = true
   try {
-    let res
+    let res: any
     const today = new Date().toISOString().split('T')[0]
     if (props.mode === 'edit') {
       res = await updateItem({
@@ -458,7 +459,7 @@ const handleSubmit = async () => {
     } else {
       showMessage.error(res.message || (props.mode === 'edit' ? '修改失败' : '添加失败'))
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error(props.mode === 'edit' ? '修改物品失败:' : '添加物品失败:', error)
     showMessage.error(props.mode === 'edit' ? '修改失败' : '添加失败')
   } finally {

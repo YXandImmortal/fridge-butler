@@ -71,7 +71,8 @@
   </transition>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {computed, reactive, ref, watch} from 'vue'
 import CustomButton from '@/components/ui/CustomButton.vue'
 import CustomInputNumber from '@/components/ui/CustomInputNumber.vue'
@@ -86,14 +87,14 @@ const props = defineProps({
     default: false
   },
   item: {
-    type: Object,
+    type: Object as PropType<Record<string, any>>,
     default: null
   }
 })
 
 const emit = defineEmits(['update:visible', 'success'])
 
-const formRef = ref(null)
+const formRef = ref<any>(null)
 const submitting = ref(false)
 
 const form = reactive({
@@ -123,7 +124,7 @@ const resetForm = () => {
   }
 }
 
-watch(() => props.visible, (val) => {
+watch(() => props.visible, (val: any) => {
   if (val) {
     resetForm()
     // 默认取出数量为1，但如果库存不足1则取库存值
@@ -182,7 +183,7 @@ const handleSubmit = async () => {
     } else {
       showMessage.error(res.message || '取出失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('取出物品失败:', error)
     showMessage.error('取出失败')
   } finally {

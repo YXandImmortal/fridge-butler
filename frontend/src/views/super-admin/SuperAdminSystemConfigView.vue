@@ -131,13 +131,13 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import CustomButton from '@/components/ui/CustomButton.vue'
 import CustomInput from '@/components/ui/CustomInput.vue'
 import CustomSwitch from '@/components/ui/CustomSwitch.vue'
-import { getSystemConfig, updateSystemConfig } from '@/api/admin.js'
-import showMessage from '@/utils/message.js'
+import { getSystemConfig, updateSystemConfig } from '@/api/admin'
+import showMessage from '@/utils/message'
 
 // ==================== 状态 ====================
 const loading = ref(false)
@@ -166,7 +166,7 @@ const fetchConfig = async () => {
       configForm.requireActivationKey = data.requireActivationKey ?? false
       configForm.adminEmail = data.adminEmail ?? ''
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取系统配置失败:', error)
     showMessage.error('获取系统配置失败')
   } finally {
@@ -179,7 +179,7 @@ const handleSave = async () => {
   saving.value = true
   try {
     // 按需更新：只传有实际值的字段（空字符串也是有效值，只排除 null/undefined）
-    const payload = {}
+    const payload: Record<string, any> = {}
     if (configForm.announcement !== null) payload.announcement = configForm.announcement
     if (configForm.systemDescription !== null) payload.systemDescription = configForm.systemDescription
     // 邮箱格式校验
@@ -207,7 +207,7 @@ const handleSave = async () => {
     } else {
       showMessage.error(res.message || '保存失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('保存系统配置失败:', error)
     showMessage.error('保存失败')
   } finally {

@@ -89,13 +89,13 @@
   </AuthLayout>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {ref, reactive, onMounted, watch} from 'vue'
 import {useRouter} from 'vue-router'
-import request from '@/utils/request.js'
-import showMessage from '@/utils/message.js'
-import {useSystemStore} from '@/stores/system.js'
-import {useUserStore} from '@/stores/user.js'
+import request from '@/utils/request'
+import showMessage from '@/utils/message'
+import {useSystemStore} from '@/stores/system'
+import {useUserStore} from '@/stores/user'
 import AuthLayout from "@/layouts/AuthLayout.vue"
 import AuthButtonGroup from "@/components/auth/AuthButtonGroup.vue"
 import CustomInput from "@/components/ui/CustomInput.vue"
@@ -134,7 +134,7 @@ watch(() => registerForm.email, () => {
 })
 
 // 自定义验证规则：密码
-const validatePassword = (rule, value, callback) => {
+const validatePassword = (rule: any, value: any, callback: any) => {
   if (value === '') {
     callback(new Error('请输入密码'))
   } else if (value.length < 8 || value.length > 20) {
@@ -159,7 +159,7 @@ const validatePassword = (rule, value, callback) => {
 }
 
 // 自定义验证规则：手机号（选填，填写时校验格式）
-const validateMobile = (rule, value, callback) => {
+const validateMobile = (rule: any, value: any, callback: any) => {
   if (value === '' || value == null) {
     callback()
   } else if (!/^1[3-9]\d{9}$/.test(value)) {
@@ -170,7 +170,7 @@ const validateMobile = (rule, value, callback) => {
 }
 
 // 自定义验证规则：邮箱（选填，填写时校验格式）
-const validateEmail = (rule, value, callback) => {
+const validateEmail = (rule: any, value: any, callback: any) => {
   if (value === '' || value == null) {
     callback()
   } else if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(value)) {
@@ -181,7 +181,7 @@ const validateEmail = (rule, value, callback) => {
 }
 
 // 自定义验证规则：邮箱验证码（填写了邮箱则必填）
-const validateEmailCaptcha = (rule, value, callback) => {
+const validateEmailCaptcha = (rule: any, value: any, callback: any) => {
   if (registerForm.email && (value === '' || value == null)) {
     callback(new Error('请输入邮箱验证码'))
   } else if (value && !/^\d{6}$/.test(value)) {
@@ -192,7 +192,7 @@ const validateEmailCaptcha = (rule, value, callback) => {
 }
 
 // 自定义验证规则：确认密码
-const validateConfirmPassword = (rule, value, callback) => {
+const validateConfirmPassword = (rule: any, value: any, callback: any) => {
   if (value === '') {
     callback(new Error('请再次输入密码'))
   } else if (value !== registerForm.password) {
@@ -302,7 +302,7 @@ const handleRegister = async () => {
       // 注册失败时刷新验证码
       await captchaInputRef.value?.refreshCaptcha()
     }
-  } catch (error) {
+  } catch (error: any) {
     // 网络错误、请求超时、拦截器reject等异常情况
     console.error('注册失败:', error)
     // 异常时刷新验证码

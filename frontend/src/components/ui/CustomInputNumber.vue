@@ -86,7 +86,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, computed, watch, nextTick } from 'vue'
 
 const props = defineProps({
@@ -121,7 +121,7 @@ const props = defineProps({
   size: {
     type: String,
     default: 'default',
-    validator: (val) => ['default', 'large', 'small'].includes(val)
+    validator: (val: any) => ['default', 'large', 'small'].includes(val)
   },
   width: {
     type: String,
@@ -134,24 +134,24 @@ const props = defineProps({
   controlsPosition: {
     type: String,
     default: 'both',
-    validator: (val) => ['both', 'right'].includes(val)
+    validator: (val: any) => ['both', 'right'].includes(val)
   }
 })
 
 const emit = defineEmits(['update:modelValue', 'change', 'focus', 'blur'])
 
-const inputRef = ref(null)
+const inputRef = ref<any>(null)
 const isFocused = ref(false)
 const displayValue = ref('')
-const continuousTimer = ref(null)
-const continuousInterval = ref(null)
+const continuousTimer = ref<any>(null)
+const continuousInterval = ref<any>(null)
 
 // ---------- 计算属性 ----------
 
 const sizeClass = computed(() => `cin-size--${props.size}`)
 
 const containerStyle = computed(() => {
-  const style = {}
+  const style: Record<string, any> = {}
   if (props.width) style.width = props.width
   return style
 })
@@ -168,13 +168,13 @@ const isMax = computed(() => {
 
 // ---------- 核心数值处理 ----------
 
-function toPrecision(num) {
+function toPrecision(num: any) {
   if (props.precision === undefined) return num
   const factor = Math.pow(10, props.precision)
   return Math.round(num * factor) / factor
 }
 
-function formatDisplay(val) {
+function formatDisplay(val: any) {
   if (val === null || val === undefined || Number.isNaN(val)) return ''
   if (props.precision !== undefined) {
     return val.toFixed(props.precision)
@@ -182,14 +182,14 @@ function formatDisplay(val) {
   return String(val)
 }
 
-function parseNumber(str) {
+function parseNumber(str: any) {
   if (!str && str !== '0') return null
   const num = parseFloat(str)
   if (Number.isNaN(num)) return null
   return num
 }
 
-function clampAndFormat(num) {
+function clampAndFormat(num: any) {
   if (num === null || num === undefined || Number.isNaN(num)) return null
   let val = num
   if (val < props.min) val = props.min
@@ -202,13 +202,13 @@ function clampAndFormat(num) {
 
 watch(
   () => props.modelValue,
-  (val) => {
+  (val: any) => {
     displayValue.value = formatDisplay(val)
   },
   { immediate: true }
 )
 
-function updateValue(num, shouldEmitChange = true) {
+function updateValue(num: any, shouldEmitChange: any = true) {
   const oldVal = props.modelValue
   const newVal = clampAndFormat(num)
   if (newVal !== oldVal) {
@@ -279,7 +279,7 @@ function handleBlur() {
   emit('blur')
 }
 
-function handleKeydown(e) {
+function handleKeydown(e: any) {
   if (props.disabled) return
   switch (e.key) {
     case 'ArrowUp':

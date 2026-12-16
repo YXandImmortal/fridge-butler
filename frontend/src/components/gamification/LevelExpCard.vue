@@ -19,7 +19,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import LevelBadge from './LevelBadge.vue'
 import ExpProgressBar from './ExpProgressBar.vue'
 
@@ -37,7 +38,7 @@ defineProps({
     default: 0
   },
   icons: {
-    type: Object,
+    type: Object as PropType<Record<string, any>>,
     default: () => ({})
   },
   currentExp: {

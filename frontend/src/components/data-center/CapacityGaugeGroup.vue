@@ -39,7 +39,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {computed, ref} from 'vue'
 import {use} from 'echarts/core'
 import {CanvasRenderer} from 'echarts/renderers'
@@ -52,32 +53,32 @@ import {useThemeStore} from '@/stores/theme'
 use([CanvasRenderer, GaugeChart, TooltipComponent])
 
 const props = defineProps({
-  data: {type: Array, default: () => []}
+  data: {type: Array as PropType<any[]>, default: () => []}
 })
 
 const themeStore = useThemeStore()
 const activeIndex = ref(0)
 const chartInitOptions = {width: 160, height: 160}
 
-function handleChange(index) {
+function handleChange(index: any) {
   activeIndex.value = index
 }
 
 const groupedData = computed(() => {
-  const groups = []
+  const groups: any[] = []
   for (let i = 0; i < props.data.length; i += 2) {
     groups.push(props.data.slice(i, i + 2))
   }
   return groups
 })
 
-function getGaugeColor(rate) {
+function getGaugeColor(rate: any) {
   if (rate < 50) return '#81C784'
   if (rate < 80) return '#FFB74D'
   return '#F87171'
 }
 
-function getGaugeOption(item) {
+function getGaugeOption(item: any) {
   const colors = getChartThemeColors(themeStore.theme === 'dark')
   const hasCapacity = item.totalCapacity != null && item.totalCapacity > 0
   const rate = hasCapacity ? item.rate : 0

@@ -60,7 +60,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {ref, computed, nextTick, onMounted, onUnmounted} from 'vue'
 
 const props = defineProps({
@@ -69,7 +70,7 @@ const props = defineProps({
     default: null
   },
   options: {
-    type: Array,
+    type: Array as PropType<any[]>,
     default: () => []
   },
   placeholder: {
@@ -99,7 +100,7 @@ const props = defineProps({
   dropdownAlign: {
     type: String,
     default: 'left',
-    validator: (val) => ['left', 'right'].includes(val)
+    validator: (val: any) => ['left', 'right'].includes(val)
   },
   fullWidth: {
     type: Boolean,
@@ -108,12 +109,12 @@ const props = defineProps({
   size: {
     type: String,
     default: 'default',
-    validator: (val) => ['default', 'large', 'small'].includes(val)
+    validator: (val: any) => ['default', 'large', 'small'].includes(val)
   },
   variant: {
     type: String,
     default: 'default',
-    validator: (val) => ['default', 'search'].includes(val)
+    validator: (val: any) => ['default', 'search'].includes(val)
   },
   filterable: {
     type: Boolean,
@@ -132,8 +133,8 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'change'])
 
 const isOpen = ref(false)
-const selectRef = ref(null)
-const filterInputRef = ref(null)
+const selectRef = ref<any>(null)
+const filterInputRef = ref<any>(null)
 const searchText = ref('')
 
 const sizeClass = computed(() => props.size !== 'default' ? `cs-size--${props.size}` : '')
@@ -144,7 +145,7 @@ const hasValue = computed(() => {
 })
 
 const selectedOption = computed(() => {
-  return props.options.find(opt => String(opt.value) === String(props.modelValue))
+  return props.options.find((opt: any) => String(opt.value) === String(props.modelValue))
 })
 
 const selectedLabel = computed(() => {
@@ -156,7 +157,7 @@ const normalizedSearchText = computed(() => searchText.value.trim())
 const filteredOptions = computed(() => {
   if (!props.filterable || !normalizedSearchText.value) return props.options
   const keyword = normalizedSearchText.value.toLowerCase()
-  return props.options.filter(option => {
+  return props.options.filter((option: any) => {
     const label = String(option.label ?? '').toLowerCase()
     const value = String(option.value ?? '').toLowerCase()
     return label.includes(keyword) || value.includes(keyword)
@@ -164,7 +165,7 @@ const filteredOptions = computed(() => {
 })
 const showCreateOption = computed(() => {
   if (!props.allowCreate || !normalizedSearchText.value) return false
-  return !props.options.some(option => String(option.value) === normalizedSearchText.value)
+  return !props.options.some((option: any) => String(option.value) === normalizedSearchText.value)
 })
 
 const closeSelect = () => {
@@ -186,7 +187,7 @@ const toggleOpen = async () => {
   }
 }
 
-const handleSelect = (option) => {
+const handleSelect = (option: any) => {
   emit('update:modelValue', option.value)
   emit('change', option.value)
   closeSelect()
@@ -213,7 +214,7 @@ const handleClear = () => {
   emit('change', props.clearValue)
 }
 
-const handleClickOutside = (event) => {
+const handleClickOutside = (event: any) => {
   if (selectRef.value && !selectRef.value.contains(event.target)) {
     closeSelect()
   }

@@ -126,7 +126,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import UserCenterTour from '@/components/tour/UserCenterTour.vue'
 import {useTourStore, TOUR_SCENES} from '@/stores/tour'
 import {onMounted, ref, watch} from 'vue'
@@ -215,7 +215,7 @@ const handleSave = async () => {
     } else {
       showMessage.error('保存失败: ' + (res.message || '未知错误'))
     }
-  } catch (error) {
+  } catch (error: any) {
     showMessage.error('保存失败')
     console.error('保存失败:', error)
   } finally {
@@ -233,7 +233,7 @@ const handleChangeEmail = () => {
   showBindEmailDialog.value = true
 }
 
-const handleEmailChanged = (email) => {
+const handleEmailChanged = (email: any) => {
   userForm.value.email = email
 }
 
@@ -242,7 +242,7 @@ const handleChangeAvatar = () => {
   showChangeAvatarDialog.value = true
 }
 
-const handleAvatarChanged = (avatar) => {
+const handleAvatarChanged = (avatar: any) => {
   userForm.value.avatar = avatar
 }
 
@@ -251,13 +251,13 @@ const handleTogglePanel = async () => {
   const newValue = !gamificationStore.isPanelHidden
   try {
     await gamificationStore.updateSettings({panelHidden: newValue})
-  } catch (error) {
+  } catch (error: any) {
     console.error('切换成就面板状态失败:', error)
   }
 }
 
 // 处理退出登录
-const handleLogout = (msg) => {
+const handleLogout = (msg: any) => {
   logout()
   gamificationStore.reset()
   resetLevelUpNotify()
@@ -269,10 +269,10 @@ const handleLogout = (msg) => {
 }
 
 // 页面引导
-const tourRef = ref(null)
+const tourRef = ref<any>(null)
 const tourStore = useTourStore()
 
-watch(() => tourStore.pendingStartScene, (scene) => {
+watch(() => tourStore.pendingStartScene, (scene: any) => {
   if (scene === TOUR_SCENES.USER_CENTER) {
     tourRef.value?.start()
   }

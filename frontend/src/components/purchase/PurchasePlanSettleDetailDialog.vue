@@ -45,7 +45,8 @@
   </transition>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {computed} from 'vue'
 import CustomButton from '@/components/ui/CustomButton.vue'
 
@@ -55,33 +56,33 @@ const props = defineProps({
     default: false
   },
   plan: {
-    type: Object,
+    type: Object as PropType<Record<string, any>>,
     default: null
   }
 })
 
 const emit = defineEmits(['update:visible'])
 
-const formatDecimal = (value) => {
+const formatDecimal = (value: any) => {
   if (value === null || value === undefined || value === '') return ''
   const num = parseFloat(value)
   if (Number.isNaN(num)) return value
   return Number(num.toFixed(2))
 }
 
-const statusText = (status) => {
-  const map = {1: '待采购', 2: '已入库', 3: '跳过', 4: '已采购不入库'}
+const statusText = (status: any) => {
+  const map: Record<string, string> = {1: '待采购', 2: '已入库', 3: '跳过', 4: '已采购不入库'}
   return map[status] || '未知'
 }
 
-const statusClass = (status) => {
-  const map = {1: 'status-pending', 2: 'status-stored', 3: 'status-skipped', 4: 'status-not-stored'}
+const statusClass = (status: any) => {
+  const map: Record<string, string> = {1: 'status-pending', 2: 'status-stored', 3: 'status-skipped', 4: 'status-not-stored'}
   return map[status] || ''
 }
 
-const storedCount = computed(() => props.plan?.items?.filter(it => it.status === 2).length || 0)
-const notStoredCount = computed(() => props.plan?.items?.filter(it => it.status === 4).length || 0)
-const skippedCount = computed(() => props.plan?.items?.filter(it => it.status === 3).length || 0)
+const storedCount = computed(() => props.plan?.items?.filter((it: any) => it.status === 2).length || 0)
+const notStoredCount = computed(() => props.plan?.items?.filter((it: any) => it.status === 4).length || 0)
+const skippedCount = computed(() => props.plan?.items?.filter((it: any) => it.status === 3).length || 0)
 
 const handleClose = () => {
   emit('update:visible', false)

@@ -201,7 +201,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {computed} from 'vue'
 import {useRouter} from 'vue-router'
 import {useThemeStore} from '@/stores/theme'
@@ -217,7 +218,7 @@ use([CanvasRenderer, LineChart, GridComponent, TooltipComponent, LegendComponent
 
 const props = defineProps({
   msg: {
-    type: Object,
+    type: Object as PropType<Record<string, any>>,
     required: true
   },
   isLast: {
@@ -243,9 +244,9 @@ const isTypingIndicator = computed(() => {
   return props.aiTyping && props.msg.role === 'assistant' && !props.msg.content && !props.msg.data && props.isLast
 })
 
-function buildChatChartOption(chartData) {
+function buildChatChartOption(chartData: any) {
   const colors = getChartThemeColors(themeStore.theme === 'dark')
-  const series = (chartData.series || []).map(s => ({
+  const series = (chartData.series || []).map((s: any) => ({
     name: s.name,
     type: 'line',
     smooth: true,
@@ -264,7 +265,7 @@ function buildChatChartOption(chartData) {
   }))
 
   return {
-    color: series.map(s => s.lineStyle.color),
+    color: series.map((s: any) => s.lineStyle.color),
     tooltip: {
       trigger: 'axis',
       backgroundColor: colors.tooltipBg,
@@ -272,7 +273,7 @@ function buildChatChartOption(chartData) {
       textStyle: {color: colors.textColor}
     },
     legend: {
-      data: series.map(s => s.name),
+      data: series.map((s: any) => s.name),
       top: '2%',
       textStyle: {color: colors.subTextColor, fontSize: 11},
       itemWidth: 10,
@@ -303,7 +304,7 @@ function buildChatChartOption(chartData) {
   }
 }
 
-function hexToRgba(hex, alpha) {
+function hexToRgba(hex: any, alpha: any) {
   const r = parseInt(hex.slice(1, 3), 16)
   const g = parseInt(hex.slice(3, 5), 16)
   const b = parseInt(hex.slice(5, 7), 16)

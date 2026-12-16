@@ -278,7 +278,8 @@
   </transition>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {computed, reactive, ref, watch} from 'vue'
 import CustomButton from '@/components/ui/CustomButton.vue'
 import CustomInput from '@/components/ui/CustomInput.vue'
@@ -295,7 +296,7 @@ const props = defineProps({
     default: false
   },
   itemList: {
-    type: Array,
+    type: Array as PropType<any[]>,
     default: () => []
   }
 })
@@ -307,51 +308,51 @@ const themeStore = useThemeStore()
 const currentStep = ref(1)
 const searchKeyword = ref('')
 const selectedIds = ref(new Set())
-const quantityMap = reactive({})
+const quantityMap = reactive<any>({})
 const submitting = ref(false)
 
 const availableItems = computed(() => {
-  return props.itemList.filter(item => item.itemNum > 0)
+  return props.itemList.filter((item: any) => item.itemNum > 0)
 })
 
 const filteredItems = computed(() => {
   const keyword = searchKeyword.value.trim().toLowerCase()
   if (!keyword) return availableItems.value
-  return availableItems.value.filter(item =>
+  return availableItems.value.filter((item: any) =>
       item.itemName && item.itemName.toLowerCase().includes(keyword)
   )
 })
 
 const selectedItems = computed(() => {
-  return availableItems.value.filter(item => selectedIds.value.has(item.id))
+  return availableItems.value.filter((item: any) => selectedIds.value.has(item.id))
 })
 
 const isStep2Valid = computed(() => {
-  return selectedItems.value.every(item => {
+  return selectedItems.value.every((item: any) => {
     const q = quantityMap[item.id]
     return q != null && q > 0 && q <= item.itemNum
   })
 })
 
 const expiringCount = computed(() => {
-  return selectedItems.value.filter(item => getFreshnessStatus(item).label === '临期').length
+  return selectedItems.value.filter((item: any) => getFreshnessStatus(item).label === '临期').length
 })
 
 const willClearCount = computed(() => {
-  return selectedItems.value.filter(item => remainingOf(item) <= 0).length
+  return selectedItems.value.filter((item: any) => remainingOf(item) <= 0).length
 })
 
-const remainingOf = (item) => {
+const remainingOf = (item: any) => {
   const current = Number(item.itemNum) || 0
   const takeOut = Number(quantityMap[item.id]) || 0
   return current - takeOut
 }
 
-const quantityOf = (item) => {
+const quantityOf = (item: any) => {
   return Number(quantityMap[item.id]) || 0
 }
 
-const defaultQuantity = (item) => {
+const defaultQuantity = (item: any) => {
   const num = Number(item.itemNum) || 0
   if (num > 0 && num < 1) return num
   return 1
@@ -361,24 +362,24 @@ const resetState = () => {
   currentStep.value = 1
   searchKeyword.value = ''
   selectedIds.value = new Set()
-  Object.keys(quantityMap).forEach(key => delete quantityMap[key])
+  Object.keys(quantityMap).forEach((key: any) => delete quantityMap[key])
 }
 
 const initQuantities = () => {
-  selectedItems.value.forEach(item => {
+  selectedItems.value.forEach((item: any) => {
     if (!(item.id in quantityMap) || quantityMap[item.id] == null) {
       quantityMap[item.id] = defaultQuantity(item)
     }
   })
 }
 
-watch(() => props.visible, (val) => {
+watch(() => props.visible, (val: any) => {
   if (val) {
     resetState()
   }
 })
 
-const toggleSelect = (item) => {
+const toggleSelect = (item: any) => {
   const newSet = new Set(selectedIds.value)
   if (newSet.has(item.id)) {
     newSet.delete(item.id)
@@ -409,7 +410,7 @@ const goStep3 = () => {
   currentStep.value = 3
 }
 
-const setItemQuantity = (item, type) => {
+const setItemQuantity = (item: any, type: any) => {
   const num = Number(item.itemNum) || 0
   if (num <= 0) return
   if (type === 'all') {
@@ -419,8 +420,8 @@ const setItemQuantity = (item, type) => {
   }
 }
 
-const setAllQuantities = (type) => {
-  selectedItems.value.forEach(item => {
+const setAllQuantities = (type: any) => {
+  selectedItems.value.forEach((item: any) => {
     if (type === 'default') {
       quantityMap[item.id] = defaultQuantity(item)
     } else {
@@ -430,14 +431,14 @@ const setAllQuantities = (type) => {
 }
 
 const buildPayload = () => {
-  return selectedItems.value.map(item => ({
+  return selectedItems.value.map((item: any) => ({
     id: item.id,
     takeOutNum: quantityMap[item.id]
   }))
 }
 
 const hasExpiringItem = () => {
-  return selectedItems.value.some(item => getFreshnessStatus(item).label === '临期')
+  return selectedItems.value.some((item: any) => getFreshnessStatus(item).label === '临期')
 }
 
 const handleSubmit = async () => {
@@ -458,7 +459,7 @@ const handleSubmit = async () => {
     } else {
       showMessage.error(res.message || '批量取出失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('批量取出失败:', error)
     showMessage.error('批量取出失败')
   } finally {

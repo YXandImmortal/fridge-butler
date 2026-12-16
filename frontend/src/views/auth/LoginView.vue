@@ -71,12 +71,12 @@
   </AuthLayout>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {ref, onMounted} from 'vue'
 import {useRouter} from 'vue-router'
-import {useUserStore} from '@/stores/user.js'
-import {useSystemStore} from '@/stores/system.js'
-import showMessage from '@/utils/message.js'
+import {useUserStore} from '@/stores/user'
+import {useSystemStore} from '@/stores/system'
+import showMessage from '@/utils/message'
 import AuthLayout from "@/layouts/AuthLayout.vue"
 import AuthButtonGroup from "@/components/auth/AuthButtonGroup.vue"
 import CustomInput from "@/components/ui/CustomInput.vue"
@@ -178,7 +178,7 @@ const handleLogin = async () => {
       // 登录失败时刷新验证码
       await captchaInputRef.value?.refreshCaptcha()
     }
-  } catch (error) {
+  } catch (error: any) {
     // 网络错误、请求超时、拦截器reject等异常情况
     console.error('登录失败:', error)
     // 异常时刷新验证码

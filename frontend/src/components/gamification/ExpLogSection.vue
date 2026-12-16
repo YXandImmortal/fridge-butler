@@ -48,7 +48,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {computed, onMounted, ref} from 'vue'
 import {useGamificationStore, ACTION_TYPE_MAP} from '@/stores/gamification'
 
@@ -70,17 +70,17 @@ const loadExpLog = () => {
   gamificationStore.fetchExpLog({page: currentPage.value, size: pageSize.value})
 }
 
-const handlePageChange = (page) => {
+const handlePageChange = (page: any) => {
   currentPage.value = page
   loadExpLog()
 }
 
-const getActionLabel = (log) => {
+const getActionLabel = (log: any) => {
   return ACTION_TYPE_MAP[log.actionType] || log.actionDesc || log.actionType
 }
 
-const getActionIcon = (actionType) => {
-  const iconMap = {
+const getActionIcon = (actionType: any) => {
+  const iconMap: Record<string, string> = {
     LOGIN: 'icon-login',
     NO_EXPIRE: 'icon-calendar-check',
     CONSUME_EXPIRING: 'icon-logout',
@@ -99,7 +99,7 @@ const getActionIcon = (actionType) => {
   return iconMap[actionType] || 'icon-star'
 }
 
-const formatTime = (timeStr) => {
+const formatTime = (timeStr: any) => {
   if (!timeStr) return ''
   const date = new Date(timeStr.replace(' ', 'T'))
   const now = new Date()

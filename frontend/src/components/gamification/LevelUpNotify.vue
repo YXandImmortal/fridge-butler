@@ -43,7 +43,8 @@
   </transition>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {computed, onMounted, ref} from 'vue'
 import LevelBadge from './LevelBadge.vue'
 
@@ -65,11 +66,11 @@ const props = defineProps({
     default: 0
   },
   icons: {
-    type: Object,
+    type: Object as PropType<Record<string, any>>,
     default: () => ({})
   },
   nextLevel: {
-    type: Object,
+    type: Object as PropType<Record<string, any>>,
     default: null
   },
   duration: {
@@ -77,7 +78,7 @@ const props = defineProps({
     default: 4000
   },
   onClose: {
-    type: Function,
+    type: Function as PropType<(...args: any[]) => any>,
     default: null
   }
 })
@@ -105,15 +106,15 @@ const nextUnlockText = computed(() => {
   if (!level) return ''
 
   // 统计下一级新增的图标数量
-  const iconLabels = []
-  const iconNames = {
+  const iconLabels: any[] = []
+  const iconNames: Record<string, string> = {
     snowman: '雪人',
     iceCream: '冰淇淋',
     ice: '冰块',
     snowflake: '雪花'
   }
 
-  Object.entries(icons || {}).forEach(([key, count]) => {
+  Object.entries(icons || {}).forEach(([key, count]: any) => {
     const currentCount = parseInt(props.icons?.[key], 10) || 0
     const nextCount = parseInt(count, 10) || 0
     const added = nextCount - currentCount
@@ -122,7 +123,7 @@ const nextUnlockText = computed(() => {
     }
   })
 
-  const parts = []
+  const parts: any[] = []
   if (title) {
     parts.push(`称号「${title}」`)
   }

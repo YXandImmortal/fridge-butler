@@ -17,7 +17,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {computed} from 'vue'
 import CustomSelect from '../ui/CustomSelect.vue'
 import CustomButton from '../ui/CustomButton.vue'
@@ -32,7 +33,7 @@ const props = defineProps({
     default: 'asc'
   },
   fieldOptions: {
-    type: Array,
+    type: Array as PropType<any[]>,
     default: () => []
   }
 })
@@ -49,7 +50,7 @@ const handleToggleOrder = () => {
   emit('change')
 }
 
-const handleFieldChange = (val) => {
+const handleFieldChange = (val: any) => {
   emit('update:field', val)
   emit('change')
 }

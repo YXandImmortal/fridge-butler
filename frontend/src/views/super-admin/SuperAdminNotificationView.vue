@@ -132,7 +132,7 @@
             <MdEditor
               v-model="noticeForm.content"
               language="zh-CN"
-              :theme="themeStore.theme"
+              :theme="editorTheme"
               :toolbars="editorToolbars"
               :preview="!isMobile"
               :footers="[]"
@@ -194,25 +194,25 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import { MdEditor } from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
 import CustomButton from '@/components/ui/CustomButton.vue'
 import CustomInput from '@/components/ui/CustomInput.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
-import { useThemeStore } from '@/stores/theme.js'
+import { useThemeStore } from '@/stores/theme'
 import {
   broadcastImportantNotice,
   getImportantNoticeList,
   broadcastImportantNoticeById,
   closeImportantNotice
-} from '@/api/notification.js'
-import showMessage from '@/utils/message.js'
+} from '@/api/notification'
+import showMessage from '@/utils/message'
 
 // ==================== 模板列表 ====================
 const tableLoading = ref(false)
-const templateList = ref([])
+const templateList = ref<any[]>([])
 const pagination = reactive({
   page: 1,
   size: 10,
@@ -222,19 +222,20 @@ const pagination = reactive({
 // ==================== 广播/关闭确认对话框 ====================
 const broadcastConfirmVisible = ref(false)
 const closeConfirmVisible = ref(false)
-const selectedTemplate = ref(null)
+const selectedTemplate = ref<any>(null)
 
 // ==================== 原有表单数据 ====================
-const formRef = ref(null)
+const formRef = ref<any>(null)
 const broadcasting = ref(false)
 const themeStore = useThemeStore()
+const editorTheme = computed(() => themeStore.theme as 'light' | 'dark')
 
 const noticeForm = reactive({
   title: '',
   content: ''
 })
 
-const editorToolbars = [
+const editorToolbars: any[] = [
   'bold',
   'italic',
   'strikeThrough',
@@ -263,7 +264,7 @@ const isFormValid = computed(() => {
 })
 
 // ==================== 格式化函数 ====================
-const formatDateTime = (dateStr) => {
+const formatDateTime = (dateStr: any) => {
   if (!dateStr) return '—'
   const date = new Date(dateStr)
   if (isNaN(date.getTime())) return dateStr
@@ -277,14 +278,14 @@ const formatDateTime = (dateStr) => {
   }).replace(/\//g, '-')
 }
 
-const getPriorityLabel = (priority) => {
-  const map = { 0: '普通', 1: '警告', 2: '紧急' }
+const getPriorityLabel = (priority: any) => {
+  const map: Record<string, string> = { 0: '普通', 1: '警告', 2: '紧急' }
   return map[priority] ?? '普通'
 }
 
-const getPriorityType = (priority) => {
-  const map = { 0: 'info', 1: 'warning', 2: 'danger' }
-  return map[priority] ?? 'info'
+const getPriorityType = (priority: any): 'info' | 'success' | 'warning' | 'primary' | 'danger' => {
+  const map: Record<string, string> = { 0: 'info', 1: 'warning', 2: 'danger' }
+  return (map[priority] ?? 'info') as 'info' | 'success' | 'warning' | 'primary' | 'danger'
 }
 
 // ==================== 数据获取 ====================
@@ -305,7 +306,7 @@ const fetchTemplateList = async () => {
       templateList.value = []
       pagination.total = 0
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取通知模板列表失败:', error)
     templateList.value = []
     pagination.total = 0
@@ -315,7 +316,7 @@ const fetchTemplateList = async () => {
 }
 
 // ==================== 广播操作 ====================
-const handleBroadcastTemplate = (row) => {
+const handleBroadcastTemplate = (row: any) => {
   selectedTemplate.value = row
   broadcastConfirmVisible.value = true
 }
@@ -331,7 +332,7 @@ const confirmBroadcastTemplate = async () => {
     } else {
       showMessage.error(res.message || '广播失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('广播通知失败:', error)
     const status = error.response?.status
     const message = error.response?.data?.message || ''
@@ -350,7 +351,7 @@ const confirmBroadcastTemplate = async () => {
 }
 
 // ==================== 关闭操作 ====================
-const handleCloseTemplate = (row) => {
+const handleCloseTemplate = (row: any) => {
   selectedTemplate.value = row
   closeConfirmVisible.value = true
 }
@@ -366,7 +367,7 @@ const confirmCloseTemplate = async () => {
     } else {
       showMessage.error(res.message || '关闭失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('关闭通知失败:', error)
     const status = error.response?.status
     const message = error.response?.data?.message || ''
@@ -379,13 +380,13 @@ const confirmCloseTemplate = async () => {
 }
 
 // ==================== 分页 ====================
-const handleSizeChange = (size) => {
+const handleSizeChange = (size: any) => {
   pagination.size = size
   pagination.page = 1
   fetchTemplateList()
 }
 
-const handlePageChange = (page) => {
+const handlePageChange = (page: any) => {
   pagination.page = page
   fetchTemplateList()
 }
@@ -410,7 +411,7 @@ const handleBroadcast = async () => {
     } else {
       showMessage.error(res.message || '发布失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('发布重要通知失败:', error)
     const message = error.response?.data?.message || ''
     if (error.response?.status === 400 && message.includes('重复')) {

@@ -153,7 +153,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {computed, onMounted, ref} from 'vue'
 import {useGamificationStore, getScoreGrade} from '@/stores/gamification'
 import {viewMonthlyReport} from '@/api/gamification'
@@ -205,7 +205,7 @@ onMounted(() => {
   loadReport(true)
 })
 
-const loadReport = async (shouldNotify = false) => {
+const loadReport = async (shouldNotify: any = false) => {
   if (!currentYearMonth.value) return
 
   // 1. 先查询月度报告数据并渲染
@@ -219,20 +219,20 @@ const loadReport = async (shouldNotify = false) => {
         viewedMonths.add(currentYearMonth.value)
         notifyGamificationResult(rewardRes, '查看月度报告')
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('月度报告结算失败:', err)
     }
   }
 }
 
-const changeMonth = (delta) => {
+const changeMonth = (delta: any) => {
   const [year, month] = currentYearMonth.value.split('-').map(Number)
   const next = new Date(year, month - 1 + delta, 1)
   currentYearMonth.value = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`
   loadReport(true)
 }
 
-const formatAmount = (amount) => {
+const formatAmount = (amount: any) => {
   if (amount === null || amount === undefined) return '0.00'
   return Number(amount).toFixed(2)
 }

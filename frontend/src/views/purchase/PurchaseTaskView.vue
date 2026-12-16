@@ -156,7 +156,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {computed, onMounted, ref, watch} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {useTourStore, TOUR_SCENES} from '@/stores/tour'
@@ -173,20 +173,20 @@ const route = useRoute()
 const router = useRouter()
 
 // 数据状态
-const plans = ref([])
-const selectedPlanId = ref(null)
+const plans = ref<any[]>([])
+const selectedPlanId = ref<any>(null)
 const loading = ref(false)
 const updateLoading = ref(false)
 
 // 编辑态
 const showPreview = ref(false)
 const editingPlanName = ref('')
-const editingItems = ref([])
+const editingItems = ref<any[]>([])
 
 // 结算态（已迁移到 /purchase/check-in，暂时注释保留）
 // const showSettle = ref(false)
 // const settleLoading = ref(false)
-// const settleItems = ref([])
+// const settleItems = ref<any[]>([])
 
 // 取消确认
 const showCancelDialog = ref(false)
@@ -195,11 +195,11 @@ const showCancelDialog = ref(false)
 const sendEmailLoading = ref(false)
 const showEmailConfirmDialog = ref(false)
 const showBindEmailDialog = ref(false)
-const pendingEmailPlanId = ref(null)
+const pendingEmailPlanId = ref<any>(null)
 
 // 计算属性
-const pendingPlans = computed(() => plans.value.filter(p => p.planStatus === 1))
-const selectedPlan = computed(() => pendingPlans.value.find(p => p.id === selectedPlanId.value) || null)
+const pendingPlans = computed(() => plans.value.filter((p: any) => p.planStatus === 1))
+const selectedPlan = computed(() => pendingPlans.value.find((p: any) => p.id === selectedPlanId.value) || null)
 const hasPlans = computed(() => pendingPlans.value.length > 0)
 
 const selectedPlanDateText = computed(() => {
@@ -209,14 +209,14 @@ const selectedPlanDateText = computed(() => {
 })
 
 // 工具函数
-const stripTrailingZeros = (value) => {
+const stripTrailingZeros = (value: any) => {
   if (value === null || value === undefined || value === '') return '1'
   const num = Number(value)
   if (Number.isNaN(num)) return '1'
   return String(num)
 }
 
-const formatDecimal = (value) => {
+const formatDecimal = (value: any) => {
   if (value === null || value === undefined || value === '') return ''
   const num = parseFloat(value)
   if (Number.isNaN(num)) return value
@@ -231,7 +231,7 @@ const formatDecimal = (value) => {
 //   return `${y}-${m}-${d}`
 // }
 
-const normalizePlanItems = (items = []) => items.map(it => ({
+const normalizePlanItems = (items: any = []) => items.map((it: any) => ({
   id: it.id,
   itemName: it.itemName,
   plannedNum: stripTrailingZeros(it.plannedNum),
@@ -253,7 +253,7 @@ const fetchPlans = async () => {
       plans.value = res.data
       // 初始化选中
       const activeId = Number(route.query.active)
-      if (activeId && plans.value.some(p => p.id === activeId && p.planStatus === 1)) {
+      if (activeId && plans.value.some((p: any) => p.id === activeId && p.planStatus === 1)) {
         selectedPlanId.value = activeId
       } else if (pendingPlans.value.length > 0) {
         selectedPlanId.value = pendingPlans.value[0].id
@@ -264,7 +264,7 @@ const fetchPlans = async () => {
       plans.value = []
       selectedPlanId.value = null
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取采购任务失败:', error)
     showMessage.error('获取采购任务失败')
     plans.value = []
@@ -274,7 +274,7 @@ const fetchPlans = async () => {
 }
 
 // 选择书签
-const selectPlan = (id) => {
+const selectPlan = (id: any) => {
   selectedPlanId.value = id
   // 清除 URL 中的 active 参数，避免刷新后仍停留在旧高亮
   if (route.query.active) {
@@ -299,7 +299,7 @@ const confirmCancel = async () => {
     } else {
       showMessage.error(res.message || '取消任务失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('取消任务失败:', error)
     showMessage.error('取消任务失败')
   }
@@ -319,7 +319,7 @@ const handleSendEmailClick = async () => {
     } else {
       showEmailConfirmDialog.value = true
     }
-  } catch (error) {
+  } catch (error: any) {
     // 401/网络错误由 request 拦截器统一处理
     console.error('检查邮箱绑定状态失败:', error)
   }
@@ -337,7 +337,7 @@ const handleEmailBoundSuccess = async () => {
   }
 }
 
-const doSendEmail = async (planId) => {
+const doSendEmail = async (planId: any) => {
   sendEmailLoading.value = true
   try {
     const res = await sendPurchasePlanEmail(planId)
@@ -346,7 +346,7 @@ const doSendEmail = async (planId) => {
     } else {
       showMessage.error(res.message || '发送失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('发送采购方案邮件失败:', error)
   } finally {
     sendEmailLoading.value = false
@@ -374,7 +374,7 @@ const handleUpdatePlan = async () => {
     showMessage.warning('请输入计划名称')
     return
   }
-  const validItems = editingItems.value.filter(i => i.itemName?.trim() && Number(i.plannedNum) > 0)
+  const validItems = editingItems.value.filter((i: any) => i.itemName?.trim() && Number(i.plannedNum) > 0)
   if (validItems.length === 0) {
     showMessage.warning('请至少添加一件有效物品')
     return
@@ -385,7 +385,7 @@ const handleUpdatePlan = async () => {
     const res = await updatePurchasePlan(selectedPlan.value.id, {
       planName: editingPlanName.value.trim(),
       sceneDesc: selectedPlan.value.sceneDesc,
-      items: validItems.map(i => ({
+      items: validItems.map((i: any) => ({
         itemName: i.itemName.trim(),
         categoryId: i.categoryId,
         plannedNum: String(i.plannedNum),
@@ -400,7 +400,7 @@ const handleUpdatePlan = async () => {
     } else {
       showMessage.error(res.message || '修改任务失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('修改任务失败:', error)
     showMessage.error('修改任务失败')
   } finally {
@@ -516,10 +516,10 @@ onMounted(() => {
 })
 
 // 页面引导
-const tourRef = ref(null)
+const tourRef = ref<any>(null)
 const tourStore = useTourStore()
 
-watch(() => tourStore.pendingStartScene, (scene) => {
+watch(() => tourStore.pendingStartScene, (scene: any) => {
   if (scene === TOUR_SCENES.PURCHASE_TASK) {
     tourRef.value?.start()
   }

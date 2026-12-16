@@ -34,7 +34,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {computed, onMounted} from 'vue'
 import {useGamificationStore} from '@/stores/gamification'
 
@@ -47,7 +47,7 @@ onMounted(() => {
   gamificationStore.fetchBadges()
 })
 
-const formatUnlockTime = (timeStr) => {
+const formatUnlockTime = (timeStr: any) => {
   if (!timeStr) return ''
   const date = new Date(timeStr.replace(' ', 'T'))
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`

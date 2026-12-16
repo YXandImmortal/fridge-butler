@@ -44,7 +44,7 @@
   </teleport>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {ref, watch} from 'vue'
 import {useUserStore} from '@/stores/user'
 import showMessage from '@/utils/message'
@@ -68,7 +68,7 @@ const emit = defineEmits(['update:visible', 'success'])
 const userStore = useUserStore()
 const {updateUserAvatar} = userStore
 
-const systemAvatars = ref([])
+const systemAvatars = ref<any[]>([])
 const selectedAvatar = ref(props.currentAvatar)
 const loading = ref(false)
 
@@ -76,7 +76,7 @@ const loadSystemAvatars = () => {
   systemAvatars.value = getSystemAvatarIds()
 }
 
-watch(() => props.visible, (val) => {
+watch(() => props.visible, (val: any) => {
   if (val) {
     loadSystemAvatars()
     selectedAvatar.value = props.currentAvatar
@@ -87,7 +87,7 @@ const handleClose = () => {
   emit('update:visible', false)
 }
 
-const handleSelectAvatar = (avatarId) => {
+const handleSelectAvatar = (avatarId: any) => {
   selectedAvatar.value = avatarId
 }
 
@@ -109,7 +109,7 @@ const handleSubmit = async () => {
     } else {
       showMessage.error('头像修改失败: ' + (res.message || '未知错误'))
     }
-  } catch (error) {
+  } catch (error: any) {
     showMessage.error('头像修改失败')
     console.error('头像修改失败:', error)
   } finally {

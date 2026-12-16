@@ -34,7 +34,8 @@
   </teleport>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {computed} from 'vue'
 import CustomSelect from './CustomSelect.vue'
 
@@ -84,7 +85,7 @@ const props = defineProps({
     default: null
   },
   options: {
-    type: Array,
+    type: Array as PropType<any[]>,
     default: () => []
   },
   optionLabel: {
@@ -119,13 +120,13 @@ const handleConfirm = () => {
 }
 
 const mappedOptions = computed(() => {
-  return props.options.map(item => ({
+  return props.options.map((item: any) => ({
     label: item[props.optionLabel],
     value: item[props.optionValue]
   }))
 })
 
-const handleSelectChange = (val) => {
+const handleSelectChange = (val: any) => {
   emit('update:selectValue', val)
 }
 

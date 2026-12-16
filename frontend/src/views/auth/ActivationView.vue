@@ -48,16 +48,16 @@
   </AuthLayout>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { useUserStore } from '@/stores/user.js'
+import { useUserStore } from '@/stores/user'
 import AuthLayout from '@/layouts/AuthLayout.vue'
 import CustomInput from '@/components/ui/CustomInput.vue'
 import CustomButton from '@/components/ui/CustomButton.vue'
-import { verifyActivationKey } from '@/api/activation-key.js'
-import { getPublicConfig } from '@/api/system.js'
-import showMessage from '@/utils/message.js'
+import { verifyActivationKey } from '@/api/activation-key'
+import { getPublicConfig } from '@/api/system'
+import showMessage from '@/utils/message'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -70,7 +70,7 @@ const form = ref({
 })
 
 // 自动转大写
-watch(() => form.value.keyCode, (val) => {
+watch(() => form.value.keyCode, (val: any) => {
   if (val && val !== val.toUpperCase()) {
     form.value.keyCode = val.toUpperCase()
   }
@@ -102,7 +102,7 @@ onMounted(async () => {
     if (res.code === 200 && res.data) {
       adminEmail.value = res.data.adminEmail || ''
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取公开配置失败:', error)
   }
 })
@@ -120,7 +120,7 @@ const handleSubmit = async () => {
     } else {
       showMessage.error(res.message || '激活失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     if (error?.message && !error.response) {
       // 表单验证失败或已处理的业务错误
       return

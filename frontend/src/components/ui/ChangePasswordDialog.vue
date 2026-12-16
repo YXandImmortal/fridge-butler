@@ -72,7 +72,7 @@
   </teleport>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {reactive, ref, watch} from 'vue'
 import {useUserStore} from '@/stores/user'
 import showMessage from '@/utils/message'
@@ -92,8 +92,8 @@ const emit = defineEmits(['update:visible', 'success'])
 const userStore = useUserStore()
 const {changePassword} = userStore
 
-const formRef = ref(null)
-const captchaInputRef = ref(null)
+const formRef = ref<any>(null)
+const captchaInputRef = ref<any>(null)
 const loading = ref(false)
 
 const form = reactive({
@@ -114,7 +114,7 @@ const rules = {
   confirmNewPassword: [
     {required: true, message: '确认新密码不能为空', trigger: 'blur'},
     {
-      validator: (rule, value, callback) => {
+      validator: (rule: any, value: any, callback: any) => {
         if (value !== form.newPassword) {
           callback(new Error('两次输入的密码不一致'))
         } else {
@@ -140,7 +140,7 @@ const resetForm = () => {
   }
 }
 
-watch(() => props.visible, async (val) => {
+watch(() => props.visible, async (val: any) => {
   if (val) {
     await captchaInputRef.value?.refreshCaptcha()
   } else {
@@ -188,7 +188,7 @@ const handleSubmit = async () => {
       showMessage.error(res.message || '密码修改失败')
       await captchaInputRef.value?.refreshCaptcha()
     }
-  } catch (error) {
+  } catch (error: any) {
     // 网络错误、请求超时、拦截器reject等异常情况
     console.error('修改密码失败:', error)
     if (!error.response) {

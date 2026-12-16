@@ -200,7 +200,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, reactive, onMounted, watch } from 'vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import SearchBar from '@/components/form/SearchBar.vue'
@@ -214,8 +214,8 @@ import {
   issueActivationKey,
   revokeActivationKey,
   destroyActivationKey
-} from '@/api/admin.js'
-import showMessage from '@/utils/message.js'
+} from '@/api/admin'
+import showMessage from '@/utils/message'
 
 // ==================== 状态 ====================
 const loading = ref(false)
@@ -223,7 +223,7 @@ const generating = ref(false)
 const issueConfirmVisible = ref(false)
 const revokeConfirmVisible = ref(false)
 const destroyConfirmVisible = ref(false)
-const selectedKey = ref(null)
+const selectedKey = ref<any>(null)
 
 const generateForm = reactive({
   count: 1,
@@ -249,22 +249,22 @@ const pagination = reactive({
   total: 0
 })
 
-const keyList = ref([])
+const keyList = ref<any[]>([])
 
 // ==================== 辅助函数 ====================
-const statusTagType = (status) => {
-  const map = {
+const statusTagType = (status: any): 'info' | 'success' | 'warning' | 'primary' | 'danger' => {
+  const map: Record<string, string> = {
     UNUSED: 'info',
     ISSUED: 'primary',
     BOUND: 'success',
     REVOKED: 'warning',
     DESTROYED: 'danger'
   }
-  return map[status] || 'info'
+  return (map[status] || 'info') as 'info' | 'success' | 'warning' | 'primary' | 'danger'
 }
 
-const statusText = (status) => {
-  const map = {
+const statusText = (status: any) => {
+  const map: Record<string, string> = {
     UNUSED: '未使用',
     ISSUED: '已发放',
     BOUND: '已绑定',
@@ -278,7 +278,7 @@ const statusText = (status) => {
 const fetchList = async () => {
   loading.value = true
   try {
-    const params = {
+    const params: Record<string, any> = {
       page: pagination.page,
       size: pagination.size
     }
@@ -302,7 +302,7 @@ const fetchList = async () => {
       keyList.value = []
       pagination.total = 0
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取密钥列表失败:', error)
     showMessage.error('获取密钥列表失败')
     keyList.value = []
@@ -325,13 +325,13 @@ const handleReset = () => {
   fetchList()
 }
 
-const handleSizeChange = (size) => {
+const handleSizeChange = (size: any) => {
   pagination.size = size
   pagination.page = 1
   fetchList()
 }
 
-const handlePageChange = (page) => {
+const handlePageChange = (page: any) => {
   pagination.page = page
   fetchList()
 }
@@ -361,7 +361,7 @@ const handleGenerate = async () => {
     } else {
       showMessage.error(res.message || '生成失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('生成密钥失败:', error)
     showMessage.error('生成密钥失败')
   } finally {
@@ -370,7 +370,7 @@ const handleGenerate = async () => {
 }
 
 // ==================== 发放密钥 ====================
-const handleIssue = (row) => {
+const handleIssue = (row: any) => {
   selectedKey.value = row
   issueConfirmVisible.value = true
 }
@@ -385,7 +385,7 @@ const confirmIssue = async () => {
     } else {
       showMessage.error(res.message || '发放失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('发放密钥失败:', error)
     showMessage.error('发放密钥失败')
   } finally {
@@ -394,7 +394,7 @@ const confirmIssue = async () => {
 }
 
 // ==================== 收回密钥 ====================
-const handleRevoke = (row) => {
+const handleRevoke = (row: any) => {
   selectedKey.value = row
   revokeConfirmVisible.value = true
 }
@@ -409,7 +409,7 @@ const confirmRevoke = async () => {
     } else {
       showMessage.error(res.message || '收回失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('收回密钥失败:', error)
     showMessage.error('收回密钥失败')
   } finally {
@@ -418,7 +418,7 @@ const confirmRevoke = async () => {
 }
 
 // ==================== 复制密钥码 ====================
-const copyKeyCode = async (keyCode) => {
+const copyKeyCode = async (keyCode: any) => {
   if (!keyCode) return
   try {
     if (navigator.clipboard) {
@@ -440,7 +440,7 @@ const copyKeyCode = async (keyCode) => {
 }
 
 // ==================== 销毁密钥 ====================
-const handleDestroy = (row) => {
+const handleDestroy = (row: any) => {
   selectedKey.value = row
   destroyConfirmVisible.value = true
 }
@@ -455,7 +455,7 @@ const confirmDestroy = async () => {
     } else {
       showMessage.error(res.message || '销毁失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('销毁密钥失败:', error)
     showMessage.error('销毁密钥失败')
   } finally {

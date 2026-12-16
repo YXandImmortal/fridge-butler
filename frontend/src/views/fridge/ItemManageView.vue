@@ -358,7 +358,7 @@
 </template>
 
 
-<script setup>
+<script setup lang="ts">
 import ItemManageTour from '@/components/tour/ItemManageTour.vue'
 import {useTourStore, TOUR_SCENES} from '@/stores/tour'
 import {computed, onMounted, reactive, ref, watch} from 'vue'
@@ -398,11 +398,11 @@ const itemLoading = ref(false)
 const capacityLoading = ref(false)
 
 // ==================== 基础数据列表 ====================
-const categoryList = ref([])
-const unitList = ref([])
-const unitTypeList = ref([])
-const itemList = ref([])
-const capacityData = ref(null)
+const categoryList = ref<any[]>([])
+const unitList = ref<any[]>([])
+const unitTypeList = ref<any[]>([])
+const itemList = ref<any[]>([])
+const capacityData = ref<any>(null)
 
 // ==================== 搜索表单 ====================
 const searchForm = reactive({
@@ -413,18 +413,18 @@ const searchForm = reactive({
 })
 
 const categoryOptions = computed(() => {
-  return categoryList.value.map(cat => ({label: cat.categoryName, value: cat.id}))
+  return categoryList.value.map((cat: any) => ({label: cat.categoryName, value: cat.id}))
 })
 
 const unitTypeOptions = computed(() => {
-  return unitTypeList.value.map(t => ({label: t.unitTypeName, value: t.id}))
+  return unitTypeList.value.map((t: any) => ({label: t.unitTypeName, value: t.id}))
 })
 
 const unitOptions = computed(() => {
   if (!searchForm.unitTypeId) return []
   return unitList.value
-      .filter(u => u.unitTypeId === searchForm.unitTypeId)
-      .map(u => ({label: u.unitName, value: u.id}))
+      .filter((u: any) => u.unitTypeId === searchForm.unitTypeId)
+      .map((u: any) => ({label: u.unitName, value: u.id}))
 })
 
 const sortFieldOptions = [
@@ -449,35 +449,35 @@ const currentFridgeId = computed(() => {
 // ==================== 对话框控制 ====================
 const showCreateDialog = ref(false)
 const showEditDialog = ref(false)
-const currentEditItem = ref(null)
+const currentEditItem = ref<any>(null)
 const showSelectFridgeDialog = ref(false)
 const showTakeOutDialog = ref(false)
-const currentTakeOutItem = ref(null)
+const currentTakeOutItem = ref<any>(null)
 const showDeleteDialog = ref(false)
-const currentDeleteItem = ref(null)
+const currentDeleteItem = ref<any>(null)
 const showItemNameDialog = ref(false)
 const itemNameDialogLoading = ref(false)
-const pendingRecommend = ref(null)
+const pendingRecommend = ref<any>(null)
 const showBatchTakeOutDialog = ref(false)
 
 // 存储每行的 popover 实例
-const popoverRefs = ref({})
+const popoverRefs = ref<any>({})
 
-const setPopoverRef = (el, id) => {
+const setPopoverRef = (el: any, id: any) => {
   if (el) {
     popoverRefs.value[id] = el
   }
 }
 
 // 点击菜单项：先关闭 popover，再执行原逻辑
-const handleTakeOutClick = (cmd, row) => {
+const handleTakeOutClick = (cmd: any, row: any) => {
   popoverRefs.value[row.id]?.hide?.()
   handleTakeOutCommand(cmd, row)
 }
 
 // 冰箱选择列表
-const fridgeList = ref([])
-const selectedFridgeId = ref(null)
+const fridgeList = ref<any[]>([])
+const selectedFridgeId = ref<any>(null)
 const fridgeListLoading = ref(false)
 
 // 打开选择冰箱对话框
@@ -490,7 +490,7 @@ const openSelectFridgeDialog = async () => {
     } else {
       fridgeList.value = []
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取冰箱列表失败:', error)
     fridgeList.value = []
   } finally {
@@ -531,7 +531,7 @@ const fetchCategories = async () => {
     } else {
       categoryList.value = []
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取分类列表失败:', error)
     showMessage.error('获取分类列表失败')
     categoryList.value = []
@@ -550,7 +550,7 @@ const fetchUnits = async () => {
     } else {
       unitList.value = []
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取单位列表失败:', error)
     showMessage.error('获取单位列表失败')
     unitList.value = []
@@ -569,7 +569,7 @@ const fetchUnitTypes = async () => {
     } else {
       unitTypeList.value = []
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取单位类型列表失败:', error)
     showMessage.error('获取单位类型列表失败')
     unitTypeList.value = []
@@ -582,7 +582,7 @@ const fetchUnitTypes = async () => {
 const fetchItems = async () => {
   itemLoading.value = true
   try {
-    const params = {}
+    const params: Record<string, any> = {}
     if (searchForm.keyword) params.keyword = searchForm.keyword
     if (searchForm.categoryId) params.categoryId = searchForm.categoryId
     if (searchForm.unitTypeId) params.unitTypeId = searchForm.unitTypeId
@@ -601,7 +601,7 @@ const fetchItems = async () => {
     } else {
       itemList.value = []
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('搜索物品失败:', error)
     showMessage.error('搜索物品失败')
     itemList.value = []
@@ -634,7 +634,7 @@ const handleSortChange = () => {
 }
 
 // 取出命令处理
-const handleTakeOutCommand = (command, row) => {
+const handleTakeOutCommand = (command: any, row: any) => {
   if (command === 'all') {
     handleTakeOutAll(row)
   } else if (command === 'half') {
@@ -645,7 +645,7 @@ const handleTakeOutCommand = (command, row) => {
 }
 
 // 取出全部
-const handleTakeOutAll = async (row) => {
+const handleTakeOutAll = async (row: any) => {
   try {
     const res = await takeOutItem({
       id: row.id,
@@ -659,14 +659,14 @@ const handleTakeOutAll = async (row) => {
     } else {
       showMessage.error(res.message || '取出失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('取出全部失败:', error)
     showMessage.error('取出失败')
   }
 }
 
 // 取出一半
-const handleTakeOutHalf = async (row) => {
+const handleTakeOutHalf = async (row: any) => {
   const halfNum = Math.max(0.01, +(row.itemNum / 2).toFixed(2))
   try {
     const res = await takeOutItem({
@@ -681,14 +681,14 @@ const handleTakeOutHalf = async (row) => {
     } else {
       showMessage.error(res.message || '取出失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('取出一半失败:', error)
     showMessage.error('取出失败')
   }
 }
 
 // 自定义取出（打开对话框）
-const handleTakeOutCustom = (row) => {
+const handleTakeOutCustom = (row: any) => {
   currentTakeOutItem.value = row
   showTakeOutDialog.value = true
 }
@@ -699,13 +699,13 @@ const openBatchTakeOutDialog = () => {
 }
 
 // 编辑物品
-const handleEditItem = (row) => {
+const handleEditItem = (row: any) => {
   currentEditItem.value = row
   showEditDialog.value = true
 }
 
 // 删除物品
-const handleDeleteItem = (row) => {
+const handleDeleteItem = (row: any) => {
   currentDeleteItem.value = row
   showDeleteDialog.value = true
 }
@@ -721,7 +721,7 @@ const handleDeleteConfirm = async () => {
     } else {
       showMessage.error(res.message || '删除失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('删除物品失败:', error)
     showMessage.error('删除失败')
   } finally {
@@ -737,7 +737,7 @@ const openItemNameDialog = () => {
 }
 
 // 输入物品名称后请求推荐并打开创建弹窗
-const handleItemNameSubmit = async ({value}) => {
+const handleItemNameSubmit = async ({value}: any) => {
   itemNameDialogLoading.value = true
   try {
     const res = await recommendItem(value.trim(), currentFridgeId.value)
@@ -747,7 +747,7 @@ const handleItemNameSubmit = async ({value}) => {
         showMessage.warning(res.data.message)
       }
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('智能推荐失败:', error)
     pendingRecommend.value = null
   } finally {
@@ -774,7 +774,7 @@ const handleBack = () => {
   if (fridgeId) {
     router.push({
       name: 'fridge-detail',
-      params: {id: fridgeId}
+      params: {id: fridgeId as any}
     })
   } else {
     router.push({name: 'fridge-list'})
@@ -782,7 +782,7 @@ const handleBack = () => {
 }
 
 // 计算物品新鲜度
-const getFreshnessStatus = (row) => {
+const getFreshnessStatus = (row: any): { label: string; type: 'info' | 'success' | 'warning' | 'primary' | 'danger' } => {
   if (row.shelfLifeDays > 30) {
     return {label: '长保质期', type: 'info'}
   }
@@ -793,7 +793,7 @@ const getFreshnessStatus = (row) => {
 
   const productionDate = new Date(row.productionDate)
   const now = new Date()
-  const diffTime = now - productionDate
+  const diffTime = now.getTime() - productionDate.getTime()
   const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24))
 
   const remainingDays = row.shelfLifeDays - diffDays
@@ -820,10 +820,10 @@ const resolveFridgeId = async () => {
         fridgeId = res.data.id
         await router.replace({
           name: 'fridge-items',
-          params: {id: fridgeId}
+          params: {id: fridgeId as any}
         })
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('获取默认冰箱失败:', error)
     }
   }
@@ -859,7 +859,7 @@ const fetchCapacityStats = async () => {
     } else {
       capacityData.value = null
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取容量统计失败:', error)
     capacityData.value = null
   } finally {
@@ -894,7 +894,7 @@ watch(
 // 监听路由参数变化，切换冰箱时重新获取物品
 watch(
     () => route.params.id,
-    (newId, oldId) => {
+    (newId: any, oldId: any) => {
       if (newId && newId !== oldId) {
         fetchItems()
         fetchCapacityStats()
@@ -902,10 +902,10 @@ watch(
     }
 )
 // 页面引导
-const tourRef = ref(null)
+const tourRef = ref<any>(null)
 const tourStore = useTourStore()
 
-watch(() => tourStore.pendingStartScene, (scene) => {
+watch(() => tourStore.pendingStartScene, (scene: any) => {
   if (scene === TOUR_SCENES.ITEM_MANAGE) {
     tourRef.value?.start()
   }

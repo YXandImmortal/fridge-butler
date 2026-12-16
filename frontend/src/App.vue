@@ -4,7 +4,7 @@
   <router-view/>
 </template>
 
-<script setup>
+<script setup lang="ts">
 // 无需编写任何代码，空的 setup 即可
 </script>
 

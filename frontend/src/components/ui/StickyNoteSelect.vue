@@ -35,7 +35,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {computed, onMounted, onUnmounted, ref} from 'vue'
 
 const props = defineProps({
@@ -44,7 +45,7 @@ const props = defineProps({
     default: null
   },
   options: {
-    type: Array,
+    type: Array as PropType<any[]>,
     default: () => []
   },
   placeholder: {
@@ -62,7 +63,7 @@ const props = defineProps({
   size: {
     type: String,
     default: 'default',
-    validator: (val) => ['default', 'small'].includes(val)
+    validator: (val: any) => ['default', 'small'].includes(val)
   },
   noteColor: {
     type: String,
@@ -81,19 +82,19 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'change'])
 
 const isOpen = ref(false)
-const selectRef = ref(null)
+const selectRef = ref<any>(null)
 
 const sizeClass = computed(() => props.size !== 'default' ? `sns-size--${props.size}` : '')
 
 const selectedOption = computed(() => {
-  return props.options.find(opt => String(opt.value) === String(props.modelValue))
+  return props.options.find((opt: any) => String(opt.value) === String(props.modelValue))
 })
 
 const selectedLabel = computed(() => selectedOption.value?.label || '')
 
-const isSelected = (option) => String(option.value) === String(props.modelValue)
+const isSelected = (option: any) => String(option.value) === String(props.modelValue)
 
-const getOptionRotate = (index) => {
+const getOptionRotate = (index: any) => {
   const deg = (index % 3) - 1
   return `${deg}deg`
 }
@@ -103,14 +104,14 @@ const toggleOpen = () => {
   isOpen.value = !isOpen.value
 }
 
-const handleSelect = (option) => {
+const handleSelect = (option: any) => {
   if (option.disabled) return
   emit('update:modelValue', option.value)
   emit('change', option.value)
   isOpen.value = false
 }
 
-const handleClickOutside = (event) => {
+const handleClickOutside = (event: any) => {
   if (selectRef.value && !selectRef.value.contains(event.target)) {
     isOpen.value = false
   }

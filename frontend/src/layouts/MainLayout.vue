@@ -69,7 +69,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {onMounted, onUnmounted, ref, nextTick, computed, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import Header from '@/components/layout/Header.vue'
@@ -114,7 +114,7 @@ watch(() => router.currentRoute.value.fullPath, async () => {
   }
 })
 
-watch(mobileSidebarOpen, (open) => {
+watch(mobileSidebarOpen, (open: any) => {
   document.documentElement.style.overflow = open ? 'hidden' : ''
 })
 
@@ -124,7 +124,7 @@ onUnmounted(() => {
 
 // 监听强制修改密码状态，状态变为 true 时立即弹出弹窗
 // 不受子组件挂载顺序影响
-watch(() => userStore.requirePasswordChange, (val) => {
+watch(() => userStore.requirePasswordChange, (val: any) => {
   if (val && userStore.roleId === 1) {
     showForceChangePassword.value = true
   }
@@ -136,7 +136,7 @@ const tourActive = ref(false)
 // 重要通知弹窗显示控制（Tour 进行期间不弹出）
 const showImportantNotice = computed({
     get: () => !tourActive.value && !!notificationStore.latestImportantNotice,
-    set: (val) => {
+    set: (val: any) => {
         if (!val && notificationStore.latestImportantNotice) {
             notificationStore.dismissImportantNotice(notificationStore.latestImportantNotice.id)
         }
@@ -147,7 +147,7 @@ const showImportantNotice = computed({
 const guideType = ref('page')
 
 // 全局布局引导组件引用
-const tourRef = ref(null)
+const tourRef = ref<any>(null)
 
 // 初始化系统信息
 onMounted(async () => {
@@ -196,7 +196,7 @@ const handleStartQuickTour = () => {
 }
 
 // 路由名称到 Tour 场景的映射
-const routeSceneMap = {
+const routeSceneMap: Record<string, any> = {
   'user-index': TOUR_SCENES.USER_INDEX,
   'user-center': TOUR_SCENES.USER_CENTER,
   'user-about': TOUR_SCENES.ABOUT,
@@ -213,14 +213,14 @@ const routeSceneMap = {
 }
 
 // 监听消息中心/Header 发来的快速指引请求
-watch(() => tourStore.pendingQuickGuide, (val) => {
+watch(() => tourStore.pendingQuickGuide, (val: any) => {
   if (val) {
     startTourWithRouteCheck()
   }
 })
 
 // 处理指引类型选择确认
-const handleGuideTypeConfirm = (mode) => {
+const handleGuideTypeConfirm = (mode: any) => {
   if (mode === 'quick') {
     // 快速指引：重置场景，确保在首页后启动 Tour
     tourStore.resetScene(TOUR_SCENES.GLOBAL_LAYOUT)
@@ -228,7 +228,7 @@ const handleGuideTypeConfirm = (mode) => {
   } else if (mode === 'page') {
     // 页面指引：直接触发当前页面对应的 Tour
     const currentRouteName = router.currentRoute.value.name
-    const scene = routeSceneMap[currentRouteName]
+    const scene = routeSceneMap[currentRouteName as string]
     if (scene) {
       tourStore.startScene(scene)
     } else {
@@ -247,12 +247,12 @@ const handleLogout = () => {
 }
 
 // 处理重要通知关闭（点击X、遮罩、ESC）
-const handleNoticeClose = (id) => {
+const handleNoticeClose = (id: any) => {
     notificationStore.readImportantNotice(id)
 }
 
 // 处理重要通知确认（点击"我知道了"）
-const handleNoticeConfirm = (id) => {
+const handleNoticeConfirm = (id: any) => {
     notificationStore.readImportantNotice(id)
 }
 

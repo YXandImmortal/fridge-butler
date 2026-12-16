@@ -13,7 +13,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {computed} from 'vue'
 
 // 定义系统默认头像映射
@@ -37,13 +37,13 @@ const props = defineProps({
   size: {
     type: String,
     default: 'medium',
-    validator: (value) => ['small', 'medium', 'large', 'x-large'].includes(value)
+    validator: (value: any) => ['small', 'medium', 'large', 'x-large'].includes(value)
   },
   // 头像形状
   shape: {
     type: String,
     default: 'circle',
-    validator: (value) => ['circle', 'square'].includes(value)
+    validator: (value: any) => ['circle', 'square'].includes(value)
   },
   // 替代文本
   alt: {
@@ -62,7 +62,7 @@ const avatarSrc = computed(() => {
   if (!props.avatarId) return null
 
   // 如果是系统头像ID
-  if (SYSTEM_AVATARS[props.avatarId]) {
+  if ((SYSTEM_AVATARS as Record<string, any>)[props.avatarId]) {
     return `/avatars/${props.avatarId}.svg`
   }
 

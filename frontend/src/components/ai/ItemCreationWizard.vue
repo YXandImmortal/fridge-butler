@@ -236,7 +236,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {ref, computed, watch, onMounted} from 'vue'
 import CustomButton from '@/components/ui/CustomButton.vue'
 import CustomSelect from '@/components/ui/CustomSelect.vue'
@@ -248,7 +249,7 @@ import {applyRecommendToForm} from '@/utils/itemRecommend'
 
 const props = defineProps({
   data: {
-    type: Object,
+    type: Object as PropType<Record<string, any>>,
     required: true,
     default: () => ({
       currentStep: 0,
@@ -259,7 +260,7 @@ const props = defineProps({
     })
   },
   recommendData: {
-    type: Object,
+    type: Object as PropType<Record<string, any>>,
     default: () => null
   }
 })
@@ -267,9 +268,9 @@ const props = defineProps({
 const emit = defineEmits(['step-submit', 'confirm', 'cancel', 'skip'])
 
 // ==================== 基础数据（自治加载）====================
-const categoryList = ref([])
-const unitList = ref([])
-const unitTypeList = ref([])
+const categoryList = ref<any[]>([])
+const unitList = ref<any[]>([])
+const unitTypeList = ref<any[]>([])
 const dataLoading = ref(false)
 
 async function loadBaseData() {
@@ -289,7 +290,7 @@ async function loadBaseData() {
     if (typeRes.code === 200 && Array.isArray(typeRes.data)) {
       unitTypeList.value = typeRes.data
     }
-  } catch (err) {
+  } catch (err: any) {
     console.error('加载基础数据失败:', err)
   } finally {
     dataLoading.value = false
@@ -302,9 +303,9 @@ onMounted(() => {
 
 // ==================== 输入状态 ====================
 const inputValue = ref('')
-const inputValueNum = ref(null)
+const inputValueNum = ref<any>(null)
 const dateValue = ref('')
-const shelfLifeDays = ref(null)
+const shelfLifeDays = ref<any>(null)
 const unitTypeId = ref('')
 const unitId = ref('')
 const creating = ref(false)
@@ -331,33 +332,33 @@ const selectOptions = computed(() => {
   if (inputComponentType.value !== 'select') return []
   const field = currentInputConfig.value?.field
   if (field === 'categoryId') {
-    return categoryList.value.map(c => ({label: c.categoryName, value: c.id}))
+    return categoryList.value.map((c: any) => ({label: c.categoryName, value: c.id}))
   }
   return currentInputConfig.value?.options || []
 })
 
 const unitTypeOptions = computed(() => {
-  return unitTypeList.value.map(t => ({label: t.unitTypeName, value: t.id}))
+  return unitTypeList.value.map((t: any) => ({label: t.unitTypeName, value: t.id}))
 })
 
 const filteredUnitOptions = computed(() => {
   if (!unitTypeId.value) return []
   return unitList.value
-      .filter(u => u.unitTypeId === unitTypeId.value)
-      .map(u => ({label: u.unitName, value: u.id}))
+      .filter((u: any) => u.unitTypeId === unitTypeId.value)
+      .map((u: any) => ({label: u.unitName, value: u.id}))
 })
 
 const categoryName = computed(() => {
   const cid = props.data.formData?.categoryId
   if (!cid) return ''
-  const cat = categoryList.value.find(c => c.id === Number(cid))
+  const cat = categoryList.value.find((c: any) => c.id === Number(cid))
   return cat?.categoryName || ''
 })
 
 const unitName = computed(() => {
   const uid = props.data.formData?.itemUnitId || unitId.value
   if (!uid) return ''
-  const unit = unitList.value.find(u => u.id === Number(uid))
+  const unit = unitList.value.find((u: any) => u.id === Number(uid))
   return unit?.unitName || ''
 })
 
@@ -491,7 +492,7 @@ function handleNext() {
   stepSubmitting.value = true
   const config = currentInputConfig.value
   const field = config?.field
-  let value
+  let value: any
   const formData = {...props.data.formData}
 
   const type = inputComponentType.value
@@ -524,7 +525,7 @@ function handleSkip() {
   if (stepSubmitting.value) return
   stepSubmitting.value = true
   const field = currentInputConfig.value?.field
-  let messageText
+  let messageText: any
   if (field === 'productionDate') {
     messageText = '跳过生产日期和保质期'
   } else if (field === 'remark') {

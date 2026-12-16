@@ -60,7 +60,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {computed} from 'vue'
 import CustomInput from '@/components/ui/CustomInput.vue'
 import CustomInputNumber from '@/components/ui/CustomInputNumber.vue'
@@ -69,14 +70,14 @@ import CustomCheckbox from '@/components/ui/CustomCheckbox.vue'
 
 const props = defineProps({
   item: {
-    type: Object,
+    type: Object as PropType<Record<string, any>>,
     required: true
   }
 })
 
 const emit = defineEmits(['update'])
 
-const formatDecimal = (value) => {
+const formatDecimal = (value: any) => {
   if (value === null || value === undefined || value === '') return ''
   const num = parseFloat(value)
   if (Number.isNaN(num)) return value
@@ -93,9 +94,9 @@ const statusMap = computed(() => {
 const statusText = computed(() => statusMap.value.text)
 const statusClass = computed(() => statusMap.value.class)
 
-const makeModel = (field) => computed({
+const makeModel = (field: any) => computed({
   get: () => props.item[field],
-  set: (value) => emit('update', {field, value})
+  set: (value: any) => emit('update', {field, value})
 })
 
 const storeModel = makeModel('storeInFridge')

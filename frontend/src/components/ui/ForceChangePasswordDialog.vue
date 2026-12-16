@@ -55,7 +55,7 @@
   </teleport>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {reactive, ref, watch} from 'vue'
 import showMessage from '@/utils/message'
 import {initPassword} from '@/api/user'
@@ -71,7 +71,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:visible', 'success'])
 
-const formRef = ref(null)
+const formRef = ref<any>(null)
 const loading = ref(false)
 
 const form = reactive({
@@ -79,7 +79,7 @@ const form = reactive({
   confirmNewPassword: ''
 })
 
-const validatePasswordStrength = (rule, value, callback) => {
+const validatePasswordStrength = (rule: any, value: any, callback: any) => {
   if (!value) {
     callback(new Error('新密码不能为空'))
     return
@@ -114,7 +114,7 @@ const rules = {
   confirmNewPassword: [
     {required: true, message: '确认密码不能为空', trigger: 'blur'},
     {
-      validator: (rule, value, callback) => {
+      validator: (rule: any, value: any, callback: any) => {
         if (value !== form.newPassword) {
           callback(new Error('两次输入的密码不一致'))
         } else {
@@ -134,7 +134,7 @@ const resetForm = () => {
   }
 }
 
-watch(() => props.visible, (val) => {
+watch(() => props.visible, (val: any) => {
   if (!val) {
     resetForm()
   }
@@ -161,7 +161,7 @@ const handleSubmit = async () => {
     } else {
       showMessage.error(res.message || '密码设置失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     if (error?.message) {
       console.log('表单验证失败')
     } else {

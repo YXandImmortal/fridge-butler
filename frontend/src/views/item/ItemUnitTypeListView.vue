@@ -142,7 +142,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import ItemUnitTypeTour from '@/components/tour/ItemUnitTypeTour.vue'
 import {useTourStore, TOUR_SCENES} from '@/stores/tour'
 import {onMounted, ref, computed, watch} from 'vue'
@@ -157,10 +157,10 @@ import CustomButton from '@/components/ui/CustomButton.vue'
 const loading = ref(false)
 
 // 单位类型列表
-const unitTypeList = ref([])
+const unitTypeList = ref<any[]>([])
 
 // 单位列表
-const unitList = ref([])
+const unitList = ref<any[]>([])
 
 // 系统默认分类折叠状态（默认折叠）
 const isSystemCollapsed = ref(true)
@@ -168,15 +168,15 @@ const isSystemCollapsed = ref(true)
 // 自定义单位类型
 const customUnitTypes = computed(() =>
     unitTypeList.value
-        .filter(t => !t.isSystemDefault)
-        .sort((a, b) => a.id - b.id)
+        .filter((t: any) => !t.isSystemDefault)
+        .sort((a: any, b: any) => a.id - b.id)
 )
 
 // 系统默认单位类型
 const systemUnitTypes = computed(() =>
     unitTypeList.value
-        .filter(t => t.isSystemDefault)
-        .sort((a, b) => a.id - b.id)
+        .filter((t: any) => t.isSystemDefault)
+        .sort((a: any, b: any) => a.id - b.id)
 )
 
 // 对话框控制
@@ -184,19 +184,19 @@ const showDeleteDialog = ref(false)
 const showCreateDialog = ref(false)
 const showEditDialog = ref(false)
 const showExpandDialog = ref(false)
-const selectedUnitType = ref(null)
+const selectedUnitType = ref<any>(null)
 const createLoading = ref(false)
 const editLoading = ref(false)
 
 // 获取该单位类型下的单位数量
-const getUnitCount = (unitTypeId) => {
-  return unitList.value.filter(u => u.unitTypeId === unitTypeId).length
+const getUnitCount = (unitTypeId: any) => {
+  return unitList.value.filter((u: any) => u.unitTypeId === unitTypeId).length
 }
 
 // 过滤后的单位列表（用于展开对话框）
 const filteredUnitList = computed(() => {
   if (!selectedUnitType.value) return []
-  return unitList.value.filter(u => u.unitTypeId === selectedUnitType.value.id)
+  return unitList.value.filter((u: any) => u.unitTypeId === selectedUnitType.value.id)
 })
 
 // 获取单位类型列表
@@ -209,7 +209,7 @@ const fetchUnitTypeList = async () => {
     } else {
       unitTypeList.value = []
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取单位分类列表失败:', error)
     showMessage.error('获取单位分类列表失败')
     unitTypeList.value = []
@@ -227,7 +227,7 @@ const fetchUnitList = async () => {
     } else {
       unitList.value = []
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取单位列表失败:', error)
     unitList.value = []
   }
@@ -239,7 +239,7 @@ const handleCreate = () => {
 }
 
 // 创建提交
-const handleCreateSubmit = async ({value}) => {
+const handleCreateSubmit = async ({value}: any) => {
   createLoading.value = true
   try {
     const res = await createUnitType({
@@ -252,7 +252,7 @@ const handleCreateSubmit = async ({value}) => {
     } else {
       showMessage.error(res.message || '创建失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('创建单位分类失败:', error)
     showMessage.error('创建失败')
   } finally {
@@ -261,13 +261,13 @@ const handleCreateSubmit = async ({value}) => {
 }
 
 // 展开单位类型
-const handleExpand = (unitType) => {
+const handleExpand = (unitType: any) => {
   selectedUnitType.value = unitType
   showExpandDialog.value = true
 }
 
 // 编辑单位类型
-const handleEdit = (unitType) => {
+const handleEdit = (unitType: any) => {
   if (unitType.isSystemDefault) {
     showMessage.warning('系统默认单位分类不可编辑')
     return
@@ -277,7 +277,7 @@ const handleEdit = (unitType) => {
 }
 
 // 编辑提交
-const handleEditSubmit = async ({id, value}) => {
+const handleEditSubmit = async ({id, value}: any) => {
   editLoading.value = true
   try {
     const res = await updateUnitType({
@@ -291,7 +291,7 @@ const handleEditSubmit = async ({id, value}) => {
     } else {
       showMessage.error(res.message || '修改失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('修改单位分类失败:', error)
     showMessage.error('修改失败')
   } finally {
@@ -305,7 +305,7 @@ const handleExpandSuccess = () => {
 }
 
 // 删除确认
-const handleDelete = (unitType) => {
+const handleDelete = (unitType: any) => {
   if (unitType.isSystemDefault) {
     showMessage.warning('系统默认单位分类不可删除')
     return
@@ -325,7 +325,7 @@ const confirmDelete = async () => {
     } else {
       showMessage.error(res.message || '删除失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('删除单位分类失败:', error)
     showMessage.error('删除失败')
   } finally {
@@ -339,10 +339,10 @@ onMounted(() => {
   fetchUnitList()
 })
 // 页面引导
-const tourRef = ref(null)
+const tourRef = ref<any>(null)
 const tourStore = useTourStore()
 
-watch(() => tourStore.pendingStartScene, (scene) => {
+watch(() => tourStore.pendingStartScene, (scene: any) => {
   if (scene === TOUR_SCENES.ITEM_UNIT_TYPE) {
     tourRef.value?.start()
   }

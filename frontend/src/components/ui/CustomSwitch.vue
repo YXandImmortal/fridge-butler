@@ -54,7 +54,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import { computed, ref } from 'vue'
 
 const props = defineProps({
@@ -101,7 +102,7 @@ const props = defineProps({
   size: {
     type: String,
     default: 'default',
-    validator: (val) => ['default', 'large', 'small'].includes(val)
+    validator: (val: any) => ['default', 'large', 'small'].includes(val)
   },
   activeColor: {
     type: String,
@@ -116,7 +117,7 @@ const props = defineProps({
     default: ''
   },
   beforeChange: {
-    type: Function,
+    type: Function as PropType<(...args: any[]) => any>,
     default: null
   }
 })
@@ -140,7 +141,7 @@ const switchClasses = computed(() => {
 })
 
 const switchStyle = computed(() => {
-  const style = {}
+  const style: Record<string, any> = {}
   if (props.width) {
     style['--cs-track-width'] = typeof props.width === 'number' ? `${props.width}px` : props.width
   }
@@ -148,7 +149,7 @@ const switchStyle = computed(() => {
 })
 
 const trackStyle = computed(() => {
-  const style = {}
+  const style: Record<string, any> = {}
   if (isChecked.value) {
     style.backgroundColor = props.activeColor || 'var(--primary-color)'
     style.boxShadow = `0 2px 8px ${props.activeColor ? `${props.activeColor}66` : 'var(--primary-40)'}`

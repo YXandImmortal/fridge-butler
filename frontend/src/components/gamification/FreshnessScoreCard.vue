@@ -31,7 +31,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {computed} from 'vue'
 import {getScoreGrade} from '@/stores/gamification'
 
@@ -45,7 +46,7 @@ const props = defineProps({
     default: ''
   },
   dimensions: {
-    type: Array,
+    type: Array as PropType<any[]>,
     default: () => []
   }
 })
@@ -66,7 +67,7 @@ const showDimensions = computed(() => {
 const gradeInfo = computed(() => {
   if (props.grade) {
     const upper = props.grade.toUpperCase()
-    const map = {S: 'S', A: 'A', B: 'B', C: 'C', D: 'D'}
+    const map: Record<string, string> = {S: 'S', A: 'A', B: 'B', C: 'C', D: 'D'}
     const label = map[upper]
     if (label) {
       return {label}
@@ -76,7 +77,7 @@ const gradeInfo = computed(() => {
 })
 
 const gradeDesc = computed(() => {
-  const descMap = {
+  const descMap: Record<string, string> = {
     S: '状态极佳，继续保持！',
     A: '表现优秀，还有提升空间',
     B: '状态良好，注意临期食材',

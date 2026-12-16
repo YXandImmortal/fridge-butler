@@ -53,7 +53,7 @@
                 :value="item.itemName"
                 type="text"
                 placeholder="名称"
-                @input="updateItemField(index, 'itemName', $event.target.value)"
+                @input="updateItemField(index, 'itemName', getInputValue($event))"
             />
           </div>
           <div class="item-note-row">
@@ -63,7 +63,7 @@
                   :value="item.plannedNum"
                   type="text"
                   placeholder="数量"
-                  @input="updateItemField(index, 'plannedNum', $event.target.value)"
+                  @input="updateItemField(index, 'plannedNum', getInputValue($event))"
               />
             </div>
             <div class="item-note-field">
@@ -219,14 +219,15 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {computed, onMounted, ref, watch} from 'vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import InputDialog from '@/components/ui/InputDialog.vue'
 import StickyNoteSelect from '@/components/ui/StickyNoteSelect.vue'
-import {createPurchaseTemplate, listMyTemplates, getTemplateDetail, deletePurchaseTemplate} from '@/api/purchase.js'
-import {listItemCategories, listItemUnits, listUnitTypes} from '@/api/item.js'
-import showMessage from '@/utils/message.js'
+import {createPurchaseTemplate, listMyTemplates, getTemplateDetail, deletePurchaseTemplate} from '@/api/purchase'
+import {listItemCategories, listItemUnits, listUnitTypes} from '@/api/item'
+import showMessage from '@/utils/message'
 
 const props = defineProps({
   loading: {
@@ -238,7 +239,7 @@ const props = defineProps({
     default: ''
   },
   items: {
-    type: Array,
+    type: Array as PropType<any[]>,
     default: () => []
   },
   fridgeName: {
@@ -258,42 +259,43 @@ const props = defineProps({
     default: ''
   },
   tips: {
-    type: Array,
+    type: Array as PropType<any[]>,
     default: () => []
   }
 })
 
 const emit = defineEmits(['update:planName', 'update:items', 'return', 'confirm', 'template-deleted'])
+const getInputValue = (event: Event): string => (event.target as HTMLInputElement).value
 
 const showReturnConfirmDialog = ref(false)
 const showSaveTemplateDialog = ref(false)
 const saveTemplateLoading = ref(false)
 const showDeleteTemplateDialog = ref(false)
-const deletingTemplate = ref(null)
+const deletingTemplate = ref<any>(null)
 
-const categoryList = ref([])
-const unitTypeList = ref([])
-const unitList = ref([])
+const categoryList = ref<any[]>([])
+const unitTypeList = ref<any[]>([])
+const unitList = ref<any[]>([])
 const baseDataLoading = ref(false)
 
-const templateList = ref([])
+const templateList = ref<any[]>([])
 const templatesLoading = ref(false)
 
-const categoryOptions = computed(() => categoryList.value.map(c => ({
+const categoryOptions = computed(() => categoryList.value.map((c: any) => ({
   label: c.categoryName,
   value: c.id
 })))
 
-const unitTypeOptions = computed(() => unitTypeList.value.map(t => ({
+const unitTypeOptions = computed(() => unitTypeList.value.map((t: any) => ({
   label: t.unitTypeName,
   value: t.id
 })))
 
-const unitOptionsFor = (item) => {
+const unitOptionsFor = (item: any) => {
   if (!item.unitTypeId) return []
   return unitList.value
-      .filter(u => u.unitTypeId === item.unitTypeId)
-      .map(u => ({label: u.unitName, value: u.id}))
+      .filter((u: any) => u.unitTypeId === item.unitTypeId)
+      .map((u: any) => ({label: u.unitName, value: u.id}))
 }
 
 const saveTemplateFormData = computed(() => ({
@@ -301,11 +303,11 @@ const saveTemplateFormData = computed(() => ({
   desc: props.sceneDesc
 }))
 
-const handlePlanNameInput = (event) => {
+const handlePlanNameInput = (event: any) => {
   emit('update:planName', event.target.value)
 }
 
-const stripTrailingZeros = (value) => {
+const stripTrailingZeros = (value: any) => {
   if (value === null || value === undefined || value === '') return '1'
   const num = Number(value)
   if (Number.isNaN(num)) return '1'
@@ -329,20 +331,20 @@ const handleAddItem = () => {
   emit('update:items', [...props.items, createEmptyItem()])
 }
 
-const handleDeleteItem = (index) => {
+const handleDeleteItem = (index: any) => {
   const newItems = [...props.items]
   newItems.splice(index, 1)
   emit('update:items', newItems)
 }
 
-const updateItemField = (index, field, value) => {
+const updateItemField = (index: any, field: any, value: any) => {
   const newItems = [...props.items]
   newItems[index] = {...newItems[index], [field]: value}
   emit('update:items', newItems)
 }
 
-const handleCategoryChange = (index, value) => {
-  const option = categoryOptions.value.find(o => o.value === value)
+const handleCategoryChange = (index: any, value: any) => {
+  const option = categoryOptions.value.find((o: any) => o.value === value)
   const newItems = [...props.items]
   newItems[index] = {
     ...newItems[index],
@@ -352,7 +354,7 @@ const handleCategoryChange = (index, value) => {
   emit('update:items', newItems)
 }
 
-const handleUnitTypeChange = (index, value) => {
+const handleUnitTypeChange = (index: any, value: any) => {
   const newItems = [...props.items]
   newItems[index] = {
     ...newItems[index],
@@ -363,8 +365,8 @@ const handleUnitTypeChange = (index, value) => {
   emit('update:items', newItems)
 }
 
-const handleUnitChange = (index, value) => {
-  const option = unitOptionsFor(props.items[index]).find(o => o.value === value)
+const handleUnitChange = (index: any, value: any) => {
+  const option = unitOptionsFor(props.items[index]).find((o: any) => o.value === value)
   const newItems = [...props.items]
   newItems[index] = {
     ...newItems[index],
@@ -374,7 +376,7 @@ const handleUnitChange = (index, value) => {
   emit('update:items', newItems)
 }
 
-const toggleStoreInFridge = (index) => {
+const toggleStoreInFridge = (index: any) => {
   const newItems = [...props.items]
   newItems[index] = {
     ...newItems[index],
@@ -386,20 +388,20 @@ const toggleStoreInFridge = (index) => {
 const patchItemBaseInfo = () => {
   if (!props.items.length) return
   let changed = false
-  const newItems = props.items.map(item => {
-    const updates = {}
+  const newItems = props.items.map((item: any) => {
+    const updates: Record<string, any> = {}
     if (item.itemUnitId && !item.unitTypeId) {
-      const unit = unitList.value.find(u => u.id === item.itemUnitId)
+      const unit = unitList.value.find((u: any) => u.id === item.itemUnitId)
       if (unit) {
         updates.unitTypeId = unit.unitTypeId
       }
     }
     if (item.itemUnitId && !item.unitName) {
-      const unit = unitList.value.find(u => u.id === item.itemUnitId)
+      const unit = unitList.value.find((u: any) => u.id === item.itemUnitId)
       if (unit) updates.unitName = unit.unitName
     }
     if (item.categoryId && !item.categoryName) {
-      const cat = categoryList.value.find(c => c.id === item.categoryId)
+      const cat = categoryList.value.find((c: any) => c.id === item.categoryId)
       if (cat) updates.categoryName = cat.categoryName
     }
     if (Object.keys(updates).length) {
@@ -413,7 +415,7 @@ const patchItemBaseInfo = () => {
   }
 }
 
-const previewRef = ref(null)
+const previewRef = ref<any>(null)
 
 const loadBaseData = async () => {
   baseDataLoading.value = true
@@ -433,7 +435,7 @@ const loadBaseData = async () => {
       unitTypeList.value = typeRes.data
     }
     patchItemBaseInfo()
-  } catch (error) {
+  } catch (error: any) {
     console.error('加载基础数据失败:', error)
     showMessage.error('加载分类或单位数据失败')
   } finally {
@@ -469,10 +471,10 @@ const handleConfirm = () => {
 }
 
 const getValidItems = () => props.items.filter(
-    item => item.itemName?.trim() && Number(item.plannedNum) > 0
+    (item: any) => item.itemName?.trim() && Number(item.plannedNum) > 0
 )
 
-const mapTemplateItems = (items) => items.map(item => ({
+const mapTemplateItems = (items: any) => items.map((item: any) => ({
   itemName: item.itemName.trim(),
   categoryId: item.categoryId,
   plannedNum: String(item.plannedNum),
@@ -480,7 +482,7 @@ const mapTemplateItems = (items) => items.map(item => ({
   storeInFridge: item.storeInFridge ?? true
 }))
 
-const handleDeleteTemplate = (template, event) => {
+const handleDeleteTemplate = (template: any, event: any) => {
   event.stopPropagation()
   deletingTemplate.value = template
   showDeleteTemplateDialog.value = true
@@ -492,14 +494,14 @@ const confirmDeleteTemplate = async () => {
     const res = await deletePurchaseTemplate(deletingTemplate.value.id)
     if (res.code === 200) {
       showMessage.success('删除模板成功')
-      templateList.value = templateList.value.filter(t => t.id !== deletingTemplate.value.id)
+      templateList.value = templateList.value.filter((t: any) => t.id !== deletingTemplate.value.id)
       emit('template-deleted', deletingTemplate.value.id)
       deletingTemplate.value = null
       showDeleteTemplateDialog.value = false
     } else {
       showMessage.error(res.message || '删除模板失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('删除模板失败:', error)
     showMessage.error('删除模板失败')
   }
@@ -520,14 +522,14 @@ const fetchTemplates = async () => {
     if (res.code === 200 && Array.isArray(res.data)) {
       templateList.value = res.data
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('加载模板列表失败:', error)
   } finally {
     templatesLoading.value = false
   }
 }
 
-const handleUseTemplate = async (template) => {
+const handleUseTemplate = async (template: any) => {
   try {
     const res = await getTemplateDetail(template.id)
     if (res.code !== 200 || !res.data?.items?.length) {
@@ -535,8 +537,8 @@ const handleUseTemplate = async (template) => {
       return
     }
 
-    const templateItems = res.data.items.map(it => {
-      const unit = it.itemUnitId ? unitList.value.find(u => u.id === it.itemUnitId) : null
+    const templateItems = res.data.items.map((it: any) => {
+      const unit = it.itemUnitId ? unitList.value.find((u: any) => u.id === it.itemUnitId) : null
       return {
         itemName: it.itemName,
         plannedNum: stripTrailingZeros(it.plannedNum),
@@ -554,8 +556,8 @@ const handleUseTemplate = async (template) => {
     let addedCount = 0
     let mergedCount = 0
 
-    templateItems.forEach((tplItem, idx) => {
-      const matchIndex = existingItems.findIndex(item =>
+    templateItems.forEach((tplItem: any, idx: any) => {
+      const matchIndex = existingItems.findIndex((item: any) =>
           item.itemName?.trim() === tplItem.itemName?.trim() &&
           item.categoryId === tplItem.categoryId &&
           item.unitTypeId === tplItem.unitTypeId &&
@@ -588,13 +590,13 @@ const handleUseTemplate = async (template) => {
     } else {
       showMessage.success(`已追加 ${addedCount} 件模板物品`)
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取模板详情失败:', error)
     showMessage.error('获取模板详情失败')
   }
 }
 
-const confirmSaveTemplate = async ({value, secondValue}) => {
+const confirmSaveTemplate = async ({value, secondValue}: any) => {
   const validItems = getValidItems()
   if (validItems.length === 0) {
     showMessage.warning('请至少添加一件有效物品')
@@ -615,14 +617,14 @@ const confirmSaveTemplate = async ({value, secondValue}) => {
     } else {
       showMessage.error(res.message || '保存模板失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     showMessage.error('保存模板失败')
   } finally {
     saveTemplateLoading.value = false
   }
 }
 
-const getNoteRotate = (seed) => {
+const getNoteRotate = (seed: any) => {
   const str = String(seed)
   let hash = 0
   for (let i = 0; i < str.length; i++) {

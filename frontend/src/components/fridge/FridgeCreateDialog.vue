@@ -85,12 +85,12 @@
   </transition>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {reactive, ref, watch} from 'vue'
 import CustomButton from '@/components/ui/CustomButton.vue'
 import CustomInput from '@/components/ui/CustomInput.vue'
 import CustomSelect from '@/components/ui/CustomSelect.vue'
-import {FRIDGE_TYPE_LIST} from '@/utils/fridgeTypeMap.js'
+import {FRIDGE_TYPE_LIST} from '@/utils/fridgeTypeMap'
 
 const props = defineProps({
   visible: {
@@ -105,7 +105,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:visible', 'submit'])
 
-const formRef = ref(null)
+const formRef = ref<any>(null)
 
 const form = reactive({
   name: '',
@@ -114,7 +114,7 @@ const form = reactive({
   fridgeTypeId: null
 })
 
-const fridgeTypeOptions = FRIDGE_TYPE_LIST.map(item => ({
+const fridgeTypeOptions = FRIDGE_TYPE_LIST.map((item: any) => ({
   label: item.name,
   value: item.id,
   icon: item.icon
@@ -143,7 +143,7 @@ const resetForm = () => {
   }
 }
 
-watch(() => props.visible, (val) => {
+watch(() => props.visible, (val: any) => {
   if (!val) {
     resetForm()
   }

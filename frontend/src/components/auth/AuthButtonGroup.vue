@@ -18,7 +18,7 @@
   </el-form-item>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {defineProps, defineEmits} from 'vue'
 import CustomButton from "@/components/ui/CustomButton.vue";
 

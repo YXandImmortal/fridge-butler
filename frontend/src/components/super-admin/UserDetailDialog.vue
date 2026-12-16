@@ -80,7 +80,8 @@
   </transition>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import CustomButton from '@/components/ui/CustomButton.vue'
 
 const props = defineProps({
@@ -89,7 +90,7 @@ const props = defineProps({
     default: false
   },
   user: {
-    type: Object,
+    type: Object as PropType<Record<string, any>>,
     default: null
   }
 })

@@ -134,12 +134,12 @@
   </aside>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {onMounted, onUnmounted, ref, computed, watch} from 'vue'
-import {useSystemStore} from "@/stores/system.js"
-import {useUserStore} from '@/stores/user.js'
+import {useSystemStore} from "@/stores/system"
+import {useUserStore} from '@/stores/user'
 import {useRoute} from 'vue-router'
-import {getTodayTip} from '@/api/dailyTip.js'
+import {getTodayTip} from '@/api/dailyTip'
 
 const systemStore = useSystemStore()
 const userStore = useUserStore()
@@ -181,15 +181,15 @@ const menuFeatures = computed(() => {
 // 记录展开的菜单 ID
 const expandedMenus = ref(new Set())
 
-const hasChildren = (feature) => {
+const hasChildren = (feature: any) => {
   return feature.children && feature.children.length > 0
 }
 
-const isExpanded = (id) => {
+const isExpanded = (id: any) => {
   return expandedMenus.value.has(id)
 }
 
-const toggleExpand = (id) => {
+const toggleExpand = (id: any) => {
   if (expandedMenus.value.has(id)) {
     expandedMenus.value.delete(id)
   } else {
@@ -199,25 +199,25 @@ const toggleExpand = (id) => {
 
 // 检查当前路径是否与菜单项路径匹配
 // 支持子路由高亮：当前路径以菜单路径开头，且菜单路径不是根路径
-const isActive = (path) => {
+const isActive = (path: any) => {
   if (route.path === path) return true
   return path && path !== '/' && route.path.startsWith(path + '/');
 }
 
 // 判断父菜单是否处于激活状态（自身路径匹配 或 任一子菜单匹配）
-const isMenuActive = (feature) => {
+const isMenuActive = (feature: any) => {
   if (isActive(feature.path)) return true
   if (hasChildren(feature)) {
-    return feature.children.some(child => isActive(child.path))
+    return feature.children.some((child: any) => isActive(child.path))
   }
   return false
 }
 
 // 自动展开包含当前激活子路由的父菜单
 const autoExpandActiveParent = () => {
-  menuFeatures.value.forEach(feature => {
+  menuFeatures.value.forEach((feature: any) => {
     if (hasChildren(feature)) {
-      const hasActiveChild = feature.children.some(child => isActive(child.path))
+      const hasActiveChild = feature.children.some((child: any) => isActive(child.path))
       if (hasActiveChild) {
         expandedMenus.value.add(feature.id)
       }
@@ -242,14 +242,14 @@ onUnmounted(() => {
 })
 
 // ==================== 每日小贴士 ====================
-const tip = ref(null)
+const tip = ref<any>(null)
 const tipLoading = ref(false)
 const showAnswer = ref(false)
 
 const TIP_CACHE_KEY = 'fridge_daily_tip_cache'
 
 // 类型对应的颜色配置
-const typeColorMap = {
+const typeColorMap: Record<string, { color: string; bg: string }> = {
   FACT: {
     color: 'var(--color-primary-400)',
     bg: 'var(--primary-10)'

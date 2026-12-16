@@ -36,7 +36,8 @@
   </transition>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import VueMarkdownRender from 'vue-markdown-render'
 import CustomButton from '@/components/ui/CustomButton.vue'
 
@@ -46,14 +47,14 @@ const props = defineProps({
     default: false
   },
   notice: {
-    type: Object,
+    type: Object as PropType<Record<string, any>>,
     default: null
   }
 })
 
 const emit = defineEmits(['update:modelValue', 'close', 'confirm'])
 
-const formatTime = (timeStr) => {
+const formatTime = (timeStr: any) => {
   if (!timeStr) return ''
   const date = new Date(timeStr.replace(' ', 'T'))
   const now = new Date()

@@ -116,7 +116,8 @@
   />
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {reactive, ref, watch, computed} from 'vue'
 import CustomButton from '@/components/ui/CustomButton.vue'
 import CustomInput from '@/components/ui/CustomInput.vue'
@@ -130,21 +131,21 @@ const props = defineProps({
     default: false
   },
   unitType: {
-    type: Object,
+    type: Object as PropType<Record<string, any>>,
     default: () => null
   },
   unitList: {
-    type: Array,
+    type: Array as PropType<any[]>,
     default: () => []
   }
 })
 
 const emit = defineEmits(['update:visible', 'success'])
 
-const addFormRef = ref(null)
+const addFormRef = ref<any>(null)
 const adding = ref(false)
 const showDeleteConfirm = ref(false)
-const selectedUnit = ref(null)
+const selectedUnit = ref<any>(null)
 const showEditDialog = ref(false)
 const editLoading = ref(false)
 
@@ -170,7 +171,7 @@ const resetAddForm = () => {
   }
 }
 
-watch(() => props.visible, (val) => {
+watch(() => props.visible, (val: any) => {
   if (val) {
     resetAddForm()
   }
@@ -205,7 +206,7 @@ const handleAddUnit = async () => {
     } else {
       showMessage.error(res.message || '添加失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('添加单位失败:', error)
     showMessage.error('添加失败')
   } finally {
@@ -214,14 +215,14 @@ const handleAddUnit = async () => {
 }
 
 // 编辑单位
-const handleEditUnit = (unit) => {
+const handleEditUnit = (unit: any) => {
   if (props.unitType?.isSystemDefault || unit.isSystemDefault) return
   selectedUnit.value = unit
   showEditDialog.value = true
 }
 
 // 编辑提交
-const handleEditSubmit = async ({id, value}) => {
+const handleEditSubmit = async ({id, value}: any) => {
   editLoading.value = true
   try {
     const res = await updateItemUnit({
@@ -236,7 +237,7 @@ const handleEditSubmit = async ({id, value}) => {
     } else {
       showMessage.error(res.message || '修改失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('修改单位失败:', error)
     showMessage.error('修改失败')
   } finally {
@@ -245,7 +246,7 @@ const handleEditSubmit = async ({id, value}) => {
 }
 
 // 删除单位确认
-const handleDeleteUnit = (unit) => {
+const handleDeleteUnit = (unit: any) => {
   selectedUnit.value = unit
   showDeleteConfirm.value = true
 }
@@ -261,7 +262,7 @@ const confirmDeleteUnit = async () => {
     } else {
       showMessage.error(res.message || '删除失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('删除单位失败:', error)
     showMessage.error('删除失败')
   } finally {

@@ -17,24 +17,25 @@
   </section>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {computed} from 'vue'
 
 const props = defineProps({
   fridgeList: {
-    type: Array,
+    type: Array as PropType<any[]>,
     default: () => []
   },
   itemList: {
-    type: Array,
+    type: Array as PropType<any[]>,
     default: () => []
   },
   takeOutList: {
-    type: Array,
+    type: Array as PropType<any[]>,
     default: () => []
   },
   expiringSummary: {
-    type: Object,
+    type: Object as PropType<Record<string, any>>,
     default: () => ({expiringCount: 0, expiredCount: 0, totalExpiring: 0})
   }
 })
@@ -49,7 +50,7 @@ const statsList = computed(() => {
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6)
   sevenDaysAgo.setHours(0, 0, 0, 0)
 
-  const recentTakeOut = props.takeOutList.reduce((sum, item) => {
+  const recentTakeOut = props.takeOutList.reduce((sum: any, item: any) => {
     const itemDate = new Date(item.date)
     return itemDate >= sevenDaysAgo ? sum + (item.count || 0) : sum
   }, 0)

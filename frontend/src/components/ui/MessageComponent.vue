@@ -10,7 +10,7 @@
   </transition>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {ref, computed, onMounted} from 'vue'
 
 const props = defineProps({
@@ -18,7 +18,7 @@ const props = defineProps({
   type: {
     type: String,
     default: 'info',
-    validator: (value) => ['success', 'error', 'warning', 'info'].includes(value)
+    validator: (value: any) => ['success', 'error', 'warning', 'info'].includes(value)
   },
   message: String,
   duration: {
@@ -31,7 +31,7 @@ const props = defineProps({
 const visible = ref(false)
 
 const iconFontClass = computed(() => {
-  const icons = {
+  const icons: Record<string, string> = {
     success: 'icon-checkbox',
     error: 'icon-close-box',
     warning: 'icon-warning-box',

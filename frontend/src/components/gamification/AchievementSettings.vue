@@ -35,7 +35,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {computed, onMounted, ref} from 'vue'
 import {useGamificationStore} from '@/stores/gamification'
 import CustomSwitch from '@/components/ui/CustomSwitch.vue'
@@ -75,7 +75,7 @@ onMounted(() => {
   }
 })
 
-const handleToggle = async (key, val) => {
+const handleToggle = async (key: any, val: any) => {
   if (updatingKey.value) return
   updatingKey.value = key
   try {
@@ -85,7 +85,7 @@ const handleToggle = async (key, val) => {
     } else {
       showMessage.error(res?.message || '设置保存失败')
     }
-  } catch (error) {
+  } catch (error: any) {
     showMessage.error('设置保存失败')
     console.error('更新成就设置失败:', error)
   } finally {

@@ -95,21 +95,22 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {ref} from 'vue'
 import showMessage from '@/utils/message'
 
 const props = defineProps({
   modelValue: {
-    type: Array,
+    type: Array as PropType<any[]>,
     default: () => []
   },
   fridgeList: {
-    type: Array,
+    type: Array as PropType<any[]>,
     default: () => []
   },
   itemList: {
-    type: Array,
+    type: Array as PropType<any[]>,
     default: () => []
   }
 })
@@ -119,12 +120,12 @@ const emit = defineEmits(['update:modelValue'])
 const popoverVisible = ref(false)
 const MAX_ATTACHMENTS = 10
 
-function isAttached(type, id) {
-  return props.modelValue.some(a => a.type === type && a.id === id)
+function isAttached(type: any, id: any) {
+  return props.modelValue.some((a: any) => a.type === type && a.id === id)
 }
 
-function toggleAttachment(type, data) {
-  const existingIndex = props.modelValue.findIndex(a => a.type === type && a.id === data.id)
+function toggleAttachment(type: any, data: any) {
+  const existingIndex = props.modelValue.findIndex((a: any) => a.type === type && a.id === data.id)
   const next = [...props.modelValue]
 
   if (existingIndex !== -1) {
@@ -156,8 +157,8 @@ function toggleAttachment(type, data) {
   emit('update:modelValue', next)
 }
 
-function removeAttachment(att) {
-  const idx = props.modelValue.findIndex(a => a.type === att.type && a.id === att.id)
+function removeAttachment(att: any) {
+  const idx = props.modelValue.findIndex((a: any) => a.type === att.type && a.id === att.id)
   if (idx !== -1) {
     const next = [...props.modelValue]
     next.splice(idx, 1)

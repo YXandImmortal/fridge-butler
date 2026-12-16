@@ -41,7 +41,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {computed, nextTick, onMounted, onUnmounted, ref, watch} from 'vue'
 
 const props = defineProps({
@@ -57,7 +58,7 @@ const props = defineProps({
    * @type {Array<{ label: string, value: string|number, icon?: string, disabled?: boolean }>}
    */
   options: {
-    type: Array,
+    type: Array as PropType<any[]>,
     default: () => []
   },
   /**
@@ -92,13 +93,13 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'change'])
 
-const itemRefs = ref([])
+const itemRefs = ref<any[]>([])
 const indicatorOffset = ref(0)
 const indicatorWidth = ref(0)
 
-const activeOption = computed(() => props.options.find(o => o.value === props.modelValue))
+const activeOption = computed(() => props.options.find((o: any) => o.value === props.modelValue))
 
-const setItemRef = (el, index) => {
+const setItemRef = (el: any, index: any) => {
   if (el) {
     itemRefs.value[index] = el
   }
@@ -106,7 +107,7 @@ const setItemRef = (el, index) => {
 
 const updateIndicator = async () => {
   await nextTick()
-  const activeIndex = props.options.findIndex(o => o.value === props.modelValue)
+  const activeIndex = props.options.findIndex((o: any) => o.value === props.modelValue)
   const activeEl = itemRefs.value[activeIndex]
   if (!activeEl) {
     indicatorWidth.value = 0
@@ -121,7 +122,7 @@ const indicatorStyle = computed(() => ({
   transform: `translateX(${indicatorOffset.value}px)`
 }))
 
-const handleSelect = (option) => {
+const handleSelect = (option: any) => {
   if (props.disabled || option.disabled) return
   if (option.value === props.modelValue) return
 

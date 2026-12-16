@@ -229,7 +229,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import UserIndexTour from '@/components/tour/UserIndexTour.vue'
 import {useTourStore, TOUR_SCENES} from '@/stores/tour'
 import {ref, computed, onMounted, onUnmounted, nextTick, watch} from 'vue'
@@ -246,7 +246,7 @@ import StatsOverview from '@/components/ai/StatsOverview.vue'
 import ChatStructuredMessage from '@/components/ai/ChatStructuredMessage.vue'
 import AttachmentSelector from '@/components/ai/AttachmentSelector.vue'
 import ChatSessionDrawer from '@/components/ai/ChatSessionDrawer.vue'
-import {getFridgeTypeById} from '@/utils/fridgeTypeMap.js'
+import {getFridgeTypeById} from '@/utils/fridgeTypeMap'
 import {listMyFridges} from '@/api/fridge'
 import showMessage from '@/utils/message'
 import notifyGamificationResult, {notifyGamificationReward, consumePendingRewards} from '@/utils/gamificationNotify'
@@ -271,20 +271,20 @@ const gamificationStore = useGamificationStore()
 // ==================== 数据状态 ====================
 const pageLoading = ref(false)
 const announcement = ref('')
-const fridgeList = ref([])
-const itemList = ref([])
-const takeOutList = ref([])
-const addList = ref([])
+const fridgeList = ref<any[]>([])
+const itemList = ref<any[]>([])
+const takeOutList = ref<any[]>([])
+const addList = ref<any[]>([])
 const expiringSummary = ref({expiringCount: 0, expiredCount: 0, totalExpiring: 0})
 
 // AI 聊天页面级 UI 状态
 const drawerVisible = ref(false)
 const showSelectFridgeDialog = ref(false)
-const selectedFridgeId = ref(null)
+const selectedFridgeId = ref<any>(null)
 const fridgeListLoading = ref(false)
 
 // 物品创建向导的智能推荐缓存
-const itemRecommendCache = ref(null)
+const itemRecommendCache = ref<any>(null)
 
 // ==================== 欢迎语 ====================
 const greeting = computed(() => {
@@ -327,10 +327,10 @@ const isWizardConfirmStep = computed(() => aiChatStore.isWizardConfirmStep)
 const pendingWizardData = computed(() => aiChatStore.pendingWizardData)
 
 const inputMessage = ref('')
-const chatMessagesRef = ref(null)
+const chatMessagesRef = ref<any>(null)
 
 // 附件状态
-const attachments = ref([])
+const attachments = ref<any[]>([])
 
 const defaultQuickActions = [
   {text: '查看冰箱'},
@@ -348,7 +348,7 @@ function scrollToBottom() {
   })
 }
 
-let scrollTimer = null
+let scrollTimer: any = null
 function scheduleScroll() {
   if (!scrollTimer) {
     scrollTimer = setTimeout(() => {
@@ -358,7 +358,7 @@ function scheduleScroll() {
   }
 }
 
-function sendQuickMessage(text) {
+function sendQuickMessage(text: any) {
   inputMessage.value = text
   sendMessage()
 }
@@ -366,7 +366,7 @@ function sendQuickMessage(text) {
 async function sendMessage() {
   const text = inputMessage.value.trim()
   if (!text || aiTyping.value) return
-  const currentAttachments = attachments.value.map(a => ({...a}))
+  const currentAttachments = attachments.value.map((a: any) => ({...a}))
   inputMessage.value = ''
   attachments.value = []
 
@@ -392,7 +392,7 @@ async function sendMessage() {
 }
 
 // ==================== action_confirm 处理 ====================
-async function handleActionConfirm(msg) {
+async function handleActionConfirm(msg: any) {
   const actionData = msg.data
   if (!actionData) return
 
@@ -425,7 +425,7 @@ async function handleActionConfirm(msg) {
           content: `✅ 已确认执行「${actionData.action}」。`
         })
     }
-  } catch (err) {
+  } catch (err: any) {
     console.error('操作执行失败:', err)
     aiChatStore.updateMessageById(msg.id, {
       content: '❌ 操作执行失败，请稍后重试。'
@@ -435,7 +435,7 @@ async function handleActionConfirm(msg) {
   scrollToBottom()
 }
 
-function handleActionCancel(msg) {
+function handleActionCancel(msg: any) {
   aiChatStore.updateMessageById(msg.id, {
     confirmed: false,
     content: '已取消操作。',
@@ -446,7 +446,7 @@ function handleActionCancel(msg) {
 }
 
 // ==================== wizard 处理（冰箱 + 物品）====================
-async function handleWizardStepSubmit({field, value, formData}) {
+async function handleWizardStepSubmit({field, value, formData}: any) {
   // 物品向导第一步输入名称后，请求智能推荐并暂存
   if (field === 'itemName' && aiChatStore.activeWizard?.type === 'item_creation') {
     try {
@@ -459,7 +459,7 @@ async function handleWizardStepSubmit({field, value, formData}) {
           showMessage.warning(recRes.data.message)
         }
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('智能推荐失败:', error)
       itemRecommendCache.value = null
     }
@@ -473,7 +473,7 @@ async function handleWizardStepSubmit({field, value, formData}) {
     formData
   }
 
-  let messageText
+  let messageText: any
   if (wizardType === 'fridge_creation') {
     if (field === 'fridgeTypeId') {
       const type = getFridgeTypeById(Number(value))
@@ -543,7 +543,7 @@ async function handleWizardStepSubmit({field, value, formData}) {
   }
 }
 
-async function handleWizardSkip({field, formData, messageText: customText}) {
+async function handleWizardSkip({field, formData, messageText: customText}: any) {
   const wizardType = aiChatStore.activeWizard?.type || 'fridge_creation'
   aiChatStore.activeWizard = {
     ...(aiChatStore.activeWizard || {}),
@@ -597,7 +597,7 @@ async function handleWizardSkip({field, formData, messageText: customText}) {
   }
 }
 
-async function handleWizardConfirm(formData) {
+async function handleWizardConfirm(formData: any) {
   const wizardType = aiChatStore.activeWizard?.type || 'fridge_creation'
 
   if (wizardType === 'fridge_creation') {
@@ -625,7 +625,7 @@ async function handleWizardConfirm(formData) {
       } else {
         aiChatStore.addAssistantMessage(`❌ 创建失败：${res.message || '未知错误'}`, 'text', null)
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('创建冰箱失败:', err)
       aiChatStore.addAssistantMessage('❌ 创建冰箱失败，请稍后重试。', 'text', null)
     }
@@ -665,7 +665,7 @@ async function handleWizardConfirm(formData) {
       } else {
         aiChatStore.addAssistantMessage(`❌ 添加失败：${res.message || '未知错误'}`, 'text', null)
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('添加物品失败:', err)
       aiChatStore.addAssistantMessage('❌ 添加物品失败，请稍后重试。', 'text', null)
     }
@@ -690,7 +690,7 @@ async function checkFridgeBeforeItemWizard() {
   fridgeListLoading.value = true
   try {
     const res = await listMyFridges()
-    let fridges = []
+    let fridges: any[] = []
     if (res.code === 200 && Array.isArray(res.data)) {
       fridges = res.data
     }
@@ -721,7 +721,7 @@ async function checkFridgeBeforeItemWizard() {
       selectedFridgeId.value = null
       showSelectFridgeDialog.value = true
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取冰箱列表失败:', error)
     const lastAssistant = aiChatStore.getLastAssistantMessage()
     if (lastAssistant) {
@@ -765,7 +765,7 @@ async function loadSessions() {
   await aiChatStore.loadSessions()
 }
 
-async function switchSession(sid) {
+async function switchSession(sid: any) {
   if (sid === sessionId.value) {
     drawerVisible.value = false
     return
@@ -792,10 +792,10 @@ function createNewSession() {
   }
 }
 
-async function handleDeleteSession(sid) {
+async function handleDeleteSession(sid: any) {
   try {
     await aiChatStore.deleteSession(sid)
-  } catch (err) {
+  } catch (err: any) {
     console.error('删除会话失败:', err)
   }
 }
@@ -838,7 +838,7 @@ const navActions = [
 
 // ==================== 趋势图 ====================
 const last7Days = computed(() => {
-  const dates = []
+  const dates: any[] = []
   const now = new Date()
   for (let i = 6; i >= 0; i--) {
     const d = new Date(now)
@@ -850,18 +850,18 @@ const last7Days = computed(() => {
 
 const trendHasData = computed(() => {
   const dates = last7Days.value
-  const hasTakeOut = dates.some(date => {
-    const item = takeOutList.value.find(t => t.date === date)
+  const hasTakeOut = dates.some((date: any) => {
+    const item = takeOutList.value.find((t: any) => t.date === date)
     return item && (item.count || 0) > 0
   })
-  const hasAdd = dates.some(date => {
-    const item = addList.value.find(t => t.date === date)
+  const hasAdd = dates.some((date: any) => {
+    const item = addList.value.find((t: any) => t.date === date)
     return item && (item.count || 0) > 0
   })
   return hasTakeOut || hasAdd
 })
 
-function hexToRgba(hex, alpha) {
+function hexToRgba(hex: any, alpha: any) {
   const r = parseInt(hex.slice(1, 3), 16)
   const g = parseInt(hex.slice(3, 5), 16)
   const b = parseInt(hex.slice(5, 7), 16)
@@ -872,13 +872,13 @@ const trendOption = computed(() => {
   const colors = getChartThemeColors(themeStore.theme === 'dark')
   const dates = last7Days.value
 
-  const takeOutCounts = dates.map(date => {
-    const item = takeOutList.value.find(t => t.date === date)
+  const takeOutCounts = dates.map((date: any) => {
+    const item = takeOutList.value.find((t: any) => t.date === date)
     return item ? (item.count || 0) : 0
   })
 
-  const addCounts = dates.map(date => {
-    const item = addList.value.find(t => t.date === date)
+  const addCounts = dates.map((date: any) => {
+    const item = addList.value.find((t: any) => t.date === date)
     return item ? (item.count || 0) : 0
   })
 
@@ -894,7 +894,7 @@ const trendOption = computed(() => {
       textStyle: {color: colors.textColor},
       axisPointer: {
         type: 'line',
-        lineStyle: {color: colors.primaryColor, width: 1, type: 'dashed'}
+        lineStyle: {color: (colors as any).primaryColor, width: 1, type: 'dashed'}
       }
     },
     legend: {
@@ -914,7 +914,7 @@ const trendOption = computed(() => {
     xAxis: {
       type: 'category',
       boundaryGap: false,
-      data: dates.map(d => {
+      data: dates.map((d: any) => {
         const date = new Date(d)
         return `${date.getMonth() + 1}/${date.getDate()}`
       }),
@@ -974,15 +974,15 @@ async function fetchPageData() {
     const [fridgeRes, itemRes, takeOutRes, addRes, expiringRes] = await Promise.all([
       listMyFridges(),
       searchItems({}),
-      getRecent30DaysTakeOutStats().catch(err => {
+      getRecent30DaysTakeOutStats().catch((err: any) => {
         console.error('获取取出趋势失败:', err)
         return {code: -1, data: []}
       }),
-      getRecent30DaysAddStats().catch(err => {
+      getRecent30DaysAddStats().catch((err: any) => {
         console.error('获取入库趋势失败:', err)
         return {code: -1, data: []}
       }),
-      getExpiringSummary().catch(err => {
+      getExpiringSummary().catch((err: any) => {
         console.error('获取临期汇总失败:', err)
         return {code: -1, data: null}
       })
@@ -1017,7 +1017,7 @@ async function fetchPageData() {
     } else {
       expiringSummary.value = {expiringCount: 0, expiredCount: 0, totalExpiring: 0}
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取首页数据失败:', error)
     fridgeList.value = []
     itemList.value = []
@@ -1034,7 +1034,7 @@ const fetchAnnouncement = async () => {
     if (res.code === 200 && res.data) {
       announcement.value = res.data.announcement || ''
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取公告失败:', error)
   }
 }
@@ -1058,7 +1058,7 @@ onMounted(async () => {
         })
       }
       if (Array.isArray(badges) && badges.length > 0) {
-        badges.forEach((badge) => {
+        badges.forEach((badge: any) => {
           gamificationStore.pushPendingReward({
             type: 'badge',
             badge,
@@ -1066,7 +1066,7 @@ onMounted(async () => {
           })
         })
       }
-    } catch (e) {
+    } catch (e: any) {
       console.error('解析 pending_login_exp 失败:', e)
     }
     sessionStorage.removeItem('pending_login_exp')
@@ -1088,7 +1088,7 @@ onMounted(async () => {
           })
         }
       }
-    } catch (e) {
+    } catch (e: any) {
       console.error('解析 pending_login_level 失败:', e)
     }
     sessionStorage.removeItem('pending_login_level')
@@ -1101,7 +1101,7 @@ onMounted(async () => {
   if (sessionId.value) {
     aiChatStore.loadSessionMessages(sessionId.value)
         .then(() => scrollToBottom())
-        .catch(err => {
+        .catch((err: any) => {
           console.error('恢复历史消息失败:', err)
         })
   }
@@ -1151,17 +1151,17 @@ watch(() => aiChatStore.messages, () => {
 }, {deep: true, flush: 'post'})
 
 // 物品向导需要选择冰箱时触发前置检查
-watch(() => aiChatStore.pendingWizardData, (data) => {
+watch(() => aiChatStore.pendingWizardData, (data: any) => {
   if (data) {
     checkFridgeBeforeItemWizard()
   }
 })
 
 // 页面引导
-const tourRef = ref(null)
+const tourRef = ref<any>(null)
 const tourStore = useTourStore()
 
-watch(() => tourStore.pendingStartScene, (scene) => {
+watch(() => tourStore.pendingStartScene, (scene: any) => {
   if (scene === TOUR_SCENES.USER_INDEX) {
     tourRef.value?.start()
   }

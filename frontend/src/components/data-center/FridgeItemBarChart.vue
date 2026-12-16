@@ -16,7 +16,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type {PropType} from 'vue'
 import {computed} from 'vue'
 import {use, graphic} from 'echarts/core'
 import {CanvasRenderer} from 'echarts/renderers'
@@ -30,15 +31,15 @@ import {useThemeStore} from '@/stores/theme'
 use([CanvasRenderer, BarChart, GridComponent, TooltipComponent, LegendComponent, LegacyGridContainLabel])
 
 const props = defineProps({
-  data: {type: Array, default: () => []}
+  data: {type: Array as PropType<any[]>, default: () => []}
 })
 
 const themeStore = useThemeStore()
 
 const chartOption = computed(() => {
   const colors = getChartThemeColors(themeStore.theme === 'dark')
-  const names = props.data.map(d => d.name)
-  const values = props.data.map(d => d.value)
+  const names = props.data.map((d: any) => d.name)
+  const values = props.data.map((d: any) => d.value)
 
   return {
     color: colors.colors,
