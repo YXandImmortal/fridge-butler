@@ -53,7 +53,7 @@
       <el-form-item prop="email">
         <EmailVerifyInput
             v-model="registerForm.email"
-            captcha-type="REGISTER"
+            :send-captcha="sendRegisterEmailCaptcha"
             @send="emailCaptchaVisible = true"
         />
       </el-form-item>
@@ -92,7 +92,7 @@
 <script setup lang="ts">
 import {ref, reactive, onMounted, watch} from 'vue'
 import {useRouter} from 'vue-router'
-import request from '@/utils/request'
+import {registerUser, sendEmailCaptcha} from '@/api/auth'
 import showMessage from '@/utils/message'
 import {useSystemStore} from '@/stores/system'
 import {useUserStore} from '@/stores/user'
@@ -110,6 +110,9 @@ const registerFormRef = ref()
 const captchaInputRef = ref()
 const loading = ref(false)
 const emailCaptchaVisible = ref(false)
+
+/** 发送注册场景邮箱验证码 */
+const sendRegisterEmailCaptcha = (email: string) => sendEmailCaptcha({email, type: 'REGISTER'})
 
 // 初始化系统信息
 onMounted(async () => {
@@ -256,11 +259,7 @@ const handleRegister = async () => {
       captchaId: captchaInputRef.value?.captchaId || ''
     }
 
-    const res = await request({
-      url: '/auth/register/user',
-      method: 'post',
-      data: registerData
-    })
+    const res = await registerUser(registerData)
 
     if (res.code === 200) {
       showMessage.success(res.message || '注册成功！')

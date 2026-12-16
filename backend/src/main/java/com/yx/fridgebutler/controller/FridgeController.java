@@ -10,6 +10,7 @@ import com.yx.fridgebutler.service.FridgeService;
 import com.yx.fridgebutler.vo.fridge.CapacityStatsVO;
 import com.yx.fridgebutler.vo.Result;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -25,6 +26,7 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequestMapping("/fridge")
+@Tag(name = "fridge", description = "冰箱管理")
 public class FridgeController {
 
     /** 冰箱服务 */

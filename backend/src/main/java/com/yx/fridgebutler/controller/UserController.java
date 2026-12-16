@@ -11,6 +11,7 @@ import com.yx.fridgebutler.vo.user.UserInfoVO;
 import com.yx.fridgebutler.service.UserService;
 import com.yx.fridgebutler.vo.Result;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -24,6 +25,7 @@ import org.springframework.web.bind.annotation.*;
 @Slf4j
 @RestController
 @RequestMapping("/user")
+@Tag(name = "user", description = "用户资料与账号设置")
 public class UserController {
 
     /** 用户服务 */

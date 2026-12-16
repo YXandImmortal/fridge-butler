@@ -186,6 +186,7 @@ import {useTourStore, TOUR_SCENES} from "@/stores/tour"
 import {useGamificationStore} from "@/stores/gamification"
 import {consumePendingRewards} from "@/utils/gamificationNotify"
 import {getNotificationList, markAllAsRead, markAsRead} from "@/api/notification"
+import type {LevelIconsVO} from '@/api/generated/models'
 import Logo from '../brand/Logo.vue'
 import Avatar from '../ui/Avatar.vue'
 import ThemeToggle from '../ui/ThemeToggle.vue'
@@ -225,7 +226,7 @@ const headerExpProgress = computed(() => {
   return Math.min(100, Math.max(0, (headerCurrentExp.value / headerRequiredExp.value) * 100))
 })
 
-const levelIconConfig = [
+const levelIconConfig: Array<{key: keyof LevelIconsVO; name: string}> = [
   {key: 'snowman', name: 'level-snowman'},
   {key: 'iceCream', name: 'level-ice-cream'},
   {key: 'ice', name: 'level-ice'},
@@ -233,10 +234,10 @@ const levelIconConfig = [
 ]
 
 const headerLevelIcons = computed(() => {
-  const icons = gamificationStore.overview?.level?.icons || {}
-  const result: any[] = []
-  levelIconConfig.forEach((item: any) => {
-    const count = Math.max(0, parseInt(icons?.[item.key], 10) || 0)
+  const icons = gamificationStore.overview?.level?.icons
+  const result: Array<{key: string; name: string}> = []
+  levelIconConfig.forEach((item) => {
+    const count = Math.max(0, Math.trunc(icons?.[item.key] ?? 0))
     for (let i = 0; i < count; i++) {
       result.push({
         ...item,

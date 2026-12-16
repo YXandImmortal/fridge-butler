@@ -36,6 +36,16 @@ logging:
   level:
     com.yx.fridgebutler: DEBUG
 
+# 开发环境开启 OpenAPI 契约文档（访问地址：/api/v3/api-docs、/api/swagger-ui/index.html）
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+  # 使用便于审阅与版本对比的格式化输出，并按 key 排序保证导出内容确定性
+  writer-with-default-pretty-printer: true
+  writer-with-order-by-keys: true
+
 # 开发环境：开启管理员自动初始化
 system:
   admin:

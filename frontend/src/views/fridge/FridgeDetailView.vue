@@ -237,15 +237,22 @@ const handleSelectFridgeCancel = () => {
 
 // 获取冰箱详情
 const fetchFridgeDetail = async () => {
-  let id = route.params.id
+  const rawId = route.params.id
+  let id: number | undefined
+  if (rawId) {
+    const parsedId = Number(Array.isArray(rawId) ? rawId[0] : rawId)
+    if (Number.isFinite(parsedId)) {
+      id = parsedId
+    }
+  }
   if (!id) {
     try {
       const res = await getDefaultFridge()
-      if (res.code === 200 && res.data) {
+      if (res.code === 200 && res.data?.id != null) {
         id = res.data.id
         await router.replace({
           name: 'fridge-detail',
-          params: {id}
+          params: {id: String(id)}
         })
         return
       }

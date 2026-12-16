@@ -6,6 +6,7 @@ import com.yx.fridgebutler.vo.auth.LoginVO;
 import com.yx.fridgebutler.vo.Result;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 @Slf4j
 @RestController
 @RequestMapping("/activation-key")
+@Tag(name = "activation-key", description = "激活密钥校验")
 public class ActivationKeyController {
 
     /** 激活密钥服务 */

@@ -243,6 +243,7 @@ import {useTourStore, TOUR_SCENES} from '@/stores/tour'
 import showMessage from '@/utils/message'
 import notifyGamificationResult from '@/utils/gamificationNotify'
 import {listPurchasePlans, getPurchasePlan, settlePurchasePlan, deletePurchasePlan} from '@/api/purchase'
+import type {PurchasePlanSettleItemRequest, PurchasePlanSettleRequest} from '@/api/generated/models'
 import {listItemCategories, listItemUnits, listUnitTypes} from '@/api/item'
 
 const route = useRoute()
@@ -593,31 +594,52 @@ const goStep2 = () => {
   scrollToFormTop()
 }
 
-const buildSettlePayload = () => {
-  return {
-    items: settleItems.value.map((it: any) => {
-      const base = {remark: it.remark || undefined}
-      if (!it.bought && !it.isNew) {
-        return {...base, planItemId: it.planItemId, skip: true}
+const buildSettlePayload = (): PurchasePlanSettleRequest => {
+  const items: PurchasePlanSettleItemRequest[] = settleItems.value.map((it: any) => {
+    if (!it.bought && !it.isNew) {
+      const skipped: PurchasePlanSettleItemRequest = {skip: true}
+      if (it.planItemId !== undefined && it.planItemId !== null) {
+        skipped.planItemId = Number(it.planItemId)
       }
-      const entry: Record<string, any> = {
-        ...base,
-        planItemId: it.planItemId || undefined,
-        skip: false,
-        itemName: it.itemName,
-        categoryId: it.categoryId,
-        itemUnitId: it.itemUnitId,
-        actualNum: String(it.actualNum),
-        forceStoreInFridge: it.storeInFridge
+      if (it.remark) {
+        skipped.remark = it.remark
       }
-      if (it.storeInFridge) {
-        entry.productionDate = it.productionDate || undefined
-        entry.shelfLifeDays = it.shelfLifeDays || undefined
-        entry.storageLocation = it.storageLocation
+      return skipped
+    }
+    const item: PurchasePlanSettleItemRequest = {
+      skip: false,
+      itemName: it.itemName,
+      actualNum: Number(it.actualNum)
+    }
+    if (it.planItemId !== undefined && it.planItemId !== null) {
+      item.planItemId = Number(it.planItemId)
+    }
+    if (it.remark) {
+      item.remark = it.remark
+    }
+    if (it.categoryId !== undefined && it.categoryId !== null) {
+      item.categoryId = Number(it.categoryId)
+    }
+    if (it.itemUnitId !== undefined && it.itemUnitId !== null) {
+      item.itemUnitId = Number(it.itemUnitId)
+    }
+    if (it.storeInFridge !== undefined) {
+      item.forceStoreInFridge = Boolean(it.storeInFridge)
+    }
+    if (it.storeInFridge) {
+      if (it.productionDate) {
+        item.productionDate = it.productionDate
       }
-      return entry
-    })
-  }
+      if (it.shelfLifeDays) {
+        item.shelfLifeDays = Number(it.shelfLifeDays)
+      }
+      if (it.storageLocation !== undefined && it.storageLocation !== null) {
+        item.storageLocation = it.storageLocation
+      }
+    }
+    return item
+  })
+  return {items}
 }
 
 const handleSettle = async () => {

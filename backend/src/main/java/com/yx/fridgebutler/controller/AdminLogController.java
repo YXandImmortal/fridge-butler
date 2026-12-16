@@ -6,6 +6,8 @@ import com.yx.fridgebutler.vo.PageResult;
 import com.yx.fridgebutler.vo.Result;
 import com.yx.fridgebutler.vo.admin.AdminLogVO;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springdoc.core.annotations.ParameterObject;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Slf4j
 @RestController
 @RequestMapping("/admin/logs")
+@Tag(name = "admin-log", description = "管理端操作日志")
 public class AdminLogController {
 
     /** 管理员操作日志服务 */
@@ -32,7 +35,7 @@ public class AdminLogController {
      * @return 日志分页列表
      */
     @GetMapping
-    public Result<PageResult<AdminLogVO>> getLogList(@Valid AdminLogQueryRequest request) {
+    public Result<PageResult<AdminLogVO>> getLogList(@Valid @ParameterObject AdminLogQueryRequest request) {
         log.debug("管理员查询操作日志，条件：{}", request);
         return Result.success(adminLogService.getLogList(request));
     }

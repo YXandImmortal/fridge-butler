@@ -141,6 +141,7 @@ import CustomSelect from '@/components/ui/CustomSelect.vue'
 import CustomSegmented from '@/components/ui/CustomSegmented.vue'
 import StatCard from '@/components/data-center/StatCard.vue'
 import { getAiConfig, getAiProviders, getAiUsage, updateAiConfig } from '@/api/admin'
+import type { AiConfigUpdateRequest, AiConfigUpdateRequestProvider, AiConfigVO, AiUsageStatsVO } from '@/api/generated/models'
 import { getChartThemeColors } from '@/utils/data-analysis'
 import { useThemeStore } from '@/stores/theme'
 import showMessage from '@/utils/message'
@@ -152,10 +153,16 @@ const configLoading = ref(false)
 const usageLoading = ref(false)
 const saving = ref(false)
 const providers = ref<any[]>([])
-const savedProvider = ref('DEEPSEEK')
+const savedProvider = ref<AiConfigUpdateRequestProvider>('DEEPSEEK')
 const usageDays = ref(7)
-const usage = ref({ requestTotal: 0, requestToday: 0, successTotal: 0, failureTotal: 0, trend: [] })
-const configForm = reactive({
+const usage = ref<Required<AiUsageStatsVO>>({ requestTotal: 0, requestToday: 0, successTotal: 0, failureTotal: 0, trend: [] })
+const configForm = reactive<{
+  provider: AiConfigUpdateRequestProvider
+  model: string
+  apiKey: string
+  hasApiKey: boolean
+  apiKeyMasked: string
+}>({
   provider: 'DEEPSEEK',
   model: '',
   apiKey: '',
@@ -239,13 +246,15 @@ const trendChartOption = computed(() => {
   }
 })
 
-const applyConfig = (data: any) => {
-  configForm.provider = data.provider
+const applyConfig = (data: AiConfigVO) => {
+  if (data.provider) {
+    configForm.provider = data.provider
+    savedProvider.value = data.provider
+  }
   configForm.model = data.model || ''
   configForm.hasApiKey = Boolean(data.hasApiKey)
   configForm.apiKeyMasked = data.apiKeyMasked || ''
   configForm.apiKey = ''
-  savedProvider.value = data.provider
 }
 
 const fetchConfig = async () => {
@@ -286,7 +295,7 @@ const handleSave = async () => {
 
   saving.value = true
   try {
-    const payload: Record<string, any> = { provider: configForm.provider, model }
+    const payload: AiConfigUpdateRequest = { provider: configForm.provider, model }
     if (configForm.apiKey.trim()) payload.apiKey = configForm.apiKey.trim()
     const res = await updateAiConfig(payload)
     if (res.code !== 200 || !res.data) {
@@ -312,7 +321,7 @@ const fetchUsage = async () => {
         requestToday: res.data.requestToday ?? 0,
         successTotal: res.data.successTotal ?? 0,
         failureTotal: res.data.failureTotal ?? 0,
-        trend: Array.isArray(res.data.trend) ? res.data.trend : []
+        trend: res.data.trend ?? []
       }
     } else {
       showMessage.error(res.message || '获取 AI 请求用量失败')

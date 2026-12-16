@@ -6,6 +6,8 @@ import com.yx.fridgebutler.util.ThemedSpecCaptcha;
 import com.yx.fridgebutler.vo.Result;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Hidden;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,6 +28,7 @@ import java.io.IOException;
 @Slf4j
 @RestController
 @RequestMapping("/captcha")
+@Tag(name = "captcha", description = "图形验证码")
 public class CaptchaController {
 
     /** 验证码管理器 */
@@ -41,6 +44,7 @@ public class CaptchaController {
      * @param response HTTP响应对象，用于输出验证码图片
      * @throws IOException 当输出验证码图片流时发生IO异常
      */
+    @Hidden
     @GetMapping("/generate")
     public void generateCaptcha(
             @RequestParam(defaultValue = "light") String theme,

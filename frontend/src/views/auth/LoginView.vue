@@ -142,7 +142,7 @@ const handleLogin = async () => {
 
     // 校验后端返回的code是否为200
     if (res.code === 200) {
-      const message = res.data.rememberMe
+      const message = res.data?.rememberMe
           ? '登录成功！30天内自动登录'
           : (res.message || '登录成功！')
       showMessage.success(message)

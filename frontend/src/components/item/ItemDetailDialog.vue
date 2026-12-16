@@ -436,12 +436,17 @@ const handleSubmit = async () => {
         remark: form.remark || null
       })
     } else {
+      const fridgeId = props.fridgeId
+      if (fridgeId === null || fridgeId === undefined) {
+        showMessage.warning('请先选择冰箱后再添加物品')
+        return
+      }
       res = await createItem({
         itemName: form.itemName,
         categoryId: form.categoryId,
         itemNum: form.itemNum,
         itemUnitId: form.itemUnitId,
-        fridgeId: props.fridgeId,
+        fridgeId,
         storageLocation: form.storageLocation || null,
         storedDate: form.storedDate || today,
         productionDate: form.productionDate || null,

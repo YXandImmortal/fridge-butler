@@ -1,4 +1,19 @@
-import request from '@/utils/request'
+import {
+    gamificationEnterDataCenter,
+    gamificationGetBadges,
+    gamificationGetExpLog,
+    gamificationGetFreshnessScore,
+    gamificationGetHeatmap,
+    gamificationGetMonthlyReport,
+    gamificationGetOverview,
+    gamificationGetSettings,
+    gamificationUpdateSettings,
+    gamificationViewMonthlyReport,
+} from '@/api/generated/api/gamification/gamification'
+import type {
+    AchievementSettingsUpdateRequest,
+    GamificationGetExpLogParams,
+} from '@/api/generated/models'
 
 /**
  * 成就与游戏化系统 API 模块
@@ -8,10 +23,7 @@ import request from '@/utils/request'
  * 进入数据中心，触发 EXP 与徽章结算
  */
 export function enterDataCenter() {
-    return request({
-        url: '/gamification/data-center/enter',
-        method: 'post'
-    })
+    return gamificationEnterDataCenter()
 }
 
 /**
@@ -19,24 +31,19 @@ export function enterDataCenter() {
  * 包含等级、EXP、冰鲜连续天数、保鲜评分、热力图缩略、设置等聚合数据
  */
 export function getGamificationOverview() {
-    return request({
-        url: '/gamification/overview',
-        method: 'get'
-    })
+    return gamificationGetOverview()
 }
 
 /**
  * 获取 EXP 日志
- * @param {Object} params - 查询参数
- * @param {number} [params.page=1] - 页码
- * @param {number} [params.size=20] - 每页条数
+ * @param params 查询参数
  */
-export function getExpLog(params: any = {}) {
-    return request({
-        url: '/gamification/exp-log',
-        method: 'get',
-        params
-    })
+export function getExpLog(params: Partial<GamificationGetExpLogParams> = {}) {
+    const query: GamificationGetExpLogParams = {
+        page: params.page ?? 1,
+        size: params.size ?? 20,
+    }
+    return gamificationGetExpLog(query)
 }
 
 /**
@@ -44,80 +51,52 @@ export function getExpLog(params: any = {}) {
  * 包含已获得与未获得徽章列表
  */
 export function getBadges() {
-    return request({
-        url: '/gamification/badges',
-        method: 'get'
-    })
+    return gamificationGetBadges()
 }
 
 /**
  * 获取实时保鲜评分
  */
 export function getFreshnessScore() {
-    return request({
-        url: '/gamification/freshness-score',
-        method: 'get'
-    })
+    return gamificationGetFreshnessScore()
 }
 
 /**
  * 获取保鲜评分热力图
- * @param {number} [days=90] - 统计天数，支持 90/180/365
+ * @param days 统计天数，支持 90/180/365
  */
-export function getHeatmap(days: any = 90) {
-    return request({
-        url: '/gamification/heatmap',
-        method: 'get',
-        params: {days}
-    })
+export function getHeatmap(days: number = 90) {
+    return gamificationGetHeatmap({days})
 }
 
 /**
  * 获取月度报告
- * @param {string} yearMonth - 年月，格式 yyyy-MM
+ * @param yearMonth 年月，格式 yyyy-MM
  */
-export function getMonthlyReport(yearMonth: any) {
-    return request({
-        url: '/gamification/monthly-report',
-        method: 'get',
-        params: {yearMonth}
-    })
+export function getMonthlyReport(yearMonth: string) {
+    return gamificationGetMonthlyReport({yearMonth})
 }
 
 /**
  * 查看月度报告后结算奖励
  * 仅首次查看发放 EXP，后端幂等
- * @param {string} yearMonth - 年月，格式 yyyy-MM
+ * @param yearMonth 年月，格式 yyyy-MM
  */
-export function viewMonthlyReport(yearMonth: any) {
-    return request({
-        url: '/gamification/monthly-report/view',
-        method: 'post',
-        data: {yearMonth}
-    })
+export function viewMonthlyReport(yearMonth: string) {
+    return gamificationViewMonthlyReport({yearMonth})
 }
 
 /**
  * 获取成就设置
  */
 export function getAchievementSettings() {
-    return request({
-        url: '/gamification/settings',
-        method: 'get'
-    })
+    return gamificationGetSettings()
 }
 
 /**
  * 更新成就设置
- * @param {Object} data - 设置参数
- * @param {boolean} [data.panelHidden] - 是否隐藏成就面板
- * @param {boolean} [data.autoStreakProtect] - 是否自动保护冰鲜连续天数
- * @param {boolean} [data.streakProtectNotify] - 是否发送保护通知
+ * @param data 设置参数
  */
-export function updateAchievementSettings(data: any) {
-    return request({
-        url: '/gamification/settings/update',
-        method: 'post',
-        data
-    })
+export function updateAchievementSettings(data: AchievementSettingsUpdateRequest) {
+    return gamificationUpdateSettings(data)
 }

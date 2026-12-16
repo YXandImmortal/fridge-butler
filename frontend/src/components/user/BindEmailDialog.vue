@@ -22,8 +22,7 @@
                 <EmailVerifyInput
                     v-model="form.email"
                     placeholder="请输入新邮箱地址"
-                    captcha-type="BIND"
-                    api-url="/user/email/captcha"
+                    :send-captcha="sendBindEmailCaptcha"
                 />
               </el-form-item>
               <el-form-item label="验证码" prop="captcha">
@@ -60,6 +59,7 @@ import {useUserStore} from '@/stores/user'
 import {useNotificationStore} from '@/stores/notification'
 import showMessage from '@/utils/message'
 import notifyGamificationResult from '@/utils/gamificationNotify'
+import {sendBindEmailCaptcha} from '@/api/user'
 import CustomButton from '@/components/ui/CustomButton.vue'
 import CustomInput from '@/components/ui/CustomInput.vue'
 import EmailVerifyInput from '@/components/form/EmailVerifyInput.vue'

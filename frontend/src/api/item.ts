@@ -1,4 +1,42 @@
-import request from '@/utils/request'
+import {
+    itemBatchTakeOutItem,
+    itemCreateItem,
+    itemCreateItemCategory,
+    itemCreateItemUnit,
+    itemCreateUnitType,
+    itemDeleteItem,
+    itemDeleteItemCategory,
+    itemDeleteItemUnit,
+    itemDeleteUnitType,
+    itemGetExpiringSummary,
+    itemGetItemCategory,
+    itemGetRecent30DaysAddStatistics,
+    itemGetRecent30DaysTakeOutStatistics,
+    itemListItemCategories,
+    itemListItemUnits,
+    itemListUnitTypes,
+    itemRecommendItemFields,
+    itemSearchItems,
+    itemTakeOutItem,
+    itemUpdateItem,
+    itemUpdateItemCategory,
+    itemUpdateItemUnit,
+    itemUpdateUnitType,
+} from '@/api/generated/api/item/item'
+import type {
+    ItemBatchTakeOutRequest,
+    ItemCategoryCreateRequest,
+    ItemCategoryUpdateRequest,
+    ItemCreateRequest,
+    ItemRecommendationRequest,
+    ItemSearchRequest,
+    ItemTakeOutRequest,
+    ItemUnitCreateRequest,
+    ItemUnitUpdateRequest,
+    ItemUpdateRequest,
+    UnitTypeCreateRequest,
+    UnitTypeUpdateRequest,
+} from '@/api/generated/models'
 
 /**
  * 物品管理 API 模块
@@ -8,294 +46,183 @@ import request from '@/utils/request'
  * 查询物品分类列表（系统默认 + 当前用户创建）
  */
 export function listItemCategories() {
-    return request({
-        url: '/item/category/list',
-        method: 'get'
-    })
+    return itemListItemCategories()
 }
 
 /**
  * 查询物品单位列表（系统默认 + 当前用户创建）
  */
 export function listItemUnits() {
-    return request({
-        url: '/item/unit/list',
-        method: 'get'
-    })
+    return itemListItemUnits()
 }
 
 /**
  * 查询单位类型列表（系统默认 + 当前用户创建）
  */
 export function listUnitTypes() {
-    return request({
-        url: '/item/unit-type/list',
-        method: 'get'
-    })
+    return itemListUnitTypes()
 }
 
 /**
  * 智能推荐物品信息（AI 根据物品名称推荐分类、单位、存放位置等）
- * @param {string} itemName - 物品名称
- * @param {number} fridgeId - 冰箱ID
+ * @param itemName 物品名称
+ * @param fridgeId 冰箱ID（可选）
  */
-export function recommendItem(itemName: any, fridgeId: any) {
-    return request({
-        url: '/item/recommend',
-        method: 'post',
-        data: {itemName, fridgeId}
-    })
+export function recommendItem(itemName: string, fridgeId?: number) {
+    const request: ItemRecommendationRequest = {itemName}
+    if (fridgeId !== undefined) {
+        request.fridgeId = fridgeId
+    }
+    return itemRecommendItemFields(request)
 }
 
 /**
  * 搜索物品（支持关键字模糊搜索、分类/单位/冰箱筛选、排序）
- * @param {Object} params - 搜索参数
- * @param {string} [params.keyword] - 搜索关键字（模糊匹配物品名称）
- * @param {number} [params.categoryId] - 分类ID筛选
- * @param {number} [params.unitId] - 单位ID筛选
- * @param {number} [params.fridgeId] - 冰箱ID筛选
- * @param {string} [params.sortField] - 排序字段：itemNum（数量）、createTime（创建时间）、storedDate（入库时间）
- * @param {string} [params.sortOrder] - 排序方向：asc（升序）、desc（降序）
+ * @param params 搜索参数
  */
-export function searchItems(params: any = {}) {
-    return request({
-        url: '/item/search',
-        method: 'post',
-        data: params
-    })
+export function searchItems(params: ItemSearchRequest = {}) {
+    return itemSearchItems(params)
 }
 
 /**
  * 创建物品
- * @param {Object} data - 物品数据
- * @param {string} data.itemName - 物品名称
- * @param {number} data.categoryId - 分类ID
- * @param {number} data.itemNum - 数量
- * @param {number} data.itemUnitId - 单位ID
- * @param {number} data.fridgeId - 冰箱ID
- * @param {string} [data.storageLocation] - 存放位置（可选，最大长度50）
+ * @param data 物品数据
  */
-export function createItem(data: any) {
-    return request({
-        url: '/item/create',
-        method: 'post',
-        data
-    })
+export function createItem(data: ItemCreateRequest) {
+    return itemCreateItem(data)
 }
 
 /**
  * 更新物品
- * @param {Object} data - 物品数据
- * @param {number} data.id - 物品ID
- * @param {string} [data.itemName] - 物品名称
- * @param {number} [data.categoryId] - 分类ID
- * @param {number} [data.itemNum] - 数量
- * @param {number} [data.itemUnitId] - 单位ID
- * @param {string} [data.storageLocation] - 存放位置（可选，最大长度50）
+ * @param data 物品数据（需包含物品ID）
  */
-export function updateItem(data: any) {
-    return request({
-        url: '/item/update',
-        method: 'post',
-        data
-    })
+export function updateItem(data: ItemUpdateRequest) {
+    return itemUpdateItem(data)
 }
 
 /**
  * 删除物品
- * @param {number} id - 物品ID
+ * @param id 物品ID
  */
-export function deleteItem(id: any) {
-    return request({
-        url: `/item/delete/${id}`,
-        method: 'delete'
-    })
+export function deleteItem(id: number) {
+    return itemDeleteItem(id)
 }
 
 /**
  * 取出物品（减少库存）
- * @param {Object} data - 取出数据
- * @param {number} data.id - 物品ID
- * @param {number} data.takeOutNum - 取出数量
+ * @param data 取出数据
  */
-export function takeOutItem(data: any) {
-    return request({
-        url: '/item/take-out',
-        method: 'post',
-        data
-    })
+export function takeOutItem(data: ItemTakeOutRequest) {
+    return itemTakeOutItem(data)
 }
 
 /**
  * 批量取出物品
- * @param {Object} data - 批量取出数据
- * @param {Array<{id: number, takeOutNum: number}>} data.items - 取出物品列表
+ * @param data 批量取出数据
  */
-export function batchTakeOutItem(data: any) {
-    return request({
-        url: '/item/batch/take-out',
-        method: 'post',
-        data
-    })
+export function batchTakeOutItem(data: ItemBatchTakeOutRequest) {
+    return itemBatchTakeOutItem(data)
 }
 
 /**
  * 查询物品分类详情
- * @param {number} id - 分类ID
+ * @param id 分类ID
  */
-export function getItemCategoryDetail(id: any) {
-    return request({
-        url: `/item/category/detail/${id}`,
-        method: 'get'
-    })
+export function getItemCategoryDetail(id: number) {
+    return itemGetItemCategory(id)
 }
 
 /**
  * 创建单位类型
- * @param {Object} data - 单位类型数据
- * @param {string} data.typeName - 单位类型名称
+ * @param data 单位类型数据
  */
-export function createUnitType(data: any) {
-    return request({
-        url: '/item/unit-type/create',
-        method: 'post',
-        data
-    })
+export function createUnitType(data: UnitTypeCreateRequest) {
+    return itemCreateUnitType(data)
 }
 
 /**
  * 更新单位类型
- * @param {Object} data - 单位类型数据
- * @param {number} data.id - 单位类型ID
- * @param {string} data.typeName - 单位类型名称
+ * @param data 单位类型数据
  */
-export function updateUnitType(data: any) {
-    return request({
-        url: '/item/unit-type/update',
-        method: 'post',
-        data
-    })
+export function updateUnitType(data: UnitTypeUpdateRequest) {
+    return itemUpdateUnitType(data)
 }
 
 /**
  * 删除单位类型
- * @param {number} id - 单位类型ID
+ * @param id 单位类型ID
  */
-export function deleteUnitType(id: any) {
-    return request({
-        url: `/item/unit-type/delete/${id}`,
-        method: 'delete'
-    })
+export function deleteUnitType(id: number) {
+    return itemDeleteUnitType(id)
 }
 
 /**
  * 创建物品单位
- * @param {Object} data - 物品单位数据
- * @param {string} data.unitName - 单位名称
- * @param {number} data.unitTypeId - 所属单位类型ID
+ * @param data 物品单位数据
  */
-export function createItemUnit(data: any) {
-    return request({
-        url: '/item/unit/create',
-        method: 'post',
-        data
-    })
+export function createItemUnit(data: ItemUnitCreateRequest) {
+    return itemCreateItemUnit(data)
 }
 
 /**
  * 更新物品单位
- * @param {Object} data - 物品单位数据
- * @param {number} data.id - 单位ID
- * @param {string} data.unitName - 单位名称
- * @param {number} data.unitTypeId - 所属单位类型ID
+ * @param data 物品单位数据
  */
-export function updateItemUnit(data: any) {
-    return request({
-        url: '/item/unit/update',
-        method: 'post',
-        data
-    })
+export function updateItemUnit(data: ItemUnitUpdateRequest) {
+    return itemUpdateItemUnit(data)
 }
 
 /**
  * 删除物品单位
- * @param {number} id - 单位ID
+ * @param id 单位ID
  */
-export function deleteItemUnit(id: any) {
-    return request({
-        url: `/item/unit/delete/${id}`,
-        method: 'delete'
-    })
+export function deleteItemUnit(id: number) {
+    return itemDeleteItemUnit(id)
 }
 
 /**
  * 创建物品分类
- * @param {Object} data - 分类数据
- * @param {string} data.categoryName - 分类名称
+ * @param data 分类数据
  */
-export function createItemCategory(data: any) {
-    return request({
-        url: '/item/category/create',
-        method: 'post',
-        data
-    })
+export function createItemCategory(data: ItemCategoryCreateRequest) {
+    return itemCreateItemCategory(data)
 }
 
 /**
  * 更新物品分类
- * @param {Object} data - 分类数据
- * @param {number} data.id - 分类ID
- * @param {string} data.categoryName - 分类名称
+ * @param data 分类数据
  */
-export function updateItemCategory(data: any) {
-    return request({
-        url: '/item/category/update',
-        method: 'post',
-        data
-    })
+export function updateItemCategory(data: ItemCategoryUpdateRequest) {
+    return itemUpdateItemCategory(data)
 }
 
 /**
  * 删除物品分类
- * @param {number} id - 分类ID
+ * @param id 分类ID
  */
-export function deleteItemCategory(id: any) {
-    return request({
-        url: `/item/category/delete/${id}`,
-        method: 'delete'
-    })
+export function deleteItemCategory(id: number) {
+    return itemDeleteItemCategory(id)
 }
 
 /**
  * 查询近30天取出记录统计
- * @param {number} [fridgeId] - 冰箱ID（可选，不传则统计当前用户所有冰箱）
+ * @param fridgeId 冰箱ID（可选，不传则统计当前用户所有冰箱）
  */
-export function getRecent30DaysTakeOutStats(fridgeId?: any) {
-    return request({
-        url: '/item/take-out/statistics/recent-30-days',
-        method: 'get',
-        params: fridgeId ? {fridgeId} : {}
-    })
+export function getRecent30DaysTakeOutStats(fridgeId?: number) {
+    return itemGetRecent30DaysTakeOutStatistics(fridgeId ? {fridgeId} : undefined)
 }
 
 /**
  * 查询近30天入库记录统计
- * @param {number} [fridgeId] - 冰箱ID（可选，不传则统计当前用户所有冰箱）
+ * @param fridgeId 冰箱ID（可选，不传则统计当前用户所有冰箱）
  */
-export function getRecent30DaysAddStats(fridgeId?: any) {
-    return request({
-        url: '/item/add/statistics/recent-30-days',
-        method: 'get',
-        params: fridgeId ? {fridgeId} : {}
-    })
+export function getRecent30DaysAddStats(fridgeId?: number) {
+    return itemGetRecent30DaysAddStatistics(fridgeId ? {fridgeId} : undefined)
 }
 
 /**
  * 查询临期/过期物品汇总统计
  */
 export function getExpiringSummary() {
-    return request({
-        url: '/item/expiring/summary',
-        method: 'get'
-    })
+    return itemGetExpiringSummary()
 }

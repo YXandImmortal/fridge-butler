@@ -37,6 +37,8 @@
     </scm>
     <properties>
         <java.version>25</java.version>
+        <!-- Spring Boot BOM 不管理 SpringDoc，需显式指定与 Boot 4.2.x 匹配的版本 -->
+        <springdoc.version>3.3.0</springdoc.version>
     </properties>
     <dependencies>
         <dependency>
@@ -54,6 +56,13 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+
+        <!-- 接口契约文档：生成 OpenAPI 3 规范供前端 Orval 使用 -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>${springdoc.version}</version>
         </dependency>
 
         <!-- 邮件发送支持 -->

@@ -4,6 +4,7 @@ import com.yx.fridgebutler.service.AdminDashboardService;
 import com.yx.fridgebutler.vo.Result;
 import com.yx.fridgebutler.vo.admin.AdminDashboardStatsVO;
 import com.yx.fridgebutler.vo.admin.AdminTrendVO;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,6 +23,7 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequestMapping("/admin/dashboard")
+@Tag(name = "admin-dashboard", description = "管理端数据看板")
 public class AdminDashboardController {
 
     /** 管理员数据看板服务 */

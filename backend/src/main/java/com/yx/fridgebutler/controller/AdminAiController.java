@@ -8,6 +8,7 @@ import com.yx.fridgebutler.vo.admin.AiConfigVO;
 import com.yx.fridgebutler.vo.admin.AiProviderVO;
 import com.yx.fridgebutler.vo.admin.AiUsageStatsVO;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -21,6 +22,7 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequestMapping("/admin/ai")
+@Tag(name = "admin-ai", description = "管理端 AI 配置与用量")
 public class AdminAiController {
 
     /** AI 全局配置服务 */

@@ -651,7 +651,7 @@ async function handleWizardConfirm(formData: any) {
         categoryId: formData.categoryId || undefined,
         itemNum: formData.itemNum || 1,
         itemUnitId: formData.itemUnitId || undefined,
-        fridgeId: Number(currentFridgeId) || undefined,
+        fridgeId: Number(currentFridgeId),
         storageLocation: formData.storageLocation || null,
         storedDate: formData.storedDate || new Date().toISOString().split('T')[0],
         productionDate: formData.productionDate || null,
@@ -1013,7 +1013,11 @@ async function fetchPageData() {
     }
 
     if (expiringRes.code === 200 && expiringRes.data) {
-      expiringSummary.value = expiringRes.data
+      expiringSummary.value = {
+        expiringCount: expiringRes.data.expiringCount ?? 0,
+        expiredCount: expiringRes.data.expiredCount ?? 0,
+        totalExpiring: expiringRes.data.totalExpiring ?? 0
+      }
     } else {
       expiringSummary.value = {expiringCount: 0, expiredCount: 0, totalExpiring: 0}
     }

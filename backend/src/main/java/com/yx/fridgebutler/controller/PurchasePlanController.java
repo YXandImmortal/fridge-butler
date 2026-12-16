@@ -6,8 +6,11 @@ import com.yx.fridgebutler.service.PurchaseIntelligenceService;
 import com.yx.fridgebutler.service.PurchasePlanService;
 import com.yx.fridgebutler.service.PurchasePlanTemplateService;
 import com.yx.fridgebutler.vo.Result;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import com.yx.fridgebutler.vo.purchase.*;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -29,6 +32,7 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequestMapping("/purchase")
+@Tag(name = "purchase", description = "采购方案与模板")
 public class PurchasePlanController {
 
     @Autowired
@@ -57,6 +61,8 @@ public class PurchasePlanController {
      */
     @GetMapping("/plan")
     public Result<List<PurchasePlanVO>> listPlans(
+            @Parameter(description = "方案状态筛选：1=待采购, 2=已完成, 3=已取消",
+                    schema = @Schema(implementation = Integer.class))
             @RequestParam(name = "planStatus", required = false) Byte planStatus) {
         List<PurchasePlanVO> result = purchasePlanService.listPlans(planStatus);
         return Result.success(result);

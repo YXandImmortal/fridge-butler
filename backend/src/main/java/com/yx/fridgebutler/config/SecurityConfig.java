@@ -24,6 +24,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import jakarta.servlet.DispatcherType;
 
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -68,6 +69,18 @@ public class SecurityConfig {
     private String allowedOrigins;
 
     /**
+     * 是否开启 OpenAPI JSON 文档端点（仅开启时允许匿名访问）
+     */
+    @Value("${springdoc.api-docs.enabled:false}")
+    private boolean apiDocsEnabled;
+
+    /**
+     * 是否开启 Swagger UI 页面（仅开启时允许匿名访问）
+     */
+    @Value("${springdoc.swagger-ui.enabled:false}")
+    private boolean swaggerUiEnabled;
+
+    /**
      * 配置跨域资源共享（CORS）
      *
      * @return CORS 配置源，定义了允许的来源、方法、请求头和暴露的响应头
@@ -110,12 +123,22 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth ->
-                        auth.dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
-                                .requestMatchers("/auth/**", "/system/**", "/captcha/generate", "/captcha/verify", "/daily-tip/**").permitAll()
-                                .requestMatchers("/admin/**").hasRole("SUPER_ADMIN")
-                                .anyRequest().authenticated()
-                )
+                .authorizeHttpRequests(auth -> {
+                    List<String> publicPaths = new ArrayList<>(List.of(
+                            "/auth/**", "/system/**", "/captcha/generate", "/captcha/verify", "/daily-tip/**"));
+                    // 仅在对应文档开关开启时放行接口文档路径，生产环境默认关闭且不匿名放行
+                    if (apiDocsEnabled) {
+                        publicPaths.add("/v3/api-docs/**");
+                    }
+                    if (swaggerUiEnabled) {
+                        publicPaths.add("/swagger-ui.html");
+                        publicPaths.add("/swagger-ui/**");
+                    }
+                    auth.dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
+                            .requestMatchers(publicPaths.toArray(new String[0])).permitAll()
+                            .requestMatchers("/admin/**").hasRole("SUPER_ADMIN")
+                            .anyRequest().authenticated();
+                })
                 .exceptionHandling(ex -> ex
                         .accessDeniedHandler((_, response, _) -> {
                             response.setStatus(HttpStatus.FORBIDDEN.value());

@@ -309,7 +309,7 @@ const confirmResetPassword = async () => {
   try {
     const res = await resetUserPassword(selectedUser.value.id)
     if (res.code === 200) {
-      newPassword.value = res.data.newPassword
+      newPassword.value = res.data?.newPassword ?? ''
       resetPwdResultVisible.value = true
       showMessage.success('密码重置成功')
     } else {

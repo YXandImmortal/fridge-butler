@@ -1,5 +1,6 @@
 import {defineStore} from 'pinia'
 import {ref, computed} from 'vue'
+import type {NotificationSummaryVO, NotificationVO} from '@/api/generated/models'
 import {
     getUnreadCount,
     getNotificationSummary,
@@ -15,26 +16,25 @@ const POLL_INTERVAL = 30000 // 轮询间隔 30 秒
 export const useNotificationStore = defineStore('notification', () => {
     // ========== 状态 ==========
     const unreadCount = ref(0)
-    const summary = ref<Record<string, any>>({
+    const summary = ref<NotificationSummaryVO>({
         totalUnread: 0,
         expiredCount: 0,
         expiringCriticalCount: 0,
         expiringWarningCount: 0,
         expiringNoticeCount: 0,
         capacityWarningCount: 0,
-        systemCount: 0,
         bindEmailReminderCount: 0,
         systemNotificationCount: 0
     })
-    const notificationList = ref<any[]>([])
+    const notificationList = ref<NotificationVO[]>([])
     const totalCount = ref(0)
     const currentType = ref('') // 当前筛选类型
     const loading = ref(false)
     const pollTimer = ref<any>(null)
 
     // ========== 重要通知弹窗相关状态 ==========
-    const latestImportantNotice = ref<any>(null)
-    const dismissedNoticeIds = ref(new Set())
+    const latestImportantNotice = ref<NotificationVO | null>(null)
+    const dismissedNoticeIds = ref(new Set<number>())
 
     // ========== 计算属性 ==========
     const hasUnread = computed(() => unreadCount.value > 0)
@@ -43,63 +43,63 @@ export const useNotificationStore = defineStore('notification', () => {
         {
             key: '',
             label: '全部',
-            count: summary.value.totalUnread,
+            count: summary.value.totalUnread ?? 0,
             icon: 'icon-notification',
             color: 'var(--primary-color)'
         },
         {
             key: 'EXPIRED',
             label: '已过期',
-            count: summary.value.expiredCount,
+            count: summary.value.expiredCount ?? 0,
             icon: 'icon-calendar-alert',
             color: 'var(--danger-color)'
         },
         {
             key: 'EXPIRING_CRITICAL',
             label: '1天内过期',
-            count: summary.value.expiringCriticalCount,
+            count: summary.value.expiringCriticalCount ?? 0,
             icon: 'icon-clock',
             color: 'var(--danger-color)'
         },
         {
             key: 'EXPIRING_WARNING',
             label: '3天内过期',
-            count: summary.value.expiringWarningCount,
+            count: summary.value.expiringWarningCount ?? 0,
             icon: 'icon-clock',
             color: 'var(--warn-color)'
         },
         {
             key: 'EXPIRING_NOTICE',
             label: '7天内过期',
-            count: summary.value.expiringNoticeCount,
+            count: summary.value.expiringNoticeCount ?? 0,
             icon: 'icon-clock',
             color: 'var(--text-tertiary)'
         },
         {
             key: 'CAPACITY_WARNING',
             label: '容量预警',
-            count: summary.value.capacityWarningCount,
+            count: summary.value.capacityWarningCount ?? 0,
             icon: 'icon-chart',
             color: 'var(--warn-color)'
         },
         {
             key: 'IMPORTANT_NOTICE',
             label: '重要通知',
-            count: summary.value.importantNoticeCount || 0,
+            count: summary.value.importantNoticeCount ?? 0,
             icon: 'icon-megaphone',
             color: 'var(--danger-color)'
         },
         {
             key: 'BIND_EMAIL_REMINDER',
             label: '绑定邮箱提醒',
-            count: summary.value.bindEmailReminderCount || 0,
+            count: summary.value.bindEmailReminderCount ?? 0,
             icon: 'icon-mail',
             color: 'var(--primary-color)'
         },
         {
             key: 'SYSTEM',
             label: '系统通知',
-            count: summary.value.systemNotificationCount || 0,
+            count: summary.value.systemNotificationCount ?? 0,
             icon: 'icon-info-box',
             color: 'var(--text-tertiary)'
         }
@@ -148,13 +148,13 @@ export const useNotificationStore = defineStore('notification', () => {
     /**
      * 获取消息列表（按每页 100 条循环拉取全部）
      */
-    const fetchList = async (type: any = '') => {
+    const fetchList = async (type: string = '') => {
         loading.value = true
         currentType.value = type
         try {
             const pageSize = 100
             const maxPages = 50
-            const allNotifications: any[] = []
+            const allNotifications: NotificationVO[] = []
             for (let page = 1; page <= maxPages; page++) {
                 const res = await getNotificationList({type, page, size: pageSize})
                 if (res.code !== 200 || !Array.isArray(res.data)) {
@@ -177,12 +177,12 @@ export const useNotificationStore = defineStore('notification', () => {
     /**
      * 标记单条已读
      */
-    const readOne = async (id: any) => {
+    const readOne = async (id: number) => {
         try {
             const res = await markAsRead(id)
             if (res.code === 200) {
                 // 本地更新状态
-                const item = notificationList.value.find((n: any) => n.id === id)
+                const item = notificationList.value.find((n) => n.id === id)
                 if (item) {
                     item.status = 'READ'
                     item.readTime = new Date().toISOString()
@@ -206,7 +206,7 @@ export const useNotificationStore = defineStore('notification', () => {
             const res = await markAllAsRead()
             if (res.code === 200) {
                 // 本地批量更新
-                notificationList.value.forEach((item: any) => {
+                notificationList.value.forEach((item) => {
                     item.status = 'READ'
                     item.readTime = new Date().toISOString()
                 })
@@ -223,11 +223,11 @@ export const useNotificationStore = defineStore('notification', () => {
     /**
      * 删除单条消息
      */
-    const removeOne = async (id: any) => {
+    const removeOne = async (id: number) => {
         try {
             const res = await deleteNotification(id)
             if (res.code === 200) {
-                const idx = notificationList.value.findIndex((n: any) => n.id === id)
+                const idx = notificationList.value.findIndex((n) => n.id === id)
                 if (idx !== -1) {
                     const wasUnread = notificationList.value[idx].status === 'UNREAD'
                     notificationList.value.splice(idx, 1)
@@ -247,7 +247,7 @@ export const useNotificationStore = defineStore('notification', () => {
     /**
      * 根据 actionType 获取跳转路由
      */
-    const getActionRoute = (notification: any) => {
+    const getActionRoute = (notification: NotificationVO) => {
         const {actionType, actionPayload} = notification
         if (!actionType || actionType === 'NONE') {
             return null
@@ -255,12 +255,12 @@ export const useNotificationStore = defineStore('notification', () => {
         switch (actionType) {
             case 'VIEW_ITEM':
                 if (actionPayload && actionPayload.itemId && actionPayload.fridgeId) {
-                    return `/fridge/items/${actionPayload.fridgeId}?itemId=${actionPayload.itemId}`
+                    return `/fridge/items/${String(actionPayload.fridgeId)}?itemId=${String(actionPayload.itemId)}`
                 }
                 return null
             case 'VIEW_FRIDGE':
                 if (actionPayload && actionPayload.fridgeId) {
-                    return `/fridge/detail/${actionPayload.fridgeId}`
+                    return `/fridge/detail/${String(actionPayload.fridgeId)}`
                 }
                 return null
             case 'BIND_EMAIL':
@@ -302,9 +302,8 @@ export const useNotificationStore = defineStore('notification', () => {
         try {
             const res = await getLatestImportantNotice()
             if (res.code === 200 && res.data) {
-                const list = Array.isArray(res.data) ? res.data : []
-                const notice = list[0] || null
-                if (notice && !dismissedNoticeIds.value.has(notice.id)) {
+                const notice = res.data
+                if (notice.id != null && !dismissedNoticeIds.value.has(notice.id)) {
                     latestImportantNotice.value = notice
                 }
             }
@@ -316,8 +315,8 @@ export const useNotificationStore = defineStore('notification', () => {
     /**
      * 关闭重要通知弹窗（仅标记为已关闭，不调用API）
      */
-    const dismissImportantNotice = (id: any) => {
-        if (id) {
+    const dismissImportantNotice = (id?: number) => {
+        if (id != null) {
             dismissedNoticeIds.value.add(id)
         }
         latestImportantNotice.value = null
@@ -326,8 +325,8 @@ export const useNotificationStore = defineStore('notification', () => {
     /**
      * 标记重要通知已读并关闭弹窗
      */
-    const readImportantNotice = async (id: any) => {
-        if (id) {
+    const readImportantNotice = async (id?: number) => {
+        if (id != null) {
             dismissedNoticeIds.value.add(id)
             await readOne(id)
         }

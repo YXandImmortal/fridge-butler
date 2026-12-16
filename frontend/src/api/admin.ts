@@ -1,35 +1,191 @@
-import request from '@/utils/request'
+import {
+    adminDashboardGetStats,
+    adminDashboardGetTrend,
+} from '@/api/generated/api/admin-dashboard/admin-dashboard'
+import {
+    adminUsersGetUserDetail,
+    adminUsersGetUserList,
+    adminUsersResetUserPassword,
+    adminUsersUpdateUserStatus,
+} from '@/api/generated/api/admin-users/admin-users'
+import {adminLogGetLogList} from '@/api/generated/api/admin-log/admin-log'
+import {
+    adminSystemGetSystemConfig,
+    adminSystemUpdateSystemConfig,
+} from '@/api/generated/api/admin-system/admin-system'
+import {
+    adminAiGetConfig,
+    adminAiGetUsage,
+    adminAiListProviders,
+    adminAiUpdateConfig,
+} from '@/api/generated/api/admin-ai/admin-ai'
+import {
+    adminActivationKeysDestroyKey,
+    adminActivationKeysGenerateKeys,
+    adminActivationKeysGetKeyList,
+    adminActivationKeysIssueKey,
+    adminActivationKeysRevokeKey,
+} from '@/api/generated/api/admin-activation-keys/admin-activation-keys'
+import type {
+    ActivationKeyGenerateRequest,
+    AdminActivationKeysGetKeyListParams,
+    AdminLogGetLogListParams,
+    AdminUsersGetUserListParams,
+    AiConfigUpdateRequest,
+    SystemConfigUpdateRequest,
+} from '@/api/generated/models'
 
 // ========== 数据看板 ==========
-export const getDashboardStats = () => request.get('/admin/dashboard/stats')
-export const getDashboardTrend = (days: any) => request.get('/admin/dashboard/trend', { params: { days } })
+
+/**
+ * 获取数据看板核心统计
+ */
+export const getDashboardStats = () => adminDashboardGetStats()
+
+/**
+ * 获取用户趋势数据
+ * @param days 查询天数
+ */
+export const getDashboardTrend = (days?: number) =>
+    adminDashboardGetTrend(days !== undefined ? {days} : undefined)
 
 // ========== 用户管理 ==========
-export const getUserList = (params: any) => request.get('/admin/users', { params })
-export const updateUserStatus = (id: any, status: any) => request.put(`/admin/users/${id}/status`, null, { params: { status } })
-export const resetUserPassword = (id: any) => request.post(`/admin/users/${id}/reset-password`)
-export const getUserDetail = (id: any) => request.get(`/admin/users/${id}/detail`)
+
+/**
+ * 分页查询用户列表
+ * @param params 查询条件，默认页码 1、每页 10 条
+ */
+export const getUserList = (params: Partial<AdminUsersGetUserListParams> = {}) => {
+    const query: AdminUsersGetUserListParams = {
+        page: params.page ?? 1,
+        size: params.size ?? 10,
+    }
+    if (params.keyword !== undefined) query.keyword = params.keyword
+    if (params.status !== undefined) query.status = params.status
+    if (params.sortField !== undefined) query.sortField = params.sortField
+    if (params.sortOrder !== undefined) query.sortOrder = params.sortOrder
+    return adminUsersGetUserList(query)
+}
+
+/**
+ * 更新用户状态（启用/禁用）
+ * @param id 用户ID
+ * @param status true=正常（启用），false=禁用
+ */
+export const updateUserStatus = (id: number, status: boolean) =>
+    adminUsersUpdateUserStatus(id, {status})
+
+/**
+ * 重置用户密码
+ * @param id 用户ID
+ */
+export const resetUserPassword = (id: number) => adminUsersResetUserPassword(id)
+
+/**
+ * 查看用户详情
+ * @param id 用户ID
+ */
+export const getUserDetail = (id: number) => adminUsersGetUserDetail(id)
 
 // ========== 操作日志 ==========
-export const getLogList = (params: any) => request.get('/admin/logs', { params })
+
+/**
+ * 分页查询操作日志
+ * @param params 查询条件，默认页码 1、每页 20 条
+ */
+export const getLogList = (params: Partial<AdminLogGetLogListParams> = {}) => {
+    const query: AdminLogGetLogListParams = {
+        page: params.page ?? 1,
+        size: params.size ?? 20,
+    }
+    if (params.keyword !== undefined) query.keyword = params.keyword
+    if (params.method !== undefined) query.method = params.method
+    if (params.statusCode !== undefined) query.statusCode = params.statusCode
+    if (params.startDate !== undefined) query.startDate = params.startDate
+    if (params.endDate !== undefined) query.endDate = params.endDate
+    return adminLogGetLogList(query)
+}
 
 // ========== 系统配置 ==========
-export const getSystemConfig = () => request.get('/admin/system/config')
-export const updateSystemConfig = (data: any) => request.put('/admin/system/config', data)
+
+/**
+ * 获取系统配置
+ */
+export const getSystemConfig = () => adminSystemGetSystemConfig()
+
+/**
+ * 更新系统配置
+ * @param data 配置更新请求
+ */
+export const updateSystemConfig = (data: SystemConfigUpdateRequest) =>
+    adminSystemUpdateSystemConfig(data)
 
 // ========== AI 配置与用量 ==========
-export const getAiProviders = () => request.get('/admin/ai/providers')
-export const getAiConfig = () => request.get('/admin/ai/config')
-export const updateAiConfig = (data: any) => request.put('/admin/ai/config', data)
-export const getAiUsage = (days: any) => request.get('/admin/ai/usage', { params: { days } })
+
+/**
+ * 查询支持的 AI 厂商及模型列表
+ */
+export const getAiProviders = () => adminAiListProviders()
+
+/**
+ * 获取全局 AI 配置
+ */
+export const getAiConfig = () => adminAiGetConfig()
+
+/**
+ * 更新全局 AI 配置
+ * @param data 配置更新请求
+ */
+export const updateAiConfig = (data: AiConfigUpdateRequest) => adminAiUpdateConfig(data)
+
+/**
+ * 查询 AI 调用用量统计
+ * @param days 统计天数
+ */
+export const getAiUsage = (days?: number) =>
+    adminAiGetUsage(days !== undefined ? {days} : undefined)
 
 // ========== 重要通知广播 ==========
-// 已迁移至 @/api/notification.js，此处保留 re-export 以保持兼容
-export { broadcastImportantNotice } from '@/api/notification'
+// 已迁移至 @/api/notification，此处保留 re-export 以保持兼容
+export {broadcastImportantNotice} from '@/api/notification'
 
 // ========== 密钥管理 ==========
-export const getActivationKeyList = (params: any) => request.get('/admin/activation-keys', { params })
-export const generateActivationKeys = (data: any) => request.post('/admin/activation-keys', data)
-export const revokeActivationKey = (id: any) => request.put(`/admin/activation-keys/${id}/revoke`)
-export const issueActivationKey = (id: any) => request.put(`/admin/activation-keys/${id}/issue`)
-export const destroyActivationKey = (id: any) => request.delete(`/admin/activation-keys/${id}`)
+
+/**
+ * 分页查询激活密钥列表
+ * @param params 查询条件，默认页码 1、每页 10 条
+ */
+export const getActivationKeyList = (params: Partial<AdminActivationKeysGetKeyListParams> = {}) => {
+    const query: AdminActivationKeysGetKeyListParams = {
+        page: params.page ?? 1,
+        size: params.size ?? 10,
+    }
+    if (params.keyword !== undefined) query.keyword = params.keyword
+    if (params.status !== undefined) query.status = params.status
+    return adminActivationKeysGetKeyList(query)
+}
+
+/**
+ * 批量生成激活密钥
+ * @param data 生成请求
+ */
+export const generateActivationKeys = (data: ActivationKeyGenerateRequest) =>
+    adminActivationKeysGenerateKeys(data)
+
+/**
+ * 收回激活密钥
+ * @param id 密钥ID
+ */
+export const revokeActivationKey = (id: number) => adminActivationKeysRevokeKey(id)
+
+/**
+ * 发放激活密钥
+ * @param id 密钥ID
+ */
+export const issueActivationKey = (id: number) => adminActivationKeysIssueKey(id)
+
+/**
+ * 销毁激活密钥
+ * @param id 密钥ID
+ */
+export const destroyActivationKey = (id: number) => adminActivationKeysDestroyKey(id)

@@ -22,6 +22,8 @@ import com.yx.fridgebutler.vo.gamification.MonthlyReportVO;
 import com.yx.fridgebutler.vo.gamification.UserAchievementOverviewVO;
 
 import java.util.List;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springdoc.core.annotations.ParameterObject;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
@@ -43,6 +45,7 @@ import jakarta.validation.Valid;
 @Slf4j
 @RestController
 @RequestMapping("/gamification")
+@Tag(name = "gamification", description = "游戏化成就与经验")
 public class GamificationController {
 
     @Autowired
@@ -78,7 +81,7 @@ public class GamificationController {
      * @return 经验值日志分页列表
      */
     @GetMapping("/exp-log")
-    public Result<PageResult<ExpLogVO>> getExpLog(@Valid ExpLogQueryRequest request) {
+    public Result<PageResult<ExpLogVO>> getExpLog(@Valid @ParameterObject ExpLogQueryRequest request) {
         Long userId = UserContextUtil.getCurrentUserId();
         // 前端页码从 1 开始，Spring Data 页码从 0 开始
         int pageIndex = Math.max(0, request.getPage() - 1);

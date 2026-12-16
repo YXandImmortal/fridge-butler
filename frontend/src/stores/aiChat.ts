@@ -7,6 +7,7 @@ import {
     deleteChatSession,
     getChatSessionMessages
 } from '@/api/ai'
+import type {AIChatRequest} from '@/api/generated/models'
 
 const SESSION_STORAGE_KEY = 'ai_chat_session_id'
 
@@ -264,7 +265,7 @@ export const useAiChatStore = defineStore('aiChat', () => {
         abortStream()
         abortController.value = new AbortController()
 
-        const payload: Record<string, any> = {message: text, attachments}
+        const payload: AIChatRequest = {message: text, attachments}
         if (sessionId.value) {
             payload.sessionId = sessionId.value
         }
@@ -365,17 +366,19 @@ export const useAiChatStore = defineStore('aiChat', () => {
                     }
                     setSuggestions(newSuggestions)
 
-                    addAssistantMessage(
-                        reply.text || '',
-                        reply.messageType || 'text',
-                        reply.data || null
-                    )
+                    if (reply) {
+                        addAssistantMessage(
+                            reply.text || '',
+                            reply.messageType || 'text',
+                            reply.data || null
+                        )
 
-                    if (reply.messageType === 'item_creation_wizard' && !fridgeId) {
-                        setPendingWizardData(reply.data)
-                        activeWizard.value = null
-                    } else {
-                        activateWizard(reply.messageType, reply.data)
+                        if (reply.messageType === 'item_creation_wizard' && !fridgeId) {
+                            setPendingWizardData(reply.data)
+                            activeWizard.value = null
+                        } else {
+                            activateWizard(reply.messageType, reply.data)
+                        }
                     }
 
                     loadSessions()

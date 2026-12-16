@@ -1,15 +1,16 @@
 import {defineStore} from 'pinia'
 import {ref} from 'vue'
 import {getSystemInfo as fetchSystemInfo, getSystemBuildTime} from '@/api/system'
+import type {AboutItemVO, FeatureVO, SidebarFeatureVO, SystemInfoVO, UpdateLogVO} from '@/api/generated/models'
 
 export const useSystemStore = defineStore('system', () => {
     const systemName = ref('')
     const systemVersion = ref('')
     const slogan = ref('')
-    const userIndexFeatures = ref<any[]>([])
-    const features = ref<any[]>([])
-    const updates = ref<any[]>([])
-    const about = ref<any[]>([])
+    const userIndexFeatures = ref<SidebarFeatureVO[]>([])
+    const features = ref<FeatureVO[]>([])
+    const updates = ref<UpdateLogVO[]>([])
+    const about = ref<AboutItemVO[]>([])
     const buildTime = ref('')
     const isLoading = ref(false)
 
@@ -62,10 +63,10 @@ export const useSystemStore = defineStore('system', () => {
     }
 
     // 从后端获取数据
-    const fetchSystemInfoFromBackend = async () => {
+    const fetchSystemInfoFromBackend = async (): Promise<SystemInfoVO | null> => {
         try {
             const res = await fetchSystemInfo()
-            return res.data || {}
+            return res.data ?? null
         } catch (error: any) {
             console.error('获取系统信息失败：', error)
             return null

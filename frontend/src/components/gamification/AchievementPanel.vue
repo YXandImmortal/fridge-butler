@@ -109,14 +109,15 @@ import LevelExpCard from './LevelExpCard.vue'
 import StreakCard from './StreakCard.vue'
 import FreshnessScoreCard from './FreshnessScoreCard.vue'
 import FreshnessHeatmap from './FreshnessHeatmap.vue'
+import type {AchievementSettingsVO, UserAchievementOverviewVO} from '@/api/generated/models'
 
 const props = defineProps({
   overview: {
-    type: Object as PropType<Record<string, any>>,
+    type: Object as PropType<UserAchievementOverviewVO | null>,
     default: null
   },
   settings: {
-    type: Object as PropType<Record<string, any>>,
+    type: Object as PropType<AchievementSettingsVO | null>,
     default: null
   },
   loading: {
@@ -135,14 +136,11 @@ const emit = defineEmits([
 const isCollapsed = computed(() => !!props.settings?.panelHidden)
 
 const recentBadges = computed(() => {
-  if (props.overview?.recentBadges?.length) {
-    return props.overview.recentBadges.slice(0, 6)
-  }
-  // 若后端未返回 recentBadges，则从 badges 中派生最近解锁的徽章
+  // 从徽章列表中按解锁时间倒序派生最近解锁的徽章
   const badges = props.overview?.badges || []
   return [...badges]
-      .filter((badge: any) => badge.unlocked)
-      .sort((a: any, b: any) => new Date(b.unlockedAt || 0).getTime() - new Date(a.unlockedAt || 0).getTime())
+      .filter((badge) => badge.unlocked)
+      .sort((a, b) => new Date(b.unlockedAt || 0).getTime() - new Date(a.unlockedAt || 0).getTime())
       .slice(0, 6)
 })
 

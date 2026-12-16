@@ -2,6 +2,7 @@ package com.yx.fridgebutler.vo.purchase;
 
 import com.yx.fridgebutler.vo.gamification.BadgeUnlockInfo;
 import com.yx.fridgebutler.vo.gamification.LevelInfoVO;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -39,6 +40,7 @@ public class PurchasePlanVO {
     private String sourceDesc;
 
     /** 状态：1=待采购, 2=已完成, 3=已取消。 */
+    @Schema(implementation = Integer.class, description = "状态：1=待采购, 2=已完成, 3=已取消")
     private Byte planStatus;
 
     /** 场景描述。 */

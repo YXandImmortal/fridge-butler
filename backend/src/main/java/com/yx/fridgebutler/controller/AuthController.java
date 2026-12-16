@@ -11,6 +11,7 @@ import com.yx.fridgebutler.service.AuthService;
 import com.yx.fridgebutler.vo.Result;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -27,6 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Slf4j
 @RestController
 @RequestMapping("/auth")
+@Tag(name = "auth", description = "认证与账号注册、密码找回")
 public class AuthController {
 
     /** 认证服务 */

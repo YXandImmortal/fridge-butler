@@ -422,10 +422,10 @@ const handleAIGenerateDaily = async () => {
         return
       }
       if (hasRecommendFallback(res.data)) {
-        showMessage.warning(res.data.insufficientReason)
+        showMessage.warning(res.data.insufficientReason || '当前数据不足，无法生成采购推荐')
         return
       }
-      previewPlanName.value = res.data.planName || '日常采购计划'
+      previewPlanName.value = '日常采购计划'
       openPreview('DAILY_RECOMMEND', normalizeRecommendItems(res.data.items), res.data.tips || [])
     } else {
       showMessage.error(res.message || '生成推荐失败')
@@ -457,10 +457,10 @@ const handleAIGenerateSpecial = async () => {
     })
     if (res.code === 200 && res.data) {
       if (hasRecommendFallback(res.data)) {
-        showMessage.warning(res.data.insufficientReason)
+        showMessage.warning(res.data.insufficientReason || '当前数据不足，无法生成采购推荐')
         return
       }
-      previewPlanName.value = res.data.planName || '特别采购计划'
+      previewPlanName.value = '特别采购计划'
       openPreview('SPECIAL_GENERATE', normalizeRecommendItems(res.data.items), res.data.tips || [])
     } else {
       showMessage.error(res.message || '生成场景采购计划失败')
@@ -491,7 +491,7 @@ const handlePreviewConfirm = async () => {
     items: validItems.map((i: any) => ({
       itemName: i.itemName.trim(),
       categoryId: i.categoryId,
-      plannedNum: String(i.plannedNum),
+      plannedNum: Number(i.plannedNum),
       itemUnitId: i.itemUnitId,
       storeInFridge: i.storeInFridge ?? true
     }))

@@ -9,6 +9,7 @@ import com.yx.fridgebutler.vo.system.SystemInfoVO;
 import com.yx.fridgebutler.vo.system.UpdateLogVO;
 import com.yx.fridgebutler.vo.Result;
 import com.yx.fridgebutler.vo.admin.SystemConfigVO;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -28,6 +29,7 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequestMapping("/system")
+@Tag(name = "system", description = "公开系统信息与配置")
 public class SystemController {
     /** 系统名称 */
     @Value("${system.name}")

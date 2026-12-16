@@ -3,6 +3,7 @@ package com.yx.fridgebutler.controller;
 import com.yx.fridgebutler.service.DailyTipService;
 import com.yx.fridgebutler.vo.Result;
 import com.yx.fridgebutler.vo.dailytip.DailyTipVO;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -20,6 +21,7 @@ import java.time.LocalDate;
 @Slf4j
 @RestController
 @RequestMapping("/daily-tip")
+@Tag(name = "daily-tip", description = "每日小贴士")
 public class DailyTipController {
 
     /** 每日小贴士服务 */

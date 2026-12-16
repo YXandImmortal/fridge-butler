@@ -7,6 +7,8 @@ import com.yx.fridgebutler.vo.aichat.AIChatDataVO;
 import com.yx.fridgebutler.vo.aichat.AIChatMessageVO;
 import com.yx.fridgebutler.vo.aichat.AIChatSessionVO;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Hidden;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -22,6 +24,7 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequestMapping("/ai")
+@Tag(name = "ai", description = "AI 聊天与会话")
 public class AIChatController {
 
     /** AI 聊天服务 */
@@ -103,6 +106,7 @@ public class AIChatController {
      * @param request AI 聊天请求参数
      * @return SSE 发射器
      */
+    @Hidden
     @PostMapping(value = "/chat/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter chatStream(@Valid @RequestBody AIChatRequest request) {
         log.info("AI 流式聊天请求，sessionId：{}，messageLength：{}，attachmentCount：{}",

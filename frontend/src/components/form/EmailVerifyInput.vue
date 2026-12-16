@@ -30,8 +30,8 @@
 </template>
 
 <script setup lang="ts">
-import {ref, computed, watch, onUnmounted} from 'vue'
-import request from '@/utils/request'
+import {ref, computed, watch, onUnmounted, type PropType} from 'vue'
+import type {ResultVoid} from '@/api/generated/models'
 import showMessage from '@/utils/message'
 import CustomInput from '../ui/CustomInput.vue'
 import CustomButton from '../ui/CustomButton.vue'
@@ -45,14 +45,9 @@ const props = defineProps({
     type: String,
     default: '请输入邮箱（选填,用于找回密码）'
   },
-  captchaType: {
-    type: String,
-    default: 'REGISTER',
-    validator: (val: any) => ['REGISTER', 'RESET', 'BIND'].includes(val)
-  },
-  apiUrl: {
-    type: String,
-    default: '/auth/email/captcha'
+  sendCaptcha: {
+    type: Function as PropType<(email: string) => Promise<ResultVoid>>,
+    required: true
   },
   error: {
     type: Boolean,
@@ -103,15 +98,7 @@ const handleSendCaptcha = async () => {
 
   try {
     sending.value = true
-    const payload = props.apiUrl === '/auth/email/captcha'
-      ? { email: email.value, type: props.captchaType }
-      : { email: email.value }
-
-    const res = await request({
-      url: props.apiUrl,
-      method: 'post',
-      data: payload
-    })
+    const res = await props.sendCaptcha(email.value)
 
     if (res.code === 200) {
       showMessage.success(res.message || '验证码已发送，请查收邮件')

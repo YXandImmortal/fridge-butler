@@ -219,9 +219,7 @@ const fetchData = async () => {
 
     // 保存后端返回的完整容量统计数据
     if (capacityRes.code === 200 && capacityRes.data != null) {
-      capacityStats.value = typeof capacityRes.data === 'number'
-          ? {avgRate: capacityRes.data, fridgeRates: []}
-          : capacityRes.data
+      capacityStats.value = capacityRes.data
     } else {
       capacityStats.value = null
     }

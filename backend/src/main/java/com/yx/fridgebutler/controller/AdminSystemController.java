@@ -5,6 +5,7 @@ import com.yx.fridgebutler.service.AdminSystemService;
 import com.yx.fridgebutler.vo.Result;
 import com.yx.fridgebutler.vo.admin.SystemConfigVO;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 @Slf4j
 @RestController
 @RequestMapping("/admin/system")
+@Tag(name = "admin-system", description = "管理端系统配置")
 public class AdminSystemController {
 
     /** 管理员系统配置服务 */

@@ -10,6 +10,28 @@ import {
     getAchievementSettings,
     updateAchievementSettings
 } from '@/api/gamification'
+import type {
+    AchievementSettingsUpdateRequest,
+    AchievementSettingsVO,
+    BadgeVO,
+    ExpLogVO,
+    FreshnessScoreVO,
+    GamificationGetExpLogParams,
+    HeatmapDayVO,
+    MonthlyReportVO,
+    UserAchievementOverviewVO
+} from '@/api/generated/models'
+
+/**
+ * 经验值日志分页状态
+ */
+interface ExpLogPageState {
+    records: ExpLogVO[]
+    total: number
+    page: number
+    size: number
+    pages: number
+}
 
 /**
  * EXP 行为类型中文映射
@@ -47,7 +69,7 @@ export const SCORE_GRADE_MAP = {
  * @param {number} score - 保鲜评分（-1 表示无有效数据，返回 null）
  * @returns {{label: string, color: string}|null}
  */
-export function getScoreGrade(score: any) {
+export function getScoreGrade(score: number | null | undefined) {
     if (score === null || score === undefined || score < 0) {
         return null
     }
@@ -61,24 +83,24 @@ export function getScoreGrade(score: any) {
 
 export const useGamificationStore = defineStore('gamification', () => {
     // ==================== 状态 ====================
-    const overview = ref<any>(null)
+    const overview = ref<UserAchievementOverviewVO | null>(null)
     const pendingRewards = ref<any[]>([])
-    const badges = ref<any[]>([])
-    const expLog = ref<Record<string, any>>({
+    const badges = ref<BadgeVO[]>([])
+    const expLog = ref<ExpLogPageState>({
         records: [],
         total: 0,
         page: 1,
         size: 20,
         pages: 0
     })
-    const freshnessScore = ref<any>(null)
-    const heatmap = ref<Record<number, any>>({
+    const freshnessScore = ref<FreshnessScoreVO | null>(null)
+    const heatmap = ref<Record<number, HeatmapDayVO[] | null>>({
         90: null,
         180: null,
         365: null
     })
-    const monthlyReports = ref<any>({})
-    const settings = ref<any>(null)
+    const monthlyReports = ref<Record<string, MonthlyReportVO>>({})
+    const settings = ref<AchievementSettingsVO | null>(null)
 
     const loading = ref({
         overview: false,
@@ -111,16 +133,16 @@ export const useGamificationStore = defineStore('gamification', () => {
     const isSettingsLoading = computed(() => loading.value.settings)
 
     const unlockedBadges = computed(() =>
-        (badges.value || []).filter((badge: any) => badge.unlocked)
+        (badges.value || []).filter((badge) => badge.unlocked)
     )
 
     const lockedBadges = computed(() =>
-        (badges.value || []).filter((badge: any) => !badge.unlocked)
+        (badges.value || []).filter((badge) => !badge.unlocked)
     )
 
     const recentBadges = computed(() => {
         return [...unlockedBadges.value]
-            .sort((a: any, b: any) => new Date(b.unlockedAt || 0).getTime() - new Date(a.unlockedAt || 0).getTime())
+            .sort((a, b) => new Date(b.unlockedAt || 0).getTime() - new Date(a.unlockedAt || 0).getTime())
             .slice(0, 6)
     })
 
@@ -129,13 +151,13 @@ export const useGamificationStore = defineStore('gamification', () => {
     const streakProtectNotify = computed(() => !!settings.value?.streakProtectNotify)
 
     // ==================== 私有辅助函数 ====================
-    const isCacheValid = (key: any) => {
+    const isCacheValid = (key: string) => {
         const timestamp = cacheTime.value[key]
         if (!timestamp) return false
         return Date.now() - timestamp < CACHE_TTL
     }
 
-    const updateCacheTime = (key: any) => {
+    const updateCacheTime = (key: string) => {
         cacheTime.value[key] = Date.now()
     }
 
@@ -168,7 +190,7 @@ export const useGamificationStore = defineStore('gamification', () => {
      * 获取成就总览
      * @param {boolean} [force=false] - 是否强制刷新，忽略缓存
      */
-    const fetchOverview = async (force: any = false) => {
+    const fetchOverview = async (force: boolean = false) => {
         if (loading.value.overview) return overview.value
         if (!force && isCacheValid('overview') && overview.value) {
             return overview.value
@@ -193,7 +215,7 @@ export const useGamificationStore = defineStore('gamification', () => {
                         source: 'overview'
                     })
                 }
-                badgesUnlocked.forEach((badge: any) => {
+                badgesUnlocked.forEach((badge) => {
                     pushPendingReward({
                         type: 'badge',
                         badge,
@@ -232,7 +254,7 @@ export const useGamificationStore = defineStore('gamification', () => {
      * 获取徽章墙
      * @param {boolean} [force=false] - 是否强制刷新
      */
-    const fetchBadges = async (force: any = false) => {
+    const fetchBadges = async (force: boolean = false) => {
         if (loading.value.badges) return badges.value
         if (!force && isCacheValid('badges') && badges.value.length > 0) {
             return badges.value
@@ -260,7 +282,7 @@ export const useGamificationStore = defineStore('gamification', () => {
      * @param {number} [params.page=1] - 页码
      * @param {number} [params.size=20] - 每页条数
      */
-    const fetchExpLog = async (params: any = {}) => {
+    const fetchExpLog = async (params: Partial<GamificationGetExpLogParams> = {}) => {
         const page = params.page || 1
         const size = params.size || 20
 
@@ -270,14 +292,14 @@ export const useGamificationStore = defineStore('gamification', () => {
         try {
             const res = await getExpLog({page, size})
             if (res.code === 200 && res.data) {
-                const records = res.data.records || res.data.list || []
+                const records = res.data.list || []
                 const total = res.data.total || 0
                 expLog.value = {
                     records,
                     total,
-                    page: res.data.page || page,
-                    size: res.data.size || size,
-                    pages: res.data.pages || Math.ceil(total / size) || 0
+                    page,
+                    size,
+                    pages: Math.ceil(total / size) || 0
                 }
             }
             return expLog.value
@@ -293,7 +315,7 @@ export const useGamificationStore = defineStore('gamification', () => {
      * 获取实时保鲜评分
      * @param {boolean} [force=false] - 是否强制刷新
      */
-    const fetchFreshnessScore = async (force: any = false) => {
+    const fetchFreshnessScore = async (force: boolean = false) => {
         if (loading.value.freshnessScore) return freshnessScore.value
         if (!force && isCacheValid('freshnessScore') && freshnessScore.value) {
             return freshnessScore.value
@@ -319,7 +341,7 @@ export const useGamificationStore = defineStore('gamification', () => {
      * 获取热力图数据
      * @param {number} [days=90] - 统计天数
      */
-    const fetchHeatmap = async (days: any = 90) => {
+    const fetchHeatmap = async (days: number = 90) => {
         const validDays = [90, 180, 365].includes(days) ? days : 90
 
         if (loading.value.heatmap) return heatmap.value[validDays]
@@ -346,7 +368,7 @@ export const useGamificationStore = defineStore('gamification', () => {
      * 获取月度报告
      * @param {string} yearMonth - 年月，格式 yyyy-MM
      */
-    const fetchMonthlyReport = async (yearMonth: any) => {
+    const fetchMonthlyReport = async (yearMonth: string) => {
         if (!yearMonth) return null
         if (loading.value.monthlyReport) return monthlyReports.value[yearMonth]
         if (monthlyReports.value[yearMonth]) {
@@ -372,7 +394,7 @@ export const useGamificationStore = defineStore('gamification', () => {
      * 获取成就设置
      * @param {boolean} [force=false] - 是否强制刷新
      */
-    const fetchSettings = async (force: any = false) => {
+    const fetchSettings = async (force: boolean = false) => {
         if (loading.value.settings) return settings.value
         if (!force && isCacheValid('settings') && settings.value) {
             return settings.value
@@ -398,7 +420,7 @@ export const useGamificationStore = defineStore('gamification', () => {
      * 更新成就设置
      * @param {Object} data - 设置参数
      */
-    const updateSettings = async (data: any) => {
+    const updateSettings = async (data: AchievementSettingsUpdateRequest) => {
         if (loading.value.updateSettings) return null
 
         loading.value.updateSettings = true

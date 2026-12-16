@@ -40,6 +40,7 @@
 import type {PropType} from 'vue'
 import VueMarkdownRender from 'vue-markdown-render'
 import CustomButton from '@/components/ui/CustomButton.vue'
+import type {NotificationVO} from '@/api/generated/models'
 
 const props = defineProps({
   modelValue: {
@@ -47,14 +48,14 @@ const props = defineProps({
     default: false
   },
   notice: {
-    type: Object as PropType<Record<string, any>>,
+    type: Object as PropType<NotificationVO | null>,
     default: null
   }
 })
 
 const emit = defineEmits(['update:modelValue', 'close', 'confirm'])
 
-const formatTime = (timeStr: any) => {
+const formatTime = (timeStr?: string) => {
   if (!timeStr) return ''
   const date = new Date(timeStr.replace(' ', 'T'))
   const now = new Date()

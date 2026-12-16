@@ -6,6 +6,8 @@ import com.yx.fridgebutler.vo.Result;
 import com.yx.fridgebutler.vo.notification.NotificationSummaryVO;
 import com.yx.fridgebutler.vo.notification.NotificationVO;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springdoc.core.annotations.ParameterObject;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -21,6 +23,7 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequestMapping("/notification")
+@Tag(name = "notification", description = "通知与重要通知")
 public class NotificationController {
 
     /** 通知服务 */
@@ -34,7 +37,7 @@ public class NotificationController {
      * @return 消息通知列表
      */
     @GetMapping("/list")
-    public Result<List<NotificationVO>> list(@Valid NotificationListQueryRequest request) {
+    public Result<List<NotificationVO>> list(@Valid @ParameterObject NotificationListQueryRequest request) {
         List<NotificationVO> result = notificationService.listNotifications(
                 request.getType(), request.getStatus(), request.getPage(), request.getSize());
         log.info("查询消息列表成功，类型：{}，状态：{}，数量：{}",

@@ -1,4 +1,4 @@
-import request from '@/utils/request'
+import {dailyTipGetTipByDate, dailyTipGetTodayTip} from '@/api/generated/api/daily-tip/daily-tip'
 
 /**
  * 每日小贴士 API 模块
@@ -8,20 +8,13 @@ import request from '@/utils/request'
  * 获取今日小贴士
  */
 export function getTodayTip() {
-    return request({
-        url: '/daily-tip/today',
-        method: 'get'
-    })
+    return dailyTipGetTodayTip()
 }
 
 /**
  * 获取指定日期的小贴士
- * @param {string} date - 日期，格式 yyyy-MM-dd
+ * @param date 日期，格式 yyyy-MM-dd
  */
-export function getTipByDate(date: any) {
-    return request({
-        url: '/daily-tip/by-date',
-        method: 'get',
-        params: {date}
-    })
+export function getTipByDate(date: string) {
+    return dailyTipGetTipByDate({date})
 }

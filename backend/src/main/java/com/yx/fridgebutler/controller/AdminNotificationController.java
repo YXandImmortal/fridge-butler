@@ -7,6 +7,8 @@ import com.yx.fridgebutler.vo.PageResult;
 import com.yx.fridgebutler.vo.Result;
 import com.yx.fridgebutler.vo.notification.ImportantNoticeVO;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springdoc.core.annotations.ParameterObject;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -20,6 +22,7 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequestMapping("/admin/notification")
+@Tag(name = "admin-notices", description = "管理端重要通知")
 public class AdminNotificationController {
 
     /** 通知服务 */
@@ -48,7 +51,7 @@ public class AdminNotificationController {
      * @return 重要通知模板分页列表
      */
     @GetMapping("/important")
-    public Result<PageResult<ImportantNoticeVO>> listImportantNotices(@Valid ImportantNoticeQueryRequest request) {
+    public Result<PageResult<ImportantNoticeVO>> listImportantNotices(@Valid @ParameterObject ImportantNoticeQueryRequest request) {
         List<ImportantNoticeVO> list = notificationService.listImportantNotices(request.getPage(), request.getSize());
         long total = notificationService.countActiveImportantNotices();
         return Result.success(PageResult.of(list, total));

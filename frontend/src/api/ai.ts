@@ -1,4 +1,10 @@
-import request from '@/utils/request'
+import {
+    aiChat,
+    aiDeleteSession,
+    aiGetSessionMessages,
+    aiListSessions,
+} from '@/api/generated/api/ai/ai'
+import type {AIChatAttachment, AIChatRequest, AIChatWizardContext} from '@/api/generated/models'
 import {useUserStore} from '@/stores/user'
 import {replaceToLogin} from '@/utils/navigate'
 import showMessage from '@/utils/message'
@@ -11,20 +17,41 @@ import showMessage from '@/utils/message'
  * @param {Array} [params.attachments] - 附件列表 [{type, id, name, fridgeId?, fridgeName?}]
  * @param {number} [params.fridgeId] - 当前冰箱ID（物品向导场景）
  */
-export function sendChatMessage(params: any) {
-    return request({
-        url: '/ai/chat',
-        method: 'post',
-        data: params
-    })
+export function sendChatMessage(params: AIChatRequest) {
+    return aiChat(params)
+}
+
+/**
+ * SSE 事件解析结果。不同事件类型的 data 结构不同，这里保留 any 并在回调中按事件名读取。
+ */
+interface SSEEvent {
+    event: string
+    data: any
+}
+
+/**
+ * AI 流式聊天请求选项
+ */
+export interface ChatStreamOptions {
+    message: string
+    sessionId?: string
+    attachments?: AIChatAttachment[]
+    wizardContext?: AIChatWizardContext
+    fridgeId?: number
+    onText?: (chunk: string) => void
+    onCard?: (messageType: string, data: unknown) => void
+    onDone?: (sessionId: string, suggestions: string[]) => void
+    onError?: (msg: string) => void
+    onReward?: (reward: unknown) => void
+    signal?: AbortSignal
 }
 
 /**
  * 解析单条 SSE 事件字符串
- * @param {string} raw
- * @returns {{event:string, data:any}|null}
+ * @param raw 原始事件文本
+ * @returns 解析后的事件对象，缺少事件名或数据时返回 null
  */
-function parseSSEEvent(raw: any) {
+function parseSSEEvent(raw: string): SSEEvent | null {
     const lines = raw.split('\n')
     let event = ''
     let data = ''
@@ -48,18 +75,8 @@ function parseSSEEvent(raw: any) {
 
 /**
  * AI 流式聊天接口（SSE）
- * @param {Object} options
- * @param {string} options.message - 用户输入内容
- * @param {string} [options.sessionId] - 会话ID
- * @param {Array} [options.attachments] - 附件列表 [{type, id, name, fridgeId?, fridgeName?}]
- * @param {Object} [options.wizardContext] - 向导上下文 {type, currentStep, formData, inputField?}
- * @param {number} [options.fridgeId] - 当前冰箱ID（物品向导场景）
- * @param {Function} [options.onText] - 文本片段回调 (chunk: string) => void
- * @param {Function} [options.onCard] - 卡片数据回调 (messageType: string, data: any) => void
- * @param {Function} [options.onDone] - 结束回调 (sessionId: string, suggestions: string[]) => void
- * @param {Function} [options.onError] - 错误回调 (msg: string) => void
- * @param {Function} [options.onReward] - 奖励回调 (reward: object) => void
- * @param {AbortSignal} [options.signal] - 用于中断请求
+ * 使用原生 fetch 读取流式响应并解析事件，事件回调约定保持不变。
+ * @param options 消息内容、会话信息与事件回调等选项
  */
 export async function sendChatMessageStream({
                                                 message,
@@ -73,7 +90,7 @@ export async function sendChatMessageStream({
                                                 onError,
                                                 onReward,
                                                 signal
-                                            }: any) {
+                                            }: ChatStreamOptions) {
     const userStore = useUserStore()
 
     // Token 过期检查（与 axios 拦截器保持一致）
@@ -159,7 +176,7 @@ export async function sendChatMessageStream({
 
             // 让出主线程，让浏览器有机会渲染本轮更新
             if (hasEvent) {
-                await new Promise((resolve: any) => requestAnimationFrame(resolve))
+                await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
             }
         }
 
@@ -195,30 +212,21 @@ export async function sendChatMessageStream({
  * 查询当前用户的最近会话列表
  */
 export function getChatSessions() {
-    return request({
-        url: '/ai/chat/sessions',
-        method: 'get'
-    })
+    return aiListSessions()
 }
 
 /**
  * 删除指定会话
  * @param {string} sessionId - 会话ID
  */
-export function deleteChatSession(sessionId: any) {
-    return request({
-        url: `/ai/chat/session/${sessionId}`,
-        method: 'delete'
-    })
+export function deleteChatSession(sessionId: string) {
+    return aiDeleteSession(sessionId)
 }
 
 /**
  * 查询指定会话的历史消息列表
  * @param {string} sessionId - 会话ID
  */
-export function getChatSessionMessages(sessionId: any) {
-    return request({
-        url: `/ai/chat/session/${sessionId}/messages`,
-        method: 'get'
-    })
+export function getChatSessionMessages(sessionId: string) {
+    return aiGetSessionMessages(sessionId)
 }

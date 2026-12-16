@@ -27,6 +27,7 @@ import com.yx.fridgebutler.service.ItemIntelligenceService;
 import com.yx.fridgebutler.service.ItemService;
 import com.yx.fridgebutler.vo.Result;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -49,6 +50,7 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequestMapping("/item")
+@Tag(name = "item", description = "物品管理")
 public class ItemController {
 
     /** 物品服务 */

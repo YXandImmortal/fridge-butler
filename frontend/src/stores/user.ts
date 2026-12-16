@@ -1,5 +1,12 @@
 import {defineStore} from 'pinia'
 import {computed, ref} from 'vue'
+import type {
+    BindEmailRequest,
+    LoginRequest,
+    LoginVO,
+    UserChangePasswordRequest,
+    UserUpdateRequest
+} from '@/api/generated/models'
 import notifyGamificationResult from '@/utils/gamificationNotify'
 import {destroyGamificationToastContainer} from '@/utils/gamificationToastContainer'
 import {resetLevelUpNotify} from '@/utils/levelUpNotify'
@@ -22,7 +29,7 @@ export const useUserStore = defineStore('user', () => {
     const createTime = ref('')
     const roleName = ref('')
     const roleId = ref<string | number>('')
-    const userId = ref('')
+    const userId = ref<string | number>('')
     const rememberMe = ref(false)
     const avatar = ref('')
     const email = ref('')
@@ -35,9 +42,9 @@ export const useUserStore = defineStore('user', () => {
     const isLoggedIn = computed(() => !!token.value)
 
     // 辅助函数：同步指定字段到本地存储
-    const syncFieldToStorage = (field: any, value: any) => {
-        let storageInfo: any = null
-        let storageType: any = null
+    const syncFieldToStorage = (field: string, value: unknown) => {
+        let storageInfo: Record<string, unknown> | null = null
+        let storageType: 'local' | 'session' | null = null
 
         const localInfo = localStorage.getItem('userInfo')
         if (localInfo) {
@@ -101,7 +108,7 @@ export const useUserStore = defineStore('user', () => {
     }
 
     // 保存登录数据到状态和本地存储（供 login 和 register 复用）
-    const saveLoginData = (data: any) => {
+    const saveLoginData = (data: LoginVO) => {
         const {
             token: resToken,
             username: resName,
@@ -120,16 +127,16 @@ export const useUserStore = defineStore('user', () => {
         } = data
 
         // 更新状态
-        token.value = resToken
-        username.value = resName
-        mobile.value = resMobile
-        createTime.value = resCreateTime
-        roleName.value = resRole
+        token.value = resToken ?? ''
+        username.value = resName ?? ''
+        mobile.value = resMobile ?? ''
+        createTime.value = resCreateTime ?? ''
+        roleName.value = resRole ?? ''
         roleId.value = Number(resRoleId) || ''
-        userId.value = resId
-        rememberMe.value = resRememberMe || false
-        avatar.value = resAvatar
-        expireTime.value = resExpireTime || 0
+        userId.value = resId ?? ''
+        rememberMe.value = resRememberMe ?? false
+        avatar.value = resAvatar ?? ''
+        expireTime.value = resExpireTime ?? 0
         guideCompleted.value = !!resGuideCompleted
         requirePasswordChange.value = !!resRequirePasswordChange
         // 优先使用 needActivation 判断，兼容 isActivated
@@ -174,7 +181,7 @@ export const useUserStore = defineStore('user', () => {
     }
 
     // 登录方法：调用后端/auth/login接口
-    const login = async (loginForm: any) => {
+    const login = async (loginForm: LoginRequest) => {
         const res = await loginApi(loginForm)
 
         // 只有当code为200时才更新用户状态
@@ -258,7 +265,7 @@ export const useUserStore = defineStore('user', () => {
     }
 
     // 更新用户头像
-    const updateUserAvatar = async (avatarData: any) => {
+    const updateUserAvatar = async (avatarData: string) => {
         try {
             const res = await updateUserAvatarApi(avatarData);
 
@@ -302,7 +309,7 @@ export const useUserStore = defineStore('user', () => {
     }
 
     // 发送绑定邮箱验证码
-    const sendBindEmailCaptcha = async (emailAddr: any) => {
+    const sendBindEmailCaptcha = async (emailAddr: string) => {
         try {
             return await sendBindEmailCaptchaApi(emailAddr);
         } catch (error: any) {
@@ -312,7 +319,7 @@ export const useUserStore = defineStore('user', () => {
     }
 
     // 绑定/修改邮箱
-    const updateUserEmail = async (data: any) => {
+    const updateUserEmail = async (data: BindEmailRequest) => {
         try {
             const res = await bindEmailApi(data);
             if (res.code === 200) {
@@ -348,7 +355,7 @@ export const useUserStore = defineStore('user', () => {
     }
 
     // 更新用户信息
-    const updateUserInfo = async (userInfo: any) => {
+    const updateUserInfo = async (userInfo: UserUpdateRequest) => {
         try {
             const res = await updateUserInfoApi({
                 username: userInfo.username,
@@ -359,7 +366,7 @@ export const useUserStore = defineStore('user', () => {
             if (res.code === 200) {
                 // 更新状态变量
                 username.value = userInfo.username;
-                mobile.value = userInfo.mobile;
+                mobile.value = userInfo.mobile ?? '';
 
                 // 检查并更新本地存储
                 let storageInfo: any = null;
@@ -382,7 +389,7 @@ export const useUserStore = defineStore('user', () => {
                 // 如果存在存储的用户信息，则更新
                 if (storageInfo) {
                     storageInfo.username = userInfo.username;
-                    storageInfo.mobile = userInfo.mobile;
+                    storageInfo.mobile = userInfo.mobile ?? '';
 
                     if (storageType === 'local') {
                         localStorage.setItem('userInfo', JSON.stringify(storageInfo));
@@ -400,7 +407,7 @@ export const useUserStore = defineStore('user', () => {
     }
 
     // 修改密码
-    const changePassword = async (passwordData: any) => {
+    const changePassword = async (passwordData: UserChangePasswordRequest) => {
         try {
             return await changePasswordApi(passwordData);
         } catch (error: any) {
@@ -417,12 +424,12 @@ export const useUserStore = defineStore('user', () => {
 
     // 激活账号（验证密钥成功后调用）
     // 后端返回的数据格式与登录一致，直接复用 saveLoginData 完整更新所有字段
-    const activateAccount = (data: any) => {
+    const activateAccount = (data: LoginVO) => {
         saveLoginData(data)
     }
 
     // 设置激活状态（供拦截器调用）
-    const setActivationStatus = (activated: any) => {
+    const setActivationStatus = (activated: boolean) => {
         isActivated.value = activated
         syncFieldToStorage('isActivated', activated)
     }

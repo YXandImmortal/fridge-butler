@@ -1,4 +1,19 @@
-import request from '@/utils/request'
+import {
+    activationKeyGetActivationStatus,
+    activationKeyVerifyKey,
+} from '@/api/generated/api/activation-key/activation-key'
+import type {ActivationKeyVerifyRequest} from '@/api/generated/models'
 
-export const getActivationStatus = () => request.get('/activation-key/status')
-export const verifyActivationKey = (data: any) => request.post('/activation-key/verify', data)
+/**
+ * 激活密钥 API 模块
+ */
+
+/**
+ * 查询当前用户的激活状态
+ */
+export const getActivationStatus = () => activationKeyGetActivationStatus()
+
+/**
+ * 验证并绑定激活密钥
+ */
+export const verifyActivationKey = (data: ActivationKeyVerifyRequest) => activationKeyVerifyKey(data)

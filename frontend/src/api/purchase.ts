@@ -1,4 +1,33 @@
-import request from '@/utils/request'
+import {
+    purchaseCancelPlan,
+    purchaseCreatePlan,
+    purchaseCreateTemplate,
+    purchaseDeletePlan,
+    purchaseDeleteTemplate,
+    purchaseGetPlan,
+    purchaseGetTemplate,
+    purchaseListPlans,
+    purchaseListSceneTemplates,
+    purchaseListTemplates,
+    purchaseRecommend as purchaseRecommendApi,
+    purchaseSavePlanAsTemplate,
+    purchaseSendPlanEmail,
+    purchaseSettlePlan,
+    purchaseUpdatePlan,
+    purchaseUpdateTemplate,
+    purchaseUseTemplate,
+} from '@/api/generated/api/purchase/purchase'
+import type {
+    PurchaseListPlansParams,
+    PurchasePlanCreateRequest,
+    PurchasePlanSettleRequest,
+    PurchasePlanTemplateCreateRequest,
+    PurchasePlanTemplateUpdateRequest,
+    PurchasePlanUpdateRequest,
+    PurchaseRecommendRequest,
+    SavePlanAsTemplateRequest,
+    UseTemplateRequest,
+} from '@/api/generated/models'
 
 /**
  * 采购助手 API 模块
@@ -6,188 +35,138 @@ import request from '@/utils/request'
 
 /**
  * 查询采购方案列表
- * GET /purchase/plan
- * @param {Object} params
+ * @param params 查询参数
  */
-export function listPurchasePlans(params?: any) {
-    return request({
-        url: '/purchase/plan',
-        method: 'get',
-        params
-    })
+export function listPurchasePlans(params?: PurchaseListPlansParams) {
+    return purchaseListPlans(params)
 }
 
 /**
  * 查询采购方案详情
- * GET /purchase/plan/{id}
- * @param {number} id
+ * @param id 方案ID
  */
-export function getPurchasePlan(id: any) {
-    return request({
-        url: `/purchase/plan/${id}`,
-        method: 'get'
-    })
+export function getPurchasePlan(id: number) {
+    return purchaseGetPlan(id)
 }
 
 /**
  * 修改采购方案
- * PUT /purchase/plan/{id}
- * @param {number} id
- * @param {Object} data
+ * @param id 方案ID
+ * @param data 更新内容
  */
-export function updatePurchasePlan(id: any, data: any) {
-    return request({
-        url: `/purchase/plan/${id}`,
-        method: 'put',
-        data
-    })
+export function updatePurchasePlan(id: number, data: PurchasePlanUpdateRequest) {
+    return purchaseUpdatePlan(id, data)
 }
 
 /**
  * 删除采购方案
- * DELETE /purchase/plan/{id}
- * @param {number} id
+ * @param id 方案ID
  */
-export function deletePurchasePlan(id: any) {
-    return request({
-        url: `/purchase/plan/${id}`,
-        method: 'delete'
-    })
+export function deletePurchasePlan(id: number) {
+    return purchaseDeletePlan(id)
 }
 
 /**
  * 取消采购方案
- * POST /purchase/plan/{id}/cancel
- * @param {number} id
+ * @param id 方案ID
  */
-export function cancelPurchasePlan(id: any) {
-    return request({
-        url: `/purchase/plan/${id}/cancel`,
-        method: 'post'
-    })
+export function cancelPurchasePlan(id: number) {
+    return purchaseCancelPlan(id)
 }
 
 /**
  * 发送采购方案到当前用户绑定的邮箱
- * POST /purchase/plan/{id}/send-email
- * @param {number} id
+ * @param id 方案ID
  */
-export function sendPurchasePlanEmail(id: any) {
-    return request({
-        url: `/purchase/plan/${id}/send-email`,
-        method: 'post'
-    })
+export function sendPurchasePlanEmail(id: number) {
+    return purchaseSendPlanEmail(id)
 }
 
 /**
  * 核对入库结算
- * POST /purchase/plan/{id}/settle
- * @param {number} id
- * @param {Object} data
+ * @param id 方案ID
+ * @param data 结算数据
  */
-export function settlePurchasePlan(id: any, data: any) {
-    return request({
-        url: `/purchase/plan/${id}/settle`,
-        method: 'post',
-        data
-    })
+export function settlePurchasePlan(id: number, data: PurchasePlanSettleRequest) {
+    return purchaseSettlePlan(id, data)
 }
 
 /**
  * 查询当前用户的采购计划模板列表
- * GET /purchase/template
  */
 export function listMyTemplates() {
-    return request({
-        url: '/purchase/template',
-        method: 'get'
-    })
+    return purchaseListTemplates()
 }
 
 /**
  * 查询特殊场景模板列表
- * GET /purchase/scene-templates
  */
 export function listSceneTemplates() {
-    return request({
-        url: '/purchase/scene-templates',
-        method: 'get'
-    })
+    return purchaseListSceneTemplates()
 }
 
 /**
  * AI 采购推荐/生成
- * POST /purchase/recommend
- * @param {Object} data
+ * @param data 推荐请求
  */
-export function purchaseRecommend(data: any) {
-    return request({
-        url: '/purchase/recommend',
-        method: 'post',
-        data
-    })
+export function purchaseRecommend(data: PurchaseRecommendRequest) {
+    return purchaseRecommendApi(data)
 }
 
 /**
  * 使用模板创建采购方案
- * POST /purchase/template/{id}/use
- * @param {number} id
- * @param {Object} data
+ * @param id 模板ID
+ * @param data 使用模板请求
  */
-export function useTemplate(id: any, data: any) {
-    return request({
-        url: `/purchase/template/${id}/use`,
-        method: 'post',
-        data
-    })
+export function useTemplate(id: number, data: UseTemplateRequest) {
+    return purchaseUseTemplate(id, data)
 }
 
 /**
  * 查询模板详情
- * GET /purchase/template/{id}
- * @param {number} id
+ * @param id 模板ID
  */
-export function getTemplateDetail(id: any) {
-    return request({
-        url: `/purchase/template/${id}`,
-        method: 'get'
-    })
+export function getTemplateDetail(id: number) {
+    return purchaseGetTemplate(id)
 }
 
 /**
  * 创建采购方案
- * POST /purchase/plan
- * @param {Object} data
+ * @param data 创建请求
  */
-export function createPurchasePlan(data: any) {
-    return request({
-        url: '/purchase/plan',
-        method: 'post',
-        data
-    })
+export function createPurchasePlan(data: PurchasePlanCreateRequest) {
+    return purchaseCreatePlan(data)
 }
 
 /**
- * 保存为采购模板
- * POST /purchase/template
- * @param {Object} data
+ * 创建采购模板
+ * @param data 模板创建请求
  */
-export function createPurchaseTemplate(data: any) {
-    return request({
-        url: '/purchase/template',
-        method: 'post',
-        data
-    })
+export function createPurchaseTemplate(data: PurchasePlanTemplateCreateRequest) {
+    return purchaseCreateTemplate(data)
+}
+
+/**
+ * 更新采购模板
+ * @param id 模板ID
+ * @param data 模板更新请求
+ */
+export function updatePurchaseTemplate(id: number, data: PurchasePlanTemplateUpdateRequest) {
+    return purchaseUpdateTemplate(id, data)
+}
+
+/**
+ * 将采购方案保存为模板
+ * @param data 保存模板请求
+ */
+export function savePlanAsTemplate(data: SavePlanAsTemplateRequest) {
+    return purchaseSavePlanAsTemplate(data)
 }
 
 /**
  * 删除采购计划模板
- * DELETE /purchase/template/{id}
- * @param {number} id
+ * @param id 模板ID
  */
-export function deletePurchaseTemplate(id: any) {
-    return request({
-        url: `/purchase/template/${id}`,
-        method: 'delete'
-    })
+export function deletePurchaseTemplate(id: number) {
+    return purchaseDeleteTemplate(id)
 }

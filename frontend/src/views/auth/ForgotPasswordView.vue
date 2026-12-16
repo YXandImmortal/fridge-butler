@@ -115,7 +115,7 @@ import AuthButtonGroup from '@/components/auth/AuthButtonGroup.vue'
 import CustomInput from '@/components/ui/CustomInput.vue'
 
 import CustomButton from '@/components/ui/CustomButton.vue'
-import request from '@/utils/request'
+import { resetPassword, sendEmailCaptcha } from '@/api/auth'
 import showMessage from '@/utils/message'
 import { getPublicConfig } from '@/api/system'
 
@@ -233,13 +233,9 @@ const handleNextStep = async () => {
 
   try {
     loading.value = true
-    const res = await request({
-      url: '/auth/email/captcha',
-      method: 'post',
-      data: {
-        email: form.email,
-        type: 'RESET'
-      }
+    const res = await sendEmailCaptcha({
+      email: form.email,
+      type: 'RESET'
     })
 
     if (res.code === 200) {
@@ -266,15 +262,11 @@ const handleReset = async () => {
 
   try {
     loading.value = true
-    const res = await request({
-      url: '/auth/reset-password',
-      method: 'post',
-      data: {
-        email: form.email,
-        captcha: form.captcha,
-        newPassword: form.newPassword,
-        confirmPassword: form.confirmPassword
-      }
+    const res = await resetPassword({
+      email: form.email,
+      captcha: form.captcha,
+      newPassword: form.newPassword,
+      confirmPassword: form.confirmPassword
     })
 
     if (res.code === 200) {
@@ -299,13 +291,9 @@ const handleBackToLogin = () => {
 const handleResend = async () => {
   if (resendCountdown.value > 0) return
   try {
-    const res = await request({
-      url: '/auth/email/captcha',
-      method: 'post',
-      data: {
-        email: form.email,
-        type: 'RESET'
-      }
+    const res = await sendEmailCaptcha({
+      email: form.email,
+      type: 'RESET'
     })
 
     if (res.code === 200) {

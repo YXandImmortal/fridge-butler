@@ -442,8 +442,10 @@ const hasFridgeId = computed(() => {
 })
 
 const currentFridgeId = computed(() => {
-  const id = route.params.id || route.query.fridgeId
-  return id ? Number(id) : null
+  const rawId = route.params.id || route.query.fridgeId
+  if (!rawId) return null
+  const id = Number(Array.isArray(rawId) ? rawId[0] : rawId)
+  return Number.isFinite(id) ? id : null
 })
 
 // ==================== 对话框控制 ====================
@@ -740,7 +742,7 @@ const openItemNameDialog = () => {
 const handleItemNameSubmit = async ({value}: any) => {
   itemNameDialogLoading.value = true
   try {
-    const res = await recommendItem(value.trim(), currentFridgeId.value)
+    const res = await recommendItem(value.trim(), currentFridgeId.value ?? undefined)
     if (res.code === 200 && res.data) {
       pendingRecommend.value = res.data
       if (!res.data.valid && res.data.message) {
@@ -763,7 +765,7 @@ const handleAiCreate = () => {
     path: '/user/index',
     query: {
       aiMessage: '帮我添加一个物品',
-      fridgeId: currentFridgeId.value
+      fridgeId: currentFridgeId.value != null ? String(currentFridgeId.value) : undefined
     }
   })
 }
@@ -811,23 +813,30 @@ const getFreshnessStatus = (row: any): { label: string; type: 'info' | 'success'
 }
 
 // 解析当前冰箱ID，如果没有则尝试获取默认冰箱
-const resolveFridgeId = async () => {
-  let fridgeId = route.params.id || route.query.fridgeId
+const resolveFridgeId = async (): Promise<number | null> => {
+  const rawId = route.params.id || route.query.fridgeId
+  let fridgeId: number | undefined
+  if (rawId) {
+    const parsedId = Number(Array.isArray(rawId) ? rawId[0] : rawId)
+    if (Number.isFinite(parsedId)) {
+      fridgeId = parsedId
+    }
+  }
   if (!fridgeId) {
     try {
       const res = await getDefaultFridge()
-      if (res.code === 200 && res.data) {
+      if (res.code === 200 && res.data?.id != null) {
         fridgeId = res.data.id
         await router.replace({
           name: 'fridge-items',
-          params: {id: fridgeId as any}
+          params: {id: String(fridgeId)}
         })
       }
     } catch (error: any) {
       console.error('获取默认冰箱失败:', error)
     }
   }
-  return fridgeId
+  return fridgeId ?? null
 }
 
 // 获取容量统计

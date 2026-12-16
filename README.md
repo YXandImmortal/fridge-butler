@@ -113,6 +113,40 @@ $bytes = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Cr
 
 图形验证码默认开启。仅在 `dev` 环境进行本地自动化测试时，可在 `backend/.env` 中设置 `CAPTCHA_ENABLED=false` 并重启后端，随后登录和注册可固定填写四位 `TEST`，无需识别验证码图片。非 `dev` 环境即使配置为 `false` 也会强制校验，邮件验证码不受该开关影响。正常开发和生产部署请保持 `CAPTCHA_ENABLED=true`。
 
+### 接口契约与前端 API 客户端（SpringDoc + Orval）
+
+后端通过 SpringDoc 3.3.0 生成 OpenAPI 3 契约，前端通过 Orval 8.53.0 从入库快照离线生成 TypeScript 模型与类型化请求函数，契约快照与生成物均纳入版本控制：
+
+- 契约快照：`frontend/openapi/openapi.json`
+- 生成物目录：`frontend/src/api/generated/`（禁止手工修改）
+- 运行配置：`frontend/orval.config.ts`；自定义 mutator：`frontend/src/api/orval-mutator.ts`
+
+开发环境（`dev`）启动后端后可访问 `/api/v3/api-docs` 与 `/api/swagger-ui/index.html`；生产环境（`prod`）默认关闭文档端点，且安全配置不对文档路径匿名放行。
+
+接口契约刷新流程：
+
+1. 修改后端 Controller / DTO 后，在 `backend` 目录运行受控导出测试（使用 H2 内联属性，不依赖本地 MySQL、`.env`、邮件或外部 AI；未传 `openapi.export` 时只做断言、不写文件）：
+
+   ```powershell
+   .\mvnw.cmd -B -Dtest=OpenApiExportTest "-Dopenapi.export=../frontend/openapi/openapi.json" test
+   ```
+
+2. 在 `frontend` 目录重新生成客户端并验证：
+
+   ```powershell
+   npm run api:generate
+   npm run type-check
+   npm run build
+   ```
+
+3. 审阅并提交 `frontend/openapi/openapi.json` 与 `frontend/src/api/generated/` 的变更；提交后可运行 `npm run api:check` 检查快照与生成物是否同步。
+
+约定与例外：
+
+- 业务代码通过 `frontend/src/api/*.ts` 门面调用生成函数（门面保留既有导出函数名）；禁止新增绕过 API 层的裸 `request` URL 调用。`orval-mutator` 复用 `utils/request.ts` 的 Axios 实例与拦截器，直接返回后端统一 `Result` 包装对象，不再二次解包。
+- `POST /ai/chat/stream`（SSE 流式聊天）与 `GET /captcha/generate`（验证码图片）通过 `@Hidden` 排除出 OpenAPI，前端保持手写实现；通知列表按 100 条循环分页的逻辑也保留在业务层。
+- 导出测试仅在传入 `-Dopenapi.export=<路径>` 时写入快照文件，常规 `mvn test` 不会改写契约快照。
+
 ---
 
 ## 📁 项目结构
@@ -124,8 +158,10 @@ fridge-butler/
 │   ├── src/main/resources/  # 配置文件、AI 提示词模板
 │   └── pom.xml              # Maven 依赖管理
 ├── frontend/                # Vue 3 前端应用
+│   ├── openapi/             # 后端导出的 OpenAPI 契约快照
+│   ├── orval.config.ts      # Orval 客户端生成配置
 │   ├── src/
-│   │   ├── api/             # 接口请求封装
+│   │   ├── api/             # 接口门面（手写）与 generated/ 生成客户端
 │   │   ├── components/      # 业务组件
 │   │   ├── views/           # 页面视图
 │   │   ├── router/          # 路由配置

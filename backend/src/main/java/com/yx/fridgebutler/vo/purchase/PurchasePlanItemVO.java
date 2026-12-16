@@ -1,5 +1,6 @@
 package com.yx.fridgebutler.vo.purchase;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -60,6 +61,7 @@ public class PurchasePlanItemVO {
     private String storageLocation;
 
     /** 状态：1=待采购, 2=已入库, 3=跳过, 4=已采购不入库。 */
+    @Schema(implementation = Integer.class, description = "状态：1=待采购, 2=已入库, 3=跳过, 4=已采购不入库")
     private Byte status;
 
     /** 状态描述。 */

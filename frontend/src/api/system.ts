@@ -1,4 +1,8 @@
-import request from '@/utils/request'
+import {
+    systemGetBuildTime,
+    systemGetPublicConfig,
+    systemGetSystemInfo,
+} from '@/api/generated/api/system/system'
 
 /**
  * 系统管理 API 模块
@@ -8,28 +12,19 @@ import request from '@/utils/request'
  * 获取系统信息
  */
 export function getSystemInfo() {
-    return request({
-        url: '/system/info',
-        method: 'get'
-    })
+    return systemGetSystemInfo()
 }
 
 /**
  * 获取系统构建版本标识
  */
 export function getSystemBuildTime() {
-    return request({
-        url: '/system/build-time',
-        method: 'get'
-    })
+    return systemGetBuildTime()
 }
 
 /**
  * 获取公开系统配置（公告、系统描述等）
  */
 export function getPublicConfig() {
-    return request({
-        url: '/system/public-config',
-        method: 'get'
-    })
+    return systemGetPublicConfig()
 }

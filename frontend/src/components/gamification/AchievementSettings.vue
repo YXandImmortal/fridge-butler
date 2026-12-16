@@ -21,7 +21,7 @@
           <div class="setting-desc">{{ item.desc }}</div>
         </div>
         <CustomSwitch
-            :model-value="settings[item.key]"
+            :model-value="settings[item.key] ?? false"
             :active-value="true"
             :inactive-value="false"
             :loading="updatingKey === item.key"
@@ -38,6 +38,7 @@
 <script setup lang="ts">
 import {computed, onMounted, ref} from 'vue'
 import {useGamificationStore} from '@/stores/gamification'
+import type {AchievementSettingsUpdateRequest, AchievementSettingsVO} from '@/api/generated/models'
 import CustomSwitch from '@/components/ui/CustomSwitch.vue'
 import showMessage from '@/utils/message'
 
@@ -48,7 +49,7 @@ const updatingKey = ref('')
 const settings = computed(() => gamificationStore.settings)
 const loading = computed(() => gamificationStore.isSettingsLoading)
 
-const settingItems = [
+const settingItems: Array<{key: keyof AchievementSettingsVO; title: string; desc: string; icon: string}> = [
   {
     key: 'panelHidden',
     title: '隐藏成就面板',
@@ -75,11 +76,13 @@ onMounted(() => {
   }
 })
 
-const handleToggle = async (key: any, val: any) => {
+const handleToggle = async (key: keyof AchievementSettingsVO, val: boolean) => {
   if (updatingKey.value) return
   updatingKey.value = key
   try {
-    const res = await gamificationStore.updateSettings({[key]: val})
+    const payload: AchievementSettingsUpdateRequest = {}
+    payload[key] = val
+    const res = await gamificationStore.updateSettings(payload)
     if (res?.code === 200) {
       showMessage.success('设置已保存')
     } else {

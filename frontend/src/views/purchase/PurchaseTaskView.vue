@@ -388,7 +388,7 @@ const handleUpdatePlan = async () => {
       items: validItems.map((i: any) => ({
         itemName: i.itemName.trim(),
         categoryId: i.categoryId,
-        plannedNum: String(i.plannedNum),
+        plannedNum: Number(i.plannedNum),
         itemUnitId: i.itemUnitId,
         storeInFridge: i.storeInFridge ?? true
       }))

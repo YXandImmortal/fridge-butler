@@ -43,7 +43,7 @@
           <!-- 无子菜单的情况：router-link 跳转 -->
           <router-link
               v-else
-              :to="feature.path"
+              :to="feature.path || '/'"
               class="nav-link"
           >
             <div class="nav-icon">
@@ -63,7 +63,7 @@
                   :key="child.id"
                   :class="['sub-nav-item', { active: isActive(child.path) }]"
               >
-                <router-link :to="child.path" class="sub-nav-link">
+                <router-link :to="child.path || '/'" class="sub-nav-link">
                   <span class="sub-nav-dot"></span>
                   <span class="sub-nav-text">{{ child.name }}</span>
                 </router-link>
@@ -159,8 +159,16 @@ const handleResize = () => {
   if (!isMobile.value) emit('close')
 }
 
+interface SidebarMenuItem {
+  id?: string | number
+  name?: string
+  icon?: string
+  path?: string
+  children?: SidebarMenuItem[]
+}
+
 // 管理员侧边栏菜单
-const adminFeatures = [
+const adminFeatures: SidebarMenuItem[] = [
   {id: 'admin-dashboard', name: '数据看板', icon: 'icon-chart', path: '/super-admin/dashboard'},
   {id: 'admin-users', name: '用户管理', icon: 'icon-users', path: '/super-admin/users'},
   {id: 'admin-activation-keys', name: '密钥管理', icon: 'icon-key', path: '/super-admin/activation-keys'},
@@ -171,7 +179,7 @@ const adminFeatures = [
 ]
 
 // 根据角色切换菜单
-const menuFeatures = computed(() => {
+const menuFeatures = computed<SidebarMenuItem[]>(() => {
   if (userStore.roleId === 1) {
     return adminFeatures
   }
@@ -179,17 +187,18 @@ const menuFeatures = computed(() => {
 })
 
 // 记录展开的菜单 ID
-const expandedMenus = ref(new Set())
+const expandedMenus = ref(new Set<string | number>())
 
-const hasChildren = (feature: any) => {
-  return feature.children && feature.children.length > 0
+const hasChildren = (feature: SidebarMenuItem) => {
+  return !!feature.children?.length
 }
 
-const isExpanded = (id: any) => {
-  return expandedMenus.value.has(id)
+const isExpanded = (id?: string | number) => {
+  return id != null && expandedMenus.value.has(id)
 }
 
-const toggleExpand = (id: any) => {
+const toggleExpand = (id?: string | number) => {
+  if (id == null) return
   if (expandedMenus.value.has(id)) {
     expandedMenus.value.delete(id)
   } else {
@@ -199,26 +208,24 @@ const toggleExpand = (id: any) => {
 
 // 检查当前路径是否与菜单项路径匹配
 // 支持子路由高亮：当前路径以菜单路径开头，且菜单路径不是根路径
-const isActive = (path: any) => {
+const isActive = (path?: string) => {
+  if (!path) return false
   if (route.path === path) return true
-  return path && path !== '/' && route.path.startsWith(path + '/');
+  return path !== '/' && route.path.startsWith(path + '/')
 }
 
 // 判断父菜单是否处于激活状态（自身路径匹配 或 任一子菜单匹配）
-const isMenuActive = (feature: any) => {
+const isMenuActive = (feature: SidebarMenuItem) => {
   if (isActive(feature.path)) return true
-  if (hasChildren(feature)) {
-    return feature.children.some((child: any) => isActive(child.path))
-  }
-  return false
+  return feature.children?.some((child) => isActive(child.path)) ?? false
 }
 
 // 自动展开包含当前激活子路由的父菜单
 const autoExpandActiveParent = () => {
-  menuFeatures.value.forEach((feature: any) => {
+  menuFeatures.value.forEach((feature) => {
     if (hasChildren(feature)) {
-      const hasActiveChild = feature.children.some((child: any) => isActive(child.path))
-      if (hasActiveChild) {
+      const hasActiveChild = feature.children?.some((child) => isActive(child.path)) ?? false
+      if (hasActiveChild && feature.id != null) {
         expandedMenus.value.add(feature.id)
       }
     }

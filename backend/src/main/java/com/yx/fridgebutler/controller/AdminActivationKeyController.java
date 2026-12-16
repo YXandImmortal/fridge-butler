@@ -7,6 +7,8 @@ import com.yx.fridgebutler.vo.PageResult;
 import com.yx.fridgebutler.vo.Result;
 import com.yx.fridgebutler.vo.admin.ActivationKeyVO;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springdoc.core.annotations.ParameterObject;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -20,6 +22,7 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequestMapping("/admin/activation-keys")
+@Tag(name = "admin-activation-keys", description = "管理端激活密钥")
 public class AdminActivationKeyController {
 
     /** 管理员激活密钥服务 */
@@ -33,7 +36,7 @@ public class AdminActivationKeyController {
      * @return 密钥分页列表
      */
     @GetMapping
-    public Result<PageResult<ActivationKeyVO>> getKeyList(@Valid ActivationKeyQueryRequest request) {
+    public Result<PageResult<ActivationKeyVO>> getKeyList(@Valid @ParameterObject ActivationKeyQueryRequest request) {
         log.debug("管理员查询激活密钥列表，状态：{}，页码：{}，每页：{}", request.getStatus(), request.getPage(), request.getSize());
         return Result.success(PageResult.of(adminActivationKeyService.getKeyList(request)));
     }

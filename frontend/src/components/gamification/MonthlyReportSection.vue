@@ -57,9 +57,9 @@
       </div>
 
       <!-- 等级变化 -->
-      <div v-if="report.levelChange" class="level-change-banner">
+      <div v-if="levelChangeText" class="level-change-banner">
         <i class="iconfont icon-trending"/>
-        <span>{{ report.levelChange }}</span>
+        <span>{{ levelChangeText }}</span>
       </div>
 
       <!-- 统计网格 -->
@@ -78,7 +78,7 @@
             <i class="iconfont icon-calendar-alert"/>
           </div>
           <div class="stat-info">
-            <div class="stat-value">{{ report.nearExpiredCount ?? 0 }}</div>
+            <div class="stat-value">{{ report.expiringCount ?? 0 }}</div>
             <div class="stat-label">临期食材</div>
           </div>
         </div>
@@ -96,8 +96,8 @@
             <i class="iconfont icon-leaf"/>
           </div>
           <div class="stat-info">
-            <div class="stat-value">¥{{ formatAmount(report.ecoValue) }}</div>
-            <div class="stat-label">环保价值估算</div>
+            <div class="stat-value">{{ formatAmount(report.co2Saved) }}<span class="unit">kg</span></div>
+            <div class="stat-label">减少碳排放</div>
           </div>
         </div>
         <div class="stat-item">
@@ -105,7 +105,7 @@
             <i class="iconfont icon-add-box"/>
           </div>
           <div class="stat-info">
-            <div class="stat-value">{{ report.itemInCount ?? 0 }}</div>
+            <div class="stat-value">{{ report.itemsAdded ?? 0 }}</div>
             <div class="stat-label">入库次数</div>
           </div>
         </div>
@@ -114,7 +114,7 @@
             <i class="iconfont icon-logout"/>
           </div>
           <div class="stat-info">
-            <div class="stat-value">{{ report.itemOutCount ?? 0 }}</div>
+            <div class="stat-value">{{ report.itemsTakenOut ?? 0 }}</div>
             <div class="stat-label">取出次数</div>
           </div>
         </div>
@@ -123,7 +123,7 @@
             <i class="iconfont icon-calendar-month"/>
           </div>
           <div class="stat-info">
-            <div class="stat-value">{{ report.maxStreak ?? 0 }}<span class="unit">天</span></div>
+            <div class="stat-value">{{ report.streakMax ?? 0 }}<span class="unit">天</span></div>
             <div class="stat-label">本月最高连续</div>
           </div>
         </div>
@@ -163,11 +163,23 @@ import notifyGamificationResult from '@/utils/gamificationNotify'
 const gamificationStore = useGamificationStore()
 
 // 本会话内已完成奖励结算的月份，避免重复调用结算接口
-const viewedMonths = new Set()
+const viewedMonths = new Set<string>()
 
 const currentYearMonth = ref('')
 const loading = computed(() => gamificationStore.loading.monthlyReport)
 const report = computed(() => gamificationStore.monthlyReports[currentYearMonth.value])
+const levelChangeText = computed(() => {
+  const data = report.value
+  if (!data) return ''
+  if (data.leveledUp || (data.levelStart != null && data.levelEnd != null && data.levelEnd > data.levelStart)) {
+    const endLevel = data.levelEnd ?? data.currentLevel
+    return endLevel != null ? `本月等级提升至 Lv.${endLevel}` : ''
+  }
+  if (data.levelStart != null && data.levelEnd != null && data.levelEnd !== data.levelStart) {
+    return `本月等级由 Lv.${data.levelStart} 变为 Lv.${data.levelEnd}`
+  }
+  return ''
+})
 const scoreGrade = computed(() => {
   const grade = getScoreGrade(report.value?.avgScore)
   return grade ? grade.label : '-'
@@ -205,7 +217,7 @@ onMounted(() => {
   loadReport(true)
 })
 
-const loadReport = async (shouldNotify: any = false) => {
+const loadReport = async (shouldNotify: boolean = false) => {
   if (!currentYearMonth.value) return
 
   // 1. 先查询月度报告数据并渲染
@@ -225,14 +237,14 @@ const loadReport = async (shouldNotify: any = false) => {
   }
 }
 
-const changeMonth = (delta: any) => {
+const changeMonth = (delta: number) => {
   const [year, month] = currentYearMonth.value.split('-').map(Number)
   const next = new Date(year, month - 1 + delta, 1)
   currentYearMonth.value = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`
   loadReport(true)
 }
 
-const formatAmount = (amount: any) => {
+const formatAmount = (amount: number | null | undefined) => {
   if (amount === null || amount === undefined) return '0.00'
   return Number(amount).toFixed(2)
 }

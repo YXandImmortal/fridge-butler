@@ -137,6 +137,7 @@ import CustomButton from '@/components/ui/CustomButton.vue'
 import CustomInput from '@/components/ui/CustomInput.vue'
 import CustomSwitch from '@/components/ui/CustomSwitch.vue'
 import { getSystemConfig, updateSystemConfig } from '@/api/admin'
+import type { SystemConfigUpdateRequest } from '@/api/generated/models'
 import showMessage from '@/utils/message'
 
 // ==================== 状态 ====================
@@ -159,10 +160,10 @@ const fetchConfig = async () => {
     const res = await getSystemConfig()
     if (res.code === 200 && res.data) {
       const data = res.data
-      configForm.announcement = data.announcement
-      configForm.systemDescription = data.systemDescription
-      configForm.registerOpen = data.registerOpen
-      configForm.aiChatOpen = data.aiChatOpen
+      configForm.announcement = data.announcement ?? ''
+      configForm.systemDescription = data.systemDescription ?? ''
+      configForm.registerOpen = data.registerOpen ?? true
+      configForm.aiChatOpen = data.aiChatOpen ?? true
       configForm.requireActivationKey = data.requireActivationKey ?? false
       configForm.adminEmail = data.adminEmail ?? ''
     }
@@ -179,7 +180,7 @@ const handleSave = async () => {
   saving.value = true
   try {
     // 按需更新：只传有实际值的字段（空字符串也是有效值，只排除 null/undefined）
-    const payload: Record<string, any> = {}
+    const payload: SystemConfigUpdateRequest = {}
     if (configForm.announcement !== null) payload.announcement = configForm.announcement
     if (configForm.systemDescription !== null) payload.systemDescription = configForm.systemDescription
     // 邮箱格式校验
