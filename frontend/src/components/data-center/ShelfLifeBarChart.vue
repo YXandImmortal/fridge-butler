@@ -39,7 +39,7 @@ const themeStore = useThemeStore()
 const rangeColors = ['#F87171', '#FFB74D', '#FFA726', '#81D4FA', '#64B5F6', '#81C784']
 
 const chartOption = computed(() => {
-  const colors = getChartThemeColors(themeStore.theme === 'dark')
+  const colors = getChartThemeColors(themeStore.isDark)
   const names = props.data.map((d: any) => d.name)
   const values = props.data.map((d: any, i: any) => ({
     value: d.value,

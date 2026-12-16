@@ -22,7 +22,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref, onMounted, watch} from 'vue'
+import {ref, onMounted, onUnmounted, watch} from 'vue'
 import axios from 'axios'
 import CustomInput from '../ui/CustomInput.vue'
 import {useThemeStore} from '@/stores/theme'
@@ -54,22 +54,36 @@ const themeStore = useThemeStore()
 const captchaUrl = ref('/captcha/generate')
 // 验证码ID
 const captchaId = ref('')
+// 当前验证码请求控制器，用于取消过期请求
+let activeController: AbortController | null = null
 
 // 刷新验证码
 const refreshCaptcha = async () => {
+  activeController?.abort()
+  const controller = new AbortController()
+  activeController = controller
   try {
-    const theme = themeStore.theme || 'light'
+    const theme = themeStore.theme
     const response = await axios({
       url: `/captcha/generate?timestamp=${Date.now()}&theme=${theme}`,
       method: 'get',
       responseType: 'blob',
-      baseURL: import.meta.env.VITE_API_BASE_URL
+      baseURL: import.meta.env.VITE_API_BASE_URL,
+      signal: controller.signal
     })
-
+    if (controller !== activeController) return
     captchaId.value = response.headers['x-captcha-id'] || ''
+    if (captchaUrl.value.startsWith('blob:')) {
+      URL.revokeObjectURL(captchaUrl.value)
+    }
     captchaUrl.value = URL.createObjectURL(response.data)
   } catch (error: any) {
+    if (axios.isCancel(error) || error?.code === 'ERR_CANCELED') return
     console.error('刷新验证码失败:', error)
+  } finally {
+    if (activeController === controller) {
+      activeController = null
+    }
   }
 }
 
@@ -80,6 +94,14 @@ watch(() => themeStore.theme, () => {
 
 onMounted(() => {
   refreshCaptcha()
+})
+
+onUnmounted(() => {
+  activeController?.abort()
+  activeController = null
+  if (captchaUrl.value.startsWith('blob:')) {
+    URL.revokeObjectURL(captchaUrl.value)
+  }
 })
 
 // 暴露 captchaId 和 refreshCaptcha 供父组件使用

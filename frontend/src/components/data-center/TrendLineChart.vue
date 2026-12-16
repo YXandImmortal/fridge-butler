@@ -63,7 +63,7 @@ const hasData = computed(() => {
 })
 
 const chartOption = computed(() => {
-  const colors = getChartThemeColors(themeStore.theme === 'dark')
+  const colors = getChartThemeColors(themeStore.isDark)
 
   const isMultiSeries = props.data.series && Array.isArray(props.data.series)
 

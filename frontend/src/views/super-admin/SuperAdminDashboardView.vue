@@ -164,7 +164,7 @@ const hasTrendData = computed(() => {
 
 // 折线图配置
 const trendChartOption = computed(() => {
-  const colors = getChartThemeColors(themeStore.theme === 'dark')
+  const colors = getChartThemeColors(themeStore.isDark)
   const dates = trendRawData.value.map((item: any) => item.date)
   const counts = trendRawData.value.map((item: any) => item.newUsers ?? 0)
 
@@ -256,7 +256,7 @@ const hasFridgeTypeData = computed(() => fridgeTypeData.value.length > 0)
 
 // 饼图配置
 const pieChartOption = computed(() => {
-  const colors = getChartThemeColors(themeStore.theme === 'dark')
+  const colors = getChartThemeColors(themeStore.isDark)
 
   return {
     color: colors.colors,

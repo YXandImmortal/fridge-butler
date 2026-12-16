@@ -37,7 +37,7 @@ const props = defineProps({
 const themeStore = useThemeStore()
 
 const chartOption = computed(() => {
-  const colors = getChartThemeColors(themeStore.theme === 'dark')
+  const colors = getChartThemeColors(themeStore.isDark)
   const names = props.data.map((d: any) => d.name)
   const values = props.data.map((d: any) => d.value)
 

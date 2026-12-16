@@ -1,15 +1,17 @@
 <template>
   <button
+      type="button"
       class="theme-toggle"
-      :class="{ 'is-dark': themeStore.theme === 'dark' }"
-      :aria-label="themeStore.theme === 'dark' ? '切换到浅色主题' : '切换到深色主题'"
+      :class="{ 'is-dark': themeStore.isDark }"
+      :aria-label="themeStore.isDark ? '切换到浅色主题' : '切换到深色主题'"
+      :aria-pressed="themeStore.isDark"
       @click="themeStore.toggleTheme($event)"
   >
     <span class="theme-toggle-track">
       <span class="theme-toggle-thumb">
         <transition name="theme-icon" mode="out-in">
           <svg
-              v-if="themeStore.theme === 'dark'"
+              v-if="themeStore.isDark"
               key="moon"
               class="theme-icon"
               viewBox="0 0 24 24"
@@ -31,8 +33,8 @@
         </transition>
       </span>
       <!-- 装饰星星（仅在深色模式显示） -->
-      <span v-if="themeStore.theme === 'dark'" class="star star-1">✦</span>
-      <span v-if="themeStore.theme === 'dark'" class="star star-2">✦</span>
+      <span v-if="themeStore.isDark" class="star star-1">✦</span>
+      <span v-if="themeStore.isDark" class="star star-2">✦</span>
     </span>
   </button>
 </template>

@@ -71,6 +71,8 @@
  * --------------------------------------------------------- */
 :root,
 html:not(.dark) {
+  color-scheme: light;
+
   /* 语义化品牌色 */
   --primary-color: var(--color-primary-300);
   --primary-dark: var(--color-primary-400);
@@ -281,6 +283,8 @@ html:not(.dark) {
  * 深色主题
  * --------------------------------------------------------- */
 html.dark {
+  color-scheme: dark;
+
   /* 语义化品牌色 */
   --primary-color: var(--color-primary-300);
   --primary-dark: var(--color-primary-200);

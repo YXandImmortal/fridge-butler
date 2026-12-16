@@ -79,7 +79,7 @@ function getGaugeColor(rate: any) {
 }
 
 function getGaugeOption(item: any) {
-  const colors = getChartThemeColors(themeStore.theme === 'dark')
+  const colors = getChartThemeColors(themeStore.isDark)
   const hasCapacity = item.totalCapacity != null && item.totalCapacity > 0
   const rate = hasCapacity ? item.rate : 0
   const color = hasCapacity ? getGaugeColor(rate) : '#9e9e9e'

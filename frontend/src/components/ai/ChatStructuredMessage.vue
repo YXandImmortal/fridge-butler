@@ -245,7 +245,7 @@ const isTypingIndicator = computed(() => {
 })
 
 function buildChatChartOption(chartData: any) {
-  const colors = getChartThemeColors(themeStore.theme === 'dark')
+  const colors = getChartThemeColors(themeStore.isDark)
   const series = (chartData.series || []).map((s: any) => ({
     name: s.name,
     type: 'line',

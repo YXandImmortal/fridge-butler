@@ -61,7 +61,7 @@
                       v-if="item.storageLocation"
                       size="small"
                       type="success"
-                      :effect="themeStore.theme === 'dark' ? 'dark' : 'light'"
+                      :effect="themeStore.isDark ? 'dark' : 'light'"
                   >
                     {{ item.storageLocation }}
                   </el-tag>
@@ -69,7 +69,7 @@
                       v-if="item.categoryName"
                       size="small"
                       type="info"
-                      :effect="themeStore.theme === 'dark' ? 'dark' : 'light'"
+                      :effect="themeStore.isDark ? 'dark' : 'light'"
                   >
                     {{ item.categoryName }}
                   </el-tag>
@@ -172,7 +172,7 @@
                           v-if="item.storageLocation"
                           size="small"
                           type="success"
-                          :effect="themeStore.theme === 'dark' ? 'dark' : 'light'"
+                          :effect="themeStore.isDark ? 'dark' : 'light'"
                       >
                         {{ item.storageLocation }}
                       </el-tag>
@@ -180,7 +180,7 @@
                           v-if="item.categoryName"
                           size="small"
                           type="info"
-                          :effect="themeStore.theme === 'dark' ? 'dark' : 'light'"
+                          :effect="themeStore.isDark ? 'dark' : 'light'"
                       >
                         {{ item.categoryName }}
                       </el-tag>

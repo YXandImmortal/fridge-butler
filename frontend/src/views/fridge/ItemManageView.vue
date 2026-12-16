@@ -165,7 +165,7 @@
                         <el-tag
                             v-if="row.categoryName"
                             size="small"
-                            :effect="themeStore.theme === 'dark' ? 'dark' : 'light'"
+                            :effect="themeStore.isDark ? 'dark' : 'light'"
                             type="info"
                             class="item-category-tag">
                           {{ row.categoryName }}
@@ -173,7 +173,7 @@
                         <el-tag
                             v-if="row.storageLocation"
                             size="small"
-                            :effect="themeStore.theme === 'dark' ? 'dark' : 'light'"
+                            :effect="themeStore.isDark ? 'dark' : 'light'"
                             type="success"
                             class="item-storage-tag">
                           {{ row.storageLocation }}
@@ -213,7 +213,7 @@
                       v-if="getFreshnessStatus(row).label !== '-'"
                       size="small"
                       :type="getFreshnessStatus(row).type"
-                      :effect="themeStore.theme === 'dark' ? 'dark' : 'light'"
+                      :effect="themeStore.isDark ? 'dark' : 'light'"
                   >
                     {{ getFreshnessStatus(row).label }}
                   </el-tag>

@@ -68,7 +68,7 @@
             <el-tag
                 size="small"
                 :type="row.freshnessType"
-                :effect="themeStore.theme === 'dark' ? 'dark' : 'light'"
+                :effect="themeStore.isDark ? 'dark' : 'light'"
             >
               {{ row.freshnessLabel }}
             </el-tag>

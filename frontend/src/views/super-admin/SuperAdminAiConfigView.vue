@@ -194,7 +194,7 @@ const availableModels = computed(() => {
 })
 
 const trendChartOption = computed(() => {
-  const colors = getChartThemeColors(themeStore.theme === 'dark')
+  const colors = getChartThemeColors(themeStore.isDark)
   const dates = usage.value.trend.map((item: any) => item.date)
   const seriesConfig = [
     { name: '总请求', field: 'totalCount', color: '#64B5F6' },

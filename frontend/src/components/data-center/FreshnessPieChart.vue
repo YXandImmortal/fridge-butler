@@ -44,7 +44,7 @@ const statusColors: Record<string, string> = {
 }
 
 const chartOption = computed(() => {
-  const colors = getChartThemeColors(themeStore.theme === 'dark')
+  const colors = getChartThemeColors(themeStore.isDark)
   const mappedData = props.data.map((d: any) => ({
     ...d,
     itemStyle: {color: statusColors[d.name] || colors.colors[0]}

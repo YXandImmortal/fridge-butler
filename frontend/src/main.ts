@@ -19,6 +19,10 @@ const app = createApp(App)
 const pinia = createPinia()
 
 app.use(pinia)
+
+// 初始化主题 Store，内部完成主题加载并在挂载前应用
+useThemeStore()
+
 app.use(router)
 app.use(ElementPlus, {locale: zhCn})
 
@@ -27,8 +31,5 @@ setRouter(router)
 
 const userStore = useUserStore()
 userStore.initUser()
-
-// 初始化主题 Store，内部完成主题加载并在挂载前应用
-const themeStore = useThemeStore()
 
 app.mount('#app')

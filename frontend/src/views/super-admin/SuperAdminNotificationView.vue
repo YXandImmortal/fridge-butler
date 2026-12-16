@@ -228,8 +228,7 @@ const selectedTemplate = ref<any>(null)
 const formRef = ref<any>(null)
 const broadcasting = ref(false)
 const themeStore = useThemeStore()
-const editorTheme = computed(() => themeStore.theme as 'light' | 'dark')
-
+const editorTheme = computed<'light' | 'dark'>(() => themeStore.isDark ? 'dark' : 'light')
 const noticeForm = reactive({
   title: '',
   content: ''

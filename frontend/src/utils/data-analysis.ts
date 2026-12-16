@@ -202,18 +202,32 @@ export function getExpiringItems(items: any, fridges: any = []) {
         .sort((a: any, b: any) => (a.remainingDays ?? Infinity) - (b.remainingDays ?? Infinity))
 }
 
+const CHART_COLORS = ['#64B5F6', '#81D4FA', '#81C784', '#FFB74D', '#B39DDB', '#F48FB1', '#80DEEA', '#4FC3F7', '#FFA726', '#9575CD']
+
+const LIGHT_CHART_COLORS = {
+    textColor: '#2d3748',
+    subTextColor: '#606266',
+    axisLineColor: 'rgba(0,0,0,0.1)',
+    splitLineColor: 'rgba(0,0,0,0.06)',
+    tooltipBg: 'rgba(255,255,255,0.95)',
+    tooltipBorder: 'rgba(0,0,0,0.06)',
+    colors: CHART_COLORS
+}
+
+const DARK_CHART_COLORS = {
+    textColor: '#e2e8f0',
+    subTextColor: '#a0aec0',
+    axisLineColor: 'rgba(255,255,255,0.1)',
+    splitLineColor: 'rgba(255,255,255,0.06)',
+    tooltipBg: 'rgba(30,41,59,0.95)',
+    tooltipBorder: 'rgba(255,255,255,0.1)',
+    colors: CHART_COLORS
+}
+
 /**
  * ECharts 主题颜色配置
- * 根据当前 light/dark 主题返回对应颜色
+ * 根据当前 light/dark 主题返回对应的只读共享颜色配置
  */
-export function getChartThemeColors(isDark: any = false) {
-    return {
-        textColor: isDark ? '#e2e8f0' : '#2d3748',
-        subTextColor: isDark ? '#a0aec0' : '#606266',
-        axisLineColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)',
-        splitLineColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)',
-        tooltipBg: isDark ? 'rgba(30,41,59,0.95)' : 'rgba(255,255,255,0.95)',
-        tooltipBorder: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.06)',
-        colors: ['#64B5F6', '#81D4FA', '#81C784', '#FFB74D', '#B39DDB', '#F48FB1', '#80DEEA', '#4FC3F7', '#FFA726', '#9575CD']
-    }
+export function getChartThemeColors(isDark: boolean = false) {
+    return isDark ? DARK_CHART_COLORS : LIGHT_CHART_COLORS
 }

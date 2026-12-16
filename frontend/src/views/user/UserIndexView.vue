@@ -869,7 +869,7 @@ function hexToRgba(hex: any, alpha: any) {
 }
 
 const trendOption = computed(() => {
-  const colors = getChartThemeColors(themeStore.theme === 'dark')
+  const colors = getChartThemeColors(themeStore.isDark)
   const dates = last7Days.value
 
   const takeOutCounts = dates.map((date: any) => {
