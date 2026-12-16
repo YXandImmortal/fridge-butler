@@ -1,7 +1,6 @@
 package com.yx.fridgebutler.service.impl;
 
 import com.yx.fridgebutler.dto.auth.EmailCaptchaRequest;
-import com.yx.fridgebutler.dto.auth.ForgotPasswordRequest;
 import com.yx.fridgebutler.dto.auth.LoginRequest;
 import com.yx.fridgebutler.dto.auth.RegisterRequest;
 import com.yx.fridgebutler.dto.auth.ResetPasswordRequest;
@@ -623,67 +622,6 @@ class AuthServiceImplBranchTest {
 
         verify(ipRateLimiter).tryAcquire("203.0.113.7");
         verifyNoInteractions(emailService, emailCaptchaManager, userRepository);
-    }
-
-    // ======================== sendPasswordResetCaptcha ========================
-
-    @Test
-    void shouldSilentlyIgnoreForgotPasswordWhenEmailNotBound() {
-        ForgotPasswordRequest request = new ForgotPasswordRequest(" Reset@Example.com ");
-        when(ipRateLimiter.tryAcquire(anyString())).thenReturn(true);
-        when(emailService.isEmailEnabled()).thenReturn(true);
-        when(emailCaptchaManager.generateCaptcha("RESET", "reset@example.com")).thenReturn("654321");
-        when(userRepository.findByEmail("reset@example.com")).thenReturn(Optional.empty());
-
-        authService.sendPasswordResetCaptcha(request, httpRequest);
-
-        verify(emailService, never()).sendTemplateMail(any(), any(), any());
-        verify(emailService, never()).sendTemplateMailSync(any(), any(), any());
-    }
-
-    @Test
-    void shouldSilentlyIgnoreForgotPasswordWhenBoundAccountDisabled() {
-        ForgotPasswordRequest request = new ForgotPasswordRequest("reset@example.com");
-        SysUser user = baseUser(USER_ID, "alice");
-        user.setIsDeleted(true);
-        when(ipRateLimiter.tryAcquire(anyString())).thenReturn(true);
-        when(emailService.isEmailEnabled()).thenReturn(true);
-        when(emailCaptchaManager.generateCaptcha("RESET", "reset@example.com")).thenReturn("654321");
-        when(userRepository.findByEmail("reset@example.com")).thenReturn(Optional.of(user));
-
-        authService.sendPasswordResetCaptcha(request, httpRequest);
-
-        verify(emailService, never()).sendTemplateMail(any(), any(), any());
-        verify(emailService, never()).sendTemplateMailSync(any(), any(), any());
-    }
-
-    @Test
-    void shouldRejectForgotPasswordWhenEmailServiceDisabled() {
-        ForgotPasswordRequest request = new ForgotPasswordRequest("reset@example.com");
-        when(ipRateLimiter.tryAcquire(anyString())).thenReturn(true);
-        when(emailService.isEmailEnabled()).thenReturn(false);
-
-        assertThatThrownBy(() -> authService.sendPasswordResetCaptcha(request, httpRequest))
-                .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.emailSendFailed().getMessage());
-        // 邮件服务故障对所有邮箱一致，且不查询账号、不生成验证码
-        verifyNoInteractions(emailCaptchaManager, userRepository);
-        verify(emailService, never()).sendTemplateMail(any(), any(), any());
-    }
-
-    @Test
-    void shouldRejectForgotPasswordWhenTooFrequent() {
-        ForgotPasswordRequest request = new ForgotPasswordRequest("reset@example.com");
-        when(ipRateLimiter.tryAcquire(anyString())).thenReturn(true);
-        when(emailService.isEmailEnabled()).thenReturn(true);
-        when(emailCaptchaManager.generateCaptcha("RESET", "reset@example.com"))
-                .thenThrow(new IllegalStateException("发送过于频繁"));
-
-        assertThatThrownBy(() -> authService.sendPasswordResetCaptcha(request, httpRequest))
-                .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.emailSendTooFrequent().getMessage());
-        verify(emailService, never()).sendTemplateMail(any(), any(), any());
-        verifyNoInteractions(userRepository);
     }
 
     /**

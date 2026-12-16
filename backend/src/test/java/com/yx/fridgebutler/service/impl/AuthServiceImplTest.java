@@ -1,7 +1,6 @@
 package com.yx.fridgebutler.service.impl;
 
 import com.yx.fridgebutler.dto.auth.EmailCaptchaRequest;
-import com.yx.fridgebutler.dto.auth.ForgotPasswordRequest;
 import com.yx.fridgebutler.dto.auth.LoginRequest;
 import com.yx.fridgebutler.dto.auth.RegisterRequest;
 import com.yx.fridgebutler.dto.auth.ResetPasswordRequest;
@@ -236,22 +235,6 @@ class AuthServiceImplTest {
 
         verify(emailService).sendTemplateMailSync(
                 "user@example.com", EmailTemplate.REGISTER_CAPTCHA, "123456");
-    }
-
-    @Test
-    void shouldSendPasswordResetCaptchaForActiveBoundAccount() {
-        ForgotPasswordRequest request = new ForgotPasswordRequest(" Reset@Example.com ");
-        SysUser user = user(USER_ID, "alice", false);
-        when(ipRateLimiter.tryAcquire(anyString())).thenReturn(true);
-        when(userRepository.findByEmail("reset@example.com")).thenReturn(Optional.of(user));
-        when(emailService.isEmailEnabled()).thenReturn(true);
-        when(emailCaptchaManager.generateCaptcha("RESET", "reset@example.com"))
-                .thenReturn("654321");
-
-        authService.sendPasswordResetCaptcha(request, httpRequest);
-
-        verify(emailService).sendTemplateMail(
-                "reset@example.com", EmailTemplate.PASSWORD_RESET, "654321");
     }
 
     @Test

@@ -2,7 +2,6 @@ package com.yx.fridgebutler.service.impl;
 
 import cn.hutool.core.util.PhoneUtil;
 import com.yx.fridgebutler.dto.auth.EmailCaptchaRequest;
-import com.yx.fridgebutler.dto.auth.ForgotPasswordRequest;
 import com.yx.fridgebutler.dto.auth.LoginRequest;
 import com.yx.fridgebutler.vo.auth.LoginVO;
 import com.yx.fridgebutler.dto.auth.RegisterRequest;
@@ -480,23 +479,6 @@ public class AuthServiceImpl implements AuthService {
 
         emailService.sendTemplateMailSync(email, EmailTemplate.REGISTER_CAPTCHA, captcha);
         log.info("邮箱验证码已生成并发送，类型：{}，邮箱：{}", type, email);
-    }
-
-    /**
-     * {@inheritDoc}
-     * <p>
-     * 发送密码重置验证码流程：
-     * <ol>
-     *   <li>校验邮箱是否已绑定用户</li>
-     *   <li>生成 6 位数字验证码（含 60 秒发送频率限制）</li>
-     *   <li>异步发送密码重置邮件</li>
-     * </ol>
-     */
-    @Override
-    public void sendPasswordResetCaptcha(ForgotPasswordRequest request, HttpServletRequest httpRequest) {
-        String email = normalizeEmail(request.getEmail());
-        log.info("密码重置验证码请求，邮箱：{}", email);
-        sendResetCaptcha(email, httpRequest);
     }
 
     /**

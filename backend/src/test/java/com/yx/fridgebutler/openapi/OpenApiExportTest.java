@@ -82,6 +82,7 @@ class OpenApiExportTest {
         JsonNode paths = root.path("paths");
         assertThat(paths.has("/fridge/list")).isTrue();
         assertThat(paths.has("/admin/users")).isTrue();
+        assertThat(paths.has("/auth/forgot-password")).isFalse();
         assertThat(paths.has("/captcha/generate")).isFalse();
         assertThat(paths.has("/captcha/verify")).isFalse();
         assertThat(paths.has("/ai/chat/stream")).isFalse();

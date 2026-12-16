@@ -1,18 +1,16 @@
 import {
-    authForgotPassword,
     authRegisterUser,
     authResetPassword,
     authSendEmailCaptcha,
 } from '@/api/generated/api/auth/auth'
 import type {
     EmailCaptchaRequest,
-    ForgotPasswordRequest,
     RegisterRequest,
     ResetPasswordRequest,
 } from '@/api/generated/models'
 
 /**
- * 认证流程 API 模块（注册、邮箱验证码、找回密码）
+ * 认证流程 API 模块（注册、邮箱验证码、重置密码）
  */
 
 /**
@@ -27,13 +25,6 @@ export function registerUser(data: RegisterRequest) {
  */
 export function sendEmailCaptcha(data: EmailCaptchaRequest) {
     return authSendEmailCaptcha(data)
-}
-
-/**
- * 通过邮箱发起找回密码
- */
-export function forgotPassword(data: ForgotPasswordRequest) {
-    return authForgotPassword(data)
 }
 
 /**

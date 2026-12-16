@@ -1,7 +1,6 @@
 package com.yx.fridgebutler.service;
 
 import com.yx.fridgebutler.dto.auth.EmailCaptchaRequest;
-import com.yx.fridgebutler.dto.auth.ForgotPasswordRequest;
 import com.yx.fridgebutler.dto.auth.LoginRequest;
 import com.yx.fridgebutler.vo.auth.LoginVO;
 import com.yx.fridgebutler.dto.auth.RegisterRequest;
@@ -42,15 +41,6 @@ public interface AuthService {
      * @param httpRequest HTTP 请求对象，用于获取客户端信息
      */
     void sendEmailCaptcha(EmailCaptchaRequest request, HttpServletRequest httpRequest);
-
-    /**
-     * 发送密码重置验证码。
-     * <p>校验邮箱是否已绑定用户，生成 6 位数字验证码并异步发送邮件。</p>
-     *
-     * @param request     忘记密码请求参数
-     * @param httpRequest HTTP 请求对象，用于获取客户端信息
-     */
-    void sendPasswordResetCaptcha(ForgotPasswordRequest request, HttpServletRequest httpRequest);
 
     /**
      * 重置密码。

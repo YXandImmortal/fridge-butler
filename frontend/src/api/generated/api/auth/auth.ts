@@ -7,7 +7,6 @@
  */
 import type {
   EmailCaptchaRequest,
-  ForgotPasswordRequest,
   LoginRequest,
   RegisterRequest,
   ResetPasswordRequest,
@@ -28,16 +27,6 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
       {url: `/auth/email/captcha`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: emailCaptchaRequest
-    },
-      options);
-    }
-  export const authForgotPassword = (
-    forgotPasswordRequest: ForgotPasswordRequest,
- options?: SecondParameter<typeof orvalRequest<ResultVoid>>,) => {
-      return orvalRequest<ResultVoid>(
-      {url: `/auth/forgot-password`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: forgotPasswordRequest
     },
       options);
     }
@@ -72,7 +61,6 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
       options);
     }
   export type AuthSendEmailCaptchaResult = NonNullable<Awaited<ReturnType<typeof authSendEmailCaptcha>>>
-export type AuthForgotPasswordResult = NonNullable<Awaited<ReturnType<typeof authForgotPassword>>>
 export type AuthLoginResult = NonNullable<Awaited<ReturnType<typeof authLogin>>>
 export type AuthRegisterUserResult = NonNullable<Awaited<ReturnType<typeof authRegisterUser>>>
 export type AuthResetPasswordResult = NonNullable<Awaited<ReturnType<typeof authResetPassword>>>

@@ -377,11 +377,6 @@ export interface FeatureVO {
   title?: string;
 }
 
-export interface ForgotPasswordRequest {
-  /** @minLength 1 */
-  email: string;
-}
-
 export interface FreshnessDimensionVO {
   label?: string;
   score?: number;
