@@ -1,18 +1,13 @@
 package com.yx.fridgebutler.controller;
 
-import com.yx.fridgebutler.dto.captcha.CaptchaVerifyRequest;
 import com.yx.fridgebutler.util.CaptchaManager;
 import com.yx.fridgebutler.util.ThemedSpecCaptcha;
-import com.yx.fridgebutler.vo.Result;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Hidden;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,7 +17,8 @@ import java.io.IOException;
 /**
  * 验证码控制器
  * <p>
- * 处理验证码的生成和校验请求，支持无session方式的验证码管理。
+ * 处理验证码图片生成请求，支持无session方式的验证码管理；验证码校验由登录、注册、
+ * 修改密码等业务接口内部完成。
  * </p>
  */
 @Slf4j
@@ -77,24 +73,5 @@ public class CaptchaController {
         captcha.out(response.getOutputStream());
 
         log.info("验证码生成成功，验证码ID：{}，主题：{}", captchaId, theme);
-    }
-
-    /**
-     * 校验验证码
-     * <p>通过 POST 请求体提交验证码ID与用户输入，验证码首次校验后即被消耗（无论对错）。</p>
-     *
-     * @param request 验证码校验请求，包含验证码ID和用户输入的验证码内容
-     * @return 验证结果，true表示验证成功，false表示验证失败
-     */
-    @PostMapping("/verify")
-    public Result<Boolean> verifyCaptcha(@Valid @RequestBody CaptchaVerifyRequest request) {
-        // 使用无session方式验证验证码
-        boolean result = captchaManager.verifyCaptcha(request.getCaptchaId(), request.getCaptcha());
-        if (result) {
-            log.info("验证码验证成功，验证码ID：{}", request.getCaptchaId());
-        } else {
-            log.warn("验证码验证失败，验证码ID：{}", request.getCaptchaId());
-        }
-        return Result.success(result);
     }
 }

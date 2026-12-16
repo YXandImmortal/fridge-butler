@@ -107,7 +107,7 @@ public class SecurityConfig {
      *     <li>启用 CORS 支持</li>
      *     <li>禁用 CSRF 防护（适用于前后端分离的无状态认证）</li>
      *     <li>使用无状态会话管理</li>
-     *     <li>允许认证、系统信息、验证码相关接口匿名访问</li>
+     *     <li>允许认证、系统信息、验证码生成相关接口匿名访问</li>
      *     <li>其他所有请求需要认证</li>
      *     <li>在用户名密码认证过滤器之前添加 JWT 认证过滤器</li>
      * </ul>
@@ -125,7 +125,7 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> {
                     List<String> publicPaths = new ArrayList<>(List.of(
-                            "/auth/**", "/system/**", "/captcha/generate", "/captcha/verify", "/daily-tip/**"));
+                            "/auth/**", "/system/**", "/captcha/generate", "/daily-tip/**"));
                     // 仅在对应文档开关开启时放行接口文档路径，生产环境默认关闭且不匿名放行
                     if (apiDocsEnabled) {
                         publicPaths.add("/v3/api-docs/**");

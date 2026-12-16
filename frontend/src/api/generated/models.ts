@@ -315,13 +315,6 @@ export interface CapacityStatsVO {
   fridgeRates?: FridgeCapacityRateVO[];
 }
 
-export interface CaptchaVerifyRequest {
-  /** @minLength 1 */
-  captcha: string;
-  /** @minLength 1 */
-  captchaId: string;
-}
-
 export interface DailyTipVO {
   answer?: string;
   content?: string;

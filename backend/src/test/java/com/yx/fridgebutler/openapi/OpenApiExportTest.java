@@ -83,6 +83,7 @@ class OpenApiExportTest {
         assertThat(paths.has("/fridge/list")).isTrue();
         assertThat(paths.has("/admin/users")).isTrue();
         assertThat(paths.has("/captcha/generate")).isFalse();
+        assertThat(paths.has("/captcha/verify")).isFalse();
         assertThat(paths.has("/ai/chat/stream")).isFalse();
 
         assertQueryParams(paths, "/admin/users", "get", "keyword", "status", "sortField", "sortOrder", "page", "size");

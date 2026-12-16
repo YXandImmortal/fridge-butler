@@ -20,7 +20,6 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(CaptchaController.class)
@@ -53,57 +52,11 @@ class CaptchaControllerTest {
     }
 
     @Test
-    void postVerifyReturnsCaptchaResult() throws Exception {
-        when(captchaManager.verifyCaptcha("captcha-1", "1234")).thenReturn(true);
-
+    void verifyEndpointIsNoLongerAvailableToAnonymousRequests() throws Exception {
         mockMvc.perform(post("/captcha/verify")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"captchaId\":\"captcha-1\",\"captcha\":\"1234\"}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.code").value(200))
-                .andExpect(jsonPath("$.data").value(true));
-
-        verify(captchaManager).verifyCaptcha("captcha-1", "1234");
-    }
-
-    @Test
-    void postVerifyReturnsFalseWhenCaptchaDoesNotMatch() throws Exception {
-        when(captchaManager.verifyCaptcha("captcha-1", "0000")).thenReturn(false);
-
-        mockMvc.perform(post("/captcha/verify")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"captchaId\":\"captcha-1\",\"captcha\":\"0000\"}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.code").value(200))
-                .andExpect(jsonPath("$.data").value(false));
-
-        verify(captchaManager).verifyCaptcha("captcha-1", "0000");
-    }
-
-    @Test
-    void postVerifyRejectsMissingOrBlankFields() throws Exception {
-        mockMvc.perform(post("/captcha/verify")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"captchaId\":\"captcha-1\"}"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value(400));
-
-        mockMvc.perform(post("/captcha/verify")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"captchaId\":\" \",\"captcha\":\"1234\"}"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value(400));
-
-        verifyNoInteractions(captchaManager);
-    }
-
-    @Test
-    void getVerifyIsNoLongerSupported() throws Exception {
-        mockMvc.perform(get("/captcha/verify")
-                        .param("captchaId", "captcha-1")
-                        .param("captcha", "1234"))
-                .andExpect(status().isMethodNotAllowed())
-                .andExpect(jsonPath("$.code").value(405));
+                .andExpect(status().isUnauthorized());
 
         verifyNoInteractions(captchaManager);
     }

@@ -22,9 +22,6 @@
     "description" : "管理端激活密钥",
     "name" : "admin-activation-keys"
   }, {
-    "description" : "图形验证码",
-    "name" : "captcha"
-  }, {
     "description" : "激活密钥校验",
     "name" : "activation-key"
   }, {
@@ -2356,74 +2353,6 @@
           }
         },
         "tags" : [ "auth" ]
-      }
-    },
-    "/captcha/verify" : {
-      "post" : {
-        "operationId" : "verifyCaptcha",
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/CaptchaVerifyRequest"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ResultBoolean"
-                }
-              }
-            },
-            "description" : "OK"
-          },
-          "400" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ResultVoid"
-                }
-              }
-            },
-            "description" : "Bad Request"
-          },
-          "403" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ResultVoid"
-                }
-              }
-            },
-            "description" : "Forbidden"
-          },
-          "409" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ResultVoid"
-                }
-              }
-            },
-            "description" : "Conflict"
-          },
-          "500" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ResultVoid"
-                }
-              }
-            },
-            "description" : "Internal Server Error"
-          }
-        },
-        "tags" : [ "captcha" ]
       }
     },
     "/daily-tip/by-date" : {
@@ -8217,20 +8146,6 @@
             }
           }
         }
-      },
-      "CaptchaVerifyRequest" : {
-        "type" : "object",
-        "properties" : {
-          "captcha" : {
-            "type" : "string",
-            "minLength" : 1
-          },
-          "captchaId" : {
-            "type" : "string",
-            "minLength" : 1
-          }
-        },
-        "required" : [ "captcha", "captchaId" ]
       },
       "DailyTipVO" : {
         "type" : "object",

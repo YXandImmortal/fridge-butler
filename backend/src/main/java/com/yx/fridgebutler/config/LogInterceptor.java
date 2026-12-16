@@ -185,7 +185,6 @@ public class LogInterceptor implements HandlerInterceptor {
                     case "/api/auth/login" -> "登录请求";
                     case "/api/auth/register/user" -> "注册请求";
                     case "/api/captcha/generate" -> "请求验证码";
-                    case "/api/captcha/verify" -> "验证码校验";
                     default -> "公共接口请求";
                 };
             }
