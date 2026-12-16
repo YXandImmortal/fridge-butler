@@ -6,7 +6,6 @@
  * OpenAPI spec version: release 0.6.0
  */
 import type {
-  DailyTipGetTipByDateParams,
   ResultDailyTipVO
 } from '../../models.ts';
 
@@ -16,15 +15,6 @@ import { orvalRequest } from '../../../orval-mutator.ts';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
-  export const dailyTipGetTipByDate = (
-    params: DailyTipGetTipByDateParams,
- options?: SecondParameter<typeof orvalRequest<ResultDailyTipVO>>,) => {
-      return orvalRequest<ResultDailyTipVO>(
-      {url: `/daily-tip/by-date`, method: 'GET',
-        params
-    },
-      options);
-    }
   export const dailyTipGetTodayTip = (
 
  options?: SecondParameter<typeof orvalRequest<ResultDailyTipVO>>,) => {
@@ -33,5 +23,4 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
     },
       options);
     }
-  export type DailyTipGetTipByDateResult = NonNullable<Awaited<ReturnType<typeof dailyTipGetTipByDate>>>
-export type DailyTipGetTodayTipResult = NonNullable<Awaited<ReturnType<typeof dailyTipGetTodayTip>>>
+  export type DailyTipGetTodayTipResult = NonNullable<Awaited<ReturnType<typeof dailyTipGetTodayTip>>>

@@ -6,13 +6,9 @@ import com.yx.fridgebutler.vo.dailytip.DailyTipVO;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.time.LocalDate;
 
 /**
  * 每日小贴士控制器。
@@ -41,19 +37,4 @@ public class DailyTipController {
         return Result.success(tip);
     }
 
-    /**
-     * 获取指定日期的小贴士。
-     *
-     * @param date 日期（格式：yyyy-MM-dd）
-     * @return 小贴士，不存在返回 data 为 null 的成功响应
-     */
-    @GetMapping("/by-date")
-    public Result<DailyTipVO> getTipByDate(
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-        DailyTipVO tip = dailyTipService.getTipByDate(date);
-        if (tip == null) {
-            return Result.success("该日期暂无小贴士", null);
-        }
-        return Result.success(tip);
-    }
 }

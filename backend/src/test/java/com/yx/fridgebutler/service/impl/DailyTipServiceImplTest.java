@@ -62,7 +62,6 @@ class DailyTipServiceImplTest {
         assertThat(result.getTypeLabel()).isEqualTo("谜语");
         assertThat(result.getAnswer()).isEqualTo("冰箱");
         assertThat(generated).isFalse();
-        assertThat(dailyTipService.getTipByDate(today).getId()).isEqualTo(1L);
         verify(aiModelService, never()).chat(anyString(), anyString());
         verify(dailyTipRepository, never()).save(any(SysDailyTip.class));
     }

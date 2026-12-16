@@ -1731,10 +1731,6 @@ export type AdminUsersUpdateUserStatusParams = {
   status: boolean;
 };
 
-export type DailyTipGetTipByDateParams = {
-  date: string;
-};
-
 export type FridgeGetCapacityStatsParams = {
   fridgeId?: number;
 };

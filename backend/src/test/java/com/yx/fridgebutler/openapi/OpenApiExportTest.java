@@ -84,6 +84,7 @@ class OpenApiExportTest {
         assertThat(paths.has("/admin/users")).isTrue();
         assertThat(paths.has("/auth/forgot-password")).isFalse();
         assertThat(paths.has("/activation-key/status")).isFalse();
+        assertThat(paths.has("/daily-tip/by-date")).isFalse();
         assertThat(paths.has("/captcha/generate")).isFalse();
         assertThat(paths.has("/captcha/verify")).isFalse();
         assertThat(paths.has("/ai/chat/stream")).isFalse();

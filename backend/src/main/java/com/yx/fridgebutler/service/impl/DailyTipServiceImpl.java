@@ -101,16 +101,6 @@ public class DailyTipServiceImpl implements DailyTipService {
 
     /**
      * {@inheritDoc}
-     */
-    @Override
-    public DailyTipVO getTipByDate(LocalDate date) {
-        return dailyTipRepository.findByTipDate(date)
-                .map(this::convertToVO)
-                .orElse(null);
-    }
-
-    /**
-     * {@inheritDoc}
      * <p>用于定时任务，仅在不存在时才生成。</p>
      */
     @Override

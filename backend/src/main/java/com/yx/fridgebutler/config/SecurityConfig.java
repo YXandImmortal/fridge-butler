@@ -125,7 +125,7 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> {
                     List<String> publicPaths = new ArrayList<>(List.of(
-                            "/auth/**", "/system/**", "/captcha/generate", "/daily-tip/**"));
+                            "/auth/**", "/system/**", "/captcha/generate", "/daily-tip/today"));
                     // 仅在对应文档开关开启时放行接口文档路径，生产环境默认关闭且不匿名放行
                     if (apiDocsEnabled) {
                         publicPaths.add("/v3/api-docs/**");
