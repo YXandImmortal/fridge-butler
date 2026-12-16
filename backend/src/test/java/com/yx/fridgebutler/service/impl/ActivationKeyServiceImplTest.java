@@ -76,8 +76,6 @@ class ActivationKeyServiceImplTest {
         assertThat(user.getIsActivated()).isTrue();
         verify(activationKeyRepository).save(key);
         verify(sysUserRepository).save(user);
-        assertThat(activationKeyService.isUserActivated(USER_ID)).isTrue();
-        assertThat(activationKeyService.isUserActivated(99L)).isFalse();
     }
 
     @Test

@@ -147,14 +147,4 @@ public class ActivationKeyServiceImpl implements ActivationKeyService {
                 .build();
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public boolean isUserActivated(Long userId) {
-        return sysUserRepository.findById(userId)
-                .map(user -> user.getIsActivated() != null && user.getIsActivated())
-                .orElse(false);
-    }
-
 }

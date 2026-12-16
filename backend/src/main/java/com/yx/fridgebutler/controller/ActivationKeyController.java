@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 /**
  * 用户激活密钥控制器
- * <p>提供用户激活状态查询和密钥验证接口。</p>
+ * <p>提供激活密钥验证接口。</p>
  */
 @Slf4j
 @RestController
@@ -24,20 +24,6 @@ public class ActivationKeyController {
     /** 激活密钥服务 */
     @Autowired
     private ActivationKeyService activationKeyService;
-
-    /**
-     * 查询当前用户的激活状态
-     *
-     * @param request HTTP 请求对象
-     * @return 是否已激活
-     */
-    @GetMapping("/status")
-    public Result<Boolean> getActivationStatus(HttpServletRequest request) {
-        Long userId = (Long) request.getAttribute("userId");
-        boolean activated = activationKeyService.isUserActivated(userId);
-        log.debug("查询用户激活状态，用户ID：{}，已激活：{}", userId, activated);
-        return Result.success(activated);
-    }
 
     /**
      * 验证并绑定激活密钥

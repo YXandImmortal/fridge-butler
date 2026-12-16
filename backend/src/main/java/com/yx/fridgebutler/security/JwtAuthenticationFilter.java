@@ -41,7 +41,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
      * 不需要检查激活状态的白名单路径
      */
     private static final List<String> ACTIVATION_WHITELIST = List.of(
-            "/api/activation-key/status",
             "/api/activation-key/verify",
             "/api/auth/logout",
             "/api/user/info",

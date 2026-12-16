@@ -16,12 +16,4 @@ public interface ActivationKeyService {
      * @return 登录信息（含新的 JWT Token）
      */
     LoginVO verifyKey(String keyCode, Long userId);
-
-    /**
-     * 查询用户激活状态
-     *
-     * @param userId 用户ID
-     * @return true 表示已激活，false 表示未激活
-     */
-    boolean isUserActivated(Long userId);
 }

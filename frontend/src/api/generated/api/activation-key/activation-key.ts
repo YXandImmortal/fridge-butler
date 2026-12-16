@@ -7,7 +7,6 @@
  */
 import type {
   ActivationKeyVerifyRequest,
-  ResultBoolean,
   ResultLoginVO
 } from '../../models.ts';
 
@@ -17,14 +16,6 @@ import { orvalRequest } from '../../../orval-mutator.ts';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
-  export const activationKeyGetActivationStatus = (
-
- options?: SecondParameter<typeof orvalRequest<ResultBoolean>>,) => {
-      return orvalRequest<ResultBoolean>(
-      {url: `/activation-key/status`, method: 'GET'
-    },
-      options);
-    }
   export const activationKeyVerifyKey = (
     activationKeyVerifyRequest: ActivationKeyVerifyRequest,
  options?: SecondParameter<typeof orvalRequest<ResultLoginVO>>,) => {
@@ -35,5 +26,4 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
     },
       options);
     }
-  export type ActivationKeyGetActivationStatusResult = NonNullable<Awaited<ReturnType<typeof activationKeyGetActivationStatus>>>
-export type ActivationKeyVerifyKeyResult = NonNullable<Awaited<ReturnType<typeof activationKeyVerifyKey>>>
+  export type ActivationKeyVerifyKeyResult = NonNullable<Awaited<ReturnType<typeof activationKeyVerifyKey>>>
