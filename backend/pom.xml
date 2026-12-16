@@ -37,8 +37,6 @@
     </scm>
     <properties>
         <java.version>25</java.version>
-        <!-- 过渡期兼容开发库 MySQL 9.7.2 与生产库 MySQL 9.0.1；生产库升级后移除此项 -->
-        <mysql.version>9.7.0</mysql.version>
     </properties>
     <dependencies>
         <dependency>
