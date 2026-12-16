@@ -37,7 +37,10 @@ public class AIChatController {
      */
     @PostMapping("/chat")
     public Result<AIChatDataVO> chat(@Valid @RequestBody AIChatRequest request) {
-        log.info("AI 聊天请求，sessionId：{}，message：{}", request.getSessionId(), request.getMessage());
+        log.info("AI 聊天请求，sessionId：{}，messageLength：{}，attachmentCount：{}",
+                request.getSessionId(),
+                request.getMessage() == null ? 0 : request.getMessage().length(),
+                request.getAttachments() == null ? 0 : request.getAttachments().size());
         AIChatDataVO result = aiChatService.chat(request);
         log.info("AI 聊天响应，sessionId：{}，messageType：{}，是否升级：{}",
                 result.getSessionId(), result.getReply().getMessageType(), result.getLeveledUp());
@@ -102,7 +105,10 @@ public class AIChatController {
      */
     @PostMapping(value = "/chat/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter chatStream(@Valid @RequestBody AIChatRequest request) {
-        log.info("AI 流式聊天请求，sessionId：{}，message：{}", request.getSessionId(), request.getMessage());
+        log.info("AI 流式聊天请求，sessionId：{}，messageLength：{}，attachmentCount：{}",
+                request.getSessionId(),
+                request.getMessage() == null ? 0 : request.getMessage().length(),
+                request.getAttachments() == null ? 0 : request.getAttachments().size());
         SseEmitter emitter = new SseEmitter(180_000L); // 3 分钟超时
         aiChatService.streamChat(request, emitter);
         return emitter;

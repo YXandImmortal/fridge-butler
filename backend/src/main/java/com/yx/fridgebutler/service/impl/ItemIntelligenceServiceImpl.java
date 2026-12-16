@@ -117,7 +117,7 @@ public class ItemIntelligenceServiceImpl implements ItemIntelligenceService {
                     .build();
 
             String response = aiModelService.chat(request);
-            log.debug("AI 推荐原始响应：{}", response);
+            log.debug("AI 推荐响应长度：{}", response == null ? 0 : response.length());
             return parseRecommendationResponse(response, itemName, validCategoryMap, validUnitMap, unitTypeMap);
         } catch (Exception e) {
             log.warn("AI 推荐物品失败，降级返回空推荐，物品名称：{}", itemName, e);
@@ -218,7 +218,7 @@ public class ItemIntelligenceServiceImpl implements ItemIntelligenceService {
                     .message(null)
                     .build();
         } catch (Exception e) {
-            log.warn("AI 推荐响应解析失败，物品名称：{}，响应：{}", originalItemName, cleaned, e);
+            log.warn("AI 推荐响应解析失败，物品名称：{}，响应长度：{}", originalItemName, cleaned == null ? 0 : cleaned.length(), e);
             return invalidResult(originalItemName, "AI 推荐解析失败，请手动填写");
         }
     }

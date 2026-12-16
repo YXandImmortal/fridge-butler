@@ -5,14 +5,19 @@ import com.yx.fridgebutler.vo.Result;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.MethodParameter;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpInputMessage;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.BindException;
 import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.ServletRequestBindingException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.format.DateTimeParseException;
 
@@ -60,6 +65,45 @@ class GlobalExceptionHandlerTest {
 
         assertThat(result.getCode()).isEqualTo(400);
         assertThat(result.getMessage()).isEqualTo("username: 用户名不能为空, password: 密码不能为空");
+    }
+
+    @Test
+    void handleMissingServletRequestParameterReturnsBadRequest() {
+        Result<Void> result = handler.handleMissingServletRequestParameter(
+                new MissingServletRequestParameterException("timestamp", "long"));
+
+        assertThat(result.getCode()).isEqualTo(400);
+        assertThat(result.getMessage()).isEqualTo("缺少必填参数：timestamp");
+    }
+
+    @Test
+    void handleMethodArgumentTypeMismatchReturnsBadRequest() throws Exception {
+        MethodParameter parameter = new MethodParameter(String.class.getMethod("substring", int.class), 0);
+        MethodArgumentTypeMismatchException exception = new MethodArgumentTypeMismatchException(
+                "abc", Long.class, "id", parameter, null);
+
+        Result<Void> result = handler.handleMethodArgumentTypeMismatch(exception);
+
+        assertThat(result.getCode()).isEqualTo(400);
+        assertThat(result.getMessage()).isEqualTo("参数格式不正确：id");
+    }
+
+    @Test
+    void handleHttpMessageNotReadableReturnsBadRequest() {
+        Result<Void> result = handler.handleHttpMessageNotReadable(
+                new HttpMessageNotReadableException("bad json", (HttpInputMessage) null));
+
+        assertThat(result.getCode()).isEqualTo(400);
+        assertThat(result.getMessage()).isEqualTo("请求体格式错误，请检查 JSON 格式");
+    }
+
+    @Test
+    void handleServletRequestBindingReturnsBadRequest() {
+        Result<Void> result = handler.handleServletRequestBinding(
+                new ServletRequestBindingException("绑定失败"));
+
+        assertThat(result.getCode()).isEqualTo(400);
+        assertThat(result.getMessage()).isEqualTo("请求参数不完整或格式错误");
     }
 
     @Test

@@ -5,12 +5,16 @@ import com.yx.fridgebutler.vo.Result;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.ServletRequestBindingException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -76,6 +80,58 @@ public class GlobalExceptionHandler {
 
         log.warn("参数校验异常：{}", message);
         return Result.error(ResultCode.BAD_REQUEST, message);
+    }
+
+    /**
+     * 处理缺少必填请求参数异常
+     *
+     * @param e 缺少请求参数异常
+     * @return 400 错误响应
+     */
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public Result<Void> handleMissingServletRequestParameter(MissingServletRequestParameterException e) {
+        log.warn("缺少请求参数：{}", e.getParameterName());
+        return Result.error(ResultCode.BAD_REQUEST, "缺少必填参数：" + e.getParameterName());
+    }
+
+    /**
+     * 处理参数类型转换异常
+     *
+     * @param e 参数类型不匹配异常
+     * @return 400 错误响应
+     */
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public Result<Void> handleMethodArgumentTypeMismatch(MethodArgumentTypeMismatchException e) {
+        log.warn("请求参数类型错误：参数名={}，参数值={}", e.getName(), e.getValue());
+        return Result.error(ResultCode.BAD_REQUEST, "参数格式不正确：" + e.getName());
+    }
+
+    /**
+     * 处理请求体不可读异常
+     *
+     * @param e 请求体解析异常
+     * @return 400 错误响应
+     */
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public Result<Void> handleHttpMessageNotReadable(HttpMessageNotReadableException e) {
+        log.warn("请求体解析失败：{}", e.getMostSpecificCause().getMessage());
+        return Result.error(ResultCode.BAD_REQUEST, "请求体格式错误，请检查 JSON 格式");
+    }
+
+    /**
+     * 处理其它请求参数绑定异常
+     *
+     * @param e 请求参数绑定异常
+     * @return 400 错误响应
+     */
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(ServletRequestBindingException.class)
+    public Result<Void> handleServletRequestBinding(ServletRequestBindingException e) {
+        log.warn("请求参数绑定失败：{}", e.getMessage());
+        return Result.error(ResultCode.BAD_REQUEST, "请求参数不完整或格式错误");
     }
 
     /**

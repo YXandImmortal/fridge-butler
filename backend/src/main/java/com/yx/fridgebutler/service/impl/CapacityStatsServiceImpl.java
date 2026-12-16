@@ -394,10 +394,10 @@ public class CapacityStatsServiceImpl implements CapacityStatsService {
                 int rate = Integer.parseInt(matcher.group());
                 return Math.clamp(rate, 0, 100);
             } catch (NumberFormatException e) {
-                log.warn("无法解析AI返回的占用率数字：{}", response);
+                log.warn("无法解析AI返回的占用率数字，响应长度：{}", response.length());
             }
         }
-        log.warn("AI返回中未找到数字，原始内容：{}", response);
+        log.warn("AI返回中未找到数字，响应长度：{}", response.length());
         return 0;
     }
 

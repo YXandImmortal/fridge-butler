@@ -131,7 +131,7 @@ public class AdminActivationKeyServiceImpl implements AdminActivationKeyService 
         key.setStatus("ISSUED");
         key.setUpdateTime(Instant.now());
         activationKeyRepository.save(key);
-        log.info("管理员发放激活密钥成功，密钥ID：{}，密钥码：{}", id, key.getKeyCode());
+        log.info("管理员发放激活密钥成功，密钥ID：{}", id);
     }
 
     /**
@@ -163,7 +163,7 @@ public class AdminActivationKeyServiceImpl implements AdminActivationKeyService 
         key.setStatus("REVOKED");
         key.setUpdateTime(Instant.now());
         activationKeyRepository.save(key);
-        log.info("管理员收回激活密钥成功，密钥ID：{}，密钥码：{}", id, key.getKeyCode());
+        log.info("管理员收回激活密钥成功，密钥ID：{}", id);
     }
 
     /**
@@ -185,7 +185,7 @@ public class AdminActivationKeyServiceImpl implements AdminActivationKeyService 
         key.setStatus("DESTROYED");
         key.setUpdateTime(Instant.now());
         activationKeyRepository.save(key);
-        log.info("管理员销毁激活密钥成功，密钥ID：{}，密钥码：{}", id, key.getKeyCode());
+        log.info("管理员销毁激活密钥成功，密钥ID：{}", id);
     }
 
     /**

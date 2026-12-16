@@ -48,7 +48,7 @@ public class ActivationKeyController {
     public Result<LoginVO> verifyKey(HttpServletRequest request,
                                      @Valid @RequestBody ActivationKeyVerifyRequest verifyRequest) {
         Long userId = (Long) request.getAttribute("userId");
-        log.info("用户提交激活密钥，用户ID：{}，密钥：{}", userId, verifyRequest.getKeyCode());
+        log.info("用户提交激活密钥，用户ID：{}", userId);
         LoginVO loginVO = activationKeyService.verifyKey(verifyRequest.getKeyCode(), userId);
         return Result.success(loginVO);
     }

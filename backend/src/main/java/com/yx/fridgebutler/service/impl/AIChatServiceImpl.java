@@ -417,7 +417,8 @@ public class AIChatServiceImpl implements AIChatService {
         String fullMessage = userMessage + attachmentContext;
         messages.add(AiModelChatMessage.builder().role("user").content(fullMessage).build());
 
-        log.info("AI 意图识别 Prompt：\n{}", JSONUtil.toJsonStr(messages));
+        log.debug("AI 意图识别请求，消息数：{}，字符数：{}", messages.size(),
+                messages.stream().mapToInt(m -> m.getContent() == null ? 0 : m.getContent().length()).sum());
 
         AiModelChatRequest request = AiModelChatRequest.builder()
                 .messages(messages)
@@ -455,7 +456,7 @@ public class AIChatServiceImpl implements AIChatService {
             }
             return new IntentResult(intent, params, confidence);
         } catch (Exception e) {
-            log.warn("意图JSON解析失败，降级为text。原始响应：{}", cleaned, e);
+            log.warn("意图JSON解析失败，降级为text，响应长度：{}", cleaned == null ? 0 : cleaned.length(), e);
             return new IntentResult("text", new HashMap<>(), 0.0);
         }
     }
@@ -704,7 +705,7 @@ public class AIChatServiceImpl implements AIChatService {
         promptBuilder.append("请根据以上信息推荐适合的家常菜。");
 
         String userPrompt = promptBuilder.toString();
-        log.info("AI 菜谱推荐 Prompt：\n{}", userPrompt);
+        log.debug("AI 菜谱推荐请求，Prompt 字符数：{}", userPrompt.length());
 
         List<AiModelChatMessage> recipeMessages = new ArrayList<>();
         String recipePrompt = promptLoader.getPrompt("recipe-recommendation", RECIPE_SYSTEM_PROMPT);
@@ -754,7 +755,7 @@ public class AIChatServiceImpl implements AIChatService {
                     .data(data)
                     .build();
         } catch (Exception e) {
-            log.warn("菜谱推荐JSON解析失败，降级为纯文本。原始响应：{}", cleaned, e);
+            log.warn("菜谱推荐JSON解析失败，降级为纯文本，响应长度：{}", cleaned == null ? 0 : cleaned.length(), e);
             return AIChatReplyVO.builder()
                     .messageType("text")
                     .text("抱歉，菜谱推荐生成失败，请稍后再试。")
@@ -849,7 +850,8 @@ public class AIChatServiceImpl implements AIChatService {
         messages.add(AiModelChatMessage.builder().role("system").content(caloriePrompt).build());
         messages.add(AiModelChatMessage.builder().role("user").content(promptBuilder.toString()).build());
 
-        log.info("AI 热量计算 Prompt：\n{}", JSONUtil.toJsonStr(messages));
+        log.debug("AI 热量计算请求，消息数：{}，字符数：{}", messages.size(),
+                messages.stream().mapToInt(m -> m.getContent() == null ? 0 : m.getContent().length()).sum());
 
         AiModelChatRequest request = AiModelChatRequest.builder()
                 .messages(messages)
@@ -913,7 +915,7 @@ public class AIChatServiceImpl implements AIChatService {
                     .data(data)
                     .build();
         } catch (Exception e) {
-            log.warn("热量计算JSON解析失败，降级为纯文本。原始响应：{}", cleaned, e);
+            log.warn("热量计算JSON解析失败，降级为纯文本，响应长度：{}", cleaned == null ? 0 : cleaned.length(), e);
             return AIChatReplyVO.builder()
                     .messageType("text")
                     .text("抱歉，热量计算失败，请稍后再试。")
@@ -1101,7 +1103,8 @@ public class AIChatServiceImpl implements AIChatService {
         String fullMessage = userMessage + attachmentContext;
         messages.add(AiModelChatMessage.builder().role("user").content(fullMessage).build());
 
-        log.info("AI 通用对话 Prompt：\n{}", JSONUtil.toJsonStr(messages));
+        log.debug("AI 通用对话请求，消息数：{}，字符数：{}", messages.size(),
+                messages.stream().mapToInt(m -> m.getContent() == null ? 0 : m.getContent().length()).sum());
 
         AiModelChatRequest request = AiModelChatRequest.builder()
                 .messages(messages)
@@ -1884,7 +1887,8 @@ public class AIChatServiceImpl implements AIChatService {
         String fullMessage = userMessage + attachmentContext;
         messages.add(AiModelChatMessage.builder().role("user").content(fullMessage).build());
 
-        log.info("AI 流式对话 Prompt：\n{}", JSONUtil.toJsonStr(messages));
+        log.debug("AI 流式对话请求，消息数：{}，字符数：{}", messages.size(),
+                messages.stream().mapToInt(m -> m.getContent() == null ? 0 : m.getContent().length()).sum());
 
         AiModelChatRequest request = AiModelChatRequest.builder()
                 .messages(messages)

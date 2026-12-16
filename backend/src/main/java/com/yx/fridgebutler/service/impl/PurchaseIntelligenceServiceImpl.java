@@ -211,7 +211,7 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
                 }
             }
         } catch (Exception e) {
-            log.warn("AI 存放位置响应解析失败，响应：{}", response, e);
+            log.warn("AI 存放位置响应解析失败，响应长度：{}", response == null ? 0 : response.length(), e);
         }
         return result;
     }
@@ -303,14 +303,14 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
         // 提前解析场景描述中的人数占位符，便于日志与后续处理显示真实值
         sceneDesc = sceneDesc.replace("{{estimatedPeople}}", String.valueOf(request.getEstimatedPeople()));
 
-        log.info("特殊场景采购生成，用户ID：{}，冰箱ID：{}，场景：{}", userId, fridge.getId(), sceneDesc);
+        log.info("特殊场景采购生成，用户ID：{}，冰箱ID：{}，场景描述长度：{}", userId, fridge.getId(), sceneDesc.length());
 
         // 2. 聚合基础数据
         DataSummary summary = aggregateBasicData(fridge);
 
         // 3. 加载模板并注入变量
         String prompt = buildSpecialPrompt(fridge, sceneDesc, request.getEstimatedPeople(), summary);
-        log.debug("特殊场景生成 Prompt：\n{}", prompt);
+        log.debug("特殊场景生成请求，Prompt 字符数：{}", prompt == null ? 0 : prompt.length());
 
         // 4. 调用 AI
         try {
@@ -573,7 +573,7 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
                     .items(items)
                     .build();
         } catch (Exception e) {
-            log.warn("AI 推荐响应解析失败，响应：{}", cleaned, e);
+            log.warn("AI 推荐响应解析失败，响应长度：{}", cleaned == null ? 0 : cleaned.length(), e);
             return emptyResult();
         }
     }

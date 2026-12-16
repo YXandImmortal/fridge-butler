@@ -57,13 +57,13 @@ public class ActivationKeyServiceImpl implements ActivationKeyService {
         // 查询密钥
         SysActivationKey key = activationKeyRepository.findByKeyCode(keyCode.toUpperCase())
                 .orElseThrow(() -> {
-                    log.warn("密钥验证失败，密钥不存在：{}，用户ID：{}", keyCode, userId);
+                    log.warn("密钥验证失败，密钥不存在，用户ID：{}", userId);
                     return BusinessException.activationKeyInvalid();
                 });
 
         // 校验密钥状态
         if (key.getStatus() == null) {
-            log.warn("密钥验证失败，密钥状态为空：{}，用户ID：{}", keyCode, userId);
+            log.warn("密钥验证失败，密钥状态为空，用户ID：{}", userId);
             throw BusinessException.activationKeyInvalid();
         }
         switch (key.getStatus()) {
@@ -71,19 +71,19 @@ public class ActivationKeyServiceImpl implements ActivationKeyService {
                 // 允许验证通过
             }
             case "BOUND" -> {
-                log.warn("密钥验证失败，密钥已被使用：{}，用户ID：{}", keyCode, userId);
+                log.warn("密钥验证失败，密钥已被使用，用户ID：{}", userId);
                 throw BusinessException.activationKeyAlreadyUsed();
             }
             case "REVOKED" -> {
-                log.warn("密钥验证失败，密钥已被收回：{}，用户ID：{}", keyCode, userId);
+                log.warn("密钥验证失败，密钥已被收回，用户ID：{}", userId);
                 throw BusinessException.activationKeyRevoked();
             }
             case "DESTROYED" -> {
-                log.warn("密钥验证失败，密钥已销毁：{}，用户ID：{}", keyCode, userId);
+                log.warn("密钥验证失败，密钥已销毁，用户ID：{}", userId);
                 throw BusinessException.activationKeyDestroyed();
             }
             default -> {
-                log.warn("密钥验证失败，密钥状态异常：{}，状态：{}，用户ID：{}", keyCode, key.getStatus(), userId);
+                log.warn("密钥验证失败，密钥状态异常，状态：{}，用户ID：{}", key.getStatus(), userId);
                 throw BusinessException.activationKeyInvalid();
             }
         }
@@ -103,7 +103,7 @@ public class ActivationKeyServiceImpl implements ActivationKeyService {
         user.setIsActivated(true);
         sysUserRepository.save(user);
 
-        log.info("用户激活成功，用户ID：{}，用户名：{}，密钥：{}", userId, user.getUsername(), keyCode);
+        log.info("用户激活成功，用户ID：{}，用户名：{}", userId, user.getUsername());
 
         // 查询角色信息
         SysRole role = user.getRoleId() != null

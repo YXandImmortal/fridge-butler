@@ -146,7 +146,7 @@ public class DailyTipServiceImpl implements DailyTipService {
         DailyTipGenerateResult result = null;
         for (int attempt = 1; attempt <= 2; attempt++) {
             String response = aiModelService.chat(systemPrompt, userPrompt);
-            log.info("每日小贴士 AI 第{}次响应，date={}：{}", attempt, date, response);
+            log.info("每日小贴士 AI 第{}次响应，date={}，响应长度：{}", attempt, date, response == null ? 0 : response.length());
             result = parseResponse(response);
             if (result != null) {
                 break;
@@ -192,16 +192,16 @@ public class DailyTipServiceImpl implements DailyTipService {
         try {
             DailyTipGenerateResult result = JSONUtil.toBean(cleaned, DailyTipGenerateResult.class);
             if (result == null) {
-                log.warn("每日小贴士 JSON 解析结果为空，原始响应：{}", response);
+                log.warn("每日小贴士 JSON 解析结果为空，响应长度：{}", response == null ? 0 : response.length());
                 return null;
             }
             if (result.getContent() == null || result.getContent().trim().isEmpty()) {
-                log.warn("每日小贴士 AI 返回的 content 为空或缺失，原始响应：{}", response);
+                log.warn("每日小贴士 AI 返回的 content 为空或缺失，响应长度：{}", response == null ? 0 : response.length());
                 return null;
             }
             return result;
         } catch (Exception e) {
-            log.warn("每日小贴士 JSON 解析失败，原始响应：{}", response, e);
+            log.warn("每日小贴士 JSON 解析失败，响应长度：{}", response == null ? 0 : response.length(), e);
             return null;
         }
     }
