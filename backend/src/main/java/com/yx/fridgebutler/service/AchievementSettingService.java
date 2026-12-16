@@ -1,5 +1,6 @@
 package com.yx.fridgebutler.service;
 
+import com.yx.fridgebutler.dto.gamification.AchievementSettingsUpdateRequest;
 import com.yx.fridgebutler.entity.BizUserAchievementSetting;
 import com.yx.fridgebutler.vo.gamification.AchievementSettingsVO;
 
@@ -29,7 +30,7 @@ public interface AchievementSettingService {
      * 更新用户成就设置。
      *
      * @param userId  用户ID
-     * @param request 设置请求
+     * @param request 设置更新请求（支持部分字段更新，至少包含一项设置）
      */
-    void updateSetting(Long userId, AchievementSettingsVO request);
+    void updateSetting(Long userId, AchievementSettingsUpdateRequest request);
 }

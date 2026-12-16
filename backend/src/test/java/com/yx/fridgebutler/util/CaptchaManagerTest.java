@@ -65,6 +65,16 @@ class CaptchaManagerTest {
         assertTrue(captchaManager.verifyCaptcha(secondId, "ABCD"));
     }
 
+    @Test
+    void captchaIsConsumedOnFirstVerificationEvenWhenInputIsWrong() {
+        configure(true, "prod");
+        String captchaId = captchaManager.generateCaptcha("ABCD");
+
+        assertFalse(captchaManager.verifyCaptcha(captchaId, "WXYZ"));
+        assertFalse(captchaManager.verifyCaptcha(captchaId, "ABCD"));
+        assertEquals(0, captchaManager.getActiveCaptchaCount());
+    }
+
     private void configure(boolean enabled, String profiles) {
         ReflectionTestUtils.setField(captchaManager, "captchaEnabled", enabled);
         ReflectionTestUtils.setField(captchaManager, "activeProfiles", profiles);

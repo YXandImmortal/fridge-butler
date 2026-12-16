@@ -1,5 +1,6 @@
 package com.yx.fridgebutler.service.impl;
 
+import com.yx.fridgebutler.dto.gamification.AchievementSettingsUpdateRequest;
 import com.yx.fridgebutler.entity.BizUserAchievementSetting;
 import com.yx.fridgebutler.repository.UserAchievementSettingRepository;
 import com.yx.fridgebutler.vo.gamification.AchievementSettingsVO;
@@ -72,7 +73,7 @@ class AchievementSettingServiceImplTest {
                 .build();
         setting.setUserId(USER_ID);
         when(settingRepository.findByUser_Id(USER_ID)).thenReturn(Optional.of(setting));
-        AchievementSettingsVO request = AchievementSettingsVO.builder()
+        AchievementSettingsUpdateRequest request = AchievementSettingsUpdateRequest.builder()
                 .panelHidden(true)
                 .autoStreakProtect(null)
                 .streakProtectNotify(false)

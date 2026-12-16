@@ -358,6 +358,17 @@ class NotificationServiceImplTest {
     }
 
     @Test
+    void shouldCountActiveImportantNotices() {
+        when(importantNoticeRepository.countActive()).thenReturn(12L);
+
+        long total = notificationService.countActiveImportantNotices();
+
+        assertThat(total).isEqualTo(12L);
+        verify(importantNoticeRepository).countActive();
+    }
+
+
+    @Test
     void shouldBroadcastNoticeByIdAndIncrementBroadcastCount() {
         SysImportantNotice notice = SysImportantNotice.builder()
                 .id(1L).title("系统维护").content("今晚升级")

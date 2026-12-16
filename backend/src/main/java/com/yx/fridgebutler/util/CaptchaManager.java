@@ -85,7 +85,8 @@ public final class CaptchaManager {
     /**
      * 验证验证码
      * <p>
-     * 根据验证码ID和用户输入进行校验，验证码验证成功后会被立即移除（一次性使用）。
+     * 根据验证码ID和用户输入进行校验。验证码采用一次性消耗策略：首次校验即移除 captchaId，
+     * 无论校验成功或失败均无法再次使用（仅 dev 环境关闭校验时除外）。
      * 仅 dev 环境允许通过配置关闭校验，其他环境始终执行原有校验。
      * </p>
      *
@@ -106,7 +107,7 @@ public final class CaptchaManager {
             return false; // 验证码不存在或已过期
         }
 
-        // 验证成功后移除验证码（一次性使用）
+        // 首次校验即消耗验证码，无论对错都移除（一次性使用）
         captchaCache.remove(captchaId);
 
         return storedCaptcha.equalsIgnoreCase(userInput);

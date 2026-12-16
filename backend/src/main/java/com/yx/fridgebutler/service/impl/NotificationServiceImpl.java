@@ -611,6 +611,17 @@ public class NotificationServiceImpl implements NotificationService {
 
     /**
      * {@inheritDoc}
+     * <p>统计未删除的重要通知模板总数，委托仓储执行。</p>
+     */
+    @Override
+    public long countActiveImportantNotices() {
+        long total = importantNoticeRepository.countActive();
+        log.info("查询重要通知模板总数，总数：{}", total);
+        return total;
+    }
+
+    /**
+     * {@inheritDoc}
      * <p>
      * 执行逻辑：
      * <ol>

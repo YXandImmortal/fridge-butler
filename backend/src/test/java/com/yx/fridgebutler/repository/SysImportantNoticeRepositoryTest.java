@@ -42,6 +42,7 @@ class SysImportantNoticeRepositoryTest {
         assertThat(noticeRepository.findByIdAndIsDeleted(newer.getId(), (byte) 0)).isPresent();
         assertThat(noticeRepository.findByIdAndIsDeleted(deleted.getId(), (byte) 1)).isPresent();
         assertThat(noticeRepository.findByIdAndIsDeleted(deleted.getId(), (byte) 0)).isEmpty();
+        assertThat(noticeRepository.countActive()).isEqualTo(2L);
     }
 
     @Test

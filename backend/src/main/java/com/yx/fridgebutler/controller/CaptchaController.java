@@ -1,12 +1,16 @@
 package com.yx.fridgebutler.controller;
 
+import com.yx.fridgebutler.dto.captcha.CaptchaVerifyRequest;
 import com.yx.fridgebutler.util.CaptchaManager;
 import com.yx.fridgebutler.util.ThemedSpecCaptcha;
 import com.yx.fridgebutler.vo.Result;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -39,7 +43,6 @@ public class CaptchaController {
      */
     @GetMapping("/generate")
     public void generateCaptcha(
-            @RequestParam long timestamp,
             @RequestParam(defaultValue = "light") String theme,
             HttpServletResponse response) throws IOException {
         // 创建数字验证码，4位字符
@@ -74,19 +77,19 @@ public class CaptchaController {
 
     /**
      * 校验验证码
+     * <p>通过 POST 请求体提交验证码ID与用户输入，验证码首次校验后即被消耗（无论对错）。</p>
      *
-     * @param captchaId 验证码ID，通过 generateCaptcha 接口获取
-     * @param captcha   用户输入的验证码内容
+     * @param request 验证码校验请求，包含验证码ID和用户输入的验证码内容
      * @return 验证结果，true表示验证成功，false表示验证失败
      */
-    @GetMapping("/verify")
-    public Result<Boolean> verifyCaptcha(String captchaId, String captcha) {
+    @PostMapping("/verify")
+    public Result<Boolean> verifyCaptcha(@Valid @RequestBody CaptchaVerifyRequest request) {
         // 使用无session方式验证验证码
-        boolean result = captchaManager.verifyCaptcha(captchaId, captcha);
+        boolean result = captchaManager.verifyCaptcha(request.getCaptchaId(), request.getCaptcha());
         if (result) {
-            log.info("验证码验证成功，验证码ID：{}", captchaId);
+            log.info("验证码验证成功，验证码ID：{}", request.getCaptchaId());
         } else {
-            log.warn("验证码验证失败，验证码ID：{}", captchaId);
+            log.warn("验证码验证失败，验证码ID：{}", request.getCaptchaId());
         }
         return Result.success(result);
     }

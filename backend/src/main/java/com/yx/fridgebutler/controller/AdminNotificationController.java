@@ -52,7 +52,8 @@ public class AdminNotificationController {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size) {
         List<ImportantNoticeVO> list = notificationService.listImportantNotices(page, size);
-        return Result.success(PageResult.of(list, (long) list.size()));
+        long total = notificationService.countActiveImportantNotices();
+        return Result.success(PageResult.of(list, total));
     }
 
     /**

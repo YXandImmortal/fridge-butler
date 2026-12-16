@@ -4,6 +4,7 @@ import com.yx.fridgebutler.dto.admin.SystemConfigUpdateRequest;
 import com.yx.fridgebutler.service.AdminSystemService;
 import com.yx.fridgebutler.vo.Result;
 import com.yx.fridgebutler.vo.admin.SystemConfigVO;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -39,7 +40,7 @@ public class AdminSystemController {
      * @return 操作结果
      */
     @PutMapping("/config")
-    public Result<Void> updateSystemConfig(@RequestBody SystemConfigUpdateRequest request) {
+    public Result<Void> updateSystemConfig(@Valid @RequestBody SystemConfigUpdateRequest request) {
         log.info("管理员更新系统配置：{}", request);
         adminSystemService.updateSystemConfig(request);
         return Result.success(null);

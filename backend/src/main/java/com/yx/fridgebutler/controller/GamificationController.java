@@ -1,5 +1,6 @@
 package com.yx.fridgebutler.controller;
 
+import com.yx.fridgebutler.dto.gamification.AchievementSettingsUpdateRequest;
 import com.yx.fridgebutler.dto.gamification.MonthlyReportViewRequest;
 import com.yx.fridgebutler.service.AchievementSettlementService;
 import com.yx.fridgebutler.service.AchievementSettingService;
@@ -34,9 +35,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
 
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
-
 /**
  * 游戏化成就控制器。
  * <p>处理个人中心成就相关的数据查询和设置更新。</p>
@@ -45,11 +43,6 @@ import java.time.format.DateTimeFormatter;
 @RestController
 @RequestMapping("/gamification")
 public class GamificationController {
-
-    /** 上海时区，用于时间格式化。 */
-    private static final ZoneId ZONE_ID_SHANGHAI = ZoneId.of("Asia/Shanghai");
-    /** 日期时间格式化器，格式为 yyyy-MM-dd HH:mm:ss。 */
-    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     @Autowired
     private GamificationService gamificationService;
@@ -220,12 +213,13 @@ public class GamificationController {
 
     /**
      * 更新成就系统设置。
+     * <p>支持仅更新部分字段，但至少需要提交一项设置。</p>
      *
      * @param request 设置更新请求
      * @return 操作结果
      */
     @PostMapping("/settings/update")
-    public Result<Void> updateSettings(@RequestBody AchievementSettingsVO request) {
+    public Result<Void> updateSettings(@Valid @RequestBody AchievementSettingsUpdateRequest request) {
         Long userId = UserContextUtil.getCurrentUserId();
         achievementSettingService.updateSetting(userId, request);
         log.info("更新成就设置成功，用户ID：{}，面板隐藏：{}", userId, request.getPanelHidden());

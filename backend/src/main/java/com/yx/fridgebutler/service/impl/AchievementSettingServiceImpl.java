@@ -1,5 +1,6 @@
 package com.yx.fridgebutler.service.impl;
 
+import com.yx.fridgebutler.dto.gamification.AchievementSettingsUpdateRequest;
 import com.yx.fridgebutler.entity.BizUserAchievementSetting;
 import com.yx.fridgebutler.repository.UserAchievementSettingRepository;
 import com.yx.fridgebutler.service.AchievementSettingService;
@@ -56,7 +57,7 @@ public class AchievementSettingServiceImpl implements AchievementSettingService 
      */
     @Override
     @Transactional
-    public void updateSetting(Long userId, AchievementSettingsVO request) {
+    public void updateSetting(Long userId, AchievementSettingsUpdateRequest request) {
         BizUserAchievementSetting setting = getOrCreateSetting(userId);
         if (request.getPanelHidden() != null) {
             setting.setPanelHidden(request.getPanelHidden() ? (byte) 1 : (byte) 0);

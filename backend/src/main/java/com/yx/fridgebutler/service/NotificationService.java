@@ -143,6 +143,13 @@ public interface NotificationService {
     List<ImportantNoticeVO> listImportantNotices(int page, int size);
 
     /**
+     * 统计未删除的重要通知模板总数（管理员分页用）。
+     *
+     * @return 未删除的重要通知模板总数
+     */
+    long countActiveImportantNotices();
+
+    /**
      * 根据模板ID广播重要通知（选择广播 / 重新广播）。
      * <p>向所有普通用户推送指定模板的重要通知消息。同一模板10分钟内不能重复广播。</p>
      *

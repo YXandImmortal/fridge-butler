@@ -28,6 +28,14 @@ public interface SysImportantNoticeRepository extends JpaRepository<SysImportant
     List<SysImportantNotice> findAllActiveOrderByCreateTimeDesc(Pageable pageable);
 
     /**
+     * 统计未删除的重要通知模板总数。
+     *
+     * @return 未删除的重要通知模板数量
+     */
+    @Query("SELECT COUNT(n) FROM SysImportantNotice n WHERE n.isDeleted = 0")
+    long countActive();
+
+    /**
      * 判断指定时间内是否存在相同标题的重要通知模板。
      * <p>用于幂等校验，防止短时间内重复发布相同标题的通知。</p>
      *
