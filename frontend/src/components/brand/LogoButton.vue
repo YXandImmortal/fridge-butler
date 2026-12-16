@@ -5,7 +5,7 @@
       :disabled="disabled || loading"
       @click="handleClick"
   >
-    <!-- 六边形 Logo 区域 -->
+    <!-- 品牌 Logo 区域 -->
     <span class="logo-button__logo-wrap">
       <Logo class="logo-button__logo"/>
     </span>
@@ -81,8 +81,8 @@ const handleClick = (event: any) => {
 
 <style scoped lang="scss">
 /* =========================================================
- * LogoButton — 带品牌六边形 Logo 的按钮
- * 布局：六边形 Logo 位于左侧，与按钮主体形成视觉整体
+ * LogoButton — 带品牌 Logo 的按钮
+ * 布局：Logo 位于左侧，与按钮主体形成视觉整体
  * ========================================================= */
 
 .logo-button {
