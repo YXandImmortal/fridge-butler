@@ -1,6 +1,7 @@
 package com.yx.fridgebutler.controller;
 
 import com.yx.fridgebutler.dto.gamification.AchievementSettingsUpdateRequest;
+import com.yx.fridgebutler.dto.gamification.ExpLogQueryRequest;
 import com.yx.fridgebutler.dto.gamification.MonthlyReportViewRequest;
 import com.yx.fridgebutler.service.AchievementSettlementService;
 import com.yx.fridgebutler.service.AchievementSettingService;
@@ -73,20 +74,18 @@ public class GamificationController {
     /**
      * 查询经验值日志（分页）。
      *
-     * @param page 页码，从 0 开始
-     * @param size 每页大小
+     * @param request 分页查询参数（页码从 1 开始，每页数量 1~100）
      * @return 经验值日志分页列表
      */
     @GetMapping("/exp-log")
-    public Result<PageResult<ExpLogVO>> getExpLog(
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "20") int size) {
+    public Result<PageResult<ExpLogVO>> getExpLog(@Valid ExpLogQueryRequest request) {
         Long userId = UserContextUtil.getCurrentUserId();
         // 前端页码从 1 开始，Spring Data 页码从 0 开始
-        int pageIndex = Math.max(0, page - 1);
-        Pageable pageable = PageRequest.of(pageIndex, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+        int pageIndex = Math.max(0, request.getPage() - 1);
+        Pageable pageable = PageRequest.of(pageIndex, request.getSize(), Sort.by(Sort.Direction.DESC, "createdAt"));
         var expLogPage = expService.getExpLogPage(userId, pageable);
-        log.info("查询经验值日志成功，用户ID：{}，页码：{}，条数：{}", userId, page, expLogPage.getContent().size());
+        log.info("查询经验值日志成功，用户ID：{}，页码：{}，条数：{}",
+                userId, request.getPage(), expLogPage.getContent().size());
         return Result.success(PageResult.of(expLogPage));
     }
 

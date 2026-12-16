@@ -1,9 +1,11 @@
 package com.yx.fridgebutler.controller;
 
+import com.yx.fridgebutler.dto.notification.NotificationListQueryRequest;
 import com.yx.fridgebutler.service.NotificationService;
 import com.yx.fridgebutler.vo.Result;
 import com.yx.fridgebutler.vo.notification.NotificationSummaryVO;
 import com.yx.fridgebutler.vo.notification.NotificationVO;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -28,20 +30,15 @@ public class NotificationController {
     /**
      * 查询当前登录用户的消息通知列表。
      *
-     * @param type   消息类型筛选（可选）
-     * @param status 消息状态筛选（可选），0=未读，1=已读
-     * @param page   页码，默认1
-     * @param size   每页数量，默认20
+     * @param request 查询参数（类型、状态、分页，页码从1开始，每页数量1~100）
      * @return 消息通知列表
      */
     @GetMapping("/list")
-    public Result<List<NotificationVO>> list(
-            @RequestParam(required = false) String type,
-            @RequestParam(required = false) Integer status,
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        List<NotificationVO> result = notificationService.listNotifications(type, status, page, size);
-        log.info("查询消息列表成功，类型：{}，状态：{}，数量：{}", type, status, result.size());
+    public Result<List<NotificationVO>> list(@Valid NotificationListQueryRequest request) {
+        List<NotificationVO> result = notificationService.listNotifications(
+                request.getType(), request.getStatus(), request.getPage(), request.getSize());
+        log.info("查询消息列表成功，类型：{}，状态：{}，数量：{}",
+                request.getType(), request.getStatus(), result.size());
         return Result.success(result);
     }
 

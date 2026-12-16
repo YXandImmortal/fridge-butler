@@ -97,6 +97,7 @@
 
 <script setup>
 import {ref} from 'vue'
+import showMessage from '@/utils/message'
 
 const props = defineProps({
   modelValue: {
@@ -116,6 +117,7 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue'])
 
 const popoverVisible = ref(false)
+const MAX_ATTACHMENTS = 10
 
 function isAttached(type, id) {
   return props.modelValue.some(a => a.type === type && a.id === id)
@@ -128,6 +130,11 @@ function toggleAttachment(type, data) {
   if (existingIndex !== -1) {
     next.splice(existingIndex, 1)
     emit('update:modelValue', next)
+    return
+  }
+
+  if (next.length >= MAX_ATTACHMENTS) {
+    showMessage.warning(`最多选择${MAX_ATTACHMENTS}个附件`)
     return
   }
 

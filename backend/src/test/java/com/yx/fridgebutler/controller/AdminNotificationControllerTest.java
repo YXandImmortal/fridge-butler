@@ -65,6 +65,19 @@ class AdminNotificationControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "SUPER_ADMIN")
+    void superAdminPaginationOutOfRangeIsRejected() throws Exception {
+        mockMvc.perform(get("/admin/notification/important").param("page", "0"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(400));
+        mockMvc.perform(get("/admin/notification/important").param("size", "101"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(400));
+
+        verifyNoInteractions(notificationService);
+    }
+
+    @Test
     @WithMockUser(roles = "USER")
     void ordinaryUserCannotListImportantNotices() throws Exception {
         mockMvc.perform(get("/admin/notification/important"))

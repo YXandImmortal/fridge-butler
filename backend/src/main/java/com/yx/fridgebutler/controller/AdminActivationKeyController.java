@@ -33,7 +33,7 @@ public class AdminActivationKeyController {
      * @return 密钥分页列表
      */
     @GetMapping
-    public Result<PageResult<ActivationKeyVO>> getKeyList(ActivationKeyQueryRequest request) {
+    public Result<PageResult<ActivationKeyVO>> getKeyList(@Valid ActivationKeyQueryRequest request) {
         log.debug("管理员查询激活密钥列表，状态：{}，页码：{}，每页：{}", request.getStatus(), request.getPage(), request.getSize());
         return Result.success(PageResult.of(adminActivationKeyService.getKeyList(request)));
     }

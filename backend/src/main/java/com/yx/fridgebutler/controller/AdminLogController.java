@@ -5,6 +5,7 @@ import com.yx.fridgebutler.service.AdminLogService;
 import com.yx.fridgebutler.vo.PageResult;
 import com.yx.fridgebutler.vo.Result;
 import com.yx.fridgebutler.vo.admin.AdminLogVO;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,7 +32,7 @@ public class AdminLogController {
      * @return 日志分页列表
      */
     @GetMapping
-    public Result<PageResult<AdminLogVO>> getLogList(AdminLogQueryRequest request) {
+    public Result<PageResult<AdminLogVO>> getLogList(@Valid AdminLogQueryRequest request) {
         log.debug("管理员查询操作日志，条件：{}", request);
         return Result.success(adminLogService.getLogList(request));
     }

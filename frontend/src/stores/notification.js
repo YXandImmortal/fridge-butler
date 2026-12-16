@@ -146,17 +146,27 @@ export const useNotificationStore = defineStore('notification', () => {
     }
 
     /**
-     * 获取消息列表（不分页，一次性拉取全部）
+     * 获取消息列表（按每页 100 条循环拉取全部）
      */
     const fetchList = async (type = '') => {
         loading.value = true
         currentType.value = type
         try {
-            const res = await getNotificationList({type, page: 1, size: 9999})
-            if (res.code === 200 && res.data) {
-                notificationList.value = res.data
-                totalCount.value = res.data.length
+            const pageSize = 100
+            const maxPages = 50
+            const allNotifications = []
+            for (let page = 1; page <= maxPages; page++) {
+                const res = await getNotificationList({type, page, size: pageSize})
+                if (res.code !== 200 || !Array.isArray(res.data)) {
+                    return
+                }
+                allNotifications.push(...res.data)
+                if (res.data.length < pageSize) {
+                    break
+                }
             }
+            notificationList.value = allNotifications
+            totalCount.value = allNotifications.length
         } catch (error) {
             console.error('获取消息列表失败:', error)
         } finally {

@@ -5,6 +5,7 @@ import com.yx.fridgebutler.service.AdminUserService;
 import com.yx.fridgebutler.vo.PageResult;
 import com.yx.fridgebutler.vo.Result;
 import com.yx.fridgebutler.vo.admin.AdminUserVO;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -32,7 +33,7 @@ public class AdminUserController {
      * @return 用户分页列表
      */
     @GetMapping
-    public Result<PageResult<AdminUserVO>> getUserList(AdminUserQueryRequest request) {
+    public Result<PageResult<AdminUserVO>> getUserList(@Valid AdminUserQueryRequest request) {
         log.debug("管理员查询用户列表，条件：{}", request);
         Page<AdminUserVO> page = adminUserService.getUserList(request);
         return Result.success(PageResult.of(page));

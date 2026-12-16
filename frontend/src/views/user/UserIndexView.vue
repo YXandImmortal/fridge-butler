@@ -151,6 +151,7 @@
             v-model="inputMessage"
             type="text"
             class="chat-input"
+            maxlength="2000"
             :placeholder="aiTyping ? 'AI思考中(ง •_•)ง' : '输入你想问的问题，例如：我冰箱里还有什么鸡蛋？'"
             :disabled="aiTyping"
             @keydown.enter="sendMessage"

@@ -1,6 +1,7 @@
 package com.yx.fridgebutler.controller;
 
 import com.yx.fridgebutler.dto.admin.ImportantNoticeBroadcastRequest;
+import com.yx.fridgebutler.dto.admin.ImportantNoticeQueryRequest;
 import com.yx.fridgebutler.service.NotificationService;
 import com.yx.fridgebutler.vo.PageResult;
 import com.yx.fridgebutler.vo.Result;
@@ -43,15 +44,12 @@ public class AdminNotificationController {
      * 查询重要通知模板列表
      * <p>管理员查看所有已创建的重要通知模板及其广播状态。</p>
      *
-     * @param page 页码，从1开始，默认1
-     * @param size 每页数量，默认10
+     * @param request 分页查询参数（页码从1开始，每页数量1~100）
      * @return 重要通知模板分页列表
      */
     @GetMapping("/important")
-    public Result<PageResult<ImportantNoticeVO>> listImportantNotices(
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        List<ImportantNoticeVO> list = notificationService.listImportantNotices(page, size);
+    public Result<PageResult<ImportantNoticeVO>> listImportantNotices(@Valid ImportantNoticeQueryRequest request) {
+        List<ImportantNoticeVO> list = notificationService.listImportantNotices(request.getPage(), request.getSize());
         long total = notificationService.countActiveImportantNotices();
         return Result.success(PageResult.of(list, total));
     }
