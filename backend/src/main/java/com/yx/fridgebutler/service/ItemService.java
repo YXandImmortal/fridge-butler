@@ -61,14 +61,6 @@ public interface ItemService {
     List<ItemCategoryVO> listItemCategories();
 
     /**
-     * 查询物品分类详情。
-     *
-     * @param id 分类ID
-     * @return 物品分类详情
-     */
-    ItemCategoryVO getItemCategory(Long id);
-
-    /**
      * 创建物品分类（用户自定义）。
      *
      * @param request 分类创建请求参数

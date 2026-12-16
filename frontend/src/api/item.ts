@@ -9,7 +9,6 @@ import {
     itemDeleteItemUnit,
     itemDeleteUnitType,
     itemGetExpiringSummary,
-    itemGetItemCategory,
     itemGetRecent30DaysAddStatistics,
     itemGetRecent30DaysTakeOutStatistics,
     itemListItemCategories,
@@ -122,14 +121,6 @@ export function takeOutItem(data: ItemTakeOutRequest) {
  */
 export function batchTakeOutItem(data: ItemBatchTakeOutRequest) {
     return itemBatchTakeOutItem(data)
-}
-
-/**
- * 查询物品分类详情
- * @param id 分类ID
- */
-export function getItemCategoryDetail(id: number) {
-    return itemGetItemCategory(id)
 }
 
 /**

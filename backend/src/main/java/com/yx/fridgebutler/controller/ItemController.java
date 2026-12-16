@@ -128,19 +128,6 @@ public class ItemController {
     }
 
     /**
-     * 查询物品分类详情
-     *
-     * @param id 分类ID
-     * @return 物品分类详情
-     */
-    @GetMapping("/category/detail/{id}")
-    public Result<ItemCategoryVO> getItemCategory(@PathVariable Long id) {
-        ItemCategoryVO result = itemService.getItemCategory(id);
-        log.info("查询物品分类详情成功，分类ID：{}，名称：{}", id, result.getCategoryName());
-        return Result.success(result);
-    }
-
-    /**
      * 创建物品分类（用户自定义）
      *
      * @param request 分类创建请求

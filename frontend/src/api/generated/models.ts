@@ -1213,12 +1213,6 @@ export interface ResultFridgeVO {
   message?: string;
 }
 
-export interface ResultItemCategoryVO {
-  code?: number;
-  data?: ItemCategoryVO;
-  message?: string;
-}
-
 export interface ResultItemCreateVO {
   code?: number;
   data?: ItemCreateVO;

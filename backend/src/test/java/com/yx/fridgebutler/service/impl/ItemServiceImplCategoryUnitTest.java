@@ -120,59 +120,6 @@ class ItemServiceImplCategoryUnitTest {
         assertThat(result.getFirst().getIsSystemDefault()).isFalse();
         assertThat(result.getLast().getIsSystemDefault()).isTrue();
     }
-
-    @Test
-    void shouldReturnSystemDefaultCategoryDetail() {
-        when(categoryRepository.findById(1L))
-                .thenReturn(Optional.of(category(1L, "蔬菜", null, true, false)));
-
-        ItemCategoryVO result = itemService.getItemCategory(1L);
-
-        assertThat(result.getId()).isEqualTo(1L);
-        assertThat(result.getCategoryName()).isEqualTo("蔬菜");
-        assertThat(result.getIsSystemDefault()).isTrue();
-    }
-
-    @Test
-    void shouldReturnOwnCustomCategoryDetail() {
-        when(categoryRepository.findById(2L))
-                .thenReturn(Optional.of(category(2L, "我的零食", USER_ID, false, false)));
-
-        ItemCategoryVO result = itemService.getItemCategory(2L);
-
-        assertThat(result.getCategoryName()).isEqualTo("我的零食");
-        assertThat(result.getIsSystemDefault()).isFalse();
-    }
-
-    @Test
-    void shouldRejectCategoryDetailWhenMissing() {
-        when(categoryRepository.findById(99L)).thenReturn(Optional.empty());
-
-        assertThatThrownBy(() -> itemService.getItemCategory(99L))
-                .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.categoryNotFound().getMessage());
-    }
-
-    @Test
-    void shouldRejectDeletedCategoryDetail() {
-        when(categoryRepository.findById(2L))
-                .thenReturn(Optional.of(category(2L, "我的零食", USER_ID, false, true)));
-
-        assertThatThrownBy(() -> itemService.getItemCategory(2L))
-                .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.categoryNotFound().getMessage());
-    }
-
-    @Test
-    void shouldRejectCategoryDetailOwnedByAnotherUser() {
-        when(categoryRepository.findById(2L))
-                .thenReturn(Optional.of(category(2L, "别人的零食", 99L, false, false)));
-
-        assertThatThrownBy(() -> itemService.getItemCategory(2L))
-                .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.categoryNotFound().getMessage());
-    }
-
     // ======================== 分类新增 / 更新 / 删除 ========================
 
     @Test

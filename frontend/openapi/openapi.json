@@ -3725,73 +3725,6 @@
         "tags" : [ "item" ]
       }
     },
-    "/item/category/detail/{id}" : {
-      "get" : {
-        "operationId" : "getItemCategory",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ResultItemCategoryVO"
-                }
-              }
-            },
-            "description" : "OK"
-          },
-          "400" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ResultVoid"
-                }
-              }
-            },
-            "description" : "Bad Request"
-          },
-          "403" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ResultVoid"
-                }
-              }
-            },
-            "description" : "Forbidden"
-          },
-          "409" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ResultVoid"
-                }
-              }
-            },
-            "description" : "Conflict"
-          },
-          "500" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ResultVoid"
-                }
-              }
-            },
-            "description" : "Internal Server Error"
-          }
-        },
-        "tags" : [ "item" ]
-      }
-    },
     "/item/category/list" : {
       "get" : {
         "operationId" : "listItemCategories",
@@ -10258,21 +10191,6 @@
           },
           "data" : {
             "$ref" : "#/components/schemas/FridgeVO"
-          },
-          "message" : {
-            "type" : "string"
-          }
-        }
-      },
-      "ResultItemCategoryVO" : {
-        "type" : "object",
-        "properties" : {
-          "code" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "data" : {
-            "$ref" : "#/components/schemas/ItemCategoryVO"
           },
           "message" : {
             "type" : "string"

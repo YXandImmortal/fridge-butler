@@ -19,7 +19,6 @@ import type {
   ItemUnitUpdateRequest,
   ItemUpdateRequest,
   ResultExpiringSummaryVO,
-  ResultItemCategoryVO,
   ResultItemCreateVO,
   ResultItemRecommendationVO,
   ResultItemTakeOutResultVO,
@@ -75,14 +74,6 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
  options?: SecondParameter<typeof orvalRequest<ResultVoid>>,) => {
       return orvalRequest<ResultVoid>(
       {url: `/item/category/delete/${id}`, method: 'DELETE'
-    },
-      options);
-    }
-  export const itemGetItemCategory = (
-    id: number,
- options?: SecondParameter<typeof orvalRequest<ResultItemCategoryVO>>,) => {
-      return orvalRequest<ResultItemCategoryVO>(
-      {url: `/item/category/detail/${id}`, method: 'GET'
     },
       options);
     }
@@ -255,7 +246,6 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 export type ItemBatchTakeOutItemResult = NonNullable<Awaited<ReturnType<typeof itemBatchTakeOutItem>>>
 export type ItemCreateItemCategoryResult = NonNullable<Awaited<ReturnType<typeof itemCreateItemCategory>>>
 export type ItemDeleteItemCategoryResult = NonNullable<Awaited<ReturnType<typeof itemDeleteItemCategory>>>
-export type ItemGetItemCategoryResult = NonNullable<Awaited<ReturnType<typeof itemGetItemCategory>>>
 export type ItemListItemCategoriesResult = NonNullable<Awaited<ReturnType<typeof itemListItemCategories>>>
 export type ItemUpdateItemCategoryResult = NonNullable<Awaited<ReturnType<typeof itemUpdateItemCategory>>>
 export type ItemCreateItemResult = NonNullable<Awaited<ReturnType<typeof itemCreateItem>>>

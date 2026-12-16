@@ -142,35 +142,6 @@ public class ItemServiceImpl implements ItemService {
     /**
      * {@inheritDoc}
      * <p>
-     * 查询指定用户可用的分类详情，只能查看系统默认分类或自己创建的分类。
-     */
-    @Override
-    public ItemCategoryVO getItemCategory(Long id) {
-        Long currentUserId = getCurrentUserId();
-        log.info("查询物品分类详情，分类ID：{}，用户ID：{}", id, currentUserId);
-
-        BizItemCategory category = categoryRepository.findById(id)
-                .orElseThrow(BusinessException::categoryNotFound);
-
-        if (Boolean.TRUE.equals(category.getIsDeleted())) {
-            throw BusinessException.categoryNotFound();
-        }
-
-        // 只能查看系统默认分类或自己创建的分类
-        if (Boolean.FALSE.equals(category.getIsSystemDefault()) && !category.getOwnerId().equals(currentUserId)) {
-            throw BusinessException.categoryNotFound();
-        }
-
-        return ItemCategoryVO.builder()
-                .id(category.getId())
-                .categoryName(category.getCategoryName())
-                .isSystemDefault(category.getIsSystemDefault())
-                .build();
-    }
-
-    /**
-     * {@inheritDoc}
-     * <p>
      * 创建用户自定义分类，同一用户下分类名称不能重复。
      */
     @Override
