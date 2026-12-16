@@ -3,9 +3,7 @@ package com.yx.fridgebutler.service;
 import com.yx.fridgebutler.dto.purchase.PurchasePlanTemplateCreateRequest;
 import com.yx.fridgebutler.dto.purchase.PurchasePlanTemplateUpdateRequest;
 import com.yx.fridgebutler.dto.purchase.SavePlanAsTemplateRequest;
-import com.yx.fridgebutler.dto.purchase.UseTemplateRequest;
 import com.yx.fridgebutler.vo.purchase.PurchasePlanTemplateVO;
-import com.yx.fridgebutler.vo.purchase.PurchasePlanVO;
 
 import java.util.List;
 
@@ -61,12 +59,4 @@ public interface PurchasePlanTemplateService {
      */
     List<PurchasePlanTemplateVO> listTemplates();
 
-    /**
-     * 使用模板创建采购方案。
-     *
-     * @param templateId 模板ID
-     * @param request    创建请求
-     * @return 创建的方案
-     */
-    PurchasePlanVO useTemplate(Long templateId, UseTemplateRequest request);
 }

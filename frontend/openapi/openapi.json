@@ -6441,83 +6441,6 @@
         "tags" : [ "purchase" ]
       }
     },
-    "/purchase/template/{id}/use" : {
-      "post" : {
-        "operationId" : "useTemplate",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/UseTemplateRequest"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ResultPurchasePlanVO"
-                }
-              }
-            },
-            "description" : "OK"
-          },
-          "400" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ResultVoid"
-                }
-              }
-            },
-            "description" : "Bad Request"
-          },
-          "403" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ResultVoid"
-                }
-              }
-            },
-            "description" : "Forbidden"
-          },
-          "409" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ResultVoid"
-                }
-              }
-            },
-            "description" : "Conflict"
-          },
-          "500" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ResultVoid"
-                }
-              }
-            },
-            "description" : "Internal Server Error"
-          }
-        },
-        "tags" : [ "purchase" ]
-      }
-    },
     "/system/build-time" : {
       "get" : {
         "operationId" : "getBuildTime",
@@ -11153,21 +11076,6 @@
             "type" : "string"
           }
         }
-      },
-      "UseTemplateRequest" : {
-        "type" : "object",
-        "properties" : {
-          "fridgeId" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "planName" : {
-            "type" : "string",
-            "maxLength" : 100,
-            "minLength" : 0
-          }
-        },
-        "required" : [ "fridgeId" ]
       },
       "UserAchievementOverviewVO" : {
         "type" : "object",

@@ -15,7 +15,6 @@ import {
     purchaseSettlePlan,
     purchaseUpdatePlan,
     purchaseUpdateTemplate,
-    purchaseUseTemplate,
 } from '@/api/generated/api/purchase/purchase'
 import type {
     PurchaseListPlansParams,
@@ -26,7 +25,6 @@ import type {
     PurchasePlanUpdateRequest,
     PurchaseRecommendRequest,
     SavePlanAsTemplateRequest,
-    UseTemplateRequest,
 } from '@/api/generated/models'
 
 /**
@@ -114,15 +112,6 @@ export function purchaseRecommend(data: PurchaseRecommendRequest) {
 }
 
 /**
- * 使用模板创建采购方案
- * @param id 模板ID
- * @param data 使用模板请求
- */
-export function useTemplate(id: number, data: UseTemplateRequest) {
-    return purchaseUseTemplate(id, data)
-}
-
-/**
  * 查询模板详情
  * @param id 模板ID
  */
@@ -146,6 +135,7 @@ export function createPurchaseTemplate(data: PurchasePlanTemplateCreateRequest) 
     return purchaseCreateTemplate(data)
 }
 
+// TODO(采购模块重构): 待采购页面补齐模板编辑入口后，接入 PUT /purchase/template/{id}
 /**
  * 更新采购模板
  * @param id 模板ID
@@ -155,6 +145,7 @@ export function updatePurchaseTemplate(id: number, data: PurchasePlanTemplateUpd
     return purchaseUpdateTemplate(id, data)
 }
 
+// TODO(采购模块重构): 待采购页面补齐“已有方案另存为模板”入口后，接入 POST /purchase/template/from-plan
 /**
  * 将采购方案保存为模板
  * @param data 保存模板请求

@@ -1,27 +1,22 @@
 package com.yx.fridgebutler.service.impl;
 
 import com.yx.fridgebutler.dto.purchase.*;
-import com.yx.fridgebutler.entity.BizFridge;
 import com.yx.fridgebutler.entity.BizPurchasePlan;
 import com.yx.fridgebutler.entity.BizPurchasePlanItem;
 import com.yx.fridgebutler.entity.BizPurchasePlanTemplate;
 import com.yx.fridgebutler.entity.BizPurchasePlanTemplateItem;
 import com.yx.fridgebutler.entity.BizUnitType;
-import com.yx.fridgebutler.enums.PurchasePlanSource;
 import com.yx.fridgebutler.exception.BusinessException;
-import com.yx.fridgebutler.repository.BizFridgeRepository;
 import com.yx.fridgebutler.repository.BizItemUnitRepository;
 import com.yx.fridgebutler.repository.BizPurchasePlanItemRepository;
 import com.yx.fridgebutler.repository.BizPurchasePlanRepository;
 import com.yx.fridgebutler.repository.BizPurchasePlanTemplateItemRepository;
 import com.yx.fridgebutler.repository.BizPurchasePlanTemplateRepository;
 import com.yx.fridgebutler.repository.BizUnitTypeRepository;
-import com.yx.fridgebutler.service.PurchasePlanService;
 import com.yx.fridgebutler.service.PurchasePlanTemplateService;
 import com.yx.fridgebutler.util.UserContextUtil;
 import com.yx.fridgebutler.vo.purchase.PurchasePlanTemplateItemVO;
 import com.yx.fridgebutler.vo.purchase.PurchasePlanTemplateVO;
-import com.yx.fridgebutler.vo.purchase.PurchasePlanVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
@@ -55,12 +50,6 @@ public class PurchasePlanTemplateServiceImpl implements PurchasePlanTemplateServ
 
     @Autowired
     private BizPurchasePlanItemRepository planItemRepository;
-
-    @Autowired
-    private BizFridgeRepository fridgeRepository;
-
-    @Autowired
-    private PurchasePlanService purchasePlanService;
 
     @Autowired
     private BizItemUnitRepository unitRepository;
@@ -222,49 +211,6 @@ public class PurchasePlanTemplateServiceImpl implements PurchasePlanTemplateServ
                     return convertToVO(template, items);
                 })
                 .toList();
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public PurchasePlanVO useTemplate(Long templateId, UseTemplateRequest request) {
-        Long currentUserId = UserContextUtil.getCurrentUserId();
-        log.info("使用模板创建采购方案，用户ID：{}，模板ID：{}，冰箱ID：{}",
-                currentUserId, templateId, request.getFridgeId());
-
-        // 校验模板归属
-        BizPurchasePlanTemplate template = templateRepository.findByIdAndUser_Id(templateId, currentUserId)
-                .orElseThrow(BusinessException::purchasePlanTemplateNotFound);
-
-        // 校验冰箱归属
-        BizFridge fridge = fridgeRepository.findByIdAndOwner_IdAndIsDeletedFalse(request.getFridgeId(), currentUserId)
-                .orElseThrow(BusinessException::fridgeNotFound);
-
-        // 获取模板物品
-        List<BizPurchasePlanTemplateItem> templateItems = templateItemRepository.findByTemplate_Id(templateId);
-
-        // 构建创建方案请求
-        PurchasePlanCreateRequest planRequest = new PurchasePlanCreateRequest();
-        planRequest.setFridgeId(fridge.getId());
-        planRequest.setPlanName(request.getPlanName() != null && !request.getPlanName().isBlank()
-                ? request.getPlanName()
-                : template.getTemplateName());
-        planRequest.setSceneDesc(template.getSceneDesc());
-
-        List<PurchasePlanItemCreateRequest> items = templateItems.stream()
-                .map(templateItem -> {
-                    PurchasePlanItemCreateRequest item = new PurchasePlanItemCreateRequest();
-                    item.setItemName(templateItem.getItemName());
-                    item.setCategoryId(templateItem.getCategoryId());
-                    item.setPlannedNum(templateItem.getPlannedNum());
-                    item.setItemUnitId(templateItem.getItemUnitId());
-                    item.setStoreInFridge(templateItem.getStoreInFridge());
-                    return item;
-                })
-                .toList();
-        planRequest.setItems(items);
-
-        return purchasePlanService.createPlan(planRequest, PurchasePlanSource.TEMPLATE);
     }
 
     /**

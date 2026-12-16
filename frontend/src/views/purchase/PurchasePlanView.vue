@@ -64,6 +64,7 @@
                       >
                         <i class="iconfont icon-trash"/>
                       </button>
+                      <!-- TODO(采购模块重构): 接入 updatePurchaseTemplate（PUT /purchase/template/{id}），补充模板编辑按钮与弹窗 -->
                       <div class="template-icon">
                         <i class="iconfont icon-cart"/>
                       </div>

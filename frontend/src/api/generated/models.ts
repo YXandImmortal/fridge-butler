@@ -1613,15 +1613,6 @@ export interface UnitTypeUpdateRequest {
   typeName: string;
 }
 
-export interface UseTemplateRequest {
-  fridgeId: number;
-  /**
-     * @minLength 0
-     * @maxLength 100
-     */
-  planName?: string;
-}
-
 export interface UserChangePasswordRequest {
   /** @minLength 1 */
   captcha: string;

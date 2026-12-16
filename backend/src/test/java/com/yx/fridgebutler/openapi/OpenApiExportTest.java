@@ -86,6 +86,9 @@ class OpenApiExportTest {
         assertThat(paths.has("/activation-key/status")).isFalse();
         assertThat(paths.has("/daily-tip/by-date")).isFalse();
         assertThat(paths.has("/item/category/detail/{id}")).isFalse();
+        assertThat(paths.has("/purchase/template/{id}/use")).isFalse();
+        assertThat(paths.has("/purchase/template/from-plan")).isTrue();
+        assertThat(paths.path("/purchase/template/{id}").has("put")).isTrue();
         assertThat(paths.has("/captcha/generate")).isFalse();
         assertThat(paths.has("/captcha/verify")).isFalse();
         assertThat(paths.has("/ai/chat/stream")).isFalse();

@@ -158,6 +158,7 @@
       </div>
 
       <div class="template-notes-grid">
+        <!-- TODO(采购模块重构): 接入 updatePurchaseTemplate（PUT /purchase/template/{id}），支持在此编辑已有模板 -->
         <div
             v-for="template in templateList"
             :key="template.id"

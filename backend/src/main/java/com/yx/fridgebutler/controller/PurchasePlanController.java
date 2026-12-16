@@ -210,14 +210,4 @@ public class PurchasePlanController {
         return Result.success(null);
     }
 
-    /**
-     * 使用模板创建采购方案。
-     */
-    @PostMapping("/template/{id}/use")
-    public Result<PurchasePlanVO> useTemplate(@PathVariable("id") Long id,
-                                              @Valid @RequestBody UseTemplateRequest request) {
-        PurchasePlanVO result = purchasePlanTemplateService.useTemplate(id, request);
-        log.info("使用模板创建采购方案成功，模板ID：{}，方案ID：{}", id, result.getId());
-        return Result.success(result);
-    }
 }

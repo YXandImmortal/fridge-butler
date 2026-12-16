@@ -21,8 +21,7 @@ import type {
   ResultPurchasePlanVO,
   ResultPurchaseRecommendVO,
   ResultVoid,
-  SavePlanAsTemplateRequest,
-  UseTemplateRequest
+  SavePlanAsTemplateRequest
 } from '../../models.ts';
 
 import { orvalRequest } from '../../../orval-mutator.ts';
@@ -177,17 +176,6 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
     },
       options);
     }
-  export const purchaseUseTemplate = (
-    id: number,
-    useTemplateRequest: UseTemplateRequest,
- options?: SecondParameter<typeof orvalRequest<ResultPurchasePlanVO>>,) => {
-      return orvalRequest<ResultPurchasePlanVO>(
-      {url: `/purchase/template/${id}/use`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: useTemplateRequest
-    },
-      options);
-    }
   export type PurchaseListPlansResult = NonNullable<Awaited<ReturnType<typeof purchaseListPlans>>>
 export type PurchaseCreatePlanResult = NonNullable<Awaited<ReturnType<typeof purchaseCreatePlan>>>
 export type PurchaseDeletePlanResult = NonNullable<Awaited<ReturnType<typeof purchaseDeletePlan>>>
@@ -204,4 +192,3 @@ export type PurchaseSavePlanAsTemplateResult = NonNullable<Awaited<ReturnType<ty
 export type PurchaseDeleteTemplateResult = NonNullable<Awaited<ReturnType<typeof purchaseDeleteTemplate>>>
 export type PurchaseGetTemplateResult = NonNullable<Awaited<ReturnType<typeof purchaseGetTemplate>>>
 export type PurchaseUpdateTemplateResult = NonNullable<Awaited<ReturnType<typeof purchaseUpdateTemplate>>>
-export type PurchaseUseTemplateResult = NonNullable<Awaited<ReturnType<typeof purchaseUseTemplate>>>

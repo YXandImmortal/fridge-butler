@@ -1,31 +1,24 @@
 package com.yx.fridgebutler.service.impl;
 
-import com.yx.fridgebutler.dto.purchase.PurchasePlanCreateRequest;
 import com.yx.fridgebutler.dto.purchase.PurchasePlanItemCreateRequest;
 import com.yx.fridgebutler.dto.purchase.PurchasePlanTemplateCreateRequest;
 import com.yx.fridgebutler.dto.purchase.PurchasePlanTemplateUpdateRequest;
 import com.yx.fridgebutler.dto.purchase.SavePlanAsTemplateRequest;
-import com.yx.fridgebutler.dto.purchase.UseTemplateRequest;
-import com.yx.fridgebutler.entity.BizFridge;
 import com.yx.fridgebutler.entity.BizItemUnit;
 import com.yx.fridgebutler.entity.BizPurchasePlan;
 import com.yx.fridgebutler.entity.BizPurchasePlanItem;
 import com.yx.fridgebutler.entity.BizPurchasePlanTemplate;
 import com.yx.fridgebutler.entity.BizPurchasePlanTemplateItem;
 import com.yx.fridgebutler.entity.BizUnitType;
-import com.yx.fridgebutler.enums.PurchasePlanSource;
 import com.yx.fridgebutler.exception.BusinessException;
-import com.yx.fridgebutler.repository.BizFridgeRepository;
 import com.yx.fridgebutler.repository.BizItemUnitRepository;
 import com.yx.fridgebutler.repository.BizPurchasePlanItemRepository;
 import com.yx.fridgebutler.repository.BizPurchasePlanRepository;
 import com.yx.fridgebutler.repository.BizPurchasePlanTemplateItemRepository;
 import com.yx.fridgebutler.repository.BizPurchasePlanTemplateRepository;
 import com.yx.fridgebutler.repository.BizUnitTypeRepository;
-import com.yx.fridgebutler.service.PurchasePlanService;
 import com.yx.fridgebutler.util.UserContextUtil;
 import com.yx.fridgebutler.vo.purchase.PurchasePlanTemplateVO;
-import com.yx.fridgebutler.vo.purchase.PurchasePlanVO;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,7 +39,6 @@ import java.util.stream.StreamSupport;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
@@ -71,12 +63,6 @@ class PurchasePlanTemplateServiceImplTest {
 
     @Mock
     private BizPurchasePlanItemRepository planItemRepository;
-
-    @Mock
-    private BizFridgeRepository fridgeRepository;
-
-    @Mock
-    private PurchasePlanService purchasePlanService;
 
     @Mock
     private BizItemUnitRepository unitRepository;
@@ -284,50 +270,6 @@ class PurchasePlanTemplateServiceImplTest {
         assertThat(sortCaptor.getValue().getOrderFor("createTime").getDirection())
                 .isEqualTo(Sort.Direction.DESC);
     }
-
-    @Test
-    void shouldUseValidatedFridgeAndTemplateDataToCreatePlan() {
-        BizPurchasePlanTemplate template = template(100L, "每周采购");
-        template.setSceneDesc("家庭补货");
-        when(templateRepository.findByIdAndUser_Id(100L, USER_ID)).thenReturn(Optional.of(template));
-        when(fridgeRepository.findByIdAndOwner_IdAndIsDeletedFalse(20L, USER_ID))
-                .thenReturn(Optional.of(BizFridge.builder().id(20L).build()));
-        when(templateItemRepository.findByTemplate_Id(100L))
-                .thenReturn(List.of(templateItem("牛奶", false)));
-        when(purchasePlanService.createPlan(any(PurchasePlanCreateRequest.class), eq(PurchasePlanSource.TEMPLATE)))
-                .thenReturn(PurchasePlanVO.builder().id(500L).build());
-
-        PurchasePlanVO result = templateService.useTemplate(
-                100L, new UseTemplateRequest(20L, " "));
-
-        assertThat(result.getId()).isEqualTo(500L);
-        ArgumentCaptor<PurchasePlanCreateRequest> requestCaptor =
-                ArgumentCaptor.forClass(PurchasePlanCreateRequest.class);
-        verify(purchasePlanService).createPlan(requestCaptor.capture(), eq(PurchasePlanSource.TEMPLATE));
-        PurchasePlanCreateRequest planRequest = requestCaptor.getValue();
-        assertThat(planRequest.getFridgeId()).isEqualTo(20L);
-        assertThat(planRequest.getPlanName()).isEqualTo("每周采购");
-        assertThat(planRequest.getSceneDesc()).isEqualTo("家庭补货");
-        assertThat(planRequest.getItems()).hasSize(1);
-        assertThat(planRequest.getItems().getFirst().getItemName()).isEqualTo("牛奶");
-        assertThat(planRequest.getItems().getFirst().getStoreInFridge()).isFalse();
-    }
-
-    @Test
-    void shouldRejectTemplateUseWithFridgeOutsideCurrentOwner() {
-        when(templateRepository.findByIdAndUser_Id(100L, USER_ID))
-                .thenReturn(Optional.of(template(100L, "每周采购")));
-        when(fridgeRepository.findByIdAndOwner_IdAndIsDeletedFalse(20L, USER_ID))
-                .thenReturn(Optional.empty());
-
-        assertThatThrownBy(() -> templateService.useTemplate(
-                100L, new UseTemplateRequest(20L, null)))
-                .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.fridgeNotFound().getMessage());
-        verify(templateItemRepository, never()).findByTemplate_Id(anyLong());
-        verifyNoInteractions(purchasePlanService);
-    }
-
     private PurchasePlanItemCreateRequest itemRequest(String name, Boolean storeInFridge) {
         return new PurchasePlanItemCreateRequest(name, 3L, BigDecimal.ONE, 5L, storeInFridge);
     }

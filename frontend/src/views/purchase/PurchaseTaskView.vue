@@ -79,6 +79,7 @@
             <div class="paper-divider"></div>
 
             <!-- 操作按钮 -->
+            <!-- TODO(采购模块重构): 接入 savePlanAsTemplate（POST /purchase/template/from-plan），支持将当前采购方案另存为模板 -->
             <div class="paper-actions">
               <button type="button" class="action-note action-note--default" @click="handleCancel">
                 取消计划
