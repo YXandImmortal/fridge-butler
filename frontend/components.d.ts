@@ -80,6 +80,7 @@ declare module 'vue' {
     FridgeCreateDialog: typeof import('./src/components/fridge/FridgeCreateDialog.vue')['default']
     FridgeCreationWizard: typeof import('./src/components/ai/FridgeCreationWizard.vue')['default']
     FridgeDetailTour: typeof import('./src/components/tour/FridgeDetailTour.vue')['default']
+    FridgeDoorError: typeof import('./src/components/error/FridgeDoorError.vue')['default']
     FridgeItemBarChart: typeof import('./src/components/data-center/FridgeItemBarChart.vue')['default']
     FridgeListTour: typeof import('./src/components/tour/FridgeListTour.vue')['default']
     GuideTypeDialog: typeof import('./src/components/tour/GuideTypeDialog.vue')['default']

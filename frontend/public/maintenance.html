@@ -4,349 +4,411 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>系统维护中 - 智鲜·引擎</title>
+  <script>
+    // 与应用 index.html 保持一致：优先读取用户保存的主题，其次跟随系统
+    (() => {
+      try {
+        const stored = localStorage.getItem('app-theme')
+        const useSystemPreference = stored !== 'light' && stored !== 'dark'
+        const isDark = stored === 'dark' || (useSystemPreference && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.classList.toggle('dark', isDark)
+      } catch {
+        document.documentElement.classList.remove('dark')
+      }
+    })()
+  </script>
   <style>
     /* =========================================================
-     * 设计令牌（与项目 Vue 页面保持一致）
+     * 设计令牌（与项目 css-variables.scss 保持一致）
      * ========================================================= */
     :root {
-      --color-primary-50: #E3F2FD;
-      --color-primary-100: #BBDEFB;
-      --color-primary-200: #90CAF9;
-      --color-primary-300: #64B5F6;
-      --color-primary-400: #42A5F5;
-      --color-primary-500: #2196F3;
-
-      --success-color: #81D4FA;
-      --warn-color: #FFB74D;
-      --danger-color: #F87171;
-      --danger-dark: #EF5350;
-
-      --color-purple-400: #B39DDB;
-      --color-purple-500: #9575CD;
-
-      --space-1: 6px;
-      --space-2: 8px;
-      --space-3: 12px;
-      --space-4: 16px;
-      --space-5: 20px;
-      --space-6: 24px;
-      --space-8: 32px;
-      --space-10: 40px;
-
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 20px;
-
-      --primary-color: var(--color-primary-300);
-      --primary-dark: var(--color-primary-400);
-      --primary-light: var(--color-primary-50);
+      --door: #E3F2FD;
+      --door-edge: #BBDEFB;
+      --door-handle: #90CAF9;
+      --note: #fdfbf5;
+      --note-edge: rgba(0, 0, 0, 0.06);
+      --readout: #1f2937;
+      --readout-text: #b3e5fc;
+      --accent: #B39DDB;
 
       --text-primary: #2d3748;
       --text-secondary: #606266;
       --text-tertiary: #718096;
       --text-inverse: #ffffff;
 
+      --primary-color: #64B5F6;
+      --primary-dark: #42A5F5;
+      --primary-light: #E3F2FD;
+      --primary-40: rgba(100, 181, 246, 0.4);
+      --primary-20: rgba(100, 181, 246, 0.2);
+      --gray-40: rgba(120, 120, 120, 0.4);
+      --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.1);
       --gradient-page: linear-gradient(135deg, #f2f2f2 0%, #e3f2fd 100%);
     }
 
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html.dark {
+      --door: #1e3a5f;
+      --door-edge: rgba(100, 181, 246, 0.28);
+      --door-handle: rgba(144, 202, 249, 0.5);
+      --note: #2d2a24;
+      --note-edge: rgba(255, 255, 255, 0.08);
+      --readout: #0b1220;
+
+      --text-primary: #e2e8f0;
+      --text-secondary: #a0aec0;
+      --text-inverse: #1a202c;
+
+      --primary-light: rgba(100, 181, 246, 0.15);
+      --gray-40: rgba(160, 174, 192, 0.4);
+      --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.3);
+      --gradient-page: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
 
     body {
       min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       background: var(--gradient-page);
-      position: relative;
-      overflow: hidden;
+      color: var(--text-primary);
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
                    'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* =========================================================
-     * 浮动装饰背景
-     * ========================================================= */
-    .floating-icons {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      overflow: hidden;
-    }
-
-    .floating-icon {
-      position: absolute;
-      width: 10px;
-      height: 10px;
-      background: var(--color-purple-400);
-      border-radius: 2px;
-      opacity: 0.2;
-      animation: float ease-in-out infinite;
-    }
-
-    .floating-icon:nth-child(1) { left: 10%; top: 20%; animation-duration: 6s; animation-delay: 0s; width: 8px; height: 8px; }
-    .floating-icon:nth-child(2) { left: 20%; top: 70%; animation-duration: 8s; animation-delay: 1s; width: 12px; height: 12px; border-radius: 50%; }
-    .floating-icon:nth-child(3) { left: 35%; top: 15%; animation-duration: 7s; animation-delay: 2s; width: 6px; height: 6px; }
-    .floating-icon:nth-child(4) { left: 50%; top: 80%; animation-duration: 9s; animation-delay: 0.5s; width: 10px; height: 10px; border-radius: 50%; }
-    .floating-icon:nth-child(5) { left: 65%; top: 25%; animation-duration: 7.5s; animation-delay: 3s; width: 8px; height: 8px; }
-    .floating-icon:nth-child(6) { left: 75%; top: 65%; animation-duration: 8.5s; animation-delay: 1.5s; width: 11px; height: 11px; border-radius: 50%; }
-    .floating-icon:nth-child(7) { left: 85%; top: 30%; animation-duration: 6.5s; animation-delay: 2.5s; width: 7px; height: 7px; }
-    .floating-icon:nth-child(8) { left: 45%; top: 45%; animation-duration: 10s; animation-delay: 0.8s; width: 9px; height: 9px; border-radius: 50%; }
-
-    @keyframes float {
-      0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.2; }
-      50% { transform: translateY(-20px) rotate(180deg); opacity: 0.4; }
-    }
-
-    @keyframes fade-in-up {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* =========================================================
-     * 内容区
-     * ========================================================= */
-    .content-wrapper {
-      text-align: center;
-      z-index: 1;
-      padding: var(--space-8);
-      animation: fade-in-up 0.6s ease-out;
-    }
-
-    /* 冰箱插画 */
-    .fridge-illustration {
-      margin-bottom: var(--space-6);
-    }
-
-    .fridge-svg {
-      width: 160px;
-      height: 224px;
-      filter: drop-shadow(0 8px 24px rgba(179, 157, 219, 0.2));
-    }
-
-    /* 维护中大字 */
-    .maintenance-label {
-      font-size: 48px;
-      font-weight: 800;
-      line-height: 1;
-      margin-bottom: var(--space-6);
+    /* ---------- 场景 ---------- */
+    .fridge-error {
+      min-height: 100vh;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: var(--space-3);
+      gap: 20px;
+      padding: 40px 16px;
     }
 
-    .maintenance-label .text {
-      background: linear-gradient(135deg, var(--color-purple-400), var(--color-purple-500));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+    .fridge-error__brand {
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      color: var(--text-tertiary);
     }
 
-    .maintenance-label .fridge-icon {
+    /* ---------- 冰箱 ---------- */
+    .fridge {
+      width: min(480px, 100%);
+      display: grid;
+      gap: 2px;
+      filter: drop-shadow(0 14px 24px var(--primary-20));
+      animation: fridge-rise 0.5s ease-out both;
+    }
+
+    .fridge__door {
+      position: relative;
+      padding: 20px 64px 20px 24px;
+      background: var(--door);
+      border: 1px solid var(--door-edge);
+    }
+
+    .fridge__door--top {
+      border-radius: 26px 26px 6px 6px;
+    }
+
+    .fridge__door--bottom {
+      padding: 30px 64px 32px 24px;
+      border-radius: 6px 6px 26px 26px;
+    }
+
+    .fridge__handle {
+      position: absolute;
+      top: 50%;
+      right: 22px;
+      width: 10px;
+      transform: translateY(-50%);
+      border-radius: 999px;
+      background: var(--door-handle);
+    }
+
+    .fridge__handle--short {
+      height: 34px;
+    }
+
+    .fridge__handle--long {
+      height: 64px;
+    }
+
+    /* ---------- 门上的显示屏 ---------- */
+    .readout {
+      position: relative;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      color: var(--color-purple-400);
-    }
-
-    .maintenance-label .fridge-icon svg {
-      width: 50px;
-      height: 66px;
-    }
-
-    /* 标题与描述 */
-    .error-title {
-      font-size: 24px;
-      font-weight: 600;
-      color: var(--text-primary);
-      margin-bottom: var(--space-3);
-    }
-
-    .error-desc {
-      font-size: 16px;
-      color: var(--text-tertiary);
-      margin-bottom: var(--space-8);
-      line-height: 1.6;
-    }
-
-    .eta-time {
-      margin-top: var(--space-4);
-      color: var(--text-tertiary);
+      gap: 10px;
+      padding: 9px 16px;
+      overflow: hidden;
+      border-radius: 12px;
+      background: var(--readout);
+      color: var(--readout-text);
+      font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, 'Courier New', monospace;
       font-size: 14px;
+      letter-spacing: 0.14em;
+      animation: readout-on 0.4s ease-out 0.15s both;
     }
 
-    /* 操作按钮 */
-    .actions {
+    .readout__dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .readout__code {
+      font-weight: 700;
+    }
+
+    .readout__sep {
+      opacity: 0.5;
+    }
+
+    .readout__bar {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      background: rgba(179, 229, 252, 0.18);
+    }
+
+    .readout__bar::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 40%;
+      background: var(--accent);
+      animation: readout-progress 2.4s ease-in-out infinite;
+    }
+
+    /* ---------- 磁吸便签 ---------- */
+    .note {
+      position: relative;
+      padding: 36px 26px 26px;
+      background: var(--note);
+      border: 1px solid var(--note-edge);
+      border-radius: 14px;
+      box-shadow: var(--shadow-md);
+      transform: rotate(-1.4deg);
+      transform-origin: 50% 0;
+      animation: note-stick 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) 0.12s both;
+    }
+
+    .note__magnet {
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      width: 30px;
+      height: 30px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: inset 0 0 0 5px rgba(255, 255, 255, 0.32), 0 3px 8px rgba(45, 55, 72, 0.22);
+    }
+
+    .note__title {
+      font-size: clamp(24px, 4.4vw, 28px);
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .note__text {
+      margin-top: 12px;
+      font-size: 15px;
+      line-height: 1.75;
+      color: var(--text-secondary);
+    }
+
+    .note__actions {
       display: flex;
-      gap: var(--space-4);
-      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
     }
 
+    /* ---------- 按钮（对齐应用内 CustomButton 的观感） ---------- */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      font-weight: 500;
-      font-size: 15px;
-      padding: 0 var(--space-8);
+      gap: 6px;
       height: 44px;
-      border-radius: var(--radius-md);
-      border: none;
-      cursor: pointer;
-      text-decoration: none;
-      transition: all 0.3s ease;
-      font-family: inherit;
-    }
-
-    .btn-primary {
-      background: linear-gradient(90deg, var(--color-purple-400), var(--color-purple-500));
-      color: #fff;
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(179, 157, 219, 0.3);
-    }
-
-    .btn-secondary {
-      background: #fff;
+      padding: 0 20px;
+      border: 1px solid var(--gray-40);
+      border-radius: 12px;
+      background: transparent;
       color: var(--text-primary);
-      border: 1px solid #e4e7ed;
+      font-family: inherit;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.3s ease, transform 0.3s ease,
+                  box-shadow 0.3s ease, border-color 0.3s ease, color 0.3s ease;
     }
 
-    .btn-secondary:hover {
+    .btn:hover {
+      background: var(--primary-light);
+      border-color: var(--primary-color);
+      color: var(--primary-dark);
       transform: translateY(-2px);
-      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 6px 20px var(--gray-40);
     }
 
-    /* 响应式 */
+    .btn--primary {
+      background: var(--primary-color);
+      border-color: var(--primary-color);
+      color: var(--text-inverse);
+    }
+
+    .btn--primary:hover {
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+      color: var(--text-inverse);
+      box-shadow: 0 6px 20px var(--primary-40);
+    }
+
+    .btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--primary-40);
+    }
+
+    /* ---------- 动效 ---------- */
+    @keyframes fridge-rise {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes note-stick {
+      from {
+        opacity: 0;
+        transform: translateY(-10px) rotate(-5deg);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) rotate(-1.4deg);
+      }
+    }
+
+    @keyframes readout-on {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes readout-progress {
+      0% {
+        transform: translateX(-100%);
+      }
+
+      100% {
+        transform: translateX(250%);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fridge,
+      .note,
+      .readout,
+      .readout__bar::after {
+        animation: none;
+      }
+    }
+
+    /* ---------- 窄屏 ---------- */
     @media (max-width: 480px) {
-      .maintenance-label {
-        font-size: 36px;
+      .fridge-error {
+        padding: 28px 12px;
       }
 
-      .maintenance-label .fridge-icon svg {
-        width: 38px;
-        height: 50px;
+      .fridge__door {
+        padding: 16px 52px 16px 16px;
       }
 
-      .fridge-svg {
-        width: 120px;
-        height: 168px;
+      .fridge__door--bottom {
+        padding: 26px 52px 26px 16px;
       }
 
-      .error-title {
-        font-size: 20px;
+      .fridge__handle {
+        right: 16px;
       }
 
-      .actions {
-        flex-direction: column;
-        align-items: center;
-      }
-
-      .btn {
-        width: 200px;
+      .note {
+        padding: 32px 18px 20px;
       }
     }
   </style>
 </head>
 <body>
-  <div class="floating-icons">
-    <span class="floating-icon"></span>
-    <span class="floating-icon"></span>
-    <span class="floating-icon"></span>
-    <span class="floating-icon"></span>
-    <span class="floating-icon"></span>
-    <span class="floating-icon"></span>
-    <span class="floating-icon"></span>
-    <span class="floating-icon"></span>
-  </div>
+  <main class="fridge-error">
+    <div class="fridge">
+      <!-- 上门（冷冻室）：状态显示屏 -->
+      <div class="fridge__door fridge__door--top">
+        <p class="readout">
+          <span class="readout__dot" aria-hidden="true"></span>
+          <span class="readout__code">503</span>
+          <span class="readout__sep" aria-hidden="true">·</span>
+          <span class="readout__status">维护</span>
+          <span class="readout__bar" aria-hidden="true"></span>
+        </p>
+        <span class="fridge__handle fridge__handle--short" aria-hidden="true"></span>
+      </div>
 
-  <div class="content-wrapper">
-    <!-- 冰箱插画 -->
-    <div class="fridge-illustration">
-      <svg viewBox="0 0 200 280" class="fridge-svg">
-        <!-- 冰箱主体 -->
-        <rect x="30" y="20" width="140" height="240" rx="12" fill="var(--color-primary-50)"
-              stroke="var(--color-primary-300)" stroke-width="3"/>
-        <!-- 上门 -->
-        <rect x="30" y="20" width="140" height="100" rx="12" fill="var(--color-primary-50)"
-              stroke="var(--color-primary-300)" stroke-width="2"/>
-        <line x1="30" y1="120" x2="170" y2="120" stroke="var(--color-primary-300)" stroke-width="2"/>
-        <!-- 下门 -->
-        <rect x="30" y="120" width="140" height="140" rx="12" fill="var(--color-primary-50)"
-              stroke="var(--color-primary-300)" stroke-width="2"/>
-        <!-- 把手 -->
-        <rect x="145" y="55" width="8" height="30" rx="4" fill="var(--color-primary-200)"/>
-        <rect x="145" y="155" width="8" height="30" rx="4" fill="var(--color-primary-200)"/>
-        <!-- 维护标签 -->
-        <rect x="50" y="80" width="100" height="36" rx="6" fill="var(--color-purple-400)" opacity="0.15"/>
-        <rect x="53" y="83" width="94" height="30" rx="4" fill="none" stroke="var(--color-purple-500)"
-              stroke-width="1.5" stroke-dasharray="4 2"/>
-        <text x="100" y="104" font-size="11" fill="var(--color-purple-500)" font-family="sans-serif"
-              font-weight="bold" text-anchor="middle">维护中
-        </text>
-        <!-- 扳手图标 -->
-        <g transform="translate(85, 155)">
-          <rect x="12" y="0" width="6" height="20" rx="2" fill="var(--color-purple-400)"
-                transform="rotate(45 15 10)"/>
-          <circle cx="22" cy="16" r="5" fill="none" stroke="var(--color-purple-400)" stroke-width="2.5"/>
-          <circle cx="8" cy="4" r="5" fill="none" stroke="var(--color-purple-400)" stroke-width="2.5"/>
-          <animateTransform attributeName="transform" type="rotate"
-                            values="0 100 155; 10 100 155; 0 100 155; -10 100 155; 0 100 155" dur="4s"
-                            repeatCount="indefinite"/>
-        </g>
-        <!-- 进度条 -->
-        <rect x="55" y="220" width="90" height="6" rx="3" fill="var(--color-primary-100)"/>
-        <rect x="55" y="220" width="60" height="6" rx="3" fill="var(--color-purple-400)">
-          <animate attributeName="width" values="0;90;60;80;60" dur="4s" repeatCount="indefinite"/>
-        </rect>
-      </svg>
+      <!-- 下门（冷藏室）：磁吸便签 -->
+      <div class="fridge__door fridge__door--bottom">
+        <div class="note">
+          <span class="note__magnet" aria-hidden="true"></span>
+          <h1 class="note__title">冰箱正在除霜维护</h1>
+          <p class="note__text">我们正在升级系统，这段时间无法访问。维护结束后刷新页面即可继续使用。</p>
+          <div class="note__actions">
+            <a class="btn btn--primary" href="">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+              刷新页面
+            </a>
+            <a class="btn" href="mailto:support@example.com">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+              </svg>
+              联系支持
+            </a>
+          </div>
+        </div>
+        <span class="fridge__handle fridge__handle--long" aria-hidden="true"></span>
+      </div>
     </div>
 
-    <!-- 维护中 -->
-    <h1 class="maintenance-label">
-      <span class="text">维护</span>
-      <span class="fridge-icon">
-        <svg viewBox="0 0 60 80">
-          <rect x="8" y="4" width="44" height="72" rx="6" fill="none" stroke="currentColor" stroke-width="4"/>
-          <line x1="8" y1="30" x2="52" y2="30" stroke="currentColor" stroke-width="3"/>
-          <rect x="42" y="14" width="4" height="12" rx="2" fill="currentColor"/>
-          <rect x="42" y="40" width="4" height="12" rx="2" fill="currentColor"/>
-        </svg>
-      </span>
-      <span class="text">中</span>
-    </h1>
-
-    <!-- 文案 -->
-    <h2 class="error-title">冰箱正在除霜维护中 — 请稍后再来</h2>
-    <p class="error-desc">
-      为了给您提供更稳定、更优质的服务，我们正在进行系统升级维护<br>
-      维护期间暂时无法访问，请耐心等待
-    </p>
-
-    <!-- 操作按钮 -->
-    <div class="actions">
-      <button class="btn btn-primary" onclick="location.reload()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="23 4 23 10 17 10"></polyline>
-          <polyline points="1 20 1 14 7 14"></polyline>
-          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-        </svg>
-        刷新页面
-      </button>
-      <a href="mailto:support@example.com" class="btn btn-secondary">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-          <polyline points="22,6 12,13 2,6"></polyline>
-        </svg>
-        联系支持
-      </a>
-    </div>
-  </div>
+    <p class="fridge-error__brand">智鲜·引擎</p>
+  </main>
 </body>
 </html>
