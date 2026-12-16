@@ -29,7 +29,7 @@ public interface AdminUserService {
      * 更新用户状态（启用/禁用）
      *
      * @param id     用户ID
-     * @param status 状态：true=禁用，false=正常
+     * @param status 状态：true=正常（启用），false=禁用
      */
     void updateUserStatus(Long id, Boolean status);
 

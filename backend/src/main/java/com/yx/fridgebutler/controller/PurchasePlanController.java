@@ -48,7 +48,7 @@ public class PurchasePlanController {
     @PostMapping("/plan")
     public Result<PurchasePlanVO> createPlan(@Valid @RequestBody PurchasePlanCreateRequest request) {
         PurchasePlanVO result = purchasePlanService.createPlan(request, PurchasePlanSource.MANUAL_CREATE);
-        log.info("创建采购方案成功，方案ID：{}，用户ID：{}", result.getId(), result.getFridgeId());
+        log.info("创建采购方案成功，方案ID：{}，冰箱ID：{}", result.getId(), result.getFridgeId());
         return Result.success(result);
     }
 

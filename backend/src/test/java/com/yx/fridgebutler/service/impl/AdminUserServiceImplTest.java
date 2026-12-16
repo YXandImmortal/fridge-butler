@@ -111,6 +111,17 @@ class AdminUserServiceImplTest {
     }
 
     @Test
+    void shouldEnableDisabledUserWhenStatusTrue() {
+        SysUser disabled = user(3L, "bob", 2L, true);
+        when(sysUserRepository.findById(3L)).thenReturn(Optional.of(disabled));
+
+        adminUserService.updateUserStatus(3L, true);
+
+        assertThat(disabled.getIsDeleted()).isFalse();
+        verify(sysUserRepository).save(disabled);
+    }
+
+    @Test
     void shouldResetPasswordWithEncodedRandomValueAndNotification() {
         SysUser user = user(7L, "alice", 2L, false);
         when(sysUserRepository.findById(7L)).thenReturn(Optional.of(user));

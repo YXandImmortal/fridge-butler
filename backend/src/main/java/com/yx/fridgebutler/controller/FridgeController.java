@@ -103,18 +103,6 @@ public class FridgeController {
     }
 
     /**
-     * 在指定冰箱内添加物品（预留接口，暂不支持）
-     *
-     * @param id 冰箱ID
-     * @return 操作结果
-     */
-    @PostMapping("/add/{id}/item")
-    public Result<Void> addFridgeItem(@PathVariable Long id) {
-        log.info("添加冰箱物品接口被调用，冰箱ID：{}，功能暂未实现", id);
-        return Result.success("功能暂未实现", null);
-    }
-
-    /**
      * 搜索冰箱（优先匹配名称，其次地址，再其次备注）
      *
      * @param request 搜索请求，包含关键词
