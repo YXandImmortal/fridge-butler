@@ -90,54 +90,58 @@
         <i class="iconfont icon-chevron-down tip-toggle-arrow" :class="{ expanded: tipExpanded }"/>
       </button>
 
-      <div v-show="tipExpanded" class="daily-tip-card">
-        <!-- 加载中 -->
-        <div v-if="tipLoading" class="tip-loading">
-          <div class="tip-loading-spinner"></div>
-          <span class="tip-loading-text">正在加载今日小贴士...</span>
-        </div>
+      <div class="tip-collapse" :class="{ 'is-open': tipExpanded }" :inert="!tipExpanded">
+        <div class="tip-collapse-inner">
+          <div class="daily-tip-card">
+            <!-- 加载中 -->
+            <div v-if="tipLoading" class="tip-loading">
+              <div class="tip-loading-spinner"></div>
+              <span class="tip-loading-text">正在加载今日小贴士...</span>
+            </div>
 
-        <!-- 内容区 -->
-        <template v-else-if="tip">
-          <!-- 类型标签 -->
-          <div class="tip-header">
-            <span
-                class="tip-type-badge"
-                :style="typeBadgeStyle"
-            >
-              {{ tip.typeLabel }}
-            </span>
+            <!-- 内容区 -->
+            <template v-else-if="tip">
+              <!-- 类型标签 -->
+              <div class="tip-header">
+                <span
+                    class="tip-type-badge"
+                    :style="typeBadgeStyle"
+                >
+                  {{ tip.typeLabel }}
+                </span>
+              </div>
+
+              <!-- 正文 -->
+              <p class="tip-content">{{ tip.content }}</p>
+
+              <!-- 谜语答案（交互式） -->
+              <div v-if="tip.type === 'RIDDLE' && tip.answer" class="tip-riddle-answer">
+                <button
+                    v-if="!showAnswer"
+                    class="tip-answer-btn"
+                    @click="showAnswer = true"
+                >
+                  看答案 👀
+                </button>
+                <transition name="fade">
+                  <p v-if="showAnswer" class="tip-answer-text">
+                    答案：{{ tip.answer }}
+                  </p>
+                </transition>
+              </div>
+
+              <!-- 日期 -->
+              <div class="tip-footer">
+                <span class="tip-date">{{ tip.date }}</span>
+              </div>
+            </template>
+
+            <!-- 空状态 -->
+            <div v-else class="tip-empty">
+              <span class="tip-empty-icon">📝</span>
+              <span class="tip-empty-text">今日暂无小贴士</span>
+            </div>
           </div>
-
-          <!-- 正文 -->
-          <p class="tip-content">{{ tip.content }}</p>
-
-          <!-- 谜语答案（交互式） -->
-          <div v-if="tip.type === 'RIDDLE' && tip.answer" class="tip-riddle-answer">
-            <button
-                v-if="!showAnswer"
-                class="tip-answer-btn"
-                @click="showAnswer = true"
-            >
-              看答案 👀
-            </button>
-            <transition name="fade">
-              <p v-if="showAnswer" class="tip-answer-text">
-                答案：{{ tip.answer }}
-              </p>
-            </transition>
-          </div>
-
-          <!-- 日期 -->
-          <div class="tip-footer">
-            <span class="tip-date">{{ tip.date }}</span>
-          </div>
-        </template>
-
-        <!-- 空状态 -->
-        <div v-else class="tip-empty">
-          <span class="tip-empty-icon">📝</span>
-          <span class="tip-empty-text">今日暂无小贴士</span>
         </div>
       </div>
     </div>
@@ -605,11 +609,34 @@ const loadTodayTip = async () => {
   flex-shrink: 0;
   font-size: var(--font-size-base);
   opacity: 0.6;
-  transition: transform 0.3s ease;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .tip-toggle-arrow.expanded {
   transform: rotate(180deg);
+}
+
+/* 折叠/展开过渡：便签从入口行向下展开，收起更快 */
+.tip-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.24s cubic-bezier(0.4, 0, 1, 1),
+    opacity 0.18s ease;
+}
+
+.tip-collapse.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s ease 0.05s;
+}
+
+.tip-collapse-inner {
+  min-height: 0;
+  overflow: hidden;
 }
 
 .daily-tip-card {

@@ -47,11 +47,11 @@
           :offset="10"
       >
         <template #reference>
-          <button type="button" class="notification-icon" aria-label="消息通知">
-            <el-badge :value="notificationStore.unreadCount" :hidden="!notificationStore.hasUnread" :max="99">
+          <el-badge :value="notificationStore.unreadCount" :hidden="!notificationStore.hasUnread" :max="99">
+            <CustomTrigger class="notification-icon" aria-label="消息通知">
               <i class="iconfont icon-notification"/>
-            </el-badge>
-          </button>
+            </CustomTrigger>
+          </el-badge>
         </template>
 
         <!-- 下拉面板内容 -->
@@ -126,29 +126,31 @@
           :offset="0"
       >
         <template #reference>
-          <button
-              type="button"
-              class="user-info"
-              :title="userGamificationTooltip"
-              aria-label="用户菜单"
-              :aria-expanded="showUserMenu"
-          >
-            <div class="user-avatar">
-              <Avatar :avatar-id="currentAvatar" size="small"/>
-            </div>
-            <div class="user-meta">
-              <div class="user-meta-top">
-                <span class="user-name">{{ username }}</span>
-                <i class="iconfont icon-chevron-down user-arrow" :class="{ 'rotate-180': showUserMenu }"/>
-              </div>
-              <div v-if="showGamificationInfo" class="user-meta-bottom">
-                <span class="user-level-badge">Lv.{{ headerLevel }}</span>
-                <div class="user-exp-bar">
-                  <div class="user-exp-fill" :style="{ width: `${headerExpProgress}%` }"/>
-                </div>
-              </div>
-            </div>
-          </button>
+          <span class="user-info-trigger">
+            <CustomTrigger
+                class="user-info"
+                :title="userGamificationTooltip"
+                aria-label="用户菜单"
+                :aria-expanded="showUserMenu"
+                aria-haspopup="menu"
+            >
+              <span class="user-avatar">
+                <Avatar :avatar-id="currentAvatar" size="small"/>
+              </span>
+              <span class="user-meta">
+                <span class="user-meta-top">
+                  <span class="user-name">{{ username }}</span>
+                  <i class="iconfont icon-chevron-down user-arrow" :class="{ 'rotate-180': showUserMenu }"/>
+                </span>
+                <span v-if="showGamificationInfo" class="user-meta-bottom">
+                  <span class="user-level-badge">Lv.{{ headerLevel }}</span>
+                  <span class="user-exp-bar">
+                    <span class="user-exp-fill" :style="{ width: `${headerExpProgress}%` }"/>
+                  </span>
+                </span>
+              </span>
+            </CustomTrigger>
+          </span>
         </template>
 
         <div>
@@ -188,6 +190,7 @@ import Logo from '../brand/Logo.vue'
 import Avatar from '../ui/Avatar.vue'
 import ThemeToggle from '../ui/ThemeToggle.vue'
 import CustomButton from '@/components/ui/CustomButton.vue'
+import CustomTrigger from '@/components/ui/CustomTrigger.vue'
 import ChangePasswordDialog from '@/components/ui/ChangePasswordDialog.vue'
 import router from "@/router/index";
 
@@ -509,18 +512,23 @@ const handleQuickGuideClick = () => {
   display: inline-block;
 }
 
+.user-info-trigger {
+  display: inline-flex;
+  align-items: center;
+}
+
 .user-info {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: var(--space-1) var(--space-2) var(--space-1) 0;
+  padding: var(--space-1) var(--space-2) var(--space-1);
   border: 0;
   font: inherit;
   text-align: left;
   cursor: pointer;
   color: var(--text-secondary);
   background: transparent;
-  max-width: 140px;
+  max-width: 300px;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
@@ -599,6 +607,7 @@ const handleQuickGuideClick = () => {
 }
 
 .user-exp-bar {
+  display: block;
   flex: 1;
   min-width: 0;
   height: 5px;
@@ -608,6 +617,7 @@ const handleQuickGuideClick = () => {
 }
 
 .user-exp-fill {
+  display: block;
   height: 100%;
   background: var(--gradient-btn);
   border-radius: 9999px;

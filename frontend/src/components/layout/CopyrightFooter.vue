@@ -1,7 +1,19 @@
 <template>
   <footer class="copyright-footer" :class="{ 'is-inline': inline }">
     <div class="copyright-content">
-      <span class="version-info">版本 {{ systemVersion || '1.0.0' }}</span>
+      <span class="copyright-text">© 2026 {{ systemName || '冰箱管理系统' }}</span>
+      <span class="divider">|</span>
+      <span class="copyright-text">
+        by
+        <CustomLink href="https://github.com/YXandImmortal">YXandImmortal</CustomLink>
+      </span>
+      <span class="divider">|</span>
+      <span class="font-info">版本: {{ systemVersion || '1.0.0' }}</span>
+      <span class="divider">|</span>
+      <span class="font-info">
+        界面字体
+        <CustomLink href="https://hyperos.mi.com/font">MiSans</CustomLink>（免费商用）
+      </span>
     </div>
   </footer>
 </template>
@@ -10,9 +22,10 @@
 import {onMounted} from 'vue'
 import {storeToRefs} from 'pinia'
 import {useSystemStore} from "@/stores/system"
+import CustomLink from '@/components/ui/CustomLink.vue'
 
 const systemStore = useSystemStore()
-const {systemVersion} = storeToRefs(systemStore)
+const {systemName, systemVersion} = storeToRefs(systemStore)
 const {getSystemInfo} = systemStore
 
 withDefaults(defineProps<{
@@ -49,20 +62,55 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
   max-width: 1200px;
   margin: 0 auto;
 }
 
-.version-info {
-  font-size: var(--font-size-sm);
-  color: var(--text-tertiary);
+.copyright-text {
+  font-size: var(--font-size-base);
+  color: var(--text-primary);
+  font-weight: 500;
   letter-spacing: 0.3px;
+}
+
+.divider {
+  color: var(--text-tertiary);
+  font-size: var(--font-size-base);
+  user-select: none;
+}
+
+.font-info {
+  font-size: var(--font-size-base);
+  color: var(--text-secondary);
 }
 
 @media (max-width: 768px) {
   .copyright-footer {
     position: relative;
     padding: 10px 16px;
+  }
+
+  .copyright-content {
+    gap: 8px;
+  }
+
+  .copyright-text,
+  .divider,
+  .font-info {
+    font-size: var(--font-size-sm);
+  }
+}
+
+@media (max-width: 480px) {
+  .copyright-content {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .divider {
+    display: none;
   }
 }
 </style>

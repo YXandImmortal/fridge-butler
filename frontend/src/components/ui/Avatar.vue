@@ -1,5 +1,5 @@
 <template>
-  <div class="avatar-container" :class="[sizeClass, shapeClass]">
+  <span class="avatar-container" :class="[sizeClass, shapeClass]">
     <img
         v-if="avatarSrc"
         :src="avatarSrc"
@@ -7,10 +7,10 @@
         class="avatar-image"
         :class="{ 'avatar-image--rounded': shape === 'circle' }"
     />
-    <div v-else class="avatar-placeholder">
+    <span v-else class="avatar-placeholder">
       {{ placeholderText }}
-    </div>
-  </div>
+    </span>
+  </span>
 </template>
 
 <script setup lang="ts">
