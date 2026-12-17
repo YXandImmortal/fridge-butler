@@ -135,8 +135,8 @@ const chartOption = computed(() => {
 }
 
 .chart-body {
-  flex: 1;
-  min-height: 260px;
+  width: 100%;
+  height: 260px;
 }
 
 .chart-empty {
