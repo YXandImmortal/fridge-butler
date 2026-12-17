@@ -208,7 +208,7 @@
           :mode="isTemplateEdit ? 'template' : 'plan'"
           :tips="previewTips"
           @update:scene-desc="handlePreviewSceneDescUpdate"
-          @return="resetPreview"
+          @return="handlePreviewReturn"
           @confirm="handlePreviewConfirm"
           @template-deleted="handleTemplateDeleted"
       />
@@ -374,6 +374,12 @@ const resetPreview = () => {
   selectedSpecialTemplate.value = ''
   specialSceneDesc.value = ''
   specialEstimatedPeople.value = 2
+}
+
+// 从预览区返回时刷新模板列表，确保预览期间新建或修改的模板及时出现在创建页
+const handlePreviewReturn = async () => {
+  resetPreview()
+  await fetchMyTemplates()
 }
 
 const handleManualCreateAfterInsufficient = () => {
