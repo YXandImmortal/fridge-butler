@@ -144,7 +144,6 @@ export function updatePurchaseTemplate(id: number, data: PurchasePlanTemplateUpd
     return purchaseUpdateTemplate(id, data)
 }
 
-// TODO(采购模块重构): 待采购页面补齐“已有方案另存为模板”入口后，接入 POST /purchase/template/from-plan
 /**
  * 将采购方案保存为模板
  * @param data 保存模板请求

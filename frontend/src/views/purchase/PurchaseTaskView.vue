@@ -79,13 +79,15 @@
             <div class="paper-divider"></div>
 
             <!-- 操作按钮 -->
-            <!-- TODO(采购模块重构): 接入 savePlanAsTemplate（POST /purchase/template/from-plan），支持将当前采购方案另存为模板 -->
             <div class="paper-actions">
               <button type="button" class="action-note action-note--default" @click="handleCancel">
                 取消计划
               </button>
               <button type="button" class="action-note action-note--primary" @click="handleModify">
                 修改计划
+              </button>
+              <button type="button" class="action-note action-note--default" @click="handleSaveAsTemplate">
+                另存为模板
               </button>
               <button type="button" class="action-note action-note--success" @click="handleComplete">
                 采购完成
@@ -153,6 +155,21 @@
         @success="handleEmailBoundSuccess"
     />
 
+    <!-- 另存为模板弹窗 -->
+    <InputDialog
+        v-model:visible="showSaveAsTemplateDialog"
+        title="另存为模板"
+        label="模板名称"
+        placeholder="请输入模板名称"
+        icon="icon-edit"
+        :maxlength="100"
+        value-prop="name"
+        :data="saveAsTemplateFormData"
+        confirm-text="保存"
+        :loading="saveAsTemplateLoading"
+        @submit="confirmSaveAsTemplate"
+    />
+
     <PurchaseTaskTour ref="tourRef"/>
   </div>
 </template>
@@ -165,9 +182,10 @@ import {useUserStore} from '@/stores/user'
 import PurchaseTaskTour from '@/components/tour/PurchaseTaskTour.vue'
 import PurchasePlanPreview from '@/components/purchase/PurchasePlanPreview.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
+import InputDialog from '@/components/ui/InputDialog.vue'
 import BindEmailDialog from '@/components/user/BindEmailDialog.vue'
 import showMessage from '@/utils/message'
-import {listPurchasePlans, cancelPurchasePlan, updatePurchasePlan, sendPurchasePlanEmail} from '@/api/purchase'
+import {listPurchasePlans, cancelPurchasePlan, updatePurchasePlan, sendPurchasePlanEmail, savePlanAsTemplate} from '@/api/purchase'
 import {checkEmailBound} from '@/api/user'
 
 const route = useRoute()
@@ -198,6 +216,10 @@ const showEmailConfirmDialog = ref(false)
 const showBindEmailDialog = ref(false)
 const pendingEmailPlanId = ref<any>(null)
 
+// 另存为模板
+const showSaveAsTemplateDialog = ref(false)
+const saveAsTemplateLoading = ref(false)
+
 // 计算属性
 const pendingPlans = computed(() => plans.value.filter((p: any) => p.planStatus === 1))
 const selectedPlan = computed(() => pendingPlans.value.find((p: any) => p.id === selectedPlanId.value) || null)
@@ -208,6 +230,10 @@ const selectedPlanDateText = computed(() => {
   const date = new Date(selectedPlan.value.createTime)
   return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`
 })
+
+const saveAsTemplateFormData = computed(() => ({
+  name: selectedPlan.value?.planName || ''
+}))
 
 // 工具函数
 const stripTrailingZeros = (value: any) => {
@@ -303,6 +329,39 @@ const confirmCancel = async () => {
   } catch (error: any) {
     console.error('取消任务失败:', error)
     showMessage.error('取消任务失败')
+  }
+}
+
+// 另存为模板
+const handleSaveAsTemplate = () => {
+  if (!selectedPlan.value) return
+  showSaveAsTemplateDialog.value = true
+}
+
+const confirmSaveAsTemplate = async ({value}: any) => {
+  if (!selectedPlan.value) return
+  const templateName = String(value || '').trim()
+  if (!templateName) {
+    showMessage.warning('请输入模板名称')
+    return
+  }
+  saveAsTemplateLoading.value = true
+  try {
+    const res = await savePlanAsTemplate({
+      planId: selectedPlan.value.id,
+      templateName
+    })
+    if (res.code === 200) {
+      showMessage.success('另存为模板成功')
+      showSaveAsTemplateDialog.value = false
+    } else {
+      showMessage.error(res.message || '另存为模板失败')
+    }
+  } catch (error: any) {
+    console.error('另存为模板失败:', error)
+    showMessage.error('另存为模板失败')
+  } finally {
+    saveAsTemplateLoading.value = false
   }
 }
 
