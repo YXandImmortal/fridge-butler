@@ -1,9 +1,9 @@
 <template>
   <div class="auth-page">
-    <div class="auth-back-home" @click="goToHome">
+    <button type="button" class="auth-back-home" @click="goToHome">
       <i class="iconfont icon-home"/>
       <span>返回首页</span>
-    </div>
+    </button>
     <div class="auth-theme-toggle">
       <ThemeToggle/>
     </div>
@@ -16,7 +16,7 @@
         <slot></slot>
       </div>
     </div>
-    <CopyrightFooter/>
+    <CopyrightFooter inline/>
   </div>
 </template>
 
@@ -58,18 +58,22 @@ const props = defineProps({
   border: 1px solid var(--border-light);
   border-radius: 20px;
   color: var(--text-primary);
+  font-family: inherit;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: color 0.3s ease, border-color 0.3s ease;
   user-select: none;
 }
 
 .auth-back-home:hover {
-  transform: translateY(-2px);
   border-color: var(--primary-color);
-  box-shadow: 0 4px 16px var(--shadow-color);
   color: var(--primary-color);
+}
+
+.auth-back-home:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
 }
 
 .auth-back-home .iconfont {
@@ -87,22 +91,31 @@ const props = defineProps({
 /* 认证页面容器 */
 .auth-page {
   min-height: 100vh;
-  background-image: url("@/assets/images/auth-bg.png");
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-position: center;
+  min-height: 100dvh;
+  /* 渐变 + 细点纹理：浅色与深色共用同一套结构，仅墨色与渐变随主题变化 */
+  background-color: var(--page-bg);
+  background-image:
+    radial-gradient(circle at 1px 1px, var(--auth-dot-color) 1px, transparent 0),
+    var(--gradient-page);
+  background-size: 22px 22px, 100% 100%;
+  background-repeat: repeat, no-repeat;
+  background-position: 0 0, center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   position: relative;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 /* 认证页面包装器 */
 .auth-wrapper {
+  flex: 1 0 auto;
   width: 100%;
   max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   animation: fade-in-up 0.6s ease-out;
   transform: translateZ(0);
   position: relative;
@@ -112,24 +125,15 @@ const props = defineProps({
 /* 认证卡片 */
 .auth-card {
   padding: 20px 40px;
-  transition: all 0.3s ease;
   backdrop-filter: blur(10px);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
   background-color: var(--card-bg);
 }
 
-.auth-card:hover {
-  transform: translateY(-4px);
-}
-
 /* 响应式设计 */
 @media (max-width: 768px) {
   .auth-page {
-    min-height: 100dvh;
-    justify-content: space-between;
-    overflow-x: hidden;
-    overflow-y: auto;
     padding: 96px 16px 0;
   }
 

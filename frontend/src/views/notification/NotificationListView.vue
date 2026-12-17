@@ -370,7 +370,7 @@ watch(() => tourStore.pendingStartScene, (scene: any) => {
 <style scoped lang="scss">
 .notification-page {
   padding: var(--space-5);
-  min-height: calc(100vh - var(--header-height) - var(--footer-height) - var(--space-5) * 2);
+  min-height: 100%;
 }
 
 /* ========== 页面标题栏 ========== */

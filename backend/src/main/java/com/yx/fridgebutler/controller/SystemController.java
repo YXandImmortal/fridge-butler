@@ -112,16 +112,21 @@ public class SystemController {
                     ))
                     .build(),
             SidebarFeatureVO.builder()
-                    .id(5)
-                    .name("物品分类")
-                    .path("/item-category/list")
-                    .icon("icon-label-alt-multiple")
-                    .build(),
-            SidebarFeatureVO.builder()
-                    .id(6)
-                    .name("物品单位")
-                    .path("/item-unit-type/list")
-                    .icon("icon-inbox-all")
+                    .id(9)
+                    .name("设置")
+                    .icon("icon-sliders")
+                    .children(Arrays.asList(
+                            SidebarFeatureVO.builder()
+                                    .id(91)
+                                    .name("物品分类")
+                                    .path("/item-category/list")
+                                    .build(),
+                            SidebarFeatureVO.builder()
+                                    .id(92)
+                                    .name("物品单位")
+                                    .path("/item-unit-type/list")
+                                    .build()
+                    ))
                     .build(),
             SidebarFeatureVO.builder()
                     .id(7)

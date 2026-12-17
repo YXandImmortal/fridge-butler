@@ -9,19 +9,16 @@
         @show-guide-dialog="showGuideTypeDialog = true"
     />
 
-    <!-- 主体内容区域 -->
-    <div class="main-layout__wrapper">
-      <!-- 左侧导航栏 -->
-      <Sidebar
-          :mobile-open="mobileSidebarOpen"
-          @close="mobileSidebarOpen = false"
-      />
+    <!-- 左侧导航栏 -->
+    <Sidebar
+        :mobile-open="mobileSidebarOpen"
+        @close="mobileSidebarOpen = false"
+    />
 
-      <!-- 主内容区域 -->
-      <main class="main-layout__content">
-        <router-view/>
-      </main>
-    </div>
+    <!-- 主内容区域（唯一滚动容器） -->
+    <main ref="contentRef" class="main-layout__content">
+      <router-view/>
+    </main>
 
     <button
         v-if="mobileSidebarOpen"
@@ -107,10 +104,16 @@ const showForceChangePassword = ref(false)
 
 const mobileSidebarOpen = ref(false)
 
+// 主内容区引用：桌面端它是唯一滚动容器
+const contentRef = ref<HTMLElement | null>(null)
+
+// 路由切换后回到顶部：桌面端重置内容区滚动位置，移动端重置页面滚动位置
 watch(() => router.currentRoute.value.fullPath, async () => {
+  await nextTick()
   if (window.innerWidth <= 768) {
-    await nextTick()
     window.scrollTo({top: 0, left: 0, behavior: 'auto'})
+  } else {
+    contentRef.value?.scrollTo({top: 0, left: 0, behavior: 'auto'})
   }
 })
 
@@ -264,26 +267,23 @@ const handleTourFinish = () => {
 
 <style scoped lang="scss">
 .main-layout {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-}
-
-.main-layout__wrapper {
-  margin-top: var(--header-height);
-  flex: 1;
-  display: flex;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  grid-template-areas:
+    'header header'
+    'sidebar content'
+    'footer footer';
+  height: 100vh;
+  height: 100dvh;
 }
 
 .main-layout__content {
-  margin-left: var(--sidebar-width);
-  transition: all 0.3s ease;
-  min-height: calc(100vh - var(--header-height) - var(--footer-height));
-  max-height: calc(100vh - var(--header-height) - var(--footer-height));
+  grid-area: content;
+  min-height: 0;
+  overflow-y: auto;
   background: var(--main-content-bg);
   padding: var(--space-5);
-  overflow-y: auto;
-  flex: 1;
 }
 
 .mobile-sidebar-overlay {
@@ -293,20 +293,19 @@ const handleTourFinish = () => {
 /* 响应式设计 */
 @media (max-width: 768px) {
   .main-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'header'
+      'content'
+      'footer';
+    height: auto;
     min-height: 100dvh;
-  }
-
-  .main-layout__wrapper {
-    display: block;
   }
 
   .main-layout__content {
     width: 100%;
     min-width: 0;
     max-width: 100%;
-    margin-left: 0;
-    min-height: calc(100dvh - var(--header-height));
-    max-height: none;
     overflow-y: visible;
     padding: var(--space-4);
   }
@@ -319,7 +318,6 @@ const handleTourFinish = () => {
     padding: 0;
     border: 0;
     background: var(--overlay-bg);
-    backdrop-filter: blur(2px);
     cursor: pointer;
   }
 }

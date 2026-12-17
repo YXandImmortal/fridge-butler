@@ -14,6 +14,15 @@ interface HttpClient {
     interceptors: AxiosInstance['interceptors']
 }
 
+declare module 'axios' {
+    interface AxiosRequestConfig {
+        /**
+         * 为 true 时请求失败不弹全局提示、不跳转错误页，由调用方自行降级。
+         */
+        silentError?: boolean
+    }
+}
+
 // 创建axios实例
 const service = axios.create({
     baseURL: import.meta.env.VITE_API_BASE_URL, // 后端接口基础地址（在.env文件配置）
@@ -58,6 +67,10 @@ service.interceptors.response.use(
         return data
     },
     (error: any) => {
+        // 静默请求：失败时不打断当前页面，交由调用方降级
+        if (error.config?.silentError) {
+            return Promise.reject(error)
+        }
         if (error.response) {
             const status = error.response.status
             const data = error.response.data

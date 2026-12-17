@@ -125,26 +125,6 @@ body {
   justify-content: space-between;
 }
 
-/* 内容区布局（后台通用） */
-.layout-main {
-  margin-left: var(--sidebar-width);
-  margin-top: var(--header-height);
-  min-height: calc(100vh - var(--header-height) - var(--footer-height));
-  background: var(--main-content-bg);
-  padding: var(--space-5);
-  transition: all 0.3s ease;
-
-  @media (max-width: 768px) {
-    margin-left: var(--sidebar-width-md);
-    padding: var(--space-4);
-  }
-
-  @media (max-width: 480px) {
-    margin-left: 0;
-    padding: var(--space-3);
-  }
-}
-
 /* 页面容器 */
 .page-container {
   display: flex;
@@ -183,4 +163,18 @@ body {
 
 .el-form-item.is-error .custom-input.is-focused {
   box-shadow: 0 4px 16px rgba(245, 108, 108, 0.3), 0 0 0 3px rgba(245, 108, 108, 0.15);
+}
+
+/* ---------------------------------------------------------
+ * 减少动态效果：尊重系统偏好，收敛位移、过渡与循环动画
+ * --------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

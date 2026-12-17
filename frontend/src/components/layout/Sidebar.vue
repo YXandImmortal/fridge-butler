@@ -24,9 +24,11 @@
           ]"
         >
           <!-- 有子菜单的情况：点击展开/收起 -->
-          <div
+          <button
               v-if="hasChildren(feature)"
+              type="button"
               class="nav-link nav-link--parent"
+              :aria-expanded="isExpanded(feature.id)"
               @click="toggleExpand(feature.id)"
           >
             <div class="nav-icon">
@@ -38,7 +40,7 @@
             <span class="nav-text">{{ feature.name }}</span>
             <!-- 展开箭头 -->
             <i class="iconfont icon-chevron-down arrow-icon" :class="{ expanded: isExpanded(feature.id) }"/>
-          </div>
+          </button>
 
           <!-- 无子菜单的情况：router-link 跳转 -->
           <router-link
@@ -74,9 +76,21 @@
       </ul>
     </nav>
 
-    <!-- 每日小贴士 -->
+    <!-- 每日小贴士（默认折叠为一行入口，点击展开） -->
     <div v-if="userStore.roleId !== 1" class="daily-tip-section">
-      <div class="daily-tip-card">
+      <button
+          type="button"
+          class="tip-toggle"
+          :aria-expanded="tipExpanded"
+          aria-label="展开或收起今日小贴士"
+          @click="toggleTip"
+      >
+        <span class="tip-emoji">{{ tip ? tip.emoji : '💡' }}</span>
+        <span class="tip-toggle-title">{{ tip ? tip.title : '今日小贴士' }}</span>
+        <i class="iconfont icon-chevron-down tip-toggle-arrow" :class="{ expanded: tipExpanded }"/>
+      </button>
+
+      <div v-show="tipExpanded" class="daily-tip-card">
         <!-- 加载中 -->
         <div v-if="tipLoading" class="tip-loading">
           <div class="tip-loading-spinner"></div>
@@ -85,9 +99,8 @@
 
         <!-- 内容区 -->
         <template v-else-if="tip">
-          <!-- 头部：emoji + 类型标签 -->
+          <!-- 类型标签 -->
           <div class="tip-header">
-            <span class="tip-emoji">{{ tip.emoji }}</span>
             <span
                 class="tip-type-badge"
                 :style="typeBadgeStyle"
@@ -95,9 +108,6 @@
               {{ tip.typeLabel }}
             </span>
           </div>
-
-          <!-- 标题 -->
-          <h4 class="tip-title">{{ tip.title }}</h4>
 
           <!-- 正文 -->
           <p class="tip-content">{{ tip.content }}</p>
@@ -136,6 +146,7 @@
 
 <script setup lang="ts">
 import {onMounted, onUnmounted, ref, computed, watch} from 'vue'
+import {storeToRefs} from 'pinia'
 import {useSystemStore} from "@/stores/system"
 import {useUserStore} from '@/stores/user'
 import {useRoute} from 'vue-router'
@@ -143,7 +154,9 @@ import {getTodayTip} from '@/api/dailyTip'
 
 const systemStore = useSystemStore()
 const userStore = useUserStore()
-const {userIndexFeatures, getSystemInfo} = systemStore
+// 状态用 storeToRefs 保持响应式：后端菜单更新后无需整页刷新即可生效
+const {userIndexFeatures} = storeToRefs(systemStore)
+const {getSystemInfo} = systemStore
 const route = useRoute()
 const props = defineProps({
   mobileOpen: {
@@ -183,7 +196,7 @@ const menuFeatures = computed<SidebarMenuItem[]>(() => {
   if (userStore.roleId === 1) {
     return adminFeatures
   }
-  return userIndexFeatures
+  return userIndexFeatures.value
 })
 
 // 记录展开的菜单 ID
@@ -255,6 +268,24 @@ const showAnswer = ref(false)
 
 const TIP_CACHE_KEY = 'fridge_daily_tip_cache'
 
+// 展开态：默认折叠为一行入口，记住用户的选择
+const TIP_EXPANDED_KEY = 'fridge_sidebar_tip_expanded'
+const tipExpanded = ref(false)
+try {
+  tipExpanded.value = localStorage.getItem(TIP_EXPANDED_KEY) === 'true'
+} catch {
+  // 存储不可用时保持默认折叠
+}
+
+const toggleTip = () => {
+  tipExpanded.value = !tipExpanded.value
+  try {
+    localStorage.setItem(TIP_EXPANDED_KEY, String(tipExpanded.value))
+  } catch {
+    // 忽略存储失败
+  }
+}
+
 // 类型对应的颜色配置
 const typeColorMap: Record<string, { color: string; bg: string }> = {
   FACT: {
@@ -314,6 +345,10 @@ const loadTodayTip = async () => {
         data: res.data
       }))
     }
+  } catch (error: any) {
+    // 静默请求失败：保持空态，不打断导航
+    console.error('获取今日小贴士失败:', error)
+    tip.value = null
   } finally {
     tipLoading.value = false
   }
@@ -322,21 +357,18 @@ const loadTodayTip = async () => {
 
 <style scoped lang="scss">
 .app-sidebar {
+  grid-area: sidebar;
   width: var(--sidebar-width);
-  height: calc(100vh - var(--header-height) - var(--footer-height));
-  background: var(--glass-bg);
-  backdrop-filter: blur(10px);
-  box-shadow: var(--shadow-sidebar);
-  position: fixed;
-  top: var(--header-height);
-  left: 0;
-  transition: all 0.3s ease;
+  height: 100%;
+  min-height: 0;
+  background: var(--card-bg);
+  border-right: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
 }
 
 .nav-icon .iconfont {
-  font-size: 22px;
+  font-size: var(--font-size-lg);
 }
 
 .sidebar-nav {
@@ -361,11 +393,16 @@ const loadTodayTip = async () => {
   display: flex;
   align-items: center;
   gap: 16px;
+  width: 100%;
   padding: 12px 24px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
   color: var(--text-secondary);
   text-decoration: none;
   border-radius: 0 12px 12px 0;
-  transition: all 0.3s ease;
+  transition: background-color 0.3s ease, color 0.3s ease;
   position: relative;
   cursor: pointer;
   user-select: none;
@@ -374,7 +411,11 @@ const loadTodayTip = async () => {
 .nav-link:hover {
   background: var(--primary-10);
   color: var(--primary-color);
-  transform: translateX(4px);
+}
+
+.nav-link:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: -2px;
 }
 
 .nav-item.active > .nav-link,
@@ -403,7 +444,7 @@ const loadTodayTip = async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.3s ease;
+  transition: color 0.3s ease;
   flex-shrink: 0;
 }
 
@@ -413,9 +454,9 @@ const loadTodayTip = async () => {
 }
 
 .nav-text {
-  font-size: 14px;
+  font-size: var(--font-size-base);
   font-weight: 500;
-  transition: all 0.3s ease;
+  transition: color 0.3s ease;
   flex: 1;
 }
 
@@ -452,14 +493,18 @@ const loadTodayTip = async () => {
   color: var(--text-secondary);
   text-decoration: none;
   border-radius: 0 12px 12px 0;
-  transition: all 0.3s ease;
+  transition: background-color 0.3s ease, color 0.3s ease;
   position: relative;
 }
 
 .sub-nav-link:hover {
   background: var(--primary-10);
   color: var(--primary-color);
-  transform: translateX(4px);
+}
+
+.sub-nav-link:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: -2px;
 }
 
 .sub-nav-item.active .sub-nav-link {
@@ -493,14 +538,14 @@ const loadTodayTip = async () => {
 }
 
 .sub-nav-text {
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   font-weight: 500;
 }
 
 /* 子菜单展开/收起动画 */
 .submenu-enter-active,
 .submenu-leave-active {
-  transition: all 0.3s ease;
+  transition: opacity 0.3s ease, max-height 0.3s ease;
 }
 
 .submenu-enter-from,
@@ -521,31 +566,68 @@ const loadTodayTip = async () => {
 .daily-tip-section {
   flex-shrink: 0;
   padding: 0 16px 16px;
-  height: 340px;
-  margin-bottom: var(--space-5);
   margin-top: var(--space-3);
 }
 
+/* 折叠态的一行入口 */
+.tip-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.tip-toggle:hover {
+  background: var(--primary-10);
+  border-color: var(--primary-color);
+}
+
+.tip-toggle-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.tip-toggle-arrow {
+  flex-shrink: 0;
+  font-size: var(--font-size-base);
+  opacity: 0.6;
+  transition: transform 0.3s ease;
+}
+
+.tip-toggle-arrow.expanded {
+  transform: rotate(180deg);
+}
+
 .daily-tip-card {
-  height: 100%;
+  margin-top: 8px;
+  max-height: min(340px, 40vh);
+  overflow: hidden;
   background: var(--card-bg);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
   border: 1px solid var(--border-color);
-  padding: 20px;
+  padding: 16px 20px 20px;
   display: flex;
   flex-direction: column;
-  transition: all 0.3s ease;
-  opacity: 0.9;
-
-  &:hover {
-    box-shadow: var(--shadow-md);
-  }
 }
 
 /* 加载状态 */
 .tip-loading {
   flex: 1;
+  min-height: 120px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -570,7 +652,7 @@ const loadTodayTip = async () => {
 }
 
 .tip-loading-text {
-  font-size: 13px;
+  font-size: var(--font-size-sm);
 }
 
 /* 头部 */
@@ -582,34 +664,26 @@ const loadTodayTip = async () => {
 }
 
 .tip-emoji {
-  font-size: 28px;
+  font-size: var(--font-size-xl);
   line-height: 1;
 }
 
 .tip-type-badge {
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   font-weight: 600;
   padding: 3px 10px;
   border-radius: 20px;
   letter-spacing: 0.5px;
 }
 
-/* 标题 */
-.tip-title {
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin: 0 0 10px;
-  line-height: 1.4;
-}
-
 /* 正文 */
 .tip-content {
-  font-size: 15px;
+  font-size: var(--font-size-md);
   line-height: 1.7;
   color: var(--text-secondary);
   margin: 0;
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
 }
 
@@ -621,23 +695,22 @@ const loadTodayTip = async () => {
 .tip-answer-btn {
   width: 100%;
   padding: 8px 0;
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   font-weight: 500;
   color: var(--primary-color);
   background: var(--primary-10);
   border: 1px dashed var(--primary-30);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: background-color 0.25s ease;
 
   &:hover {
     background: var(--primary-light);
-    transform: translateY(-1px);
   }
 }
 
 .tip-answer-text {
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   font-weight: 600;
   color: var(--color-purple-500);
   background: rgba(179, 157, 219, 0.12);
@@ -656,7 +729,7 @@ const loadTodayTip = async () => {
 }
 
 .tip-date {
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   color: var(--text-tertiary);
 }
 
@@ -672,12 +745,12 @@ const loadTodayTip = async () => {
 }
 
 .tip-empty-icon {
-  font-size: 32px;
+  font-size: var(--font-size-xl);
   opacity: 0.6;
 }
 
 .tip-empty-text {
-  font-size: 13px;
+  font-size: var(--font-size-sm);
 }
 
 /* 淡入淡出动画 */
@@ -698,6 +771,7 @@ const loadTodayTip = async () => {
 /* 响应式设计 */
 @media (max-width: 768px) {
   .app-sidebar {
+    position: fixed;
     width: min(82vw, 280px);
     max-width: calc(100vw - 48px);
     height: 100dvh;
@@ -707,7 +781,6 @@ const loadTodayTip = async () => {
     transform: translateX(-105%);
     visibility: hidden;
     transition: transform 0.3s ease, visibility 0.3s ease;
-    box-shadow: var(--shadow-lg);
   }
 
   .app-sidebar.mobile-open {
@@ -749,7 +822,7 @@ const loadTodayTip = async () => {
   }
 
   .nav-text {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
   }
 
   .sub-nav-link {
@@ -758,7 +831,6 @@ const loadTodayTip = async () => {
   }
 
   .daily-tip-section {
-    height: 300px;
     padding: 0 12px 12px;
   }
 
@@ -767,11 +839,7 @@ const loadTodayTip = async () => {
   }
 
   .tip-emoji {
-    font-size: 24px;
-  }
-
-  .tip-title {
-    font-size: 14px;
+    font-size: var(--font-size-lg);
   }
 }
 
@@ -781,10 +849,6 @@ const loadTodayTip = async () => {
     width: min(88vw, 300px);
   }
 
-  .daily-tip-section {
-    height: auto;
-    min-height: 280px;
-  }
 }
 
 /* 滚动条样式 */

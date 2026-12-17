@@ -12,14 +12,15 @@ import {
  * 获取系统信息
  */
 export function getSystemInfo() {
-    return systemGetSystemInfo()
+    // 失败时回退本地缓存，不打断页面
+    return systemGetSystemInfo({silentError: true})
 }
 
 /**
  * 获取系统构建版本标识
  */
 export function getSystemBuildTime() {
-    return systemGetBuildTime()
+    return systemGetBuildTime({silentError: true})
 }
 
 /**

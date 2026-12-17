@@ -31,7 +31,8 @@ export function enterDataCenter() {
  * 包含等级、EXP、冰鲜连续天数、保鲜评分、热力图缩略、设置等聚合数据
  */
 export function getGamificationOverview() {
-    return gamificationGetOverview()
+    // 顶栏成就信息：失败时隐藏，不打断页面
+    return gamificationGetOverview({silentError: true})
 }
 
 /**

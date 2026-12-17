@@ -17,6 +17,7 @@ import type {
     ImportantNoticeBroadcastRequest,
     NotificationListParams,
 } from '@/api/generated/models'
+import type {AxiosRequestConfig} from 'axios'
 
 /**
  * 消息提醒模块 API
@@ -26,28 +27,29 @@ import type {
  * 查询消息列表（支持类型筛选、分页）
  * @param params 查询参数，默认页码 1、每页 20 条
  */
-export function getNotificationList(params: Partial<NotificationListParams> = {}) {
+export function getNotificationList(params: Partial<NotificationListParams> = {}, options?: AxiosRequestConfig) {
     const query: NotificationListParams = {
         page: params.page ?? 1,
         size: params.size ?? 20,
     }
     if (params.type !== undefined) query.type = params.type
     if (params.status !== undefined) query.status = params.status
-    return notificationList(query)
+    return notificationList(query, options)
 }
 
 /**
  * 获取未读消息总数
  */
 export function getUnreadCount() {
-    return notificationUnreadCount()
+    // 轮询接口：失败时保持现状，不打断页面
+    return notificationUnreadCount({silentError: true})
 }
 
 /**
  * 获取各类型未读统计摘要
  */
 export function getNotificationSummary() {
-    return notificationSummary()
+    return notificationSummary({silentError: true})
 }
 
 /**
@@ -69,7 +71,7 @@ export function markAllAsRead() {
  * 获取最新未读重要通知
  */
 export function getLatestImportantNotice() {
-    return notificationLatestImportant()
+    return notificationLatestImportant({silentError: true})
 }
 
 /**

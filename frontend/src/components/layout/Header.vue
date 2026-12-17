@@ -11,19 +11,21 @@
         <i class="iconfont icon-list"/>
       </button>
       <div class="logo-container">
-        <div class="logo-icon" @click="goToUserIndex">
+        <button type="button" class="logo-icon" aria-label="返回首页" @click="goToUserIndex">
           <Logo/>
-        </div>
+        </button>
         <h1 class="app-title">{{ systemName || '冰箱管理系统' }}</h1>
-        <div v-if="!isSuperAdmin" class="quick-guide-btn" @click="handleQuickGuideClick" title="快速上手指南">
+        <button
+            v-if="!isSuperAdmin"
+            type="button"
+            class="quick-guide-btn"
+            aria-label="快速上手指南"
+            title="快速上手指南"
+            @click="handleQuickGuideClick"
+        >
           <i class="iconfont icon-book-open"/>
-        </div>
+        </button>
       </div>
-    </div>
-
-    <!-- 中间文本 -->
-    <div class="header-center">
-      <span class="header-center-text">引擎启动 · 新鲜常驻</span>
     </div>
 
     <!-- 右侧用户信息和操作 -->
@@ -45,11 +47,11 @@
           :offset="10"
       >
         <template #reference>
-          <div class="notification-icon">
+          <button type="button" class="notification-icon" aria-label="消息通知">
             <el-badge :value="notificationStore.unreadCount" :hidden="!notificationStore.hasUnread" :max="99">
               <i class="iconfont icon-notification"/>
             </el-badge>
-          </div>
+          </button>
         </template>
 
         <!-- 下拉面板内容 -->
@@ -124,34 +126,29 @@
           :offset="0"
       >
         <template #reference>
-          <div class="user-info" :title="userGamificationTooltip">
+          <button
+              type="button"
+              class="user-info"
+              :title="userGamificationTooltip"
+              aria-label="用户菜单"
+              :aria-expanded="showUserMenu"
+          >
             <div class="user-avatar">
               <Avatar :avatar-id="currentAvatar" size="small"/>
             </div>
             <div class="user-meta">
               <div class="user-meta-top">
                 <span class="user-name">{{ username }}</span>
-                <span v-if="showGamificationInfo" class="user-level-badge">
-                  <SvgIcon
-                      v-for="icon in headerLevelIcons"
-                      :key="icon.key"
-                      :name="icon.name"
-                      :size="12"
-                      class="user-level-icon"
-                  />
-                  <span>Lv.{{ headerLevel }}</span>
-                </span>
+                <i class="iconfont icon-chevron-down user-arrow" :class="{ 'rotate-180': showUserMenu }"/>
               </div>
-              <div v-if="showGamificationInfo" class="user-exp-bar">
-                <div class="user-exp-fill" :style="{ width: `${headerExpProgress}%` }"/>
-              </div>
-              <div v-if="showGamificationInfo" class="user-exp-line">
-                <span class="user-exp-text">{{ headerCurrentExp }} / {{ headerRequiredExp }} EXP</span>
-                <span class="user-exp-today">今日 +{{ headerTodayExp }}/{{ headerTodayExpLimit }}</span>
+              <div v-if="showGamificationInfo" class="user-meta-bottom">
+                <span class="user-level-badge">Lv.{{ headerLevel }}</span>
+                <div class="user-exp-bar">
+                  <div class="user-exp-fill" :style="{ width: `${headerExpProgress}%` }"/>
+                </div>
               </div>
             </div>
-            <i class="iconfont icon-chevron-down user-arrow" :class="{ 'rotate-180': showUserMenu }"/>
-          </div>
+          </button>
         </template>
 
         <div>
@@ -179,6 +176,7 @@
 
 <script setup lang="ts">
 import {onMounted, onUnmounted, ref, computed} from 'vue'
+import {storeToRefs} from 'pinia'
 import {useUserStore} from "@/stores/user"
 import {useSystemStore} from "@/stores/system"
 import {useNotificationStore} from "@/stores/notification"
@@ -186,21 +184,21 @@ import {useTourStore, TOUR_SCENES} from "@/stores/tour"
 import {useGamificationStore} from "@/stores/gamification"
 import {consumePendingRewards} from "@/utils/gamificationNotify"
 import {getNotificationList, markAllAsRead, markAsRead} from "@/api/notification"
-import type {LevelIconsVO} from '@/api/generated/models'
 import Logo from '../brand/Logo.vue'
 import Avatar from '../ui/Avatar.vue'
 import ThemeToggle from '../ui/ThemeToggle.vue'
 import CustomButton from '@/components/ui/CustomButton.vue'
 import ChangePasswordDialog from '@/components/ui/ChangePasswordDialog.vue'
-import SvgIcon from '@/components/ui/SvgIcon.vue'
 import router from "@/router/index";
 
 const userStore = useUserStore()
 const systemStore = useSystemStore()
 const notificationStore = useNotificationStore()
 const gamificationStore = useGamificationStore()
-const {username, initUser} = userStore;
-const {systemName, getSystemInfo} = systemStore;
+const {username} = storeToRefs(userStore);
+const {initUser} = userStore;
+const {systemName} = storeToRefs(systemStore);
+const {getSystemInfo} = systemStore;
 
 // 使用computed确保头像响应式更新，直接从userStore访问avatar状态
 const currentAvatar = computed(() => userStore.avatar);
@@ -224,28 +222,6 @@ const headerTodayExpLimit = computed(() => gamificationStore.overview?.todayExpL
 const headerExpProgress = computed(() => {
   if (!headerRequiredExp.value || headerRequiredExp.value <= 0) return 0
   return Math.min(100, Math.max(0, (headerCurrentExp.value / headerRequiredExp.value) * 100))
-})
-
-const levelIconConfig: Array<{key: keyof LevelIconsVO; name: string}> = [
-  {key: 'snowman', name: 'level-snowman'},
-  {key: 'iceCream', name: 'level-ice-cream'},
-  {key: 'ice', name: 'level-ice'},
-  {key: 'snowflake', name: 'level-snowflakes'}
-]
-
-const headerLevelIcons = computed(() => {
-  const icons = gamificationStore.overview?.level?.icons
-  const result: Array<{key: string; name: string}> = []
-  levelIconConfig.forEach((item) => {
-    const count = Math.max(0, Math.trunc(icons?.[item.key] ?? 0))
-    for (let i = 0; i < count; i++) {
-      result.push({
-        ...item,
-        key: `${item.key}-${i}`
-      })
-    }
-  })
-  return result
 })
 
 const userGamificationTooltip = computed(() => {
@@ -305,7 +281,7 @@ onUnmounted(() => {
 const handlePopoverShow = async () => {
   dropdownLoading.value = true
   try {
-    const res = await getNotificationList({status: 0, page: 1, size: 5})
+    const res = await getNotificationList({status: 0, page: 1, size: 5}, {silentError: true})
     if (res.code === 200) {
       recentNotifications.value = Array.isArray(res.data) ? res.data : []
     }
@@ -418,20 +394,17 @@ const handleQuickGuideClick = () => {
 
 <style scoped lang="scss">
 .app-header {
+  grid-area: header;
+  position: relative;
+  z-index: 20;
   display: flex;
   justify-content: space-between;
   align-items: center;
   height: var(--header-height);
   padding: 0 24px;
-  background: var(--glass-bg);
-  backdrop-filter: blur(10px);
-  box-shadow: var(--shadow-header);
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 1000;
-  transition: all 0.3s ease;
+  background: var(--card-bg);
+  border-bottom: 1px solid var(--border-color);
+  transition: border-color 0.3s ease;
 }
 
 .header-left {
@@ -451,17 +424,16 @@ const handleQuickGuideClick = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.3s ease;
+  padding: 0;
+  border: 0;
+  background: transparent;
   cursor: pointer;
 }
 
-.logo-icon:hover {
-  transform: scale(1.05);
-}
-
-.logo-icon svg {
-  width: 20px;
-  height: 20px;
+.logo-icon:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
 }
 
 .quick-guide-btn {
@@ -469,43 +441,36 @@ const handleQuickGuideClick = () => {
   align-items: center;
   justify-content: center;
   margin-left: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   cursor: pointer;
   color: var(--text-secondary);
-  transition: all 0.3s ease;
+  transition: color 0.3s ease;
 }
 
 .quick-guide-btn:hover {
   color: var(--primary-color);
-  transform: scale(1.1);
+}
+
+.quick-guide-btn:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
 }
 
 .quick-guide-btn .iconfont {
   width: 30px;
   height: 30px;
-  font-size: 30px;
+  font-size: var(--font-size-xl);
   display: inline-block;
 }
 
 .app-title {
-  font-size: 20px;
+  font-size: var(--font-size-lg);
   font-weight: 700;
   color: var(--text-primary);
   margin: 0;
-}
-
-.header-center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 1;
-}
-
-.header-center-text {
-  letter-spacing: 15px;
-  font-size: 26px;
-  font-weight: 500;
-  color: var(--text-secondary);
-  opacity: 0.6;
 }
 
 .header-right {
@@ -516,9 +481,12 @@ const handleQuickGuideClick = () => {
 
 .notification-icon {
   position: relative;
+  padding: 0;
+  border: 0;
+  background: transparent;
   cursor: pointer;
   color: var(--text-secondary);
-  transition: all 0.3s ease;
+  transition: color 0.3s ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -528,40 +496,46 @@ const handleQuickGuideClick = () => {
   color: var(--primary-color);
 }
 
-.notification-icon:hover :deep(.el-badge) {
-  transform: scale(1.1);
-  transition: transform 0.3s ease;
+.notification-icon:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
 }
 
 .notification-icon .iconfont {
   width: 30px;
   height: 30px;
-  font-size: 30px;
+  font-size: var(--font-size-xl);
   display: inline-block;
 }
 
 .user-info {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  padding: var(--space-1) var(--space-2) var(--space-1) 0;
+  border: 0;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
-  outline: none;
-  padding: var(--space-1) var(--space-3) var(--space-1) 0;
-  transition: all 0.3s ease;
   color: var(--text-secondary);
   background: transparent;
-  max-width: 420px;
+  max-width: 140px;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 .user-info:hover {
   color: var(--primary-color);
   background: var(--primary-10);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-sm);
+}
+
+.user-info:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
 }
 
 .user-info:hover .user-avatar {
-  transform: none;
   box-shadow: 0 0 0 2px var(--primary-color);
 }
 
@@ -573,7 +547,7 @@ const handleQuickGuideClick = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.3s ease;
+  transition: box-shadow 0.3s ease;
   flex-shrink: 0;
 }
 
@@ -582,52 +556,55 @@ const handleQuickGuideClick = () => {
   flex-direction: column;
   justify-content: center;
   gap: 3px;
-  width: auto;
+  flex: 1;
+  min-width: 0;
 }
 
 .user-meta-top {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
   justify-content: space-between;
 }
 
+.user-meta-bottom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
 .user-name {
-  font-size: 14px;
+  font-size: var(--font-size-base);
   font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 120px;
-  flex-shrink: 1;
+  flex: 1;
   min-width: 0;
 }
 
 .user-level-badge {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: 12px;
+  font-size: var(--font-size-xs);
   font-weight: 700;
   color: var(--gamification-gold);
   background: rgba(245, 158, 11, 0.12);
-  padding: 2px 8px;
+  padding: 1px 6px;
   border-radius: 9999px;
   flex-shrink: 0;
-}
-
-.user-level-icon {
-  flex-shrink: 0;
+  line-height: 1.4;
 }
 
 .user-exp-bar {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   height: 5px;
   background: var(--input-bg);
   border-radius: 9999px;
   overflow: hidden;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
 .user-exp-fill {
@@ -637,27 +614,8 @@ const handleQuickGuideClick = () => {
   transition: width 0.6s ease;
 }
 
-.user-exp-line {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  width: 100%;
-  line-height: 1;
-}
-
-.user-exp-text {
-  font-size: 11px;
-  color: var(--text-secondary);
-}
-
-.user-exp-today {
-  font-size: 11px;
-  color: var(--text-tertiary);
-}
-
 .user-arrow {
-  font-size: var(--space-5);
+  font-size: var(--font-size-base);
   transition: transform 0.3s ease;
   flex-shrink: 0;
 }
@@ -680,7 +638,7 @@ const handleQuickGuideClick = () => {
 }
 
 .dropdown-title {
-  font-size: 15px;
+  font-size: var(--font-size-md);
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -704,7 +662,7 @@ const handleQuickGuideClick = () => {
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease;
   border-bottom: 1px solid var(--border-color);
   position: relative;
   overflow: hidden;
@@ -715,7 +673,6 @@ const handleQuickGuideClick = () => {
 
   &:hover {
     background: var(--gray-30);
-    transform: translateX(2px);
   }
 
   &.unread {
@@ -751,7 +708,7 @@ const handleQuickGuideClick = () => {
 }
 
 .dropdown-item-title {
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;
@@ -760,7 +717,7 @@ const handleQuickGuideClick = () => {
 }
 
 .dropdown-item-time {
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   color: var(--text-tertiary);
   margin-top: 2px;
 }
@@ -776,13 +733,13 @@ const handleQuickGuideClick = () => {
   gap: 8px;
   padding: var(--space-2) var(--space-4);
   cursor: pointer;
-  transition: all 0.3s ease;
-  font-size: 14px;
+  transition: background-color 0.3s ease;
+  font-size: var(--font-size-base);
   color: var(--text-primary);
   border-radius: var(--radius-md);
 
   .iconfont {
-    font-size: 14px;
+    font-size: var(--font-size-base);
   }
 
   &.is-danger {
@@ -829,7 +786,7 @@ const handleQuickGuideClick = () => {
   }
 
   .mobile-menu-button .iconfont {
-    font-size: 22px;
+    font-size: var(--font-size-lg);
   }
 
   .header-left,
@@ -840,13 +797,8 @@ const handleQuickGuideClick = () => {
   .app-title {
     max-width: 160px;
     overflow: hidden;
-    font-size: 18px;
     white-space: nowrap;
     text-overflow: ellipsis;
-  }
-
-  .header-center {
-    display: none;
   }
 
   .header-right {
@@ -858,8 +810,7 @@ const handleQuickGuideClick = () => {
     max-width: 80px;
   }
 
-  .user-exp-bar,
-  .user-exp-line {
+  .user-exp-bar {
     display: none;
   }
 }
@@ -867,7 +818,7 @@ const handleQuickGuideClick = () => {
 @media (max-width: 480px) {
   .app-title {
     max-width: 120px;
-    font-size: 16px;
+    font-size: var(--font-size-md);
   }
 
   .logo-icon {

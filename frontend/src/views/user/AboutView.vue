@@ -96,6 +96,26 @@
             <template v-else>{{ item.value }}</template>
           </span>
         </div>
+        <div class="info-row">
+          <span class="info-label">
+            <i class="iconfont icon-attachment"/>
+            版权声明
+          </span>
+          <span class="info-value">
+            © 2026 {{ systemName || '冰箱管理系统' }} · by
+            <a href="https://github.com/YXandImmortal" target="_blank" rel="noopener noreferrer" class="info-link">YXandImmortal</a>
+          </span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">
+            <i class="iconfont icon-label"/>
+            字体声明
+          </span>
+          <span class="info-value">
+            界面字体
+            <a href="https://hyperos.mi.com/font" target="_blank" rel="noopener noreferrer" class="info-link">MiSans</a>（免费商用）
+          </span>
+        </div>
       </div>
     </div>
     <AboutTour ref="tourRef"/>
@@ -104,6 +124,7 @@
 
 <script setup lang="ts">
 import {computed, ref, watch, onMounted} from 'vue'
+import {storeToRefs} from 'pinia'
 import {useRouter} from 'vue-router'
 import {useSystemStore} from '@/stores/system'
 import Logo from '@/components/brand/Logo.vue'
@@ -113,7 +134,7 @@ import {getPublicConfig} from '@/api/system'
 
 const router = useRouter()
 const systemStore = useSystemStore()
-const {systemName, systemVersion, slogan, features, updates, about} = systemStore
+const {systemName, systemVersion, slogan, features, updates, about} = storeToRefs(systemStore)
 
 const systemDescription = ref('')
 
