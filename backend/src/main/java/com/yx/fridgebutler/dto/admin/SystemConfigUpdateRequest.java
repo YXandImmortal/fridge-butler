@@ -18,12 +18,6 @@ public class SystemConfigUpdateRequest {
     private String announcement;
 
     /**
-     * 系统简介（关于页面展示），最大长度 2000
-     */
-    @Size(max = 2000, message = "系统简介长度不能超过2000个字符")
-    private String systemDescription;
-
-    /**
      * 是否开放注册：true=开放，false=关闭
      */
     private Boolean registerOpen;

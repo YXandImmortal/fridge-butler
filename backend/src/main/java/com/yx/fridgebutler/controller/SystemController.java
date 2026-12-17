@@ -499,7 +499,7 @@ public class SystemController {
     /**
      * 获取公开系统配置
      * <p>
-     * 返回所有用户（含未登录）可访问的动态配置项，包括系统公告和系统简介。
+     * 返回所有用户（含未登录）可访问的动态配置项，包括系统公告和管理员联系邮箱。
      * </p>
      *
      * @return 公开配置信息
@@ -510,7 +510,6 @@ public class SystemController {
         SystemConfigVO config = adminSystemService.getSystemConfig();
         return Result.success(PublicConfigVO.builder()
                 .announcement(config.getAnnouncement())
-                .systemDescription(config.getSystemDescription())
                 .adminEmail(config.getAdminEmail())
                 .build());
     }

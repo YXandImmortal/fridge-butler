@@ -9242,9 +9242,6 @@
           },
           "announcement" : {
             "type" : "string"
-          },
-          "systemDescription" : {
-            "type" : "string"
           }
         }
       },
@@ -10932,11 +10929,6 @@
           },
           "requireActivationKey" : {
             "type" : "boolean"
-          },
-          "systemDescription" : {
-            "type" : "string",
-            "maxLength" : 2000,
-            "minLength" : 0
           }
         }
       },
@@ -10957,9 +10949,6 @@
           },
           "requireActivationKey" : {
             "type" : "boolean"
-          },
-          "systemDescription" : {
-            "type" : "string"
           }
         }
       },

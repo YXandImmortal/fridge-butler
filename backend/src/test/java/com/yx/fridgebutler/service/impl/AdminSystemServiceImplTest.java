@@ -37,12 +37,11 @@ class AdminSystemServiceImplTest {
         SystemConfigVO result = adminSystemService.getSystemConfig();
 
         assertThat(result.getAnnouncement()).isEmpty();
-        assertThat(result.getSystemDescription()).isEmpty();
         assertThat(result.getRegisterOpen()).isTrue();
         assertThat(result.getAiChatOpen()).isTrue();
         assertThat(result.getRequireActivationKey()).isFalse();
         assertThat(result.getAdminEmail()).isEmpty();
-        verify(sysConfigRepository, times(6)).save(any(SysConfig.class));
+        verify(sysConfigRepository, times(5)).save(any(SysConfig.class));
     }
 
     @Test

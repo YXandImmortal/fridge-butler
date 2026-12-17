@@ -34,7 +34,6 @@ class SystemConfigUpdateRequestValidationTest {
     void shouldAcceptNullAndEmptyFields() {
         SystemConfigUpdateRequest request = new SystemConfigUpdateRequest();
         request.setAnnouncement(null);
-        request.setSystemDescription(null);
         request.setAdminEmail(null);
         request.setRegisterOpen(null);
 
@@ -48,7 +47,6 @@ class SystemConfigUpdateRequestValidationTest {
     void shouldAcceptValuesAtLengthBoundaries() {
         SystemConfigUpdateRequest request = new SystemConfigUpdateRequest();
         request.setAnnouncement("公".repeat(5000));
-        request.setSystemDescription("简".repeat(2000));
         request.setAdminEmail("admin@example.com");
         request.setAiChatOpen(true);
 
@@ -59,13 +57,12 @@ class SystemConfigUpdateRequestValidationTest {
     void shouldRejectOverlongTextFields() {
         SystemConfigUpdateRequest request = new SystemConfigUpdateRequest();
         request.setAnnouncement("公".repeat(5001));
-        request.setSystemDescription("简".repeat(2001));
 
         Set<ConstraintViolation<SystemConfigUpdateRequest>> violations = validator.validate(request);
 
-        assertThat(violations).hasSize(2);
+        assertThat(violations).hasSize(1);
         assertThat(violations).extracting(v -> v.getPropertyPath().toString())
-                .containsExactlyInAnyOrder("announcement", "systemDescription");
+                .containsExactly("announcement");
     }
 
     @Test

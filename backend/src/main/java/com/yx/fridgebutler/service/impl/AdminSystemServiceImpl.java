@@ -26,10 +26,6 @@ public class AdminSystemServiceImpl implements AdminSystemService {
      */
     private static final String KEY_ANNOUNCEMENT = "sys.announcement";
     /**
-     * 系统简介配置键。
-     */
-    private static final String KEY_SYSTEM_DESCRIPTION = "sys.system_description";
-    /**
      * 是否开放注册配置键。
      */
     private static final String KEY_REGISTER_OPEN = "sys.register_open";
@@ -57,7 +53,6 @@ public class AdminSystemServiceImpl implements AdminSystemService {
     public SystemConfigVO getSystemConfig() {
         return SystemConfigVO.builder()
                 .announcement(getConfigValue(KEY_ANNOUNCEMENT, ""))
-                .systemDescription(getConfigValue(KEY_SYSTEM_DESCRIPTION, ""))
                 .registerOpen(Boolean.parseBoolean(getConfigValue(KEY_REGISTER_OPEN, "true")))
                 .aiChatOpen(Boolean.parseBoolean(getConfigValue(KEY_AI_CHAT_OPEN, "true")))
                 .requireActivationKey(Boolean.parseBoolean(getConfigValue(KEY_REQUIRE_ACTIVATION, "false")))
@@ -74,9 +69,6 @@ public class AdminSystemServiceImpl implements AdminSystemService {
     public void updateSystemConfig(SystemConfigUpdateRequest request) {
         if (request.getAnnouncement() != null) {
             saveConfig(KEY_ANNOUNCEMENT, request.getAnnouncement(), "系统公告内容");
-        }
-        if (request.getSystemDescription() != null) {
-            saveConfig(KEY_SYSTEM_DESCRIPTION, request.getSystemDescription(), "系统简介");
         }
         if (request.getRegisterOpen() != null) {
             saveConfig(KEY_REGISTER_OPEN, String.valueOf(request.getRegisterOpen()), "是否开放注册");

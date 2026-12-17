@@ -837,7 +837,6 @@ export interface PageResultImportantNoticeVO {
 export interface PublicConfigVO {
   adminEmail?: string;
   announcement?: string;
-  systemDescription?: string;
 }
 
 export interface PurchasePlanItemCreateRequest {
@@ -1471,7 +1470,6 @@ export interface SystemConfigVO {
   announcement?: string;
   registerOpen?: boolean;
   requireActivationKey?: boolean;
-  systemDescription?: string;
 }
 
 export interface ResultSystemConfigVO {
@@ -1589,11 +1587,6 @@ export interface SystemConfigUpdateRequest {
   announcement?: string;
   registerOpen?: boolean;
   requireActivationKey?: boolean;
-  /**
-     * @minLength 0
-     * @maxLength 2000
-     */
-  systemDescription?: string;
 }
 
 export interface UnitTypeCreateRequest {

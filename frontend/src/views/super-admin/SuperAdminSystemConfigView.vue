@@ -33,16 +33,6 @@
             />
           </el-form-item>
 
-          <el-form-item label="系统介绍">
-            <CustomInput
-              v-model="configForm.systemDescription"
-              type="textarea"
-              :rows="5"
-              placeholder="请输入关于页面的系统介绍部分内容"
-              :maxlength="2000"
-              showWordLimit
-            />
-          </el-form-item>
         </div>
 
         <el-divider class="config-divider" />
@@ -146,7 +136,6 @@ const saving = ref(false)
 
 const configForm = reactive({
   announcement: '',
-  systemDescription: '',
   registerOpen: true,
   aiChatOpen: true,
   requireActivationKey: false,
@@ -161,7 +150,6 @@ const fetchConfig = async () => {
     if (res.code === 200 && res.data) {
       const data = res.data
       configForm.announcement = data.announcement ?? ''
-      configForm.systemDescription = data.systemDescription ?? ''
       configForm.registerOpen = data.registerOpen ?? true
       configForm.aiChatOpen = data.aiChatOpen ?? true
       configForm.requireActivationKey = data.requireActivationKey ?? false
@@ -182,7 +170,6 @@ const handleSave = async () => {
     // 按需更新：只传有实际值的字段（空字符串也是有效值，只排除 null/undefined）
     const payload: SystemConfigUpdateRequest = {}
     if (configForm.announcement !== null) payload.announcement = configForm.announcement
-    if (configForm.systemDescription !== null) payload.systemDescription = configForm.systemDescription
     // 邮箱格式校验
     if (configForm.adminEmail) {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -194,7 +181,6 @@ const handleSave = async () => {
     }
 
     if (configForm.announcement !== null) payload.announcement = configForm.announcement
-    if (configForm.systemDescription !== null) payload.systemDescription = configForm.systemDescription
     if (configForm.registerOpen !== null) payload.registerOpen = configForm.registerOpen
     if (configForm.aiChatOpen !== null) payload.aiChatOpen = configForm.aiChatOpen
     if (configForm.requireActivationKey !== null) payload.requireActivationKey = configForm.requireActivationKey

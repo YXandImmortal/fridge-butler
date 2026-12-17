@@ -20,11 +20,6 @@ public class SystemConfigVO {
     private String announcement;
 
     /**
-     * 系统简介（关于页面展示）
-     */
-    private String systemDescription;
-
-    /**
      * 是否开放注册：true=开放，false=关闭
      */
     private Boolean registerOpen;

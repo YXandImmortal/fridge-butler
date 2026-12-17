@@ -21,11 +21,6 @@ public class PublicConfigVO {
     private String announcement;
 
     /**
-     * 系统简介（关于页面展示）
-     */
-    private String systemDescription;
-
-    /**
      * 管理员联系邮箱（用于用户联系管理员）
      */
     private String adminEmail;

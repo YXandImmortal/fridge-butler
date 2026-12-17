@@ -45,7 +45,6 @@ class AdminSystemControllerTest {
         String body = """
                 {
                   "announcement": "系统维护通知",
-                  "systemDescription": "冰箱管家",
                   "registerOpen": false,
                   "aiChatOpen": true,
                   "requireActivationKey": true,
@@ -64,7 +63,6 @@ class AdminSystemControllerTest {
         verify(adminSystemService).updateSystemConfig(captor.capture());
         SystemConfigUpdateRequest request = captor.getValue();
         assertThat(request.getAnnouncement()).isEqualTo("系统维护通知");
-        assertThat(request.getSystemDescription()).isEqualTo("冰箱管家");
         assertThat(request.getRegisterOpen()).isFalse();
         assertThat(request.getAiChatOpen()).isTrue();
         assertThat(request.getRequireActivationKey()).isTrue();
