@@ -25,21 +25,22 @@
             </el-tooltip>
           </div>
           <span class="capacity-text">{{
-              ((capacityData.rate * capacityData.totalCapacity) / 100).toFixed(1)
+              (capacityRate * capacityData.totalCapacity / 100).toFixed(1)
             }} / {{ capacityData.totalCapacity }} L</span>
         </div>
         <div v-loading="capacityLoading" class="capacity-body">
           <el-progress
-              :percentage="capacityData.rate"
+              :percentage="capacityRate"
               :color="[
               { color: '#67C23A', percentage: 50 },
               { color: '#E6A23C', percentage: 80 },
               { color: '#F56C6C', percentage: 100 }
             ]"
               :stroke-width="16"
-              class="capacity-progress"
+              :duration="capacityRate >= 80 ? 2.2 : 3.6"
+              :class="['capacity-progress', {'is-empty': capacityRate < 0.5}]"
           />
-          <div class="capacity-rate">{{ capacityData.rate }}%</div>
+          <div class="capacity-rate">{{ Math.round(capacityRate) }}%</div>
         </div>
       </div>
 
@@ -361,7 +362,7 @@
 <script setup lang="ts">
 import ItemManageTour from '@/components/tour/ItemManageTour.vue'
 import {useTourStore, TOUR_SCENES} from '@/stores/tour'
-import {computed, onMounted, reactive, ref, watch} from 'vue'
+import {computed, onMounted, onUnmounted, reactive, ref, watch} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import showMessage from '@/utils/message'
@@ -876,6 +877,48 @@ const fetchCapacityStats = async () => {
   }
 }
 
+// ==================== 容量条动画 ====================
+// 进度条显示值：首次出现时从 0 涨到实际占用率，切换冰箱时从旧值平滑过渡到新值
+const capacityRate = ref(0)
+let capacityRateRaf = 0
+
+const prefersReducedMotion = () =>
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+const animateCapacityRate = (target: number) => {
+  const from = capacityRate.value
+  cancelAnimationFrame(capacityRateRaf)
+  if (prefersReducedMotion() || Math.abs(target - from) < 0.01) {
+    capacityRate.value = target
+    return
+  }
+  const duration = 1100
+  const start = performance.now()
+  const step = (now: number) => {
+    const progress = Math.min((now - start) / duration, 1)
+    // easeOutQuart：先快后慢，液位到位后稳稳停住
+    const eased = 1 - Math.pow(1 - progress, 4)
+    capacityRate.value = progress < 1 ? from + (target - from) * eased : target
+    if (progress < 1) {
+      capacityRateRaf = requestAnimationFrame(step)
+    }
+  }
+  capacityRateRaf = requestAnimationFrame(step)
+}
+
+watch(
+    () => capacityData.value?.rate,
+    (rate: number | undefined) => {
+      if (rate == null) {
+        cancelAnimationFrame(capacityRateRaf)
+        capacityRate.value = 0
+        return
+      }
+      animateCapacityRate(rate)
+    },
+    {immediate: true}
+)
+
 // ==================== 生命周期 ====================
 onMounted(async () => {
   // 基础数据是用户级别的，不依赖冰箱ID，无条件加载
@@ -890,6 +933,10 @@ onMounted(async () => {
   }
   fetchItems()
   fetchCapacityStats()
+})
+
+onUnmounted(() => {
+  cancelAnimationFrame(capacityRateRaf)
 })
 
 // 监听单位类别变化，清空单位选择
@@ -1025,6 +1072,42 @@ watch(() => tourStore.pendingStartScene, (scene: any) => {
 .capacity-progress :deep(.el-progress__text) {
   display: none;
 }
+
+/* 容量条动画：进入时液位从 0 涨到实际占用率，随后冷光沿已用部分持续流动 */
+.capacity-progress :deep(.el-progress-bar__inner) {
+  /* 宽度由脚本逐帧驱动，关闭组件自带的 width 过渡，液位与数字保持同步 */
+  transition: background-color 0.4s ease;
+  background-image: linear-gradient(
+      100deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0) 35%,
+      rgba(255, 255, 255, 0.42) 50%,
+      rgba(255, 255, 255, 0) 65%,
+      rgba(255, 255, 255, 0) 100%
+  );
+  background-size: 150% 100%;
+  background-repeat: no-repeat;
+  background-position: 200% 0;
+  /* 时长由 el-progress 的 duration 属性写成内联样式，样式表里的时长仅作兜底 */
+  animation: capacity-flow 3.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+/* 空冰箱：不显示流动冷光 */
+.capacity-progress.is-empty :deep(.el-progress-bar__inner) {
+  animation: none;
+}
+
+@keyframes capacity-flow {
+  0% {
+    background-position: 200% 0;
+  }
+
+  70%,
+  100% {
+    background-position: -100% 0;
+  }
+}
+
 
 .capacity-rate {
   font-size: 20px;
