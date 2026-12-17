@@ -109,12 +109,12 @@
           </div>
         </div>
       </div>
-      <CustomButton class="hero-scroll-hint" type="link" @click="scrollToFeatures">
-        <span class="scroll-mouse" aria-hidden="true">
-          <span class="scroll-wheel"></span>
-        </span>
+      <div class="hero-scroll-hint" @click="scrollToFeatures">
+        <div class="scroll-mouse">
+          <div class="scroll-wheel"></div>
+        </div>
         <span>向下滚动</span>
-      </CustomButton>
+      </div>
     </section>
 
     <!-- 功能特色区 -->
@@ -242,8 +242,8 @@
           </div>
           <div class="footer-col">
             <h4>关于</h4>
-            <el-link class="footer-link" href="https://github.com/YXandImmortal" target="_blank" rel="noopener noreferrer">开发者主页</el-link>
-            <el-link class="footer-link" href="https://hyperos.mi.com/font" target="_blank" rel="noopener noreferrer">MiSans 字体</el-link>
+            <CustomLink class="footer-link" href="https://github.com/YXandImmortal">开发者主页</CustomLink>
+            <CustomLink class="footer-link" href="https://hyperos.mi.com/font">MiSans 字体</CustomLink>
           </div>
         </nav>
       </div>
@@ -262,6 +262,7 @@ import {useRouter} from 'vue-router'
 import {useSystemStore} from '@/stores/system'
 import ThemeToggle from '@/components/ui/ThemeToggle.vue'
 import Logo from '@/components/brand/Logo.vue'
+import CustomLink from '@/components/ui/CustomLink.vue'
 
 const router = useRouter()
 const systemStore = useSystemStore()
@@ -1250,10 +1251,16 @@ const scrollToFeatures = () => {
     cursor: pointer;
     text-decoration: none;
     transition: color 0.2s ease;
+    padding-left: 0;
 
     &:hover {
       color: var(--primary-color);
     }
+  }
+
+  /* 外链按文字宽度收缩，避免悬停下划线被拉伸到整列宽度 */
+  .custom-link {
+    align-self: flex-start;
   }
 }
 
