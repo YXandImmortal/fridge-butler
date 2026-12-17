@@ -135,7 +135,6 @@ export function createPurchaseTemplate(data: PurchasePlanTemplateCreateRequest) 
     return purchaseCreateTemplate(data)
 }
 
-// TODO(采购模块重构): 待采购页面补齐模板编辑入口后，接入 PUT /purchase/template/{id}
 /**
  * 更新采购模板
  * @param id 模板ID

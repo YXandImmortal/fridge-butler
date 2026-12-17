@@ -3,26 +3,41 @@
     <div class="cork-board">
       <!-- 软木板标题牌 -->
       <div class="board-title-plate">
-        <span class="plate-text">采购计划制定</span>
+        <span class="plate-text">{{ isTemplateMode ? '编辑模板' : '采购计划制定' }}</span>
       </div>
 
       <!-- 头部纸条区 -->
       <div class="cork-board-header">
         <div class="sticky-note note-plan" :style="{ '--rotate': getNoteRotate('plan') }">
-          <span class="note-label">计划名称</span>
+          <span class="note-label">{{ isTemplateMode ? '模板名称' : '计划名称' }}</span>
           <input
               :value="planName"
               class="note-input"
               type="text"
-              placeholder="输入计划名称"
+              :placeholder="isTemplateMode ? '输入模板名称' : '输入计划名称'"
               @input="handlePlanNameInput"
           />
         </div>
-        <div class="sticky-note note-fridge" :style="{ '--rotate': getNoteRotate('fridge') }">
+        <div
+            v-if="isTemplateMode"
+            class="sticky-note note-scene"
+            :style="{ '--rotate': getNoteRotate('scene') }"
+        >
+          <span class="note-label">场景描述</span>
+          <textarea
+              :value="sceneDesc"
+              class="note-input note-textarea"
+              rows="2"
+              maxlength="255"
+              placeholder="输入场景描述（选填）"
+              @input="handleSceneDescInput"
+          />
+        </div>
+        <div v-if="!isTemplateMode" class="sticky-note note-fridge" :style="{ '--rotate': getNoteRotate('fridge') }">
           <span class="note-label">所属冰箱</span>
           <span class="note-value">{{ fridgeName || '未选择冰箱' }}</span>
         </div>
-        <div class="sticky-note note-date" :style="{ '--rotate': getNoteRotate('date') }">
+        <div v-if="!isTemplateMode" class="sticky-note note-date" :style="{ '--rotate': getNoteRotate('date') }">
           <span class="note-label">当前日期</span>
           <span class="note-value">{{ dateText }}</span>
         </div>
@@ -135,6 +150,7 @@
         <button
             type="button"
             class="action-note action-note--success"
+            v-if="!isTemplateMode"
             :style="{ '--rotate': getNoteRotate('template') }"
             @click="handleSaveTemplate"
         >
@@ -146,13 +162,13 @@
             :style="{ '--rotate': getNoteRotate('confirm') }"
             @click="handleConfirm"
         >
-          确定计划
+          {{ isTemplateMode ? '保存' : '确定计划' }}
         </button>
       </div>
     </div>
 
     <!-- 我的模板软木板 -->
-    <div v-if="templateList.length > 0" v-loading="templatesLoading" class="cork-board template-board">
+    <div v-if="!isTemplateMode && templateList.length > 0" v-loading="templatesLoading" class="cork-board template-board">
       <div class="board-title-plate plate-secondary">
         <span class="plate-text">我的模板</span>
       </div>
@@ -259,14 +275,20 @@ const props = defineProps({
     type: String,
     default: ''
   },
+  mode: {
+    type: String,
+    default: 'plan',
+    validator: (val: any) => ['plan', 'template'].includes(val)
+  },
   tips: {
     type: Array as PropType<any[]>,
     default: () => []
   }
 })
 
-const emit = defineEmits(['update:planName', 'update:items', 'return', 'confirm', 'template-deleted'])
+const emit = defineEmits(['update:planName', 'update:items', 'update:sceneDesc', 'return', 'confirm', 'template-deleted'])
 const getInputValue = (event: Event): string => (event.target as HTMLInputElement).value
+const isTemplateMode = computed(() => props.mode === 'template')
 
 const showReturnConfirmDialog = ref(false)
 const showSaveTemplateDialog = ref(false)
@@ -306,6 +328,11 @@ const saveTemplateFormData = computed(() => ({
 
 const handlePlanNameInput = (event: any) => {
   emit('update:planName', event.target.value)
+}
+
+const handleSceneDescInput = (event: Event) => {
+  const target = event.target as HTMLInputElement | HTMLTextAreaElement
+  emit('update:sceneDesc', target.value)
 }
 
 const stripTrailingZeros = (value: any) => {
@@ -450,7 +477,9 @@ onMounted(() => {
     window.scrollBy(0, -80)
   }
   loadBaseData()
-  fetchTemplates()
+  if (!isTemplateMode.value) {
+    fetchTemplates()
+  }
 })
 
 watch(() => props.items, () => {
@@ -760,6 +789,19 @@ const getNoteRotate = (seed: any) => {
 .sticky-note:hover {
   transform: rotate(0deg) translateY(-2px);
   box-shadow: 3px 5px 12px rgba(0, 0, 0, 0.22);
+}
+
+.sticky-note.note-scene {
+  min-width: 280px;
+  max-width: 420px;
+}
+
+.note-textarea {
+  resize: none;
+  font-family: inherit;
+  line-height: 1.45;
+  min-height: 44px;
+  box-sizing: border-box;
 }
 
 .note-label {
@@ -1280,6 +1322,11 @@ const getNoteRotate = (seed: any) => {
 
   .template-board {
     margin-top: var(--space-8);
+  }
+
+  .sticky-note.note-scene {
+    min-width: 0;
+    max-width: none;
   }
 }
 </style>

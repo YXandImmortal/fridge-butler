@@ -64,7 +64,15 @@
                       >
                         <i class="iconfont icon-trash"/>
                       </button>
-                      <!-- TODO(采购模块重构): 接入 updatePurchaseTemplate（PUT /purchase/template/{id}），补充模板编辑按钮与弹窗 -->
+                      <button
+                          type="button"
+                          class="template-edit-btn"
+                          title="编辑模板"
+                          aria-label="编辑模板"
+                          @click.stop="handleEditTemplate(template)"
+                      >
+                        <i class="iconfont icon-edit"/>
+                      </button>
                       <div class="template-icon">
                         <i class="iconfont icon-cart"/>
                       </div>
@@ -196,8 +204,10 @@
           :fridge-name="previewFridgeName"
           :date-text="previewDateText"
           :source="previewSource"
-          :scene-desc="specialSceneDesc"
+          :scene-desc="previewSceneDesc"
+          :mode="isTemplateEdit ? 'template' : 'plan'"
           :tips="previewTips"
+          @update:scene-desc="handlePreviewSceneDescUpdate"
           @return="resetPreview"
           @confirm="handlePreviewConfirm"
           @template-deleted="handleTemplateDeleted"
@@ -227,6 +237,7 @@
 </template>
 
 <script setup lang="ts">
+import type {PurchasePlanTemplateUpdateRequest} from '@/api/generated/models'
 import {computed, nextTick, onMounted, ref, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import {useTourStore, TOUR_SCENES} from '@/stores/tour'
@@ -242,7 +253,7 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import PurchasePlanPreview from '@/components/purchase/PurchasePlanPreview.vue'
 import showMessage from '@/utils/message'
 import notifyGamificationResult from '@/utils/gamificationNotify'
-import {listMyTemplates, listSceneTemplates, purchaseRecommend, createPurchasePlan, getTemplateDetail, deletePurchaseTemplate} from '@/api/purchase'
+import {listMyTemplates, listSceneTemplates, purchaseRecommend, createPurchasePlan, getTemplateDetail, updatePurchaseTemplate, deletePurchaseTemplate} from '@/api/purchase'
 import {listMyFridges} from '@/api/fridge'
 
 const router = useRouter()
@@ -288,11 +299,23 @@ const insufficientReason = ref('')
 const showInsufficientDialog = ref(false)
 const showDeleteTemplateDialog = ref(false)
 const deletingTemplate = ref<any>(null)
+const editingTemplateId = ref<number | null>(null)
+const templateEditSceneDesc = ref('')
 
 const previewFridgeName = computed(() => {
   const fridge = fridgeList.value.find((f: any) => f.id === selectedFridgeId.value)
   return fridge ? fridge.fridgeName : ''
 })
+
+const isTemplateEdit = computed(() => previewSource.value === 'TEMPLATE_EDIT')
+
+const previewSceneDesc = computed(() => isTemplateEdit.value ? templateEditSceneDesc.value : specialSceneDesc.value)
+
+const handlePreviewSceneDescUpdate = (value: string) => {
+  if (isTemplateEdit.value) {
+    templateEditSceneDesc.value = value
+  }
+}
 
 // 特殊场景模板列表
 const specialSceneTemplates = ref<any[]>([])
@@ -342,6 +365,8 @@ const resetPreview = () => {
   previewPlanName.value = '新建采购计划'
   previewItems.value = []
   previewSource.value = ''
+  editingTemplateId.value = null
+  templateEditSceneDesc.value = ''
   previewDateText.value = ''
   previewTips.value = []
   insufficientReason.value = ''
@@ -378,6 +403,7 @@ const normalizePlanItems = (items: any = []) => items.map((it: any, idx: any) =>
   reason: it.reason || '',
   categoryId: it.categoryId ?? null,
   itemUnitId: it.itemUnitId ?? null,
+  unitTypeId: it.unitTypeId ?? null,
   storeInFridge: it.storeInFridge ?? true
 }))
 
@@ -407,6 +433,41 @@ const handleUseTemplate = async (template: any) => {
     showMessage.error('获取模板详情失败')
   } finally {
     previewLoading.value = false
+  }
+}
+
+const handleEditTemplate = async (template: any) => {
+  if (!template?.id || previewLoading.value) return
+  const templateId = template.id
+  editingTemplateId.value = templateId
+  previewSource.value = 'TEMPLATE_EDIT'
+  previewPlanName.value = template.templateName || ''
+  templateEditSceneDesc.value = template.sceneDesc || ''
+  previewItems.value = []
+  previewTips.value = []
+  previewDateText.value = formatDate(new Date())
+  showPreview.value = true
+  previewLoading.value = true
+  try {
+    const res = await getTemplateDetail(templateId)
+    if (previewSource.value !== 'TEMPLATE_EDIT' || editingTemplateId.value !== templateId) return
+    if (res.code === 200 && res.data) {
+      previewPlanName.value = res.data.templateName || template.templateName || ''
+      templateEditSceneDesc.value = res.data.sceneDesc || ''
+      previewItems.value = normalizePlanItems(res.data.items)
+    } else {
+      showMessage.error(res.message || '获取模板详情失败')
+      resetPreview()
+    }
+  } catch (error: any) {
+    if (previewSource.value !== 'TEMPLATE_EDIT' || editingTemplateId.value !== templateId) return
+    console.error('获取模板详情失败:', error)
+    showMessage.error('获取模板详情失败')
+    resetPreview()
+  } finally {
+    if (previewSource.value === 'TEMPLATE_EDIT' && editingTemplateId.value === templateId) {
+      previewLoading.value = false
+    }
   }
 }
 
@@ -475,7 +536,103 @@ const handleAIGenerateSpecial = async () => {
   }
 }
 
+const handleUpdateTemplate = async () => {
+  if (previewLoading.value) return
+  if (!editingTemplateId.value) {
+    showMessage.error('模板信息缺失')
+    return
+  }
+  const templateName = previewPlanName.value.trim()
+  if (!templateName) {
+    showMessage.warning('请输入模板名称')
+    return
+  }
+  if (templateName.length > 100) {
+    showMessage.warning('模板名称长度不能超过100')
+    return
+  }
+  const sceneDesc = templateEditSceneDesc.value.trim()
+  if (sceneDesc.length > 255) {
+    showMessage.warning('场景描述长度不能超过255')
+    return
+  }
+
+  const validItems: PurchasePlanTemplateUpdateRequest['items'] = []
+  for (let i = 0; i < previewItems.value.length; i++) {
+    const item = previewItems.value[i]
+    const itemName = String(item.itemName || '').trim()
+    if (!itemName) continue
+    if (itemName.length > 100) {
+      showMessage.warning('第 ' + (i + 1) + ' 件物品名称长度不能超过100')
+      return
+    }
+    const plannedNum = Number(item.plannedNum)
+    if (!Number.isFinite(plannedNum) || plannedNum < 0.01) {
+      showMessage.warning('第 ' + (i + 1) + ' 件物品「' + itemName + '」的数量必须大于等于 0.01')
+      return
+    }
+    if (item.itemUnitId === null || item.itemUnitId === undefined) {
+      showMessage.warning('请为第 ' + (i + 1) + ' 件物品「' + itemName + '」选择单位')
+      return
+    }
+    validItems.push({
+      itemName,
+      categoryId: item.categoryId ?? undefined,
+      plannedNum,
+      itemUnitId: Number(item.itemUnitId),
+      storeInFridge: item.storeInFridge ?? true
+    })
+  }
+  if (validItems.length === 0) {
+    showMessage.warning('请至少添加一件有效物品')
+    return
+  }
+
+  const payload: PurchasePlanTemplateUpdateRequest = {
+    templateName,
+    sceneDesc,
+    items: validItems
+  }
+
+  previewLoading.value = true
+  try {
+    const res = await updatePurchaseTemplate(editingTemplateId.value, payload)
+    if (res.code === 200) {
+      showMessage.success('更新模板成功')
+      const updated = res.data
+      const updatedId = updated?.id
+      if (updated && typeof updatedId === 'number') {
+        let replaced = false
+        for (let i = 0; i < templateList.value.length; i++) {
+          if (templateList.value[i].id === updatedId) {
+            templateList.value.splice(i, 1, updated)
+            replaced = true
+            break
+          }
+        }
+        if (!replaced) {
+          await fetchMyTemplates()
+        }
+      } else {
+        await fetchMyTemplates()
+      }
+      resetPreview()
+    } else {
+      showMessage.error(res.message || '更新模板失败')
+    }
+  } catch (error: any) {
+    console.error('更新模板失败:', error)
+    showMessage.error('更新模板失败')
+  } finally {
+    previewLoading.value = false
+  }
+}
+
 const handlePreviewConfirm = async () => {
+  if (isTemplateEdit.value) {
+    await handleUpdateTemplate()
+    return
+  }
   if (!previewPlanName.value.trim()) {
     showMessage.warning('请输入计划名称')
     return
@@ -1022,6 +1179,37 @@ const confirmDeleteTemplate = async () => {
   }
 }
 
+.template-edit-btn {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 26px;
+  height: 26px;
+  @include flex-center;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--text-tertiary);
+  opacity: 0;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 1;
+
+  .iconfont {
+    font-size: 14px;
+  }
+
+  .template-card:hover &,
+  .template-card:focus-within & {
+    opacity: 1;
+  }
+
+  &:hover {
+    background: var(--primary-light);
+    color: var(--primary-color);
+  }
+}
+
 .template-icon {
   width: 48px;
   height: 48px;
@@ -1181,6 +1369,14 @@ const confirmDeleteTemplate = async () => {
 
   .template-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .template-edit-btn {
+    top: 2px;
+    left: 2px;
+    width: 36px;
+    height: 36px;
+    opacity: 0.75;
   }
 
   .template-delete-btn {
