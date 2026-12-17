@@ -683,13 +683,20 @@ const getNoteRotate = (seed: any) => {
 .cork-board {
   position: relative;
   width: 100%;
-  background: var(--cork-board-bg);
-  border-radius: var(--radius-xl);
+  box-sizing: border-box;
+  /* 木边框：边框区铺木纹渐变，内区铺软木底色 */
+  border: var(--cork-frame-width) solid transparent;
+  border-radius: var(--cork-frame-radius);
+  background:
+      linear-gradient(var(--cork-board-bg), var(--cork-board-bg)) padding-box,
+      var(--cork-frame-bg) border-box;
   padding: var(--space-8);
   box-shadow:
+      inset 0 2px 5px rgba(0, 0, 0, 0.22),
       inset 0 0 40px rgba(0, 0, 0, 0.12),
-      0 12px 0 var(--cork-board-shadow),
-      0 24px 50px rgba(0, 0, 0, 0.22);
+      0 -1px 0 rgba(255, 255, 255, 0.18),
+      0 3px 0 var(--cork-frame-edge),
+      0 20px 44px rgba(0, 0, 0, 0.24);
   overflow: visible;
 }
 
@@ -697,18 +704,21 @@ const getNoteRotate = (seed: any) => {
   content: '';
   position: absolute;
   inset: 0;
+  /* 软木颗粒：内联 SVG 噪声（深色细颗粒 + 浅色粗颗粒），再叠一层低频明暗斑驳 */
   background-image:
-      radial-gradient(circle at 20% 25%, var(--cork-board-texture-dark) 0, transparent 7px),
-      radial-gradient(circle at 60% 55%, var(--cork-board-texture-dark) 0, transparent 6px),
-      radial-gradient(circle at 35% 80%, var(--cork-board-texture-light) 0, transparent 6px);
-  background-size: 70px 70px, 55px 55px, 65px 65px;
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.55 0 0 0 -0.22'/%3E%3C/filter%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.22' numOctaves='2' seed='19' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.6 -0.27'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23d)'/%3E%3Crect width='320' height='320' filter='url(%23l)'/%3E%3C/svg%3E"),
+      radial-gradient(ellipse at 20% 25%, var(--cork-board-texture-light) 0, transparent 60%),
+      radial-gradient(ellipse at 78% 72%, var(--cork-board-texture-dark) 0, transparent 62%);
+  background-size: 320px 320px, 100% 100%, 100% 100%;
+  opacity: var(--cork-grain-opacity);
   pointer-events: none;
 }
 
 /* 软木板标题牌 */
 .board-title-plate {
   position: absolute;
-  top: -18px;
+  /* 标题牌骑在木边框上沿：垂直居中于边框中线 */
+  top: calc(var(--cork-frame-width) / 2);
   left: 28px;
   z-index: 2;
   padding: 12px 32px;
@@ -730,7 +740,7 @@ const getNoteRotate = (seed: any) => {
       inset 0 1px 0 rgba(255, 255, 255, 0.2),
       inset 0 -2px 0 rgba(0, 0, 0, 0.12),
       2px 4px 10px rgba(0, 0, 0, 0.25);
-  transform: rotate(-1.5deg);
+  transform: translateY(-50%) rotate(-1.5deg);
 }
 
 .board-title-plate .plate-text {
@@ -1204,7 +1214,7 @@ const getNoteRotate = (seed: any) => {
 @media (max-width: 768px) {
   .board-title-plate {
     padding: 10px 24px;
-    top: -14px;
+    top: calc(var(--cork-frame-width) / 2);
     left: 20px;
   }
 
@@ -1233,10 +1243,10 @@ const getNoteRotate = (seed: any) => {
 /* 响应式：手机 */
 @media (max-width: 480px) {
   .board-title-plate {
-    top: -14px;
+    top: calc(var(--cork-frame-width) / 2);
     left: 50%;
     padding: 10px 24px;
-    transform: translateX(-50%) rotate(-1deg);
+    transform: translateX(-50%) translateY(-50%) rotate(-1deg);
   }
 
   .board-title-plate .plate-text {
@@ -1252,7 +1262,7 @@ const getNoteRotate = (seed: any) => {
     box-sizing: border-box;
     min-width: 0;
     padding: var(--space-5);
-    border-radius: var(--radius-lg);
+    border-radius: var(--cork-frame-radius);
   }
 
   .cork-board-header {

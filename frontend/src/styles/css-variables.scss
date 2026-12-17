@@ -217,9 +217,15 @@ html:not(.dark) {
 
   /* 软木板主题 */
   --cork-board-bg: #c3a27b;
-  --cork-board-shadow: #9c7d5c;
   --cork-board-texture-light: rgba(255, 255, 255, 0.08);
   --cork-board-texture-dark: rgba(0, 0, 0, 0.08);
+  --cork-grain-opacity: 1;
+
+  /* 木边框 */
+  --cork-frame-width: 14px;
+  --cork-frame-radius: 8px;
+  --cork-frame-bg: linear-gradient(180deg, #b88a58 0%, #9c6f42 55%, #7f5630 100%);
+  --cork-frame-edge: #5f3f22;
 
   --cork-plate-bg: linear-gradient(180deg, #d7ccc8 0%, #bcaaa4 100%);
   --cork-plate-text: #3e2723;
@@ -432,9 +438,13 @@ html.dark {
 
   /* 软木板主题 - 暗色 */
   --cork-board-bg: #4a3b2a;
-  --cork-board-shadow: #2d241a;
   --cork-board-texture-light: rgba(255, 255, 255, 0.03);
   --cork-board-texture-dark: rgba(0, 0, 0, 0.15);
+  --cork-grain-opacity: 0.45;
+
+  /* 木边框 - 暗色 */
+  --cork-frame-bg: linear-gradient(180deg, #5e452c 0%, #3c2b1b 60%, #2b1e13 100%);
+  --cork-frame-edge: #1d140c;
 
   --cork-plate-bg: linear-gradient(180deg, #5d4f47 0%, #4a3e37 100%);
   --cork-plate-text: #f5f5f5;
