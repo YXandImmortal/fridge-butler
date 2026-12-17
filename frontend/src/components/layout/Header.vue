@@ -418,7 +418,7 @@ const handleQuickGuideClick = () => {
 .logo-container {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .logo-icon {
@@ -443,7 +443,7 @@ const handleQuickGuideClick = () => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-left: 12px;
+  margin-left: var(--space-3);
   padding: 0;
   border: 0;
   background: transparent;
@@ -463,8 +463,6 @@ const handleQuickGuideClick = () => {
 }
 
 .quick-guide-btn .iconfont {
-  width: 30px;
-  height: 30px;
   font-size: var(--font-size-xl);
   display: inline-block;
 }
