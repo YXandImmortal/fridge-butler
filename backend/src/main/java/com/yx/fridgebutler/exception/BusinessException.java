@@ -811,4 +811,96 @@ public class BusinessException extends RuntimeException {
         return new BusinessException(ResultCode.PURCHASE_SETTLE_NEW_ITEM_ACTUAL_NUM_INVALID);
     }
 
+    // ======================== 微信小程序认证相关 ========================
+
+    /**
+     * 创建微信登录未启用异常。
+     *
+     * @return 微信登录未启用业务异常
+     */
+    public static BusinessException wechatDisabled() {
+        return new BusinessException(ResultCode.WECHAT_DISABLED);
+    }
+
+    /**
+     * 创建微信登录配置不完整异常。
+     *
+     * @return 微信配置错误业务异常
+     */
+    public static BusinessException wechatConfigError() {
+        return new BusinessException(ResultCode.WECHAT_CONFIG_ERROR);
+    }
+
+    /**
+     * 创建微信登录失败异常。
+     *
+     * @return 微信登录失败业务异常
+     */
+    public static BusinessException wechatLoginFailed() {
+        return new BusinessException(ResultCode.WECHAT_LOGIN_FAILED);
+    }
+
+    /**
+     * 创建绑定票据无效异常。
+     *
+     * @return 绑定票据无效或过期业务异常
+     */
+    public static BusinessException wechatBindTicketInvalid() {
+        return new BusinessException(ResultCode.WECHAT_BIND_TICKET_INVALID);
+    }
+
+    /**
+     * 创建微信手机号获取失败异常。
+     *
+     * @return 微信手机号获取失败业务异常
+     */
+    public static BusinessException wechatPhoneFailed() {
+        return new BusinessException(ResultCode.WECHAT_PHONE_FAILED);
+    }
+
+    /**
+     * 创建微信手机号格式不支持异常。
+     *
+     * @return 暂仅支持中国大陆手机号业务异常
+     */
+    public static BusinessException wechatPhoneUnsupported() {
+        return new BusinessException(ResultCode.WECHAT_PHONE_UNSUPPORTED);
+    }
+
+    /**
+     * 创建手机号已绑定其他微信账号异常。
+     *
+     * @return 手机号已绑定其他微信账号业务异常
+     */
+    public static BusinessException wechatPhoneBoundOther() {
+        return new BusinessException(ResultCode.WECHAT_PHONE_BOUND_OTHER);
+    }
+
+    /**
+     * 创建手机号对应账号不可合并异常。
+     *
+     * @return 手机号对应账号不支持微信登录业务异常
+     */
+    public static BusinessException wechatPhoneUnmergeable() {
+        return new BusinessException(ResultCode.WECHAT_PHONE_UNMERGEABLE);
+    }
+
+    /**
+     * 创建微信认证接口限流异常。
+     *
+     * @return 请求过于频繁业务异常
+     */
+    public static BusinessException wechatRateLimited() {
+        return new BusinessException(ResultCode.WECHAT_RATE_LIMITED);
+    }
+
+    /**
+     * 创建注册未开放异常。
+     *
+     * @return 注册未开放业务异常
+     */
+    public static BusinessException registerClosed() {
+        return new BusinessException(ResultCode.REGISTER_CLOSED);
+    }
+
 }

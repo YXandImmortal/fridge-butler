@@ -17,3 +17,4 @@ export * from './notification/notification.ts';
 export * from './purchase/purchase.ts';
 export * from './system/system.ts';
 export * from './user/user.ts';
+export * from './wechat-auth/wechat-auth.ts';

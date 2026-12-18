@@ -41,9 +41,38 @@ class BusinessExceptionFactoryTest {
                 ResultCode.ACTIVATION_KEY_DESTROYED, "激活密钥已销毁");
     }
 
+    @Test
+    void wechatAndRegisterClosedFactoriesUseExpectedCodesAndMessages() {
+        assertException(BusinessException.wechatDisabled(),
+                ResultCode.WECHAT_DISABLED, 503, HttpStatus.SERVICE_UNAVAILABLE, "微信登录未启用");
+        assertException(BusinessException.wechatConfigError(),
+                ResultCode.WECHAT_CONFIG_ERROR, 503, HttpStatus.SERVICE_UNAVAILABLE, "微信登录配置不完整");
+        assertException(BusinessException.wechatLoginFailed(),
+                ResultCode.WECHAT_LOGIN_FAILED, 401, HttpStatus.UNAUTHORIZED, "微信登录失败，请重试");
+        assertException(BusinessException.wechatBindTicketInvalid(),
+                ResultCode.WECHAT_BIND_TICKET_INVALID, 400, HttpStatus.BAD_REQUEST, "绑定票据无效或已过期");
+        assertException(BusinessException.wechatPhoneFailed(),
+                ResultCode.WECHAT_PHONE_FAILED, 400, HttpStatus.BAD_REQUEST, "微信手机号获取失败，请重试");
+        assertException(BusinessException.wechatPhoneUnsupported(),
+                ResultCode.WECHAT_PHONE_UNSUPPORTED, 400, HttpStatus.BAD_REQUEST, "暂仅支持中国大陆手机号");
+        assertException(BusinessException.wechatPhoneBoundOther(),
+                ResultCode.WECHAT_PHONE_BOUND_OTHER, 409, HttpStatus.CONFLICT, "该手机号已绑定其他微信账号");
+        assertException(BusinessException.wechatPhoneUnmergeable(),
+                ResultCode.WECHAT_PHONE_UNMERGEABLE, 403, HttpStatus.FORBIDDEN, "该手机号对应的账号不支持微信登录");
+        assertException(BusinessException.wechatRateLimited(),
+                ResultCode.WECHAT_RATE_LIMITED, 429, HttpStatus.TOO_MANY_REQUESTS, "请求过于频繁，请稍后再试");
+        assertException(BusinessException.registerClosed(),
+                ResultCode.REGISTER_CLOSED, 403, HttpStatus.FORBIDDEN, "注册暂未开放");
+    }
+
     private void assertException(BusinessException exception, ResultCode resultCode, String expectedMessage) {
-        assertThat(exception.getCode()).isEqualTo(resultCode.getCode()).isEqualTo(400);
-        assertThat(exception.getHttpStatus()).isEqualTo(resultCode.getHttpStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertException(exception, resultCode, 400, HttpStatus.BAD_REQUEST, expectedMessage);
+    }
+
+    private void assertException(BusinessException exception, ResultCode resultCode,
+                                 int expectedCode, HttpStatus expectedStatus, String expectedMessage) {
+        assertThat(exception.getCode()).isEqualTo(resultCode.getCode()).isEqualTo(expectedCode);
+        assertThat(exception.getHttpStatus()).isEqualTo(resultCode.getHttpStatus()).isEqualTo(expectedStatus);
         assertThat(exception).hasMessage(expectedMessage);
     }
 }

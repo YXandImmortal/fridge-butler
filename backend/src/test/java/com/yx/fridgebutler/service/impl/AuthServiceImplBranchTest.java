@@ -15,11 +15,13 @@ import com.yx.fridgebutler.repository.SysConfigRepository;
 import com.yx.fridgebutler.repository.SysRoleRepository;
 import com.yx.fridgebutler.repository.SysUserRepository;
 import com.yx.fridgebutler.service.AchievementSettingService;
+import com.yx.fridgebutler.service.AuthLoginService;
 import com.yx.fridgebutler.service.AchievementSettlementService;
 import com.yx.fridgebutler.service.EmailService;
 import com.yx.fridgebutler.service.ExpService;
 import com.yx.fridgebutler.service.NotificationService;
 import com.yx.fridgebutler.service.StreakService;
+import com.yx.fridgebutler.service.UserAccountProvisioningService;
 import com.yx.fridgebutler.util.CaptchaManager;
 import com.yx.fridgebutler.util.EmailCaptchaManager;
 import com.yx.fridgebutler.util.IpRateLimiter;
@@ -106,6 +108,12 @@ class AuthServiceImplBranchTest {
     private AchievementSettlementService achievementSettlementService;
 
     @Mock
+    private UserAccountProvisioningService provisioningService;
+
+    @Mock
+    private AuthLoginService authLoginService;
+
+    @Mock
     private HttpServletRequest httpRequest;
 
     @InjectMocks
@@ -120,7 +128,7 @@ class AuthServiceImplBranchTest {
         assertThatThrownBy(() -> authService.login(request, httpRequest))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.loginCaptchaError().getMessage());
-        verifyNoInteractions(captchaManager, userRepository, jwtUtil);
+        verifyNoInteractions(captchaManager, userRepository, authLoginService);
     }
 
     @Test
@@ -135,7 +143,7 @@ class AuthServiceImplBranchTest {
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.loginAuthFailed().getMessage());
         verify(userRepository, never()).save(any(SysUser.class));
-        verifyNoInteractions(roleRepository, jwtUtil, achievementSettlementService);
+        verifyNoInteractions(roleRepository, authLoginService);
     }
 
     @Test
@@ -152,13 +160,12 @@ class AuthServiceImplBranchTest {
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.loginRoleNotFound().getMessage());
         verify(userRepository, never()).save(any(SysUser.class));
-        verifyNoInteractions(jwtUtil, achievementSettlementService);
+        verifyNoInteractions(authLoginService);
     }
 
     @Test
-    void shouldLoginAdminWithoutActivationCheckAndHandleNullAccountCreateTimeAndBlankEmail() {
-        // 账号为 null 时按空字符串查询；非普通角色跳过激活配置校验；空邮箱触发绑定提醒
-        LoginRequest request = new LoginRequest(null, "password", "ABCD", "captcha-id", false);
+    void shouldDelegateLoginWithNullAccountAndRememberMeFlag() {
+        LoginRequest request = new LoginRequest(null, "password", "ABCD", "captcha-id", null);
         SysUser user = baseUser(USER_ID, "admin");
         user.setRoleId(1L);
         user.setIsDeleted(null);
@@ -170,32 +177,27 @@ class AuthServiceImplBranchTest {
         when(userRepository.findByUsernameOrMobile("", "")).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("password", user.getPassword())).thenReturn(true);
         when(roleRepository.findById(1L)).thenReturn(Optional.of(adminRole));
-        when(jwtUtil.generateToken("admin", USER_ID, "ADMIN", false, true)).thenReturn(TOKEN);
-        when(jwtUtil.getExpiration()).thenReturn(60000L);
-        when(achievementSettlementService.settle(
-                eq(USER_ID), eq(ExpActionType.LOGIN), eq(BadgeTriggerType.LOGIN), eq(user)))
-                .thenReturn(settlement());
-        long before = System.currentTimeMillis();
+        LoginVO expected = LoginVO.builder()
+                .token(TOKEN)
+                .roleName("管理员")
+                .rememberMe(false)
+                .createTime(null)
+                .requirePasswordChange(false)
+                .needActivation(false)
+                .isActivated(true)
+                .build();
+        when(authLoginService.completeLogin(user, adminRole, false, false)).thenReturn(expected);
 
         LoginVO result = authService.login(request, httpRequest);
-        long after = System.currentTimeMillis();
 
-        assertThat(result.getToken()).isEqualTo(TOKEN);
-        assertThat(result.getNeedActivation()).isFalse();
-        assertThat(result.getIsActivated()).isTrue();
-        assertThat(result.getRememberMe()).isFalse();
-        assertThat(result.getCreateTime()).isNull();
-        assertThat(result.getRequirePasswordChange()).isFalse();
-        assertThat(result.getExpireTime()).isBetween(before + 60000L, after + 60000L);
-        verify(userRepository).save(user);
-        verify(notificationService).createBindEmailReminderIfAbsent(USER_ID);
-        verifyNoInteractions(sysConfigRepository);
+        assertThat(result).isSameAs(expected);
+        verify(authLoginService).completeLogin(user, adminRole, false, false);
+        verifyNoInteractions(provisioningService);
     }
 
     @Test
-    void shouldLoginNormalUserWhenActivationDisabledAndHandleNullFlagsAndBoundEmail() {
-        // 激活开关关闭时普通用户无需激活；isActivated/isDeleted 为 null 按未激活/未禁用处理
-        LoginRequest request = new LoginRequest(" bob ", "password", "ABCD", "captcha-id", null);
+    void shouldTrimAccountAndDelegateNormalUserLogin() {
+        LoginRequest request = new LoginRequest(" bob ", "password", "ABCD", "captcha-id", false);
         SysUser user = baseUser(USER_ID, "bob");
         user.setIsActivated(null);
         user.setIsDeleted(null);
@@ -205,26 +207,19 @@ class AuthServiceImplBranchTest {
         when(userRepository.findByUsernameOrMobile("bob", "bob")).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("password", user.getPassword())).thenReturn(true);
         when(roleRepository.findById(2L)).thenReturn(Optional.of(role()));
-        when(sysConfigRepository.findByConfigKey(ACTIVATION_KEY)).thenReturn(Optional.empty());
-        when(jwtUtil.generateToken("bob", USER_ID, "USER", false, true)).thenReturn(TOKEN);
-        when(jwtUtil.getExpiration()).thenReturn(30000L);
-        when(achievementSettlementService.settle(
-                eq(USER_ID), eq(ExpActionType.LOGIN), eq(BadgeTriggerType.LOGIN), eq(user)))
-                .thenReturn(settlement());
-        long before = System.currentTimeMillis();
+        LoginVO expected = LoginVO.builder()
+                .token(TOKEN)
+                .rememberMe(false)
+                .requirePasswordChange(true)
+                .email("bob@example.com")
+                .build();
+        when(authLoginService.completeLogin(eq(user), any(SysRole.class), eq(false), eq(false)))
+                .thenReturn(expected);
 
         LoginVO result = authService.login(request, httpRequest);
-        long after = System.currentTimeMillis();
 
-        assertThat(result.getToken()).isEqualTo(TOKEN);
-        assertThat(result.getNeedActivation()).isFalse();
-        assertThat(result.getIsActivated()).isNull();
-        assertThat(result.getRememberMe()).isFalse();
-        assertThat(result.getRequirePasswordChange()).isTrue();
-        assertThat(result.getEmail()).isEqualTo("bob@example.com");
-        assertThat(result.getCreateTime()).isNotNull();
-        assertThat(result.getExpireTime()).isBetween(before + 30000L, after + 30000L);
-        verify(notificationService, never()).createBindEmailReminderIfAbsent(anyLong());
+        assertThat(result).isSameAs(expected);
+        verify(authLoginService).completeLogin(eq(user), any(SysRole.class), eq(false), eq(false));
     }
 
     // ======================== registerUser ========================
@@ -385,22 +380,23 @@ class AuthServiceImplBranchTest {
     }
 
     @Test
-    void shouldRejectRegisterWhenDefaultRoleNotFound() {
+    void shouldPropagateProvisioningRoleMissingError() {
         RegisterRequest request = new RegisterRequest(
                 "new-user", "pw", "pw", null, null, null, "ABCD", "captcha-id");
         when(captchaManager.verifyCaptcha("captcha-id", "ABCD")).thenReturn(true);
         when(userRepository.existsByUsername("new-user")).thenReturn(false);
-        when(roleRepository.findById(2L)).thenReturn(Optional.empty());
+        when(provisioningService.createWebUser("new-user", "pw", null, null))
+                .thenThrow(BusinessException.registerUserRoleNotFound());
 
         assertThatThrownBy(() -> authService.registerUser(request, httpRequest))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.registerUserRoleNotFound().getMessage());
-        verifyNoInteractions(passwordEncoder, jwtUtil);
+        verifyNoInteractions(passwordEncoder, authLoginService);
         verify(userRepository, never()).save(any(SysUser.class));
     }
 
     @Test
-    void shouldRegisterWithEmailAndActivatedWhenActivationDisabled() {
+    void shouldRegisterWithEmailAndDelegateLoginResponse() {
         RegisterRequest request = new RegisterRequest(
                 "mail-user", "pw", "pw", "13800000000",
                 " User@Example.com ", "123456", "ABCD", "captcha-id");
@@ -410,42 +406,35 @@ class AuthServiceImplBranchTest {
         when(userRepository.existsByEmail("user@example.com")).thenReturn(false);
         when(emailCaptchaManager.verifyCaptcha("REGISTER", "user@example.com", "123456"))
                 .thenReturn(true);
-        when(roleRepository.findById(2L)).thenReturn(Optional.of(role()));
-        when(sysConfigRepository.findByConfigKey(ACTIVATION_KEY))
-                .thenReturn(Optional.of(SysConfig.builder().configValue("false").build()));
-        when(passwordEncoder.encode("pw")).thenReturn("encoded-pw");
-        when(userRepository.save(any(SysUser.class))).thenAnswer(invocation -> {
-            SysUser saved = invocation.getArgument(0);
-            saved.setId(USER_ID);
-            return saved;
-        });
-        when(expService.getLevelInfo(USER_ID))
-                .thenReturn(LevelInfoVO.builder().currentLevel(1).build());
-        when(jwtUtil.generateToken("mail-user", USER_ID, "USER", true, true)).thenReturn(TOKEN);
-        when(jwtUtil.getRememberMeExpiration()).thenReturn(120000L);
-        long before = System.currentTimeMillis();
+        SysRole role = role();
+        SysUser created = baseUser(USER_ID, "mail-user");
+        created.setEmail("user@example.com");
+        created.setMobile("13800000000");
+        created.setIsActivated(true);
+        LevelInfoVO initialLevel = LevelInfoVO.builder().currentLevel(1).build();
+        UserAccountProvisioningService.ProvisionedUser provisioned =
+                new UserAccountProvisioningService.ProvisionedUser(created, role, initialLevel);
+        when(provisioningService.createWebUser("mail-user", "pw", "13800000000", "user@example.com"))
+                .thenReturn(provisioned);
+        LoginVO expected = LoginVO.builder()
+                .token(TOKEN)
+                .username("mail-user")
+                .email("user@example.com")
+                .mobile("13800000000")
+                .rememberMe(true)
+                .needActivation(false)
+                .isActivated(true)
+                .level(initialLevel)
+                .build();
+        when(authLoginService.buildRegisterResponse(created, role, initialLevel)).thenReturn(expected);
 
         LoginVO result = authService.registerUser(request, httpRequest);
-        long after = System.currentTimeMillis();
 
+        assertThat(result).isSameAs(expected);
         assertThat(result.getToken()).isEqualTo(TOKEN);
-        assertThat(result.getNeedActivation()).isFalse();
-        assertThat(result.getIsActivated()).isTrue();
-        assertThat(result.getRememberMe()).isTrue();
-        assertThat(result.getEmail()).isEqualTo("user@example.com");
-        assertThat(result.getMobile()).isEqualTo("13800000000");
-        assertThat(result.getExpireTime()).isBetween(before + 120000L, after + 120000L);
-        ArgumentCaptor<SysUser> captor = ArgumentCaptor.forClass(SysUser.class);
-        verify(userRepository).save(captor.capture());
-        SysUser saved = captor.getValue();
-        assertThat(saved.getUsername()).isEqualTo("mail-user");
-        assertThat(saved.getEmail()).isEqualTo("user@example.com");
-        assertThat(saved.getMobile()).isEqualTo("13800000000");
-        assertThat(saved.getIsActivated()).isTrue();
-        assertThat(saved.getIsDeleted()).isFalse();
-        assertThat(saved.getPassword()).isEqualTo("encoded-pw");
-        verify(notificationService, never()).createBindEmailReminderIfAbsent(anyLong());
-        verify(notificationService).initializeImportantNoticeForNewUser(USER_ID);
+        verify(provisioningService).createWebUser("mail-user", "pw", "13800000000", "user@example.com");
+        verify(authLoginService).buildRegisterResponse(created, role, initialLevel);
+        verify(userRepository, never()).save(any(SysUser.class));
     }
 
     // ======================== sendEmailCaptcha ========================

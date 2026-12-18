@@ -10,6 +10,9 @@
     "url" : "/api"
   } ],
   "tags" : [ {
+    "description" : "微信小程序登录与手机号绑定",
+    "name" : "wechat-auth"
+  }, {
     "description" : "公开系统信息与配置",
     "name" : "system"
   }, {
@@ -2355,6 +2358,144 @@
           }
         },
         "tags" : [ "auth" ]
+      }
+    },
+    "/auth/wechat/bind-phone" : {
+      "post" : {
+        "operationId" : "wechatBindPhone",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WechatBindPhoneRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultLoginVO"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "500" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          }
+        },
+        "summary" : "微信手机号绑定并登录",
+        "tags" : [ "wechat-auth" ]
+      }
+    },
+    "/auth/wechat/login" : {
+      "post" : {
+        "operationId" : "wechatLogin",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WechatLoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultWechatLoginVO"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "500" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          }
+        },
+        "summary" : "微信小程序登录",
+        "tags" : [ "wechat-auth" ]
       }
     },
     "/daily-tip/today" : {
@@ -11099,6 +11240,21 @@
           }
         }
       },
+      "ResultWechatLoginVO" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/WechatLoginVO"
+          },
+          "message" : {
+            "type" : "string"
+          }
+        }
+      },
       "SavePlanAsTemplateRequest" : {
         "type" : "object",
         "properties" : {
@@ -11600,6 +11756,51 @@
           }
         },
         "required" : [ "username" ]
+      },
+      "WechatBindPhoneRequest" : {
+        "type" : "object",
+        "properties" : {
+          "bindTicket" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          },
+          "phoneCode" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "bindTicket", "phoneCode" ]
+      },
+      "WechatLoginRequest" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "code" ]
+      },
+      "WechatLoginVO" : {
+        "type" : "object",
+        "properties" : {
+          "bindTicket" : {
+            "type" : "string"
+          },
+          "bindTicketExpireTime" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "login" : {
+            "$ref" : "#/components/schemas/LoginVO"
+          },
+          "needBindPhone" : {
+            "type" : "boolean"
+          }
+        }
       }
     },
     "securitySchemes" : {

@@ -158,6 +158,9 @@ public class SysUser {
     @OneToMany(mappedBy = "user")
     private Set<SysOperLog> sysOperLogs = new LinkedHashSet<>();
 
+    @OneToMany(mappedBy = "user")
+    private Set<SysUserWechat> sysUserWechats = new LinkedHashSet<>();
+
 
 
 

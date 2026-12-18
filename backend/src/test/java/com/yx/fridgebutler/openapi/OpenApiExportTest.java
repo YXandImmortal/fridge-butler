@@ -93,6 +93,20 @@ class OpenApiExportTest {
         assertThat(paths.has("/captcha/verify")).isFalse();
         assertThat(paths.has("/ai/chat/stream")).isFalse();
 
+        assertThat(paths.path("/auth/wechat/login").has("post")).isTrue();
+        assertThat(paths.path("/auth/wechat/bind-phone").has("post")).isTrue();
+        assertThat(paths.path("/auth/wechat/login").path("post").path("requestBody").toString())
+                .contains("WechatLoginRequest");
+        assertThat(paths.path("/auth/wechat/bind-phone").path("post").path("requestBody").toString())
+                .contains("WechatBindPhoneRequest");
+
+        JsonNode wechatLoginSchema = root.path("components").path("schemas")
+                .path("WechatLoginVO").path("properties");
+        assertThat(wechatLoginSchema.has("needBindPhone")).isTrue();
+        assertThat(wechatLoginSchema.has("bindTicket")).isTrue();
+        assertThat(wechatLoginSchema.has("bindTicketExpireTime")).isTrue();
+        assertThat(wechatLoginSchema.has("login")).isTrue();
+
         assertQueryParams(paths, "/admin/users", "get", "keyword", "status", "sortField", "sortOrder", "page", "size");
         assertQueryParams(paths, "/admin/logs", "get", "keyword", "method", "statusCode", "startDate", "endDate", "page", "size");
         assertQueryParams(paths, "/admin/activation-keys", "get", "keyword", "status", "page", "size");

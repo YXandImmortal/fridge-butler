@@ -130,4 +130,12 @@ public interface SysUserRepository extends JpaRepository<SysUser, Long> {
     Page<SysUser> findByKeywordAndStatus(@Param("keyword") String keyword,
                                          @Param("status") Boolean status,
                                          Pageable pageable);
+
+    /**
+     * 根据手机号查询用户。
+     *
+     * @param mobile 手机号
+     * @return 符合条件的用户 Optional 对象
+     */
+    Optional<SysUser> findByMobile(String mobile);
 }

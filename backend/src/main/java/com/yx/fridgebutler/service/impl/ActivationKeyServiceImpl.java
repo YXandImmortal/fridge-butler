@@ -7,17 +7,15 @@ import com.yx.fridgebutler.exception.BusinessException;
 import com.yx.fridgebutler.repository.SysActivationKeyRepository;
 import com.yx.fridgebutler.repository.SysRoleRepository;
 import com.yx.fridgebutler.repository.SysUserRepository;
-import com.yx.fridgebutler.vo.auth.LoginVO;
 import com.yx.fridgebutler.service.ActivationKeyService;
-import com.yx.fridgebutler.util.JwtUtil;
+import com.yx.fridgebutler.service.AuthLoginService;
+import com.yx.fridgebutler.vo.auth.LoginVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 
 /**
  * 用户激活密钥服务实现类
@@ -25,15 +23,6 @@ import java.time.format.DateTimeFormatter;
 @Slf4j
 @Service
 public class ActivationKeyServiceImpl implements ActivationKeyService {
-
-    /**
-     * 上海时区，用于时间格式化。
-     */
-    private static final ZoneId ZONE_ID_SHANGHAI = ZoneId.of("Asia/Shanghai");
-    /**
-     * 日期时间格式化器，格式为 yyyy-MM-dd HH:mm:ss。
-     */
-    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     @Autowired
     private SysActivationKeyRepository activationKeyRepository;
@@ -45,7 +34,7 @@ public class ActivationKeyServiceImpl implements ActivationKeyService {
     private SysRoleRepository sysRoleRepository;
 
     @Autowired
-    private JwtUtil jwtUtil;
+    private AuthLoginService authLoginService;
 
     /**
      * {@inheritDoc}
@@ -109,42 +98,8 @@ public class ActivationKeyServiceImpl implements ActivationKeyService {
         SysRole role = user.getRoleId() != null
                 ? sysRoleRepository.findById(user.getRoleId()).orElse(null)
                 : null;
-        String roleCode = role != null ? role.getRoleCode() : "USER";
-        String roleName = role != null ? role.getRoleName() : "USER";
 
-        // 生成新的 JWT Token（activated = true, rememberMe = true）
-        String token = jwtUtil.generateToken(
-                user.getUsername(),
-                user.getId(),
-                roleCode,
-                true,
-                true
-        );
-
-        // 计算Token过期时间
-        Long expireTime = System.currentTimeMillis() + jwtUtil.getRememberMeExpiration();
-
-        // 判断是否需要修改初始密码
-        boolean requirePasswordChange = user.getPasswordUpdatedAt() == null;
-
-        return LoginVO.builder()
-                .token(token)
-                .username(user.getUsername())
-                .mobile(user.getMobile())
-                .roleName(roleName)
-                .createTime(user.getCreateTime() != null
-                        ? user.getCreateTime().atZone(ZONE_ID_SHANGHAI).format(DATE_TIME_FORMATTER)
-                        : null)
-                .roleId(user.getRoleId())
-                .userId(user.getId())
-                .rememberMe(true)
-                .avatar(user.getAvatar())
-                .expireTime(expireTime)
-                .guideCompleted(user.getGuideCompleted())
-                .requirePasswordChange(requirePasswordChange)
-                .needActivation(false)
-                .isActivated(true)
-                .build();
+        // 生成新的 JWT Token（activated = true, rememberMe = true）并组装响应
+        return authLoginService.buildActivationResponse(user, role);
     }
-
 }

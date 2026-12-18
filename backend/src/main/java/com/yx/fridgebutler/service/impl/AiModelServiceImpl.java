@@ -18,6 +18,7 @@ import com.yx.fridgebutler.service.AiConfigService;
 import com.yx.fridgebutler.service.AiRequestStatsService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
@@ -56,6 +57,7 @@ public class AiModelServiceImpl implements AiModelService {
 
     /** 通用 AI HTTP 客户端 */
     @Autowired
+    @Qualifier("aiRestClient")
     private RestClient restClient;
 
     /** JSON 序列化工具 */

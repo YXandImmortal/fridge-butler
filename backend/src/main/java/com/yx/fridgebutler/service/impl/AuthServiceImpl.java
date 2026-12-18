@@ -3,31 +3,24 @@ package com.yx.fridgebutler.service.impl;
 import cn.hutool.core.util.PhoneUtil;
 import com.yx.fridgebutler.dto.auth.EmailCaptchaRequest;
 import com.yx.fridgebutler.dto.auth.LoginRequest;
-import com.yx.fridgebutler.vo.auth.LoginVO;
 import com.yx.fridgebutler.dto.auth.RegisterRequest;
 import com.yx.fridgebutler.dto.auth.ResetPasswordRequest;
-import com.yx.fridgebutler.enums.EmailTemplate;
 import com.yx.fridgebutler.entity.SysRole;
 import com.yx.fridgebutler.entity.SysUser;
+import com.yx.fridgebutler.enums.EmailTemplate;
 import com.yx.fridgebutler.exception.BusinessException;
-import com.yx.fridgebutler.repository.SysConfigRepository;
 import com.yx.fridgebutler.repository.SysRoleRepository;
 import com.yx.fridgebutler.repository.SysUserRepository;
-import com.yx.fridgebutler.enums.BadgeTriggerType;
-import com.yx.fridgebutler.service.AchievementSettingService;
+import com.yx.fridgebutler.service.AuthLoginService;
 import com.yx.fridgebutler.service.AuthService;
-import com.yx.fridgebutler.service.AchievementSettlementService;
 import com.yx.fridgebutler.service.EmailService;
-import com.yx.fridgebutler.service.ExpService;
 import com.yx.fridgebutler.service.NotificationService;
-import com.yx.fridgebutler.vo.gamification.AchievementSettlementResult;
-import com.yx.fridgebutler.vo.gamification.LevelInfoVO;
-import com.yx.fridgebutler.service.StreakService;
+import com.yx.fridgebutler.service.UserAccountProvisioningService;
 import com.yx.fridgebutler.util.CaptchaManager;
 import com.yx.fridgebutler.util.ClientIpResolver;
 import com.yx.fridgebutler.util.EmailCaptchaManager;
 import com.yx.fridgebutler.util.IpRateLimiter;
-import com.yx.fridgebutler.util.JwtUtil;
+import com.yx.fridgebutler.vo.auth.LoginVO;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,40 +28,18 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.Optional;
 
 /**
  * 认证服务实现类，处理用户登录、注册等认证相关业务逻辑。
  * <p>
- * 登录流程包括：验证码校验、用户存在性校验、密码匹配校验、账号状态校验、角色存在性校验，最终生成JWT Token返回。<br>
- * 注册流程包括：验证码校验、密码一致性校验、用户名唯一性校验、手机号格式与唯一性校验，最终创建新用户。
+ * 登录流程包括：验证码校验、用户存在性校验、密码匹配校验、账号状态校验、角色存在性校验，最终委托登录应答服务生成 JWT Token 返回。<br>
+ * 注册流程包括：验证码校验、密码一致性校验、用户名唯一性校验、手机号格式与唯一性校验，最终委托账号初始化服务创建新用户。
  */
 @Slf4j
 @Service
 public class AuthServiceImpl implements AuthService {
-    /**
-     * 上海时区，用于时间格式化。
-     */
-    private static final ZoneId ZONE_ID_SHANGHAI = ZoneId.of("Asia/Shanghai");
-    /**
-     * 日期时间格式化器，格式为 yyyy-MM-dd HH:mm:ss。
-     */
-    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-    /**
-     * 普通用户角色ID。
-     */
-    private static final Long NORMAL_USER_ROLE_ID = 2L;
-    /**
-     * 默认头像ID。
-     */
-    private static final String DEFAULT_AVATAR_ID = "ice";
-    /**
-     * 是否需要激活密钥配置键。
-     */
-    private static final String KEY_REQUIRE_ACTIVATION = "sys.require_activation_key";
+
     /**
      * 密码重置业务类型。
      */
@@ -85,16 +56,10 @@ public class AuthServiceImpl implements AuthService {
     private SysRoleRepository roleRepository;
 
     @Autowired
-    private SysConfigRepository sysConfigRepository;
-
-    @Autowired
     private PasswordEncoder passwordEncoder;
 
     @Autowired
     private CaptchaManager captchaManager;
-
-    @Autowired
-    private JwtUtil jwtUtil;
 
     @Autowired
     private NotificationService notificationService;
@@ -109,16 +74,10 @@ public class AuthServiceImpl implements AuthService {
     private IpRateLimiter ipRateLimiter;
 
     @Autowired
-    private ExpService expService;
+    private UserAccountProvisioningService provisioningService;
 
     @Autowired
-    private StreakService streakService;
-
-    @Autowired
-    private AchievementSettingService achievementSettingService;
-
-    @Autowired
-    private AchievementSettlementService achievementSettlementService;
+    private AuthLoginService authLoginService;
 
     /**
      * {@inheritDoc}
@@ -130,13 +89,12 @@ public class AuthServiceImpl implements AuthService {
      *   <li>校验密码是否匹配</li>
      *   <li>校验账号是否被禁用</li>
      *   <li>查询用户角色信息</li>
-     *   <li>检查密钥激活开关及用户激活状态</li>
-     *   <li>生成JWT Token并返回登录信息</li>
+     *   <li>委托登录应答服务完成激活检查、登录奖励结算并生成 JWT Token</li>
      * </ol>
      */
     @Override
     public LoginVO login(LoginRequest request, HttpServletRequest httpRequest) {
-        log.info("用户登录请求，账号：{}", request.getAccount());
+        log.info("用户登录请求，账号：{}", maskAccount(request.getAccount()));
 
         // 验证验证码
         if (request.getCaptchaId() == null || !captchaManager.verifyCaptcha(request.getCaptchaId(), request.getCaptcha())) {
@@ -150,98 +108,31 @@ public class AuthServiceImpl implements AuthService {
                         request.getAccount() == null ? "" : request.getAccount().trim()
                 )
                 .orElseThrow(() -> {
-                    log.warn("登录失败，用户不存在：账号：{}", request.getAccount());
+                    log.warn("登录失败，用户不存在：账号：{}", maskAccount(request.getAccount()));
                     return BusinessException.loginAuthFailed();
                 });
 
         // 校验密码
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            log.warn("登录失败，账号：{}密码错误", request.getAccount());
+            log.warn("登录失败，账号：{}密码错误", maskAccount(request.getAccount()));
             throw BusinessException.loginAuthFailed();
         }
 
         // 校验账号是否被禁用
         if (user.getIsDeleted() != null && user.getIsDeleted()) {
-            log.warn("登录失败，账号：{}已被禁用", request.getAccount());
+            log.warn("登录失败，账号：{}已被禁用", maskAccount(request.getAccount()));
             throw BusinessException.loginForbidden();
         }
 
         // 查询用户角色
         SysRole role = roleRepository.findById(user.getRoleId())
                 .orElseThrow(() -> {
-                    log.warn("登录失败，账号：{}的角色ID：{}不存在：", request.getAccount(), user.getRoleId());
+                    log.warn("登录失败，账号：{}的角色ID：{}不存在", maskAccount(request.getAccount()), user.getRoleId());
                     return BusinessException.loginRoleNotFound();
                 });
 
-        // 更新最后登录时间
-        user.setLastLoginTime(Instant.now());
-        userRepository.save(user);
-
-        // 检查是否需要密钥激活（仅针对普通用户）
-        boolean needActivation = false;
-        boolean isActivated = user.getIsActivated() != null && user.getIsActivated();
-        if (NORMAL_USER_ROLE_ID.equals(user.getRoleId()) && isActivationRequired()) {
-            needActivation = !isActivated;
-        }
-
-        // 生成JWT Token
         boolean rememberMe = request.getRememberMe() != null && request.getRememberMe();
-        String token = jwtUtil.generateToken(
-                user.getUsername(),
-                user.getId(),
-                role.getRoleCode(),
-                rememberMe,
-                !needActivation
-        );
-        log.info("用户{}（手机号：{}）登录成功，记住我：{}，需要激活：{}，生成token（部分脱敏）：{}",
-                user.getUsername(), user.getMobile(), rememberMe, needActivation, token.substring(0, 10) + "****");
-
-        // 统一结算：登录 EXP + 登录徽章（周年用户、夜猫子、早起鸟）
-        AchievementSettlementResult settlement = achievementSettlementService.settle(
-                user.getId(),
-                com.yx.fridgebutler.enums.ExpActionType.LOGIN,
-                BadgeTriggerType.LOGIN,
-                user);
-
-        // 获取用户当前等级信息
-        LevelInfoVO levelInfo = settlement.getLevel();
-
-        // 如果用户未绑定邮箱，发送绑定邮箱提醒（当天仅一次）
-        if (user.getEmail() == null || user.getEmail().isBlank()) {
-            notificationService.createBindEmailReminderIfAbsent(user.getId());
-        }
-
-        // 计算Token过期时间
-        Long expireTime = System.currentTimeMillis() + (rememberMe ? jwtUtil.getRememberMeExpiration() : jwtUtil.getExpiration());
-
-        // 判断是否需要修改初始密码：password_updated_at 为 null 表示从未修改过
-        boolean requirePasswordChange = user.getPasswordUpdatedAt() == null;
-
-        return LoginVO.builder()
-                .token(token)
-                .username(user.getUsername())
-                .mobile(user.getMobile())
-                .email(user.getEmail())
-                .roleName(role.getRoleName())
-                .createTime(user.getCreateTime() != null
-                        ? user.getCreateTime().atZone(ZONE_ID_SHANGHAI).format(DATE_TIME_FORMATTER)
-                        : null)
-                .roleId(user.getRoleId())
-                .userId(user.getId())
-                .rememberMe(rememberMe)
-                .avatar(user.getAvatar())
-                .expireTime(expireTime)
-                .guideCompleted(user.getGuideCompleted())
-                .requirePasswordChange(requirePasswordChange)
-                .needActivation(needActivation)
-                .isActivated(user.getIsActivated())
-                .level(levelInfo)
-                .expGained(settlement.getExpGained())
-                .dailyExpToday(settlement.getDailyExpToday())
-                .dailyExpLimit(settlement.getDailyExpLimit())
-                .badgesUnlocked(settlement.getBadgesUnlocked())
-                .leveledUp(settlement.isLeveledUp())
-                .build();
+        return authLoginService.completeLogin(user, role, rememberMe, false);
     }
 
     /**
@@ -254,9 +145,8 @@ public class AuthServiceImpl implements AuthService {
      *   <li>校验用户名是否已存在</li>
      *   <li>校验手机号格式及是否已存在（如有填写）</li>
      *   <li>校验邮箱验证码与邮箱唯一性（如有填写；先校验验证码，避免账号枚举）</li>
-     *   <li>校验默认角色是否存在</li>
-     *   <li>创建新用户并保存（若开启密钥激活，则默认未激活）</li>
-     *   <li>生成 JWT Token 并返回登录凭证（默认记住我）</li>
+     *   <li>委托账号初始化服务创建新用户并初始化成就/通知数据（内部统一校验注册开关与角色）</li>
+     *   <li>委托登录应答服务生成 JWT Token 并返回登录凭证（默认记住我）</li>
      * </ol>
      */
     @Override
@@ -290,11 +180,11 @@ public class AuthServiceImpl implements AuthService {
         // 校验手机号格式及唯一性
         if (mobile != null) {
             if (!PhoneUtil.isMobile(mobile)) {
-                log.warn("普通用户注册失败，手机号：{}格式错误", mobile);
+                log.warn("普通用户注册失败，手机号：{}格式错误", maskMobile(mobile));
                 throw BusinessException.registerPhoneFormatError();
             }
             if (userRepository.existsByMobile(mobile)) {
-                log.warn("普通用户注册失败，手机号：{}已存在", mobile);
+                log.warn("普通用户注册失败，手机号：{}已存在", maskMobile(mobile));
                 throw BusinessException.registerPhoneExist();
             }
         }
@@ -330,93 +220,13 @@ public class AuthServiceImpl implements AuthService {
             throw BusinessException.emailCaptchaError();
         }
 
-        // 校验默认角色是否存在
-        SysRole role = roleRepository.findById(NORMAL_USER_ROLE_ID)
-                .orElseThrow(() -> {
-                    log.warn("普通用户注册失败，用户名：{}的角色ID：{}不存在", request.getUsername(), NORMAL_USER_ROLE_ID);
-                    return BusinessException.registerUserRoleNotFound();
-                });
+        // 共享账号初始化服务：校验注册开关与默认角色，保存用户并初始化成就/通知数据
+        UserAccountProvisioningService.ProvisionedUser provisioned = provisioningService.createWebUser(
+                request.getUsername(), request.getPassword(), mobile, email);
+        log.info("普通用户注册成功，用户名：{}", request.getUsername());
 
-        // 判断是否开启密钥激活
-        boolean needActivation = isActivationRequired();
-
-        // 构建并保存新用户
-        SysUser user = new SysUser();
-        user.setUsername(request.getUsername());
-        user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setMobile(mobile);
-        user.setEmail(email);
-        user.setRoleId(NORMAL_USER_ROLE_ID);
-        user.setCreateTime(Instant.now());
-        user.setUpdateTime(Instant.now());
-        user.setAvatar(DEFAULT_AVATAR_ID);
-        user.setIsDeleted(false);
-        user.setGuideCompleted(false);
-        user.setIsActivated(!needActivation);
-        user.setPasswordUpdatedAt(Instant.now());
-
-        userRepository.save(user);
-        log.info("普通用户注册成功，用户名：{}，手机号：{}，已激活：{}", request.getUsername(), mobile, user.getIsActivated());
-
-        // 为新用户初始化成就系统数据
-        expService.getOrCreateUserExp(user.getId());
-        LevelInfoVO registerLevelInfo = expService.getLevelInfo(user.getId());
-        streakService.getOrCreateUserStreak(user.getId());
-        achievementSettingService.getOrCreateSetting(user.getId());
-
-        // 为新用户初始化最新重要通知
-        notificationService.initializeImportantNoticeForNewUser(user.getId());
-
-        // 如果注册时未填写邮箱，立即创建绑定邮箱提醒
-        if (user.getEmail() == null || user.getEmail().isBlank()) {
-            notificationService.createBindEmailReminderIfAbsent(user.getId());
-        }
-
-        // 发送新用户欢迎通知
-        notificationService.createSystemNotification(
-                user.getId(),
-                "欢迎来到冰箱管家！",
-                "感谢您注册使用冰箱管家，建议先完成新手指引，体验智能冰箱管理功能。",
-                "VIEW_GUIDE"
-        );
-
-        // 注册成功后直接颁发登录凭证，默认记住我（rememberMe = true）
-        boolean rememberMe = true;
-        String token = jwtUtil.generateToken(
-                user.getUsername(),
-                user.getId(),
-                role.getRoleCode(),
-                rememberMe,
-                !needActivation
-        );
-        log.info("用户{}（手机号：{}）注册后自动登录，记住我：{}，需要激活：{}，生成token（部分脱敏）：{}",
-                user.getUsername(), user.getMobile(), rememberMe, needActivation, token.substring(0, 10) + "****");
-
-        Long expireTime = System.currentTimeMillis() + jwtUtil.getRememberMeExpiration();
-        return LoginVO.builder()
-                .token(token)
-                .username(user.getUsername())
-                .mobile(user.getMobile())
-                .email(user.getEmail())
-                .roleName(role.getRoleName())
-                .createTime(user.getCreateTime() != null
-                        ? user.getCreateTime().atZone(ZONE_ID_SHANGHAI).format(DATE_TIME_FORMATTER)
-                        : null)
-                .roleId(user.getRoleId())
-                .userId(user.getId())
-                .rememberMe(rememberMe)
-                .avatar(user.getAvatar())
-                .expireTime(expireTime)
-                .guideCompleted(user.getGuideCompleted())
-                .needActivation(needActivation)
-                .isActivated(user.getIsActivated())
-                .level(registerLevelInfo)
-                .expGained(0)
-                .dailyExpToday(0)
-                .dailyExpLimit(150)
-                .badgesUnlocked(new ArrayList<>())
-                .leveledUp(false)
-                .build();
+        return authLoginService.buildRegisterResponse(
+                provisioned.user(), provisioned.role(), provisioned.initialLevel());
     }
 
     /**
@@ -579,6 +389,33 @@ public class AuthServiceImpl implements AuthService {
     }
 
     /**
+     * 日志脱敏账号：手机号脱敏，用户名原样保留。
+     *
+     * @param account 登录账号
+     * @return 脱敏后的账号
+     */
+    private String maskAccount(String account) {
+        if (account == null) {
+            return null;
+        }
+        String trimmed = account.trim();
+        return PhoneUtil.isMobile(trimmed) ? maskMobile(trimmed) : account;
+    }
+
+    /**
+     * 手机号脱敏。
+     *
+     * @param mobile 手机号
+     * @return 脱敏后的手机号
+     */
+    private String maskMobile(String mobile) {
+        if (mobile == null || mobile.length() < 7) {
+            return "****";
+        }
+        return mobile.substring(0, 3) + "****" + mobile.substring(mobile.length() - 4);
+    }
+
+    /**
      * 标准化邮箱地址
      *
      * @param email 原始邮箱
@@ -586,16 +423,5 @@ public class AuthServiceImpl implements AuthService {
      */
     private String normalizeEmail(String email) {
         return email == null ? "" : email.trim().toLowerCase();
-    }
-
-    /**
-     * 检查系统是否开启了密钥激活功能。
-     *
-     * @return true 表示需要密钥激活
-     */
-    private boolean isActivationRequired() {
-        return sysConfigRepository.findByConfigKey(KEY_REQUIRE_ACTIVATION)
-                .map(config -> Boolean.parseBoolean(config.getConfigValue()))
-                .orElse(false);
     }
 }

@@ -42,10 +42,15 @@ management:
         enabled: true
       group:
         liveness:
-          include: livenessState,ping
+          include:
+            - livenessState
+            - ping
           show-details: never
         readiness:
-          include: readinessState,database,disk
+          include:
+            - readinessState
+            - database
+            - disk
           show-details: never
   health:
     db:
@@ -155,3 +160,16 @@ gamification:
     daily-cap: 300
     # AI 对话每日可获取经验值的次数上限
     ai-chat-daily-limit: 20
+
+# 微信小程序接入配置（AppID/AppSecret 仅通过环境变量或 .env 注入）
+wechat:
+  miniprogram:
+    enabled: ${WECHAT_ENABLED:false}
+    app-id: ${WECHAT_APP_ID:}
+    app-secret: ${WECHAT_APP_SECRET:}
+    base-url: ${WECHAT_API_BASE_URL:https://api.weixin.qq.com}
+    bind-ticket-ttl-seconds: ${WECHAT_BIND_TICKET_TTL_SECONDS:300}
+    bind-ticket-max-attempts: ${WECHAT_BIND_TICKET_MAX_ATTEMPTS:5}
+    rate-limit-per-minute: ${WECHAT_RATE_LIMIT_PER_MINUTE:60}
+    connect-timeout-ms: ${WECHAT_CONNECT_TIMEOUT_MS:5000}
+    read-timeout-ms: ${WECHAT_READ_TIMEOUT_MS:5000}

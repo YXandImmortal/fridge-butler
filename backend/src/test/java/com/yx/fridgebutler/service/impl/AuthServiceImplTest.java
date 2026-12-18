@@ -4,28 +4,20 @@ import com.yx.fridgebutler.dto.auth.EmailCaptchaRequest;
 import com.yx.fridgebutler.dto.auth.LoginRequest;
 import com.yx.fridgebutler.dto.auth.RegisterRequest;
 import com.yx.fridgebutler.dto.auth.ResetPasswordRequest;
-import com.yx.fridgebutler.entity.SysConfig;
 import com.yx.fridgebutler.entity.SysRole;
 import com.yx.fridgebutler.entity.SysUser;
-import com.yx.fridgebutler.enums.BadgeTriggerType;
 import com.yx.fridgebutler.enums.EmailTemplate;
-import com.yx.fridgebutler.enums.ExpActionType;
 import com.yx.fridgebutler.exception.BusinessException;
-import com.yx.fridgebutler.repository.SysConfigRepository;
 import com.yx.fridgebutler.repository.SysRoleRepository;
 import com.yx.fridgebutler.repository.SysUserRepository;
-import com.yx.fridgebutler.service.AchievementSettingService;
-import com.yx.fridgebutler.service.AchievementSettlementService;
+import com.yx.fridgebutler.service.AuthLoginService;
 import com.yx.fridgebutler.service.EmailService;
-import com.yx.fridgebutler.service.ExpService;
 import com.yx.fridgebutler.service.NotificationService;
-import com.yx.fridgebutler.service.StreakService;
+import com.yx.fridgebutler.service.UserAccountProvisioningService;
 import com.yx.fridgebutler.util.CaptchaManager;
 import com.yx.fridgebutler.util.EmailCaptchaManager;
 import com.yx.fridgebutler.util.IpRateLimiter;
-import com.yx.fridgebutler.util.JwtUtil;
 import com.yx.fridgebutler.vo.auth.LoginVO;
-import com.yx.fridgebutler.vo.gamification.AchievementSettlementResult;
 import com.yx.fridgebutler.vo.gamification.LevelInfoVO;
 import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.Test;
@@ -36,7 +28,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.Instant;
-import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -62,16 +53,10 @@ class AuthServiceImplTest {
     private SysRoleRepository roleRepository;
 
     @Mock
-    private SysConfigRepository sysConfigRepository;
-
-    @Mock
     private PasswordEncoder passwordEncoder;
 
     @Mock
     private CaptchaManager captchaManager;
-
-    @Mock
-    private JwtUtil jwtUtil;
 
     @Mock
     private NotificationService notificationService;
@@ -86,16 +71,10 @@ class AuthServiceImplTest {
     private IpRateLimiter ipRateLimiter;
 
     @Mock
-    private ExpService expService;
+    private UserAccountProvisioningService provisioningService;
 
     @Mock
-    private StreakService streakService;
-
-    @Mock
-    private AchievementSettingService achievementSettingService;
-
-    @Mock
-    private AchievementSettlementService achievementSettlementService;
+    private AuthLoginService authLoginService;
 
     @Mock
     private HttpServletRequest httpRequest;
@@ -104,39 +83,27 @@ class AuthServiceImplTest {
     private AuthServiceImpl authService;
 
     @Test
-    void shouldLoginWithActivationRequirementAndLoginRewards() {
+    void shouldDelegateLoginToAuthLoginServiceWithRememberMeAndRole() {
         LoginRequest request = new LoginRequest(" alice ", "password", "ABCD", "captcha-id", true);
         when(captchaManager.verifyCaptcha("captcha-id", "ABCD")).thenReturn(true);
         SysUser user = user(USER_ID, "alice", false);
-        user.setEmail(null);
-        user.setIsActivated(false);
+        SysRole role = role();
         when(userRepository.findByUsernameOrMobile("alice", "alice")).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("password", user.getPassword())).thenReturn(true);
-        when(roleRepository.findById(2L)).thenReturn(Optional.of(role()));
-        when(sysConfigRepository.findByConfigKey("sys.require_activation_key"))
-                .thenReturn(Optional.of(SysConfig.builder().configValue("true").build()));
-        when(jwtUtil.generateToken("alice", USER_ID, "USER", true, false)).thenReturn("jwt-token-longer");
-        when(jwtUtil.getRememberMeExpiration()).thenReturn(1000L);
-        when(achievementSettlementService.settle(
-                USER_ID, ExpActionType.LOGIN, BadgeTriggerType.LOGIN, user))
-                .thenReturn(AchievementSettlementResult.builder()
-                        .expGained(5).dailyExpToday(5).dailyExpLimit(150)
-                        .level(LevelInfoVO.builder().currentLevel(1).build())
-                        .badgesUnlocked(List.of()).build());
-        long before = System.currentTimeMillis();
+        when(roleRepository.findById(2L)).thenReturn(Optional.of(role));
+        LoginVO expected = LoginVO.builder()
+                .token("jwt-token-longer")
+                .userId(USER_ID)
+                .needActivation(true)
+                .rememberMe(true)
+                .build();
+        when(authLoginService.completeLogin(user, role, true, false)).thenReturn(expected);
 
         LoginVO result = authService.login(request, httpRequest);
-        long after = System.currentTimeMillis();
 
-        assertThat(result.getToken()).isEqualTo("jwt-token-longer");
-        assertThat(result.getNeedActivation()).isTrue();
-        assertThat(result.getIsActivated()).isFalse();
-        assertThat(result.getExpGained()).isEqualTo(5);
-        assertThat(result.getRememberMe()).isTrue();
-        assertThat(result.getExpireTime()).isBetween(before + 1000, after + 1000);
-        assertThat(user.getLastLoginTime()).isNotNull();
-        verify(userRepository).save(user);
-        verify(notificationService).createBindEmailReminderIfAbsent(USER_ID);
+        assertThat(result).isSameAs(expected);
+        verify(authLoginService).completeLogin(user, role, true, false);
+        verifyNoInteractions(provisioningService);
     }
 
     @Test
@@ -147,7 +114,7 @@ class AuthServiceImplTest {
         assertThatThrownBy(() -> authService.login(request, httpRequest))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.loginCaptchaError().getMessage());
-        verifyNoInteractions(userRepository, jwtUtil, achievementSettlementService);
+        verifyNoInteractions(userRepository, authLoginService);
     }
 
     @Test
@@ -162,51 +129,41 @@ class AuthServiceImplTest {
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.loginForbidden().getMessage());
         verify(userRepository, never()).save(any(SysUser.class));
-        verifyNoInteractions(jwtUtil, achievementSettlementService);
+        verifyNoInteractions(authLoginService);
     }
 
     @Test
-    void shouldRegisterUserAndInitializeGrowthAndNotifications() {
+    void shouldDelegateRegistrationToProvisioningAndLoginResponse() {
         RegisterRequest request = new RegisterRequest(
                 "new-user", "password", "password", " ", " ", null, "ABCD", "captcha-id");
         when(captchaManager.verifyCaptcha("captcha-id", "ABCD")).thenReturn(true);
         when(userRepository.existsByUsername("new-user")).thenReturn(false);
-        when(roleRepository.findById(2L)).thenReturn(Optional.of(role()));
-        when(sysConfigRepository.findByConfigKey("sys.require_activation_key"))
-                .thenReturn(Optional.of(SysConfig.builder().configValue("true").build()));
-        when(passwordEncoder.encode("password")).thenReturn("encoded-password");
-        when(userRepository.save(any(SysUser.class))).thenAnswer(invocation -> {
-            SysUser saved = invocation.getArgument(0);
-            saved.setId(USER_ID);
-            return saved;
-        });
-        when(expService.getLevelInfo(USER_ID)).thenReturn(LevelInfoVO.builder().currentLevel(1).build());
-        when(jwtUtil.generateToken("new-user", USER_ID, "USER", true, false)).thenReturn("register-token");
-        when(jwtUtil.getRememberMeExpiration()).thenReturn(1000L);
+        SysRole role = role();
+        SysUser newUser = user(USER_ID, "new-user", false);
+        newUser.setMobile(null);
+        newUser.setEmail(null);
+        newUser.setIsActivated(false);
+        LevelInfoVO level = LevelInfoVO.builder().currentLevel(1).build();
+        UserAccountProvisioningService.ProvisionedUser provisioned =
+                new UserAccountProvisioningService.ProvisionedUser(newUser, role, level);
+        when(provisioningService.createWebUser("new-user", "password", null, null))
+                .thenReturn(provisioned);
+        LoginVO expected = LoginVO.builder()
+                .token("register-token")
+                .needActivation(true)
+                .isActivated(false)
+                .expGained(0)
+                .dailyExpLimit(150)
+                .level(level)
+                .build();
+        when(authLoginService.buildRegisterResponse(newUser, role, level)).thenReturn(expected);
 
         LoginVO result = authService.registerUser(request, httpRequest);
 
-        assertThat(result.getToken()).isEqualTo("register-token");
-        assertThat(result.getNeedActivation()).isTrue();
-        assertThat(result.getIsActivated()).isFalse();
-        assertThat(result.getExpGained()).isZero();
-        assertThat(result.getDailyExpLimit()).isEqualTo(150);
-        org.mockito.ArgumentCaptor<SysUser> captor = org.mockito.ArgumentCaptor.forClass(SysUser.class);
-        verify(userRepository).save(captor.capture());
-        SysUser saved = captor.getValue();
-        assertThat(saved.getPassword()).isEqualTo("encoded-password");
-        assertThat(saved.getMobile()).isNull();
-        assertThat(saved.getEmail()).isNull();
-        assertThat(saved.getAvatar()).isEqualTo("ice");
-        assertThat(saved.getIsDeleted()).isFalse();
-        assertThat(saved.getIsActivated()).isFalse();
-        verify(expService).getOrCreateUserExp(USER_ID);
-        verify(streakService).getOrCreateUserStreak(USER_ID);
-        verify(achievementSettingService).getOrCreateSetting(USER_ID);
-        verify(notificationService).initializeImportantNoticeForNewUser(USER_ID);
-        verify(notificationService).createBindEmailReminderIfAbsent(USER_ID);
-        verify(notificationService).createSystemNotification(
-                eq(USER_ID), eq("欢迎来到冰箱管家！"), any(String.class), eq("VIEW_GUIDE"));
+        assertThat(result).isSameAs(expected);
+        verify(provisioningService).createWebUser("new-user", "password", null, null);
+        verify(authLoginService).buildRegisterResponse(newUser, role, level);
+        verify(userRepository, never()).save(any(SysUser.class));
     }
 
     @Test
@@ -220,6 +177,7 @@ class AuthServiceImplTest {
                 .hasMessage(BusinessException.registerPasswordNotMatch().getMessage());
         verify(userRepository, never()).existsByUsername("new-user");
         verify(userRepository, never()).save(any(SysUser.class));
+        verifyNoInteractions(provisioningService, authLoginService);
     }
 
     @Test

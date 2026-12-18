@@ -7,7 +7,7 @@ import com.yx.fridgebutler.exception.BusinessException;
 import com.yx.fridgebutler.repository.SysActivationKeyRepository;
 import com.yx.fridgebutler.repository.SysRoleRepository;
 import com.yx.fridgebutler.repository.SysUserRepository;
-import com.yx.fridgebutler.util.JwtUtil;
+import com.yx.fridgebutler.service.AuthLoginService;
 import com.yx.fridgebutler.vo.auth.LoginVO;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -23,6 +23,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -41,41 +42,61 @@ class ActivationKeyServiceImplTest {
     private SysRoleRepository sysRoleRepository;
 
     @Mock
-    private JwtUtil jwtUtil;
+    private AuthLoginService authLoginService;
 
     @InjectMocks
     private ActivationKeyServiceImpl activationKeyService;
 
     @Test
-    void shouldBindKeyActivateUserAndReturnNewToken() {
+    void shouldBindKeyActivateUserAndReturnDelegatedLoginResponse() {
         SysActivationKey key = SysActivationKey.builder().keyCode("FB-ABC").status("ISSUED").build();
         when(activationKeyRepository.findByKeyCode("FB-ABC")).thenReturn(Optional.of(key));
         SysUser user = SysUser.builder()
                 .id(USER_ID).username("alice").mobile("13800000000").avatar("bot")
                 .isActivated(false).guideCompleted(false).createTime(BASE_TIME).build();
         user.setRoleId(2L);
+        SysRole role = SysRole.builder().id(2L).roleCode("USER").roleName("普通用户").build();
         when(sysUserRepository.findById(USER_ID)).thenReturn(Optional.of(user));
-        when(sysRoleRepository.findById(2L)).thenReturn(Optional.of(
-                SysRole.builder().id(2L).roleCode("USER").roleName("普通用户").build()));
-        when(jwtUtil.generateToken("alice", USER_ID, "USER", true, true)).thenReturn("jwt-token");
-        when(jwtUtil.getRememberMeExpiration()).thenReturn(1000L);
-        long before = System.currentTimeMillis();
+        when(sysRoleRepository.findById(2L)).thenReturn(Optional.of(role));
+        LoginVO expected = LoginVO.builder()
+                .token("jwt-token")
+                .roleName("普通用户")
+                .isActivated(true)
+                .needActivation(false)
+                .requirePasswordChange(true)
+                .build();
+        when(authLoginService.buildActivationResponse(user, role)).thenReturn(expected);
 
         LoginVO result = activationKeyService.verifyKey("fb-abc", USER_ID);
-        long after = System.currentTimeMillis();
 
-        assertThat(result.getToken()).isEqualTo("jwt-token");
-        assertThat(result.getRoleName()).isEqualTo("普通用户");
-        assertThat(result.getIsActivated()).isTrue();
-        assertThat(result.getNeedActivation()).isFalse();
-        assertThat(result.getRequirePasswordChange()).isTrue();
-        assertThat(result.getExpireTime()).isBetween(before + 1000, after + 1000);
+        assertThat(result).isSameAs(expected);
         assertThat(key.getStatus()).isEqualTo("BOUND");
         assertThat(key.getBoundUserId()).isEqualTo(USER_ID);
         assertThat(key.getBoundTime()).isNotNull();
         assertThat(user.getIsActivated()).isTrue();
         verify(activationKeyRepository).save(key);
         verify(sysUserRepository).save(user);
+        verify(authLoginService).buildActivationResponse(user, role);
+    }
+
+    @Test
+    void shouldDelegateActivationResponseWithNullRoleWhenRoleMissing() {
+        SysActivationKey key = SysActivationKey.builder().keyCode("FB-NOROLE").status("UNUSED").build();
+        when(activationKeyRepository.findByKeyCode("FB-NOROLE")).thenReturn(Optional.of(key));
+        SysUser user = SysUser.builder()
+                .id(USER_ID).username("alice").mobile("13800000000").avatar("bot")
+                .isActivated(false).guideCompleted(false).createTime(BASE_TIME).build();
+        user.setRoleId(99L);
+        when(sysUserRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+        when(sysRoleRepository.findById(99L)).thenReturn(Optional.empty());
+        LoginVO expected = LoginVO.builder().token("jwt-token").roleName("USER").build();
+        when(authLoginService.buildActivationResponse(user, null)).thenReturn(expected);
+
+        LoginVO result = activationKeyService.verifyKey("fb-norole", USER_ID);
+
+        assertThat(result).isSameAs(expected);
+        assertThat(user.getIsActivated()).isTrue();
+        verify(authLoginService).buildActivationResponse(user, null);
     }
 
     @Test
@@ -93,6 +114,7 @@ class ActivationKeyServiceImplTest {
                 .hasMessage(BusinessException.activationKeyRevoked().getMessage());
 
         verify(activationKeyRepository, never()).save(any(SysActivationKey.class));
+        verifyNoInteractions(authLoginService);
     }
 
     @Test
@@ -105,6 +127,7 @@ class ActivationKeyServiceImplTest {
                 .hasMessage(BusinessException.activationKeyDestroyed().getMessage());
 
         verify(activationKeyRepository, never()).save(any(SysActivationKey.class));
+        verifyNoInteractions(authLoginService);
     }
 
     @Test
@@ -115,5 +138,6 @@ class ActivationKeyServiceImplTest {
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.activationKeyInvalid().getMessage());
         verify(activationKeyRepository, never()).save(any(SysActivationKey.class));
+        verifyNoInteractions(authLoginService);
     }
 }
