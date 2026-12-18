@@ -3,7 +3,7 @@
   "info" : {
     "description" : "冰箱食材管理与智能助手后端接口契约，供 Swagger UI 调试与前端 Orval 生成客户端使用。",
     "title" : "智鲜·引擎 API",
-    "version" : "release 0.6.0"
+    "version" : "release 1.0.0"
   },
   "servers" : [ {
     "description" : "接口基础路径，对应 server.servlet.context-path",

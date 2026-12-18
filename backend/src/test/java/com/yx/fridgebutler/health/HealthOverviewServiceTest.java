@@ -81,9 +81,9 @@ class HealthOverviewServiceTest {
         assertThat(overview.getComponents().get(4).getStatus()).isEqualTo("DISABLED");
         assertThat(overview.getCheckedAt()).matches("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}");
         assertThat(overview.getSystemInfo().getSystemName()).isEqualTo("智鲜·引擎");
-        assertThat(overview.getSystemInfo().getVersion()).isEqualTo("release 0.6.0");
+        assertThat(overview.getSystemInfo().getVersion()).isEqualTo("release 1.0.0");
         assertThat(overview.getSystemInfo().getProfile()).isEqualTo("dev");
-        assertThat(overview.getSystemInfo().getBuildTime()).isEqualTo("20261216-01");
+        assertThat(overview.getSystemInfo().getBuildTime()).isEqualTo("20261218-01");
         assertThat(overview.getSystemInfo().getUptimeSeconds()).isGreaterThanOrEqualTo(0L);
     }
 
@@ -278,8 +278,8 @@ class HealthOverviewServiceTest {
                 environment,
                 cacheTtlSeconds,
                 "智鲜·引擎",
-                "release 0.6.0",
-                "20261216-01"
+                "release 1.0.0",
+                "20261218-01"
         );
     }
 

@@ -3,7 +3,7 @@ ${AnsiColor.33}   .-----------------.${AnsiColor.DEFAULT}   ${AnsiStyle.BOLD}${s
 ${AnsiColor.33}   |                 |${AnsiColor.DEFAULT}   ${system.slogan:智能管理您的冰箱，让食材更新鲜}
 ${AnsiColor.33}   |             |   |${AnsiColor.DEFAULT}
 ${AnsiColor.33}   |                 |${AnsiColor.DEFAULT}   ${AnsiColor.67}- - - - - - - - - - - - - - -${AnsiColor.DEFAULT}
-${AnsiColor.33}   | - - - - - - - - |${AnsiColor.DEFAULT}   Spring Boot${spring-boot.formatted-version}  ·  ${AnsiColor.33}${system.version:release 0.6.0}${AnsiColor.DEFAULT}
+${AnsiColor.33}   | - - - - - - - - |${AnsiColor.DEFAULT}   Spring Boot${spring-boot.formatted-version}  ·  ${AnsiColor.33}${system.version:release 1.0.0}${AnsiColor.DEFAULT}
 ${AnsiColor.33}   |                 |${AnsiColor.DEFAULT}   ${AnsiStyle.FAINT}profile ${spring.profiles.active:default}  ·  build ${system.build-time:dev}${AnsiStyle.NORMAL}
 ${AnsiColor.33}   |             |   |${AnsiColor.DEFAULT}
 ${AnsiColor.33}   |                 |${AnsiColor.DEFAULT}

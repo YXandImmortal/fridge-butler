@@ -8,7 +8,7 @@
         <CustomLink href="https://github.com/YXandImmortal">YXandImmortal</CustomLink>
       </span>
       <span class="divider">|</span>
-      <span class="font-info">版本: {{ systemVersion || '1.0.0' }}</span>
+      <span class="font-info">版本: {{ systemVersion || 'release 1.0.0' }}</span>
       <span class="divider">|</span>
       <span class="font-info">
         界面字体

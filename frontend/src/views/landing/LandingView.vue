@@ -249,7 +249,7 @@
       </div>
       <div class="footer-bottom">
         <span>© 2026 {{ systemName || '冰箱管理系统' }} by YXandImmortal</span>
-        <span class="footer-version">版本 {{ systemVersion || '1.0.0' }}</span>
+        <span class="footer-version">版本 {{ systemVersion || 'release 1.0.0' }}</span>
       </div>
     </footer>
   </div>

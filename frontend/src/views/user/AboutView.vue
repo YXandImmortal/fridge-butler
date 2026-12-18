@@ -8,7 +8,7 @@
         </div>
       </div>
       <h1 class="about-title">{{ systemName || '冰箱管理系统' }}</h1>
-      <p class="about-version">当前版本：{{ systemVersion || 'v1.0.0' }}</p>
+      <p class="about-version">当前版本：{{ systemVersion || 'release 1.0.0' }}</p>
       <p class="about-slogan">
         {{ slogan || '智能管理冰箱食材，让新鲜触手可及' }}
       </p>

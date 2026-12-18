@@ -3,7 +3,7 @@
  * Do not edit manually.
  * 智鲜·引擎 API
  * 冰箱食材管理与智能助手后端接口契约，供 Swagger UI 调试与前端 Orval 生成客户端使用。
- * OpenAPI spec version: release 0.6.0
+ * OpenAPI spec version: release 1.0.0
  */
 export interface AIChatAttachment {
   fridgeId?: number;

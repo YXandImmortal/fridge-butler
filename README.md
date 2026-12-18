@@ -6,9 +6,9 @@
 
 > **智能管理您的冰箱，让食材更新鲜**
 
-[![Version](https://img.shields.io/badge/version-release%200.6.0-blue)](./CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-release%201.0.0-blue)](./CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-green)](./LICENSE)
-[![Status](https://img.shields.io/badge/status-Closed%20Beta-orange)](mailto:yxandimmortal@qq.com)
+[![Status](https://img.shields.io/badge/status-Released-green)](https://github.com/YXandImmortal/fridge-butler)
 
 🌐 **官方网站**：https://fridge-butler.top
 
@@ -16,13 +16,13 @@
 
 ---
 
-## ⚠️ 内测公告
+## 🎉 正式发布
 
-> **本项目目前处于内测阶段（Closed Beta），功能持续迭代中。**
+> **项目已完成架构重构并发布 1.0.0 正式版本，功能持续迭代中。**
 >
-> 部分配套文档（如详细使用手册、API 接口文档等）暂未完善，敬请谅解。文档将在后续版本中逐步补齐。
+> 部分配套文档（如详细使用手册、API 接口文档等）仍在完善中，敬请谅解。文档将在后续版本中逐步补齐。
 >
-> 如需申请内测使用权限，请发送邮件至：**yxandimmortal@qq.com**
+> 如需获取使用权限，请发送邮件至：**yxandimmortal@qq.com**
 
 ---
 
@@ -163,7 +163,7 @@ $bytes = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Cr
 约定与例外：
 
 - 业务代码通过 `frontend/src/api/*.ts` 门面调用生成函数（门面保留既有导出函数名）；禁止新增绕过 API 层的裸 `request` URL 调用。`orval-mutator` 复用 `utils/request.ts` 的 Axios 实例与拦截器，直接返回后端统一 `Result` 包装对象，不再二次解包。
-- `POST /ai/chat/stream`（SSE 流式聊天）与 `GET /captcha/generate`（验证码图片）通过 `@Hidden` 排除出 OpenAPI，前端保持手写实现；通知列表按 100 条循环分页的逻辑也保留在业务层。
+- `POST /ai/chat/stream`（SSE 流式聊天）与 `GET /captcha/generate`（验证码图片）通过 `@Hidden` 排除出 OpenAPI，前端保持手写实现；通知列表分页加载由业务层按需处理。
 - 导出测试仅在传入 `-Dopenapi.export=<路径>` 时写入快照文件，常规 `mvn test` 不会改写契约快照。
 
 ---
@@ -240,9 +240,9 @@ fridge-butler/
 
 ---
 
-## 🤝 参与内测
+## 🤝 获取使用权限
 
-当前版本为 **内测版本（release 0.6.0）**，采用邀请制 / 激活码机制开放体验。
+当前版本为 **正式版本（release 1.0.0）**，采用邀请制 / 激活码机制开放体验。
 
 如果您对项目感兴趣，欢迎通过以下方式申请：
 
