@@ -123,8 +123,7 @@ class AIChatServiceImplTest {
         user.setId(USER_ID);
         when(userRepository.findByUsername("tester")).thenReturn(Optional.of(user));
         ReflectionTestUtils.setField(aiChatService, "maxHistoryRounds", 2);
-        lenient().when(promptLoader.getPrompt(anyString(), anyString()))
-                .thenAnswer(invocation -> invocation.getArgument(1));
+        lenient().when(promptLoader.getRequiredPrompt(anyString())).thenReturn("测试提示词");
     }
 
     @AfterEach
@@ -288,6 +287,7 @@ class AIChatServiceImplTest {
 
         assertThat(result.getReply().getMessageType()).isEqualTo("action_confirm");
         assertThat(mapData(result)).containsEntry("targetId", 1L)
+                .containsEntry("targetName", "厨房冰箱")
                 .containsEntry("riskLevel", "high")
                 .containsEntry("affectedCount", 3);
         assertThat(result.getSuggestions()).isEmpty();

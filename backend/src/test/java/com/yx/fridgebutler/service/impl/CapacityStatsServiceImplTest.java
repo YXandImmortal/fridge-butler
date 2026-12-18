@@ -153,8 +153,7 @@ class CapacityStatsServiceImplTest {
                 .thenReturn(List.of(), List.of(calculated));
         when(capacityRateRepository.findByFridge_Id(FRIDGE_ID)).thenReturn(Optional.empty());
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
-        when(promptLoader.getPrompt(eq("capacity-estimate-system"), anyString()))
-                .thenAnswer(invocation -> invocation.getArgument(1));
+        when(promptLoader.getRequiredPrompt(eq("capacity-estimate-system"))).thenReturn("容量估算系统提示词");
         when(aiModelService.chat(anyString(), anyString())).thenReturn("约85%");
 
         CapacityStatsVO result = capacityStatsService.getCapacityStats(FRIDGE_ID);

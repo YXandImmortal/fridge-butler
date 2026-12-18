@@ -105,6 +105,7 @@ public enum ResultCode {
      */
     DEEPSEEK_API_ERROR(503, HttpStatus.SERVICE_UNAVAILABLE, "AI 服务调用失败"),
     AI_CONFIG_ERROR(400, HttpStatus.BAD_REQUEST, "AI 配置错误"),
+    AI_PROMPT_TEMPLATE_MISSING(500, HttpStatus.INTERNAL_SERVER_ERROR, "AI 提示词模板缺失"),
 
     /**
      * 采购助手状态码

@@ -79,6 +79,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
@@ -161,8 +162,7 @@ class AIChatServiceImplBranchTest {
             return reference;
         });
         ReflectionTestUtils.setField(aiChatService, "maxHistoryRounds", 10);
-        lenient().when(promptLoader.getPrompt(anyString(), anyString()))
-                .thenAnswer(invocation -> invocation.getArgument(1));
+        lenient().when(promptLoader.getRequiredPrompt(anyString())).thenReturn("测试提示词");
         // 会话/消息/单位等公共查询统一给出宽松默认值，避免同一方法以不同参数调用时触发 PotentialStubbingProblem
         currentSession = session(SESSION_ID, USER_ID, (byte) 0);
         lenient().when(sessionRepository.findBySessionSessionIdAndUserIdAndIsDeleted(
@@ -682,6 +682,40 @@ class AIChatServiceImplBranchTest {
                 .containsExactly(BadgeTriggerType.AI_CHAT);
     }
 
+    /**
+     * 菜谱提示词带上新鲜度；引用冰箱时库存只取该冰箱。
+     */
+    @Test
+    void shouldIncludeFreshnessAndRestrictInventoryToAttachedFridgeInRecipePrompt() {
+        LocalDate today = LocalDate.now(ZONE);
+        when(fridgeRepository.findByOwner_IdAndIsDeletedFalse(eq(USER_ID), any(Sort.class)))
+                .thenReturn(List.of(fridgeEntity(1L, "厨房冰箱"), fridgeEntity(2L, "阳台冰箱")));
+        when(fridgeRepository.findById(1L)).thenReturn(Optional.of(fridgeEntity(1L, "厨房冰箱")));
+        // 牛奶：保质期 7 天、已生产 6 天 → 临期，剩 1 天
+        when(itemRepository.findById(10L))
+                .thenReturn(Optional.of(item(10L, "牛奶", "1", null, 1L, today.minusDays(6), 7)));
+        when(itemRepository.searchItems(eq(List.of(1L)), anyString(), isNull(), isNull(), isNull(), any(Sort.class)))
+                .thenReturn(List.of(
+                        item(11L, "鸡蛋", "10", null, 1L, null, null),
+                        item(12L, "面包", "1", null, 1L, today.minusDays(10), 5)));
+        when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn(
+                "{\"intent\":\"recipe_recommend\",\"params\":{}}",
+                "{\"recipes\":[],\"text\":\"\"}");
+
+        AIChatRequest request = request("用牛奶做菜");
+        request.setAttachments(List.of(
+                AIChatAttachment.builder().type("item").id(10L).name("牛奶").build(),
+                AIChatAttachment.builder().type("fridge").id(1L).name("厨房冰箱").build()));
+
+        aiChatService.chat(request);
+
+        String prompt = userPromptAt(1);
+        assertThat(prompt)
+                .contains("牛奶（临期，剩 1 天）")
+                .contains("面包（已过期，超期 5 天）")
+                .contains("鸡蛋")
+                .contains("括号内为新鲜度");
+    }
     // ==================== 趋势图 ====================
 
     /**
@@ -760,7 +794,7 @@ class AIChatServiceImplBranchTest {
         AIChatDataVO result = aiChatService.chat(request("删除阳台冰箱"));
 
         assertThat(result.getReply().getMessageType()).isEqualTo("text");
-        assertThat(result.getReply().getText()).contains("没有找到你要操作的目标「阳台」");
+        assertThat(result.getReply().getText()).contains("没有找到名称包含「阳台」的冰箱");
     }
 
     /**
@@ -776,41 +810,104 @@ class AIChatServiceImplBranchTest {
 
         assertThat(mapData(result))
                 .containsEntry("targetId", 1L)
+                .containsEntry("targetName", "厨房冰箱")
                 .containsEntry("riskLevel", "medium")
                 .containsEntry("affectedCount", 0);
         assertThat(result.getReply().getText()).contains("该操作不可撤销。");
     }
 
     /**
-     * 清空过期物品：无目标 ID 也允许进入确认流程。
+     * 清空过期物品没有可执行的接口：返回文本说明，不出确认卡片。
      */
     @Test
-    void shouldAskConfirmationForClearExpired() {
+    void shouldReturnUnsupportedTextForClearExpired() {
         when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn(
                 "{\"intent\":\"action_confirm\",\"params\":{\"action\":\"clear_expired\",\"targetName\":\"\"}}");
 
         AIChatDataVO result = aiChatService.chat(request("清空过期的"));
 
-        assertThat(mapData(result))
-                .containsEntry("action", "clear_expired")
-                .containsEntry("targetName", "所有过期物品")
-                .containsEntry("riskLevel", "medium")
-                .containsEntry("targetId", null);
-        assertThat(result.getReply().getText()).isEqualTo("确定要清空所有过期物品吗？");
+        assertThat(result.getReply().getMessageType()).isEqualTo("text");
+        assertThat(result.getReply().getData()).isNull();
+        assertThat(result.getReply().getText()).contains("暂不支持该操作");
     }
 
     /**
-     * 未支持的 action 且无目标 ID 时返回提示文本。
+     * 未支持的 action 返回文本说明，不出确认卡片。
      */
     @Test
-    void shouldReturnNotFoundTextForUnsupportedAction() {
+    void shouldReturnUnsupportedTextForUnsupportedAction() {
         when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn(
                 "{\"intent\":\"action_confirm\",\"params\":{\"action\":\"delete_item\",\"targetName\":\"鸡蛋\"}}");
 
         AIChatDataVO result = aiChatService.chat(request("删除鸡蛋"));
 
         assertThat(result.getReply().getMessageType()).isEqualTo("text");
-        assertThat(result.getReply().getText()).contains("没有找到你要操作的目标「鸡蛋」");
+        assertThat(result.getReply().getText()).contains("暂不支持该操作");
+    }
+
+    /**
+     * 多台冰箱名称都包含关键词时不出卡片，列出候选让用户确认。
+     */
+    @Test
+    void shouldAskToSpecifyFridgeWhenMultipleNamesMatch() {
+        when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn(
+                "{\"intent\":\"action_confirm\",\"params\":{\"action\":\"delete_fridge\",\"targetName\":\"厨房\"}}");
+        when(fridgeService.listMyFridges()).thenReturn(List.of(
+                fridgeVO(1L, "厨房冰箱", 3), fridgeVO(2L, "厨房小冰箱", 1)));
+
+        AIChatDataVO result = aiChatService.chat(request("删除厨房冰箱"));
+
+        assertThat(result.getReply().getMessageType()).isEqualTo("text");
+        assertThat(result.getReply().getText())
+                .contains("有多台冰箱的名称包含「厨房」")
+                .contains("厨房冰箱")
+                .contains("厨房小冰箱");
+    }
+
+    /**
+     * 精确同名优先于包含匹配，避免删错冰箱。
+     */
+    @Test
+    void shouldPreferExactNameMatchOverContains() {
+        when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn(
+                "{\"intent\":\"action_confirm\",\"params\":{\"action\":\"delete_fridge\",\"targetName\":\"厨房\"}}");
+        when(fridgeService.listMyFridges()).thenReturn(List.of(
+                fridgeVO(2L, "厨房冰箱", 3), fridgeVO(1L, "厨房", 1)));
+
+        AIChatDataVO result = aiChatService.chat(request("删除厨房"));
+
+        assertThat(mapData(result))
+                .containsEntry("targetId", 1L)
+                .containsEntry("targetName", "厨房")
+                .containsEntry("riskLevel", "high");
+    }
+
+    /**
+     * 没有给出冰箱名称时不查库，直接提示用户说明。
+     */
+    @Test
+    void shouldAskForFridgeNameWhenTargetNameBlank() {
+        when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn(
+                "{\"intent\":\"action_confirm\",\"params\":{\"action\":\"delete_fridge\",\"targetName\":\"  \"}}");
+
+        AIChatDataVO result = aiChatService.chat(request("删除冰箱"));
+
+        assertThat(result.getReply().getMessageType()).isEqualTo("text");
+        assertThat(result.getReply().getText()).contains("请说明要删除哪一台冰箱");
+    }
+
+    /**
+     * 意图识别提示词模板缺失时请求直接失败，由启动自检的 ERROR 日志定位。
+     */
+    @Test
+    void shouldFailChatWhenIntentPromptTemplateMissing() {
+        when(promptLoader.getRequiredPrompt(eq("intent-recognition")))
+                .thenThrow(BusinessException.aiPromptTemplateMissing("intent-recognition"));
+
+        assertThatThrownBy(() -> aiChatService.chat(request("你好")))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("intent-recognition");
+        verifyNoInteractions(aiModelService);
     }
 
     // ==================== 意图初始化 ====================

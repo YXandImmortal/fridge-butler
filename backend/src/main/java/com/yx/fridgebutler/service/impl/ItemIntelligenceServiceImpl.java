@@ -40,26 +40,6 @@ public class ItemIntelligenceServiceImpl implements ItemIntelligenceService {
      */
     private static final String PROMPT_KEY = "item-recommendation";
 
-    /**
-     * 当外部 prompt 模板缺失时的兜底提示词。
-     */
-    private static final String FALLBACK_PROMPT = """
-            你是一台智能冰箱助手。请根据用户输入的物品名称，判断它是否是真实、可放入冰箱保存的物品。
-
-            可选分类（id: 名称）：
-            {{categories}}
-
-            可选单位（id: 名称, 单位类型）：
-            {{units}}
-
-            请从上述列表中选择最合适的 categoryId 和 unitId，没有合适则返回 null。
-            自由推荐 storageLocation（如冷藏室、冷冻室），没有则返回 null。
-            storedDate 格式 yyyy-MM-dd，默认今天。
-
-            输出严格 JSON：
-            {"valid":true,"itemName":"苹果","categoryId":1,"unitId":1,"storageLocation":"冷藏室","storedDate":"2026-06-15","message":null}
-            """;
-
     @Autowired
     private AiModelService aiModelService;
 
@@ -131,7 +111,7 @@ public class ItemIntelligenceServiceImpl implements ItemIntelligenceService {
     private String buildSystemPrompt(List<BizItemCategory> categories,
                                      List<BizItemUnit> units,
                                      Map<Long, BizUnitType> unitTypeMap) {
-        String template = promptLoader.getPrompt(PROMPT_KEY, FALLBACK_PROMPT);
+        String template = promptLoader.getRequiredPrompt(PROMPT_KEY);
 
         String categoriesText = categories.stream()
                 .filter(c -> !Boolean.TRUE.equals(c.getIsDeleted()))

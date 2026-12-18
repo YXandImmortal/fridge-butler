@@ -102,8 +102,7 @@ class AIChatServiceStreamTest {
         user.setId(USER_ID);
         when(userRepository.findByUsername("tester")).thenReturn(Optional.of(user));
         ReflectionTestUtils.setField(aiChatService, "maxHistoryRounds", 10);
-        lenient().when(promptLoader.getPrompt(anyString(), anyString()))
-                .thenAnswer(invocation -> invocation.getArgument(1));
+        lenient().when(promptLoader.getRequiredPrompt(anyString())).thenReturn("测试提示词");
     }
 
     @AfterEach

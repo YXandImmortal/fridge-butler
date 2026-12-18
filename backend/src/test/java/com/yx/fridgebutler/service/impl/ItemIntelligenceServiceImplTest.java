@@ -60,8 +60,7 @@ class ItemIntelligenceServiceImplTest {
     void setUp() {
         userContext = mockStatic(UserContextUtil.class);
         userContext.when(UserContextUtil::getCurrentUserId).thenReturn(USER_ID);
-        when(promptLoader.getPrompt(eq("item-recommendation"), anyString()))
-                .thenAnswer(invocation -> invocation.getArgument(1));
+        when(promptLoader.getRequiredPrompt(eq("item-recommendation"))).thenReturn("分类：\n{{categories}}\n单位：\n{{units}}\n日期：{{today}}");
         when(categoryRepository.findAllByOwner_IdOrSystemDefault(USER_ID))
                 .thenReturn(List.of(BizItemCategory.builder()
                         .id(3L).categoryName("乳制品").isDeleted(false).build()));

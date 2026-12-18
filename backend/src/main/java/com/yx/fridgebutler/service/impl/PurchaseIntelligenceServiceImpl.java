@@ -119,9 +119,9 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
             return List.of();
         }
 
-        String prompt = buildStorageLocationPrompt(items);
-
         try {
+            // 模板缺失与 AI 调用失败一样降级为全部 null
+            String prompt = buildStorageLocationPrompt(items);
             List<AiModelChatMessage> messages = List.of(
                     AiModelChatMessage.builder().role("system").content(prompt).build(),
                     AiModelChatMessage.builder().role("user").content("请推荐存放位置。").build()
@@ -145,7 +145,7 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
      * 构建存放位置推荐 Prompt。
      */
     private String buildStorageLocationPrompt(List<StorageLocationSuggestRequest> items) {
-        String template = promptLoader.getPrompt(STORAGE_LOCATION_PROMPT_KEY, getStorageLocationFallbackPrompt());
+        String template = promptLoader.getRequiredPrompt(STORAGE_LOCATION_PROMPT_KEY);
         return template.replace("{{items}}", formatStorageLocationItems(items));
     }
 
@@ -244,11 +244,10 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
                     .build();
         }
 
-        // 2. 加载模板并注入变量
-        String prompt = buildDailyPrompt(fridge, summary);
-
+        // 2. 加载模板并注入变量（模板缺失与 AI 调用失败一样降级）
         // 3. 调用 AI
         try {
+            String prompt = buildDailyPrompt(fridge, summary);
             List<AiModelChatMessage> messages = List.of(
                     AiModelChatMessage.builder().role("system").content(prompt).build(),
                     AiModelChatMessage.builder().role("user").content("请推荐本次日常采购清单。").build()
@@ -292,9 +291,10 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
             String templateDesc = loadSceneDesc(sceneTemplate);
             if (sceneDesc == null || sceneDesc.isBlank()) {
                 sceneDesc = templateDesc;
-            } else {
+            } else if (!templateDesc.isBlank()) {
                 sceneDesc = templateDesc + "；用户补充：" + sceneDesc;
             }
+            // 场景模板缺失（templateDesc 为空）时保留用户自己的描述；两者都为空才报"场景描述不能为空"
         }
         if (sceneDesc == null || sceneDesc.isBlank()) {
             throw BusinessException.purchaseSceneDescRequired();
@@ -308,12 +308,11 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
         // 2. 聚合基础数据
         DataSummary summary = aggregateBasicData(fridge);
 
-        // 3. 加载模板并注入变量
-        String prompt = buildSpecialPrompt(fridge, sceneDesc, request.getEstimatedPeople(), summary);
-        log.debug("特殊场景生成请求，Prompt 字符数：{}", prompt.length());
-
+        // 3. 加载模板并注入变量（模板缺失与 AI 调用失败一样降级）
         // 4. 调用 AI
         try {
+            String prompt = buildSpecialPrompt(fridge, sceneDesc, request.getEstimatedPeople(), summary);
+            log.debug("特殊场景生成请求，Prompt 字符数：{}", prompt.length());
             List<AiModelChatMessage> messages = List.of(
                     AiModelChatMessage.builder().role("system").content(prompt).build(),
                     AiModelChatMessage.builder().role("user").content("请生成采购清单。").build()
@@ -399,7 +398,8 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
             summary.setCapacityRate(0);
             summary.setItemCount(items.size());
         }
-        summary.setCapacityStatsAvailable(hasCapacityStats);
+        // 利用率只有在总容量已设置时才有意义：总容量为空时缓存里的 0 只是占位，不能当成真实利用率
+        summary.setCapacityStatsAvailable(hasCapacityStats && fridge.getTotalCapacity() != null);
         summary.setTotalCapacity(fridge.getTotalCapacity());
 
         // 分类和单位：AI 推荐只使用系统默认分类/单位，避免用户测试数据干扰 AI 判断
@@ -432,13 +432,13 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
      * 构建日常推荐 Prompt。
      */
     private String buildDailyPrompt(BizFridge fridge, DataSummary summary) {
-        String template = promptLoader.getPrompt(DAILY_PROMPT_KEY, getDailyFallbackPrompt());
+        String template = promptLoader.getRequiredPrompt(DAILY_PROMPT_KEY);
 
         return template
                 .replace("{{today}}", LocalDate.now().toString())
                 .replace("{{fridgeName}}", fridge.getFridgeName())
-                .replace("{{capacityRate}}", String.valueOf(summary.getCapacityRate()))
-                .replace("{{totalCapacity}}", String.valueOf(summary.getTotalCapacity()))
+                .replace("{{capacityRate}}", summary.isCapacityStatsAvailable() ? summary.getCapacityRate() + "%" : "未统计")
+                .replace("{{totalCapacity}}", summary.getTotalCapacity() != null ? summary.getTotalCapacity() + " 升" : "未设置")
                 .replace("{{inventoryList}}", formatInventoryList(summary.getItems(), summary.getValidUnitMap()))
                 .replace("{{addRecords}}", formatAddRecords(summary.getAddRecords()))
                 .replace("{{takeOutRecords}}", formatTakeOutRecords(summary.getTakeOutRecords()))
@@ -451,8 +451,7 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
      * 构造特殊场景下的冰箱容量提示语。
      * <p>根据总容量和容量利用率的可用性，给出不同的约束说明：</p>
      * <ul>
-     *     <li>两者都缺失：无需考虑容量限制。</li>
-     *     <li>仅总容量缺失：参考利用率，但不受总容量上限约束。</li>
+     *     <li>总容量缺失：容量信息未维护，无需考虑容量限制（此时利用率只是占位 0，不可用）。</li>
      *     <li>仅利用率缺失：按总容量给出粗略上限提示。</li>
      *     <li>两者都有：给出 85%/95% 阈值建议。</li>
      * </ul>
@@ -461,13 +460,8 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
         boolean totalCapacityAvailable = summary.getTotalCapacity() != null;
         boolean rateAvailable = summary.isCapacityStatsAvailable();
 
-        if (!totalCapacityAvailable && !rateAvailable) {
-            return "冰箱容量信息未维护（总容量未设置、容量利用率未统计），本场景推荐无需考虑容量限制。";
-        }
-
         if (!totalCapacityAvailable) {
-            return String.format("总容量未设置，当前容量利用率为 %d%%。推荐时无需严格受限于总容量，但可适当参考当前利用率，避免过量采购。",
-                    summary.getCapacityRate());
+            return "冰箱容量信息未维护（总容量未设置、容量利用率未统计），本场景推荐无需考虑容量限制。";
         }
 
         if (!rateAvailable) {
@@ -483,7 +477,7 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
      * 构建特殊场景生成 Prompt。
      */
     private String buildSpecialPrompt(BizFridge fridge, String sceneDesc, Integer estimatedPeople, DataSummary summary) {
-        String template = promptLoader.getPrompt(SPECIAL_PROMPT_KEY, getSpecialFallbackPrompt());
+        String template = promptLoader.getRequiredPrompt(SPECIAL_PROMPT_KEY);
 
         // 场景文件中已自带单位（人/个宝宝），这里只替换数字
         String peopleText = String.valueOf(estimatedPeople);
@@ -643,7 +637,7 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
      */
     private String loadSceneDesc(SceneTemplate template) {
         String key = template.getPromptFile().replace(".md", "");
-        String content = promptLoader.getPrompt(key, null);
+        String content = promptLoader.getPrompt(key);
         return content != null ? content.trim() : "";
     }
 
@@ -745,160 +739,6 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
                 .tips(List.of())
                 .items(List.of())
                 .build();
-    }
-
-    private String getStorageLocationFallbackPrompt() {
-        return """
-                你是一名冰箱收纳助手。请为以下需要放入冰箱的物品推荐合适的存放位置。
-
-                冰箱常见存放位置：冷藏室、冷藏室门架、冷藏室抽屉、冷冻室、冷冻室抽屉。
-
-                请根据物品名称、分类和保质期推荐最合适的位置：
-                - 生鲜肉类、海鲜、冷冻食品 → 冷冻室或冷冻室抽屉
-                - 蔬菜水果 → 冷藏室抽屉
-                - 蛋类、乳制品、饮料、熟食 → 冷藏室或冷藏室门架
-                - 其他需要冷藏的物品 → 冷藏室
-
-                待推荐物品（按序号）：
-                {{items}}
-
-                要求：
-                1. 输出必须是合法 JSON，不要 Markdown 代码块，不要任何额外解释文字，字符串值使用双引号，禁止尾逗号。
-                2. 返回格式：{"locations": [{"index": 0, "storageLocation": "冷冻室"}, ...]}
-                3. index 必须严格对应输入物品的序号（从 0 开始）。
-                4. storageLocation 只能是上述常见位置之一，尽量简短。
-                5. 每个输入物品都必须返回一个位置，不能遗漏。
-                """;
-    }
-
-    private String getDailyFallbackPrompt() {
-        return """
-                你是一名专业的的采购助手。请根据用户冰箱的实际情况，推荐本次日常采购清单。
-
-                【当前日期】
-                {{today}}
-
-                冰箱信息：
-                - 名称：{{fridgeName}}
-                - 容量利用率：{{capacityRate}}%
-                - 总容量：{{totalCapacity}} 升
-
-                当前库存：
-                {{inventoryList}}
-
-                近30天入库记录：
-                {{addRecords}}
-
-                近30天取出记录：
-                {{takeOutRecords}}
-
-                高频消耗物品（取出次数Top 10）：
-                {{frequentItems}}
-
-                可选分类（id: 名称）：
-                {{categories}}
-
-                可选单位（id: 名称）：
-                {{units}}
-
-                要求：
-                1. 推荐 5-10 个物品，给出建议采购数量。
-                2. 优先补充库存低、消耗快的物品。
-                3. 若容量利用率超过 85%，建议减少新增或优先消耗库存。
-                4. 若容量利用率超过 95%，在 tips 中增加"冰箱容量紧张，建议优先消耗库存"。
-                5. 格式化为 JSON，外层包含 sufficientData=true, insufficientReason=null, tips, items 数组。
-                6. items 每个元素包含：itemName, plannedNum, unitId, categoryId, storeInFridge, reason
-                   - unitId 和 categoryId 必须从上述可选列表中选择，返回对应ID。
-                   - 没有合适分类或单位时返回 null。
-                   - storeInFridge 表示采购后是否建议存入冰箱（true/false）。例如大米、调料等常温物品返回 false；肉类、蔬菜、乳制品等返回 true。
-                7. tips 必须是字符串数组，提供 1-3 条采购建议；如果没有建议可返回空数组 []。
-                8. 若当前库存、近30天入库/取出记录均严重不足（如库存不足3种且没有任何历史记录），可将 sufficientData 设为 false，并在 insufficientReason 中说明原因，items 设为空数组。
-                9. 输出必须是一行合法JSON，不要 Markdown 代码块，不要任何额外解释文字，字符串值使用双引号，禁止尾逗号。
-
-                示例：
-                当前库存：
-                1. 鸡蛋 2个
-                2. 牛奶 0.5升
-                3. 大米 5千克
-                4. 苹果 3个
-                5. 西红柿 1个
-
-                输出：
-                {
-                  "sufficientData": true,
-                  "insufficientReason": null,
-                  "tips": ["鸡蛋库存偏低，建议优先补充", "牛奶剩余不足1升，可按家庭日消耗量采购"],
-                  "items": [
-                    {"itemName": "鸡蛋", "plannedNum": 20, "unitId": 1, "categoryId": 2, "storeInFridge": true, "reason": "库存仅剩2个，日常消耗快"},
-                    {"itemName": "牛奶", "plannedNum": 2, "unitId": 3, "categoryId": 4, "storeInFridge": true, "reason": "库存不足1升，需补充"},
-                    {"itemName": "大米", "plannedNum": 5, "unitId": 5, "categoryId": 6, "storeInFridge": false, "reason": "日常主食，常温保存即可"}
-                  ]
-                }
-                """;
-    }
-
-    private String getSpecialFallbackPrompt() {
-        return """
-                你是一名专业的采购助手。请根据用户场景以及用户的冰箱情况生成采购清单。
-
-                【当前日期】
-                {{today}}
-
-                场景：{{sceneDesc}}
-
-                目标冰箱：{{fridgeName}}
-                现有库存：
-                {{inventoryList}}
-
-                冰箱容量情况：
-                - 总容量：{{totalCapacity}}
-                - 容量利用率：{{capacityRate}}
-
-                {{capacityHint}}
-
-                参与人数/数量：{{estimatedPeople}}
-
-                可选分类（id: 名称）：
-                {{categories}}
-
-                可选单位（id: 名称）：
-                {{units}}
-
-                要求：
-                1. 生成完整的采购清单，必须包含食材、调料、辅料中场景必需的物品，即使库存中已有同类物品，只要数量预估不足，也应列入清单并说明原因。
-                2. 必须至少生成 1 件物品，除非场景本身无需任何采购（例如"查看库存"类场景，此时请在 tips 中说明原因，并将 items 设为空数组）。
-                3. 对库存中已有的物品，请根据参与人数/数量评估消耗量，如需补购，在 reason 中注明"库存不足，需补充X份"。
-                4. 场景核心食材（如火锅的肉类/锅底、烧烤的肉类/调料）isEssential 必须为 true；锦上添花类为 false；至少应有 1 件物品的 isEssential 为 true。
-                5. 参考上述"冰箱容量情况"。若容量信息完整且利用率超过 85%，建议减少新增或优先消耗库存；若超过 95%，请在 tips 中增加"冰箱容量紧张，建议优先消耗库存"。若容量信息未维护（总容量未设置或利用率未统计），则按场景需求正常推荐，无需考虑容量限制。
-                6. 格式化为 JSON，外层包含 sufficientData=true, insufficientReason=null, tips, items 数组。
-                7. items 每个元素包含：itemName, plannedNum, unitId, categoryId, isEssential, storeInFridge, reason
-                   - unitId 和 categoryId 必须从上述可选列表中选择，返回对应ID。
-                   - 如果没有完全匹配的分类或单位，请选择最接近的并返回其ID，实在无匹配时返回 null。
-                   - isEssential 表示是否必需（true/false）。
-                   - storeInFridge 表示采购后是否建议存入冰箱（true/false）。例如大米、黑胡椒、火锅底料等常温或调料类物品应返回 false；肉类、蔬菜、乳制品等应返回 true。
-                8. tips 必须是字符串数组，提供 1-2 条采购建议；如果没有建议可返回空数组 []。
-                9. 输出必须是一行合法JSON，不要 Markdown 代码块，不要任何额外解释文字，字符串值使用双引号，禁止尾逗号。
-
-                示例：
-                场景：周末家庭火锅聚餐，预计4人参与
-                现有库存：
-                1. 牛肉卷 0盒
-                2. 羊肉卷 1盒
-                3. 土豆 3个
-                4. 金针菇 1包
-
-                输出：
-                {
-                  "sufficientData": true,
-                  "insufficientReason": null,
-                  "tips": ["火锅底料和蘸料通常不放在冰箱里，请按需准备", "蔬菜类建议当天购买"],
-                  "items": [
-                    {"itemName": "牛肉卷", "plannedNum": 2, "unitId": 5, "categoryId": 6, "isEssential": true, "storeInFridge": true, "reason": "库存为0，火锅主材必需"},
-                    {"itemName": "火锅底料", "plannedNum": 1, "unitId": 9, "categoryId": 10, "isEssential": true, "storeInFridge": false, "reason": "火锅必需调料，通常常温保存"},
-                    {"itemName": "金针菇", "plannedNum": 2, "unitId": 7, "categoryId": 8, "isEssential": false, "storeInFridge": true, "reason": "库存只有1包，4人聚餐建议增量"}
-                  ]
-                }
-                """;
     }
 
     /**

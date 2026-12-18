@@ -590,6 +590,20 @@ public class BusinessException extends RuntimeException {
         );
     }
 
+    /**
+     * 创建 AI 提示词模板缺失异常（携带缺失的模板 key）。
+     *
+     * @param key 缺失的提示词模板 key
+     * @return AI 提示词模板缺失业务异常
+     */
+    public static BusinessException aiPromptTemplateMissing(String key) {
+        return new BusinessException(
+                ResultCode.AI_PROMPT_TEMPLATE_MISSING.getCode(),
+                ResultCode.AI_PROMPT_TEMPLATE_MISSING.getHttpStatus(),
+                ResultCode.AI_PROMPT_TEMPLATE_MISSING.getMessage() + ": " + key
+        );
+    }
+
     // ======================== 采购助手相关 ========================
 
     /**

@@ -209,8 +209,7 @@ class CapacityStatsServiceImplBranchTest {
         when(addRecordRepository.existsByFridge_IdAndCreateTimeAfter(eq(FRIDGE_ID), any(Instant.class)))
                 .thenReturn(true);
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
-        when(promptLoader.getPrompt(eq("capacity-estimate-system"), anyString()))
-                .thenAnswer(invocation -> invocation.getArgument(1));
+        when(promptLoader.getRequiredPrompt(eq("capacity-estimate-system"))).thenReturn("容量估算系统提示词");
         when(aiModelService.chat(anyString(), anyString())).thenReturn("42");
 
         capacityStatsService.getCapacityStats(FRIDGE_ID);
@@ -249,8 +248,7 @@ class CapacityStatsServiceImplBranchTest {
         when(capacityRateRepository.findByFridge_IdIn(List.of(FRIDGE_ID))).thenReturn(List.of(cache));
         when(capacityRateRepository.findByFridge_Id(FRIDGE_ID)).thenReturn(Optional.of(cache));
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
-        when(promptLoader.getPrompt(eq("capacity-estimate-system"), anyString()))
-                .thenAnswer(invocation -> invocation.getArgument(1));
+        when(promptLoader.getRequiredPrompt(eq("capacity-estimate-system"))).thenReturn("容量估算系统提示词");
         when(aiModelService.chat(anyString(), anyString())).thenReturn("30");
 
         capacityStatsService.getCapacityStats(FRIDGE_ID);
@@ -272,8 +270,7 @@ class CapacityStatsServiceImplBranchTest {
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
         when(fridgeTypeRepository.findByIdAndIsDeletedFalse(5L))
                 .thenReturn(Optional.of(BizFridgeType.builder().id(5L).typeName("双门").build()));
-        when(promptLoader.getPrompt(eq("capacity-estimate-system"), anyString()))
-                .thenAnswer(invocation -> invocation.getArgument(1));
+        when(promptLoader.getRequiredPrompt(eq("capacity-estimate-system"))).thenReturn("容量估算系统提示词");
         when(aiModelService.chat(anyString(), anyString())).thenReturn("35");
 
         capacityStatsService.getCapacityStats(FRIDGE_ID);
@@ -296,8 +293,7 @@ class CapacityStatsServiceImplBranchTest {
         when(takeOutRecordRepository.existsByFridge_IdAndCreateTimeAfter(eq(FRIDGE_ID), any(Instant.class)))
                 .thenReturn(true);
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
-        when(promptLoader.getPrompt(eq("capacity-estimate-system"), anyString()))
-                .thenAnswer(invocation -> invocation.getArgument(1));
+        when(promptLoader.getRequiredPrompt(eq("capacity-estimate-system"))).thenReturn("容量估算系统提示词");
         when(aiModelService.chat(anyString(), anyString())).thenReturn("20");
 
         capacityStatsService.getCapacityStats(FRIDGE_ID);
@@ -322,8 +318,7 @@ class CapacityStatsServiceImplBranchTest {
         when(changeRecordRepository.existsByFridge_IdAndCreateTimeAfterAndChangeType(
                 eq(FRIDGE_ID), any(Instant.class), eq("UPDATE_NUM"))).thenReturn(true);
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
-        when(promptLoader.getPrompt(eq("capacity-estimate-system"), anyString()))
-                .thenAnswer(invocation -> invocation.getArgument(1));
+        when(promptLoader.getRequiredPrompt(eq("capacity-estimate-system"))).thenReturn("容量估算系统提示词");
         when(aiModelService.chat(anyString(), anyString())).thenReturn("25");
 
         capacityStatsService.getCapacityStats(FRIDGE_ID);
@@ -379,8 +374,7 @@ class CapacityStatsServiceImplBranchTest {
         when(capacityRateRepository.findByFridge_IdIn(List.of(FRIDGE_ID))).thenReturn(List.of());
         when(capacityRateRepository.findByFridge_Id(FRIDGE_ID)).thenReturn(Optional.empty());
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
-        when(promptLoader.getPrompt(eq("capacity-estimate-system"), anyString()))
-                .thenAnswer(invocation -> invocation.getArgument(1));
+        when(promptLoader.getRequiredPrompt(eq("capacity-estimate-system"))).thenReturn("容量估算系统提示词");
         when(aiModelService.chat(anyString(), anyString())).thenThrow(new RuntimeException("ai down"));
 
         capacityStatsService.getCapacityStats(FRIDGE_ID);
@@ -401,8 +395,7 @@ class CapacityStatsServiceImplBranchTest {
         when(capacityRateRepository.findByFridge_Id(FRIDGE_ID))
                 .thenReturn(Optional.empty(), Optional.of(old));
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
-        when(promptLoader.getPrompt(eq("capacity-estimate-system"), anyString()))
-                .thenAnswer(invocation -> invocation.getArgument(1));
+        when(promptLoader.getRequiredPrompt(eq("capacity-estimate-system"))).thenReturn("容量估算系统提示词");
         when(aiModelService.chat(anyString(), anyString())).thenThrow(new RuntimeException("ai down"));
 
         CapacityStatsVO result = capacityStatsService.getCapacityStats(FRIDGE_ID);
@@ -423,8 +416,7 @@ class CapacityStatsServiceImplBranchTest {
         when(capacityRateRepository.findByFridge_IdIn(List.of(FRIDGE_ID))).thenReturn(List.of());
         when(capacityRateRepository.findByFridge_Id(FRIDGE_ID)).thenReturn(Optional.empty());
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
-        when(promptLoader.getPrompt(eq("capacity-estimate-system"), anyString()))
-                .thenAnswer(invocation -> invocation.getArgument(1));
+        when(promptLoader.getRequiredPrompt(eq("capacity-estimate-system"))).thenReturn("容量估算系统提示词");
         when(aiModelService.chat(anyString(), anyString())).thenReturn("约120%");
 
         capacityStatsService.getCapacityStats(FRIDGE_ID);
@@ -442,8 +434,7 @@ class CapacityStatsServiceImplBranchTest {
         when(capacityRateRepository.findByFridge_IdIn(List.of(FRIDGE_ID))).thenReturn(List.of());
         when(capacityRateRepository.findByFridge_Id(FRIDGE_ID)).thenReturn(Optional.empty());
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
-        when(promptLoader.getPrompt(eq("capacity-estimate-system"), anyString()))
-                .thenAnswer(invocation -> invocation.getArgument(1));
+        when(promptLoader.getRequiredPrompt(eq("capacity-estimate-system"))).thenReturn("容量估算系统提示词");
         when(aiModelService.chat(anyString(), anyString())).thenReturn("无法估算");
 
         capacityStatsService.getCapacityStats(FRIDGE_ID);
@@ -461,8 +452,7 @@ class CapacityStatsServiceImplBranchTest {
         when(capacityRateRepository.findByFridge_IdIn(List.of(FRIDGE_ID))).thenReturn(List.of());
         when(capacityRateRepository.findByFridge_Id(FRIDGE_ID)).thenReturn(Optional.empty());
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
-        when(promptLoader.getPrompt(eq("capacity-estimate-system"), anyString()))
-                .thenAnswer(invocation -> invocation.getArgument(1));
+        when(promptLoader.getRequiredPrompt(eq("capacity-estimate-system"))).thenReturn("容量估算系统提示词");
         when(aiModelService.chat(anyString(), anyString())).thenReturn("   ");
 
         capacityStatsService.getCapacityStats(FRIDGE_ID);
@@ -479,8 +469,7 @@ class CapacityStatsServiceImplBranchTest {
         when(capacityRateRepository.findByFridge_IdIn(List.of(FRIDGE_ID))).thenReturn(List.of());
         when(capacityRateRepository.findByFridge_Id(FRIDGE_ID)).thenReturn(Optional.empty());
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
-        when(promptLoader.getPrompt(eq("capacity-estimate-system"), anyString()))
-                .thenAnswer(invocation -> invocation.getArgument(1));
+        when(promptLoader.getRequiredPrompt(eq("capacity-estimate-system"))).thenReturn("容量估算系统提示词");
         when(aiModelService.chat(anyString(), anyString())).thenReturn("99999999999999");
 
         capacityStatsService.getCapacityStats(FRIDGE_ID);
@@ -507,8 +496,7 @@ class CapacityStatsServiceImplBranchTest {
                 BizItemUnit.builder().id(5L).unitName("盒").build()));
         when(fridgeTypeRepository.findByIdAndIsDeletedFalse(5L))
                 .thenReturn(Optional.of(BizFridgeType.builder().id(5L).typeName("双门").build()));
-        when(promptLoader.getPrompt(eq("capacity-estimate-system"), anyString()))
-                .thenAnswer(invocation -> invocation.getArgument(1));
+        when(promptLoader.getRequiredPrompt(eq("capacity-estimate-system"))).thenReturn("容量估算系统提示词");
         when(aiModelService.chat(anyString(), anyString())).thenReturn("55");
 
         capacityStatsService.getCapacityStats(FRIDGE_ID);
@@ -536,8 +524,7 @@ class CapacityStatsServiceImplBranchTest {
         when(capacityRateRepository.findByFridge_Id(FRIDGE_ID)).thenReturn(Optional.empty());
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of(
                 item(1L, "牛奶", null, null, null)));
-        when(promptLoader.getPrompt(eq("capacity-estimate-system"), anyString()))
-                .thenAnswer(invocation -> invocation.getArgument(1));
+        when(promptLoader.getRequiredPrompt(eq("capacity-estimate-system"))).thenReturn("容量估算系统提示词");
         when(aiModelService.chat(anyString(), anyString())).thenReturn("10");
 
         capacityStatsService.getCapacityStats(FRIDGE_ID);

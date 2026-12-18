@@ -164,7 +164,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
                 StorageLocationSuggestRequest.builder().itemName("盐").categoryName("调味").build(),
                 StorageLocationSuggestRequest.builder().itemName("速冻水饺").shelfLifeDays(180).build(),
                 StorageLocationSuggestRequest.builder().itemName("苹果").categoryName("   ").build());
-        when(promptLoader.getPrompt(eq(STORAGE_LOCATION_PROMPT_KEY), anyString())).thenReturn("物品：\n{{items}}");
+        when(promptLoader.getRequiredPrompt(eq(STORAGE_LOCATION_PROMPT_KEY))).thenReturn("物品：\n{{items}}");
         when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn("""
                 ```json
                 {"locations":[
@@ -194,7 +194,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
                 StorageLocationSuggestRequest.builder().itemName("牛奶").build(),
                 StorageLocationSuggestRequest.builder().itemName("鸡蛋").build(),
                 StorageLocationSuggestRequest.builder().itemName("苹果").build());
-        when(promptLoader.getPrompt(eq(STORAGE_LOCATION_PROMPT_KEY), anyString())).thenReturn("{{items}}");
+        when(promptLoader.getRequiredPrompt(eq(STORAGE_LOCATION_PROMPT_KEY))).thenReturn("{{items}}");
         when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn(
                 (String) null,
                 "   ",
@@ -273,7 +273,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
                 takeOutRecord("鸡蛋", null, null)));
         stubBasicData(CapacityStatsVO.builder().avgRate(0).fridgeRates(null).build(),
                 List.of(), List.of(), List.of());
-        when(promptLoader.getPrompt(eq(DAILY_PROMPT_KEY), anyString()))
+        when(promptLoader.getRequiredPrompt(eq(DAILY_PROMPT_KEY)))
                 .thenReturn("分类:{{categories}}|单位:{{units}}|高频:{{frequentItems}}");
         when(aiModelService.chat(any(AiModelChatRequest.class))).thenThrow(new RuntimeException("AI down"));
 
@@ -316,7 +316,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
                 List.of(unit(5L, "盒", 6L, false), unit(6L, "  ", 6L, false),
                         unit(7L, "个", 6L, true), unit(10L, "包", 8L, false)),
                 List.of(unitType(6L, "数量", false), unitType(8L, "包装", true)));
-        when(promptLoader.getPrompt(eq(DAILY_PROMPT_KEY), anyString()))
+        when(promptLoader.getRequiredPrompt(eq(DAILY_PROMPT_KEY)))
                 .thenReturn("库存:{{inventoryList}}入库:{{addRecords}}取出:{{takeOutRecords}}分类:{{categories}}单位:{{units}}");
         when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn("""
                 ```json
@@ -543,13 +543,13 @@ class PurchaseIntelligenceServiceImplBranchTest {
     void shouldRejectSpecialSceneWhenTemplatePromptContentMissing() {
         stubCurrentUser();
         stubFridge(fridge(100));
-        when(promptLoader.getPrompt(eq("scene-hotpot"), isNull())).thenReturn(null);
+        when(promptLoader.getPrompt(eq("scene-hotpot"))).thenReturn(null);
 
         assertThatThrownBy(() -> purchaseIntelligenceService.recommend(
                 new PurchaseRecommendRequest(FRIDGE_ID, "special", null, "hotpot", 2)))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage("场景描述不能为空");
-        verify(promptLoader).getPrompt(eq("scene-hotpot"), isNull());
+        verify(promptLoader).getPrompt(eq("scene-hotpot"));
         verifyNoInteractions(aiModelService, itemRepository, capacityStatsService);
     }
 
@@ -563,8 +563,8 @@ class PurchaseIntelligenceServiceImplBranchTest {
                 List.of(category(3L, "乳制品", false)),
                 List.of(unit(5L, "盒", 6L, false)),
                 List.of(unitType(6L, "数量", false)));
-        when(promptLoader.getPrompt(eq("scene-hotpot"), isNull())).thenReturn("  周末火锅，{{estimatedPeople}}人  ");
-        when(promptLoader.getPrompt(eq(SPECIAL_PROMPT_KEY), anyString())).thenReturn(
+        when(promptLoader.getPrompt(eq("scene-hotpot"))).thenReturn("  周末火锅，{{estimatedPeople}}人  ");
+        when(promptLoader.getRequiredPrompt(eq(SPECIAL_PROMPT_KEY))).thenReturn(
                 "场景:{{sceneDesc}}|人数:{{estimatedPeople}}|库存:{{inventoryList}}|分类:{{categories}}|单位:{{units}}"
                         + "|容量:{{totalCapacity}}|利用率:{{capacityRate}}|提示:{{capacityHint}}|名称:{{fridgeName}}|日期:{{today}}");
         when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn("""
@@ -611,7 +611,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
         stubFridge(fridge(null));
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
         stubBasicData(null, List.of(), List.of(), List.of());
-        when(promptLoader.getPrompt(eq(SPECIAL_PROMPT_KEY), anyString())).thenReturn(
+        when(promptLoader.getRequiredPrompt(eq(SPECIAL_PROMPT_KEY))).thenReturn(
                 "总容量:{{totalCapacity}}|利用率:{{capacityRate}}|提示:{{capacityHint}}"
                         + "|库存:{{inventoryList}}|分类:{{categories}}|单位:{{units}}");
         when(aiModelService.chat(any(AiModelChatRequest.class)))
@@ -635,12 +635,12 @@ class PurchaseIntelligenceServiceImplBranchTest {
     }
 
     @Test
-    void shouldUseRateOnlyCapacityHintWhenTotalCapacityMissing() {
+    void shouldUseNoCapacityHintWhenTotalCapacityMissingEvenIfRatePresent() {
         stubCurrentUser();
         stubFridge(fridge(null));
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
         stubBasicData(capacityStats(70), List.of(), List.of(), List.of());
-        when(promptLoader.getPrompt(eq(SPECIAL_PROMPT_KEY), anyString())).thenReturn(
+        when(promptLoader.getRequiredPrompt(eq(SPECIAL_PROMPT_KEY))).thenReturn(
                 "总容量:{{totalCapacity}}|利用率:{{capacityRate}}|提示:{{capacityHint}}");
         when(aiModelService.chat(any(AiModelChatRequest.class)))
                 .thenReturn("{\"sufficientData\":true,\"tips\":[],\"items\":[]}");
@@ -652,9 +652,53 @@ class PurchaseIntelligenceServiceImplBranchTest {
         verify(aiModelService).chat(captor.capture());
         assertThat(captor.getValue().getMessages().getFirst().getContent())
                 .contains("总容量:未设置")
-                .contains("利用率:70%")
-                .contains("提示:总容量未设置，当前容量利用率为 70%。推荐时无需严格受限于总容量，"
-                        + "但可适当参考当前利用率，避免过量采购。");
+                .contains("利用率:未统计")
+                .contains("提示:冰箱容量信息未维护（总容量未设置、容量利用率未统计），本场景推荐无需考虑容量限制。");
+    }
+
+    @Test
+    void shouldRenderUnsetCapacityInDailyPromptWhenTotalCapacityMissing() {
+        stubCurrentUser();
+        stubDailyData(fridge(null),
+                List.of(fridgeItem("牛奶", null, null), fridgeItem("鸡蛋", null, null), fridgeItem("大米", null, null)),
+                List.of(addRecord("牛奶", null, null), addRecord("鸡蛋", null, null), addRecord("大米", null, null)),
+                List.of(takeOutRecord("牛奶", null, null), takeOutRecord("鸡蛋", null, null), takeOutRecord("大米", null, null)));
+        stubBasicData(capacityStats(50), List.of(), List.of(), List.of());
+        when(promptLoader.getRequiredPrompt(eq(DAILY_PROMPT_KEY)))
+                .thenReturn("总容量:{{totalCapacity}}|利用率:{{capacityRate}}");
+        when(aiModelService.chat(any(AiModelChatRequest.class)))
+                .thenReturn("{\"sufficientData\":true,\"tips\":[],\"items\":[]}");
+
+        purchaseIntelligenceService.recommend(dailyRequest());
+
+        ArgumentCaptor<AiModelChatRequest> captor = ArgumentCaptor.forClass(AiModelChatRequest.class);
+        verify(aiModelService).chat(captor.capture());
+        assertThat(captor.getValue().getMessages().getFirst().getContent())
+                .contains("总容量:未设置")
+                .contains("利用率:未统计")
+                .doesNotContain("null");
+    }
+
+    @Test
+    void shouldRenderCapacityValuesInDailyPromptWhenAvailable() {
+        stubCurrentUser();
+        stubDailyData(fridge(100),
+                List.of(fridgeItem("牛奶", null, null), fridgeItem("鸡蛋", null, null), fridgeItem("大米", null, null)),
+                List.of(addRecord("牛奶", null, null), addRecord("鸡蛋", null, null), addRecord("大米", null, null)),
+                List.of(takeOutRecord("牛奶", null, null), takeOutRecord("鸡蛋", null, null), takeOutRecord("大米", null, null)));
+        stubBasicData(capacityStats(50), List.of(), List.of(), List.of());
+        when(promptLoader.getRequiredPrompt(eq(DAILY_PROMPT_KEY)))
+                .thenReturn("总容量:{{totalCapacity}}|利用率:{{capacityRate}}");
+        when(aiModelService.chat(any(AiModelChatRequest.class)))
+                .thenReturn("{\"sufficientData\":true,\"tips\":[],\"items\":[]}");
+
+        purchaseIntelligenceService.recommend(dailyRequest());
+
+        ArgumentCaptor<AiModelChatRequest> captor = ArgumentCaptor.forClass(AiModelChatRequest.class);
+        verify(aiModelService).chat(captor.capture());
+        assertThat(captor.getValue().getMessages().getFirst().getContent())
+                .contains("总容量:100 升")
+                .contains("利用率:50%");
     }
 
     @Test
@@ -663,7 +707,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
         stubFridge(fridge(200));
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
         stubBasicData(null, List.of(), List.of(), List.of());
-        when(promptLoader.getPrompt(eq(SPECIAL_PROMPT_KEY), anyString())).thenReturn(
+        when(promptLoader.getRequiredPrompt(eq(SPECIAL_PROMPT_KEY))).thenReturn(
                 "总容量:{{totalCapacity}}|利用率:{{capacityRate}}|提示:{{capacityHint}}");
         when(aiModelService.chat(any(AiModelChatRequest.class)))
                 .thenReturn("{\"sufficientData\":true,\"tips\":[],\"items\":[]}");
@@ -686,7 +730,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
         stubFridge(fridge(100));
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
         stubBasicData(capacityStats(50), List.of(), List.of(), List.of());
-        when(promptLoader.getPrompt(eq(SPECIAL_PROMPT_KEY), anyString())).thenReturn("场景:{{sceneDesc}}");
+        when(promptLoader.getRequiredPrompt(eq(SPECIAL_PROMPT_KEY))).thenReturn("场景:{{sceneDesc}}");
         when(aiModelService.chat(any(AiModelChatRequest.class))).thenThrow(new RuntimeException("AI down"));
 
         PurchaseRecommendVO result = purchaseIntelligenceService.recommend(
@@ -709,7 +753,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
         stubFridge(fridge(null));
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
         stubBasicData(null, List.of(), List.of(), List.of());
-        when(promptLoader.getPrompt(eq(SPECIAL_PROMPT_KEY), anyString())).thenReturn("场景:{{sceneDesc}}");
+        when(promptLoader.getRequiredPrompt(eq(SPECIAL_PROMPT_KEY))).thenReturn("场景:{{sceneDesc}}");
         when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn(
                 "{\"sufficientData\":false,\"insufficientReason\":\"冰箱太空了\",\"tips\":\"先买点基础食材\","
                         + "\"items\":[{\"itemName\":\"不应出现\"}]}");
@@ -732,7 +776,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
         stubFridge(fridge(null));
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
         stubBasicData(null, List.of(), List.of(), List.of());
-        when(promptLoader.getPrompt(eq(SPECIAL_PROMPT_KEY), anyString())).thenReturn("场景:{{sceneDesc}}");
+        when(promptLoader.getRequiredPrompt(eq(SPECIAL_PROMPT_KEY))).thenReturn("场景:{{sceneDesc}}");
         when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn("   ", "不是 JSON");
 
         List<PurchaseRecommendVO> results = List.of(
@@ -780,7 +824,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
         stubFridge(fridge(null));
         when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(null);
         stubBasicData(null, null, null, null);
-        when(promptLoader.getPrompt(eq(SPECIAL_PROMPT_KEY), anyString()))
+        when(promptLoader.getRequiredPrompt(eq(SPECIAL_PROMPT_KEY)))
                 .thenReturn("库存:{{inventoryList}}|分类:{{categories}}|单位:{{units}}");
         when(aiModelService.chat(any(AiModelChatRequest.class)))
                 .thenReturn("{\"sufficientData\":true,\"tips\":[],\"items\":[]}");
@@ -825,6 +869,48 @@ class PurchaseIntelligenceServiceImplBranchTest {
                 .isEqualTo("（暂无库存）");
     }
 
+    /**
+     * 日常推荐提示词模板缺失：与 AI 调用失败一样降级，不调用 AI。
+     */
+    @Test
+    void shouldDegradeDailyWhenPromptTemplateMissing() {
+        stubCurrentUser();
+        stubDailyData(fridge(100),
+                List.of(fridgeItem("牛奶", null, null), fridgeItem("鸡蛋", null, null), fridgeItem("大米", null, null)),
+                List.of(addRecord("牛奶", null, null), addRecord("鸡蛋", null, null), addRecord("大米", null, null)),
+                List.of(takeOutRecord("牛奶", null, null), takeOutRecord("鸡蛋", null, null), takeOutRecord("大米", null, null)));
+        stubBasicData(capacityStats(50), List.of(), List.of(), List.of());
+        when(promptLoader.getRequiredPrompt(eq(DAILY_PROMPT_KEY)))
+                .thenThrow(BusinessException.aiPromptTemplateMissing(DAILY_PROMPT_KEY));
+
+        PurchaseRecommendVO result = purchaseIntelligenceService.recommend(dailyRequest());
+
+        assertThat(result.getSufficientData()).isFalse();
+        assertThat(result.getInsufficientReason()).contains("AI 推荐服务暂不可用");
+        assertThat(result.getItems()).isEmpty();
+        verifyNoInteractions(aiModelService);
+    }
+
+    /**
+     * 特殊场景提示词模板缺失：与 AI 调用失败一样降级，不调用 AI。
+     */
+    @Test
+    void shouldDegradeSpecialWhenPromptTemplateMissing() {
+        stubCurrentUser();
+        stubFridge(fridge(100));
+        when(itemRepository.findByFridge_IdAndIsDeletedFalse(FRIDGE_ID)).thenReturn(List.of());
+        stubBasicData(capacityStats(50), List.of(), List.of(), List.of());
+        when(promptLoader.getRequiredPrompt(eq(SPECIAL_PROMPT_KEY)))
+                .thenThrow(BusinessException.aiPromptTemplateMissing(SPECIAL_PROMPT_KEY));
+
+        PurchaseRecommendVO result = purchaseIntelligenceService.recommend(
+                new PurchaseRecommendRequest(FRIDGE_ID, "special", "家庭聚餐", null, 3));
+
+        assertThat(result.getSufficientData()).isFalse();
+        assertThat(result.getInsufficientReason()).contains("AI 生成服务暂不可用");
+        verifyNoInteractions(aiModelService);
+    }
+
     // ======================== 辅助方法 ========================
 
     private PurchaseRecommendRequest dailyRequest() {
@@ -857,7 +943,7 @@ class PurchaseIntelligenceServiceImplBranchTest {
         when(takeOutRecordRepository.findByFridge_IdAndCreateTimeAfter(eq(FRIDGE_ID), any(Instant.class))).thenReturn(List.of(
                 takeOutRecord("鸡蛋", null, null), takeOutRecord("牛奶", null, null), takeOutRecord("大米", null, null)));
         stubBasicData(capacityStats(50), List.of(), List.of(), List.of());
-        when(promptLoader.getPrompt(eq(DAILY_PROMPT_KEY), anyString()))
+        when(promptLoader.getRequiredPrompt(eq(DAILY_PROMPT_KEY)))
                 .thenReturn("库存:{{inventoryList}}入库:{{addRecords}}取出:{{takeOutRecords}}分类:{{categories}}单位:{{units}}");
     }
 

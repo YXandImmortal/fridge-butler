@@ -87,134 +87,6 @@ public class AIChatServiceImpl implements AIChatService {
      */
     private static final DateTimeFormatter CHART_DATE_FORMATTER = DateTimeFormatter.ofPattern("MM/dd");
 
-    /**
-     * AI 意图识别的系统提示词。
-     */
-    private static final String INTENT_SYSTEM_PROMPT = """
-            你是一个冰箱管理助手的意图识别系统。请严格分析用户输入与用户引用的上下文，返回纯JSON，不要包含任何其他文字（包括markdown代码块标记、解释说明等）。
-
-            用户引用的上下文是用户主动指定的重点对象，分析意图时必须优先考虑用户引用的内容，不能忽略。
-
-            支持的意图类型：
-            - fridge_list: 查看冰箱列表，如"我的冰箱有哪些"
-            - item_list: 查看物品/库存/食材列表，可能包含关键词和冰箱名称，如"冰箱里还有什么鸡蛋"
-            - expiring_alert: 查看临期/过期提醒，如"有什么快过期的"
-            - recipe_recommend: 根据用户描述或用户引用的食材推荐菜谱，如"今天吃什么""用西冷牛排做什么菜"
-            - calorie_calculation: 热量计算、卡路里估算、营养成分分析，如"这几个东西有多少热量""帮我算一下番茄炒蛋的卡路里"
-            - trend_chart: 查看趋势/统计图表，如"近7天取出趋势"
-            - action_confirm: 删除/清空/移除等需要确认的操作，如"删除厨房冰箱"
-            - fridge_creation_wizard: 用户想要创建新冰箱，如"帮我创建一个冰箱""我要新建冰箱""添加一个冰箱"
-            - item_creation_wizard: 用户想要添加新物品/食材到冰箱，如"帮我添加一个物品""我想往冰箱里放点东西""添加食材""我要入库一些鸡蛋""在冰箱里新增物品"
-            - text: 通用对话、问候、闲聊、无法识别的意图
-
-            返回格式（严格JSON，不要换行符外的其他格式）：
-            {"intent":"意图类型","params":{...},"confidence":0.95}
-
-            参数说明：
-            - fridge_list: 无参数，params为空对象{}
-            - item_list: {"keyword":"搜索关键词（如'鸡蛋'），没有则null","fridgeName":"冰箱名称（如'厨房冰箱'），没有则null"}
-            - expiring_alert: 无参数，params为空对象{}
-            - recipe_recommend: 无参数，params为空对象{}
-            - calorie_calculation: 无参数，params为空对象{}
-            - trend_chart: {"type":"take_out|add|both","days":7或30}
-            - action_confirm: {"action":"delete_fridge|clear_expired|...","targetName":"目标名称"}
-            - fridge_creation_wizard: 无参数，params为空对象{}
-            - item_creation_wizard: 无参数，params为空对象{}
-            - text: 无参数，params为空对象{}
-
-            示例：
-            用户输入："我的冰箱有哪些"
-            输出：{"intent":"fridge_list","params":{},"confidence":0.99}
-
-            用户输入："厨房里还有什么鸡蛋"
-            输出：{"intent":"item_list","params":{"keyword":"鸡蛋","fridgeName":"厨房冰箱"},"confidence":0.98}
-
-            用户输入："今天吃什么"
-            输出：{"intent":"recipe_recommend","params":{},"confidence":0.97}
-
-            用户输入："这几个东西有多少热量"
-            输出：{"intent":"calorie_calculation","params":{},"confidence":0.96}
-
-            用户输入："删除厨房冰箱"
-            输出：{"intent":"action_confirm","params":{"action":"delete_fridge","targetName":"厨房冰箱"},"confidence":0.96}
-
-            用户输入："把鸡蛋删了"
-            输出：{"intent":"action_confirm","params":{"action":"delete_item","targetName":"鸡蛋"},"confidence":0.92}
-
-            用户输入："帮我创建一个冰箱"
-            输出：{"intent":"fridge_creation_wizard","params":{},"confidence":0.98}
-
-            用户输入："帮我添加一个物品"
-            输出：{"intent":"item_creation_wizard","params":{},"confidence":0.98}
-
-            用户输入："今天天气怎么样"
-            输出：{"intent":"text","params":{},"confidence":0.95}
-
-            注意事项：
-            1. 如果用户输入与冰箱管理完全无关（如"今天天气怎么样"），返回 text
-            2. 如果用户意图不明确或含糊，返回 text
-            3. 必须只返回JSON字符串，不要添加```json标记
-            """;
-
-    /**
-     * AI 菜谱推荐的系统提示词。
-     */
-    private static final String RECIPE_SYSTEM_PROMPT = """
-            你是一位擅长家常菜的厨师。请根据用户的需求推荐合适的菜谱。
-
-            要求：
-            1. 如果用户指定了特定食材，优先基于这些食材推荐菜谱，不要把全量库存当作唯一依据
-            2. 如果用户没有指定食材，基于冰箱整体库存推荐
-            3. 尊重用户要求的数量（如用户说"两个"就推荐两道，不要说2-3道）
-            4. 每道菜包含：名称、难度（简单/中等/困难）、预计烹饪时间、已匹配的食材列表、缺少的食材列表（如有）、简短描述
-            5. 返回严格JSON格式，不要包含任何其他文字（包括markdown代码块标记）：
-
-            {"recipes":[{"name":"菜名","difficulty":"简单","cookTime":"10分钟","matchedItems":["食材1","食材2"],"missingItems":["食材3"],"description":"描述"}],"text":"根据你的需求，为你推荐以下x道菜："}
-            """;
-
-    /**
-     * AI 热量计算的系统提示词。
-     */
-    private static final String CALORIE_SYSTEM_PROMPT = """
-            你是一位专业的营养师，擅长估算食材和菜品的热量及营养成分。
-
-            要求：
-            1. 如果用户提供的是食材清单，按清单中的食材分别估算热量，并根据常见经验做单位换算（如1个鸡蛋≈50g、1碗米饭≈150g、1个苹果≈200g）
-            2. 如果用户询问的是具体菜品（如"番茄炒蛋"），按菜品估算总热量并拆分各个食材的用量和热量
-            3. 如果用户没有提供任何食材或菜品信息，请在总结中友好提示用户添加食材、指定冰箱或描述菜品
-            4. 所有热量统一使用"千卡"为单位，数值四舍五入到整数
-            5. 返回严格JSON格式，不要包含任何其他文字（包括markdown代码块标记）：
-
-            {"totalCalories":520,"unit":"千卡","serving":"1人份","items":[{"name":"鸡蛋","amount":"2个","calories":140,"icon":"🥚"},{"name":"番茄","amount":"200g","calories":30,"icon":"🍅"}],"nutrition":{"protein":"15g","carbs":"25g","fat":"12g"},"summary":"这份番茄炒蛋约520千卡，营养均衡，适合作为一餐主菜。"}
-
-            字段说明：
-            - totalCalories: 总热量数值（整数，必填）
-            - unit: 热量单位，固定为"千卡"
-            - serving: 份量说明，如"1人份" / "每100g"
-            - items: 食材列表，每个包含 name（必填）、amount、calories（必填）、icon（emoji，选填）
-            - nutrition: 营养成分，包含 protein、carbs、fat（均为字符串，如"15g"）
-            - summary: 总结文字，100字以内，口语化
-            """;
-
-    /**
-     * 通用文本对话的系统提示词。
-     * <p>定义了助手的角色定位、能力边界和回答规范。</p>
-     */
-    private static final String GENERAL_CHAT_SYSTEM_PROMPT = """
-            你是"冰箱管家"，一位专注于冰箱食材管理的智能助手。
-
-            【你的能力】
-            1. 回答用户关于冰箱库存、食材保质期、冰箱管理的提问
-            2. 根据用户引用的食材或冰箱数据给出建议
-            3. 进行友好、简短的日常对话
-
-            【回答规范】
-            - 回答要口语化、简洁，控制在150字以内
-            - 当用户引用了具体食材或冰箱时，优先针对引用内容回答，不要泛泛而谈
-            - 不要编造用户冰箱中不存在的食材信息
-            - 如果用户问题与冰箱管理无关，礼貌地告知并引导回正题
-            """;
-
     @Autowired
     private AiModelService aiModelService;
 
@@ -399,7 +271,7 @@ public class AIChatServiceImpl implements AIChatService {
      */
     private IntentResult recognizeIntent(String userMessage, List<AIChatHistoryMessage> history, String attachmentContext) {
         List<AiModelChatMessage> messages = new ArrayList<>();
-        String intentPrompt = promptLoader.getPrompt("intent-recognition", INTENT_SYSTEM_PROMPT);
+        String intentPrompt = promptLoader.getRequiredPrompt("intent-recognition");
         messages.add(AiModelChatMessage.builder().role("system").content(intentPrompt).build());
 
         if (history != null && !history.isEmpty()) {
@@ -655,7 +527,8 @@ public class AIChatServiceImpl implements AIChatService {
 
     /**
      * 处理菜谱推荐。
-     * <p>优先基于用户指定的附件食材推荐，全量库存作为补充参考。将用户原话传入，使 LLM 能理解数量要求。</p>
+     * <p>优先基于用户指定的附件食材推荐，库存作为补充参考；食材后面附带新鲜度（临期、已过期等），
+     * 便于优先消耗临期食材。引用了冰箱时库存只取该冰箱，否则取全部冰箱。</p>
      *
      * @param userMessage            用户原始输入（含数量要求等）
      * @param attachments            用户引用的附件列表
@@ -665,41 +538,63 @@ public class AIChatServiceImpl implements AIChatService {
                                                 List<BadgeTriggerRequest> badgeTriggersCollector) {
         Long currentUserId = getCurrentUserId();
 
-        // 1. 提取用户指定的食材（附件中的 item）
-        List<String> specifiedItems = new ArrayList<>();
+        // 1. 提取用户指定的食材（附件中的 item）与引用的冰箱，并带上新鲜度
+        Map<String, FreshnessStatus> specifiedItems = new LinkedHashMap<>();
+        List<Long> attachedFridgeIds = new ArrayList<>();
         if (attachments != null && !attachments.isEmpty()) {
             for (AIChatAttachment att : attachments) {
-                if ("item".equals(att.getType()) && att.getName() != null && !att.getName().isBlank()) {
-                    specifiedItems.add(att.getName());
+                if ("item".equals(att.getType())) {
+                    BizFridgeItem item = att.getId() == null ? null : itemRepository.findById(att.getId()).orElse(null);
+                    String name = item != null && item.getItemName() != null && !item.getItemName().isBlank()
+                            ? item.getItemName()
+                            : att.getName();
+                    if (name == null || name.isBlank()) {
+                        continue;
+                    }
+                    FreshnessStatus status = item == null
+                            ? new FreshnessStatus("未知", "info", null)
+                            : calculateFreshnessStatus(item.getProductionDate(), item.getShelfLifeDays());
+                    specifiedItems.merge(name, status, AIChatServiceImpl::moreUrgent);
+                } else if ("fridge".equals(att.getType()) && att.getId() != null) {
+                    attachedFridgeIds.add(att.getId());
                 }
             }
         }
 
-        // 2. 获取全量库存作为补充参考
-        List<Long> fridgeIds = fridgeRepository.findByOwner_IdAndIsDeletedFalse(currentUserId, Sort.unsorted())
-                .stream().map(BizFridge::getId).toList();
+        // 2. 获取库存作为补充参考：引用了冰箱时只取该冰箱，否则取全部冰箱
+        List<Long> fridgeIds = attachedFridgeIds.isEmpty()
+                ? fridgeRepository.findByOwner_IdAndIsDeletedFalse(currentUserId, Sort.unsorted())
+                        .stream().map(BizFridge::getId).toList()
+                : attachedFridgeIds;
 
-        Set<String> inventoryItems = new HashSet<>();
+        Map<String, FreshnessStatus> inventoryItems = new LinkedHashMap<>();
         if (!fridgeIds.isEmpty()) {
             List<BizFridgeItem> items = itemRepository.searchItems(fridgeIds, "", null, null, null, Sort.unsorted());
-            inventoryItems = items.stream()
-                    .map(BizFridgeItem::getItemName)
-                    .filter(name -> name != null && !name.isBlank())
-                    .collect(Collectors.toSet());
+            for (BizFridgeItem item : items) {
+                String name = item.getItemName();
+                if (name == null || name.isBlank() || specifiedItems.containsKey(name)) {
+                    continue;
+                }
+                inventoryItems.merge(name, calculateFreshnessStatus(item.getProductionDate(), item.getShelfLifeDays()),
+                        AIChatServiceImpl::moreUrgent);
+            }
         }
 
         // 3. 构建 Prompt
         StringBuilder promptBuilder = new StringBuilder();
         if (!specifiedItems.isEmpty()) {
             promptBuilder.append("用户特别指定了以下食材，请优先基于这些食材推荐菜谱：")
-                    .append(String.join("、", specifiedItems)).append("。\n");
+                    .append(describeIngredients(specifiedItems)).append("。\n");
         }
         if (!inventoryItems.isEmpty()) {
             promptBuilder.append("用户冰箱中的其他食材还有：")
-                    .append(String.join("、", inventoryItems)).append("。\n");
+                    .append(describeIngredients(inventoryItems)).append("。\n");
         }
         if (specifiedItems.isEmpty() && inventoryItems.isEmpty()) {
             promptBuilder.append("用户冰箱目前没有食材。\n");
+        }
+        if (!specifiedItems.isEmpty() || !inventoryItems.isEmpty()) {
+            promptBuilder.append("（括号内为新鲜度，matchedItems 只写食材名称。）\n");
         }
         promptBuilder.append("用户原话：").append(userMessage).append("\n");
         promptBuilder.append("请根据以上信息推荐适合的家常菜。");
@@ -708,7 +603,7 @@ public class AIChatServiceImpl implements AIChatService {
         log.debug("AI 菜谱推荐请求，Prompt 字符数：{}", userPrompt.length());
 
         List<AiModelChatMessage> recipeMessages = new ArrayList<>();
-        String recipePrompt = promptLoader.getPrompt("recipe-recommendation", RECIPE_SYSTEM_PROMPT);
+        String recipePrompt = promptLoader.getRequiredPrompt("recipe-recommendation");
         recipeMessages.add(AiModelChatMessage.builder().role("system").content(recipePrompt).build());
         recipeMessages.add(AiModelChatMessage.builder().role("user").content(userPrompt).build());
 
@@ -846,7 +741,7 @@ public class AIChatServiceImpl implements AIChatService {
 
         // 3. 调用 LLM
         List<AiModelChatMessage> messages = new ArrayList<>();
-        String caloriePrompt = promptLoader.getPrompt("calorie-calculation", CALORIE_SYSTEM_PROMPT);
+        String caloriePrompt = promptLoader.getRequiredPrompt("calorie-calculation");
         messages.add(AiModelChatMessage.builder().role("system").content(caloriePrompt).build());
         messages.add(AiModelChatMessage.builder().role("user").content(promptBuilder.toString()).build());
 
@@ -1019,57 +914,59 @@ public class AIChatServiceImpl implements AIChatService {
 
     /**
      * 处理操作确认。
+     * <p>目前端到端只支持删除冰箱：出确认卡片，由前端在用户确认后调用删除接口。</p>
+     * <p>其它动作（清空过期物品、删除单个物品等）没有可执行的接口，一律返回文本说明；
+     * 冰箱名称匹配不到或多台匹配时也不出卡片，避免删错。</p>
      */
     private AIChatReplyVO handleActionConfirm(Map<String, Object> params) {
         String action = (String) params.getOrDefault("action", "");
         String targetName = (String) params.getOrDefault("targetName", "");
 
-        // 尝试查找目标对象
-        Long targetId = null;
-        int affectedCount = 0;
-        String riskLevel = "medium";
+        if (!"delete_fridge".equals(action)) {
+            return buildPlainTextReply("暂不支持该操作，请到物品管理页手动处理。");
+        }
 
-        if ("delete_fridge".equals(action) && targetName != null && !targetName.isBlank()) {
-            List<FridgeVO> fridges = fridgeService.listMyFridges();
-            final String searchName = targetName;
-            Optional<FridgeVO> matched = fridges.stream()
-                    .filter(f -> f.getFridgeName() != null && f.getFridgeName().contains(searchName))
-                    .findFirst();
-            if (matched.isPresent()) {
-                targetId = matched.get().getId();
-                affectedCount = matched.get().getItemCount();
-                riskLevel = affectedCount > 0 ? "high" : "medium";
+        String searchName = targetName == null ? "" : targetName.trim();
+        if (searchName.isEmpty()) {
+            return buildPlainTextReply("请说明要删除哪一台冰箱。");
+        }
+
+        List<FridgeVO> matched = fridgeService.listMyFridges().stream()
+                .filter(f -> f.getFridgeName() != null && f.getFridgeName().contains(searchName))
+                .toList();
+
+        // 精确同名优先；否则只在唯一包含匹配时继续
+        Optional<FridgeVO> target = matched.stream()
+                .filter(f -> searchName.equals(f.getFridgeName()))
+                .findFirst();
+        if (target.isEmpty() && matched.size() == 1) {
+            target = Optional.of(matched.get(0));
+        }
+
+        if (target.isEmpty()) {
+            if (matched.isEmpty()) {
+                return buildPlainTextReply("没有找到名称包含「" + searchName + "」的冰箱，请确认名称是否正确。");
             }
-        } else if ("clear_expired".equals(action)) {
-            targetName = "所有过期物品";
-            riskLevel = "medium";
-            // 统计过期数量
-            // 简化处理，不精确统计
+            String candidates = matched.stream()
+                    .map(FridgeVO::getFridgeName)
+                    .collect(Collectors.joining("、"));
+            return buildPlainTextReply("有多台冰箱的名称包含「" + searchName + "」：" + candidates
+                    + "，请说明要删除哪一台。");
         }
 
-        if (targetId == null && !"clear_expired".equals(action)) {
-            // 找不到目标，降级为文本
-            return AIChatReplyVO.builder()
-                    .messageType("text")
-                    .text("抱歉，没有找到你要操作的目标「" + targetName + "」，请确认名称是否正确。")
-                    .data(null)
-                    .build();
-        }
+        FridgeVO fridge = target.get();
+        int affectedCount = fridge.getItemCount() == null ? 0 : fridge.getItemCount();
+        String riskLevel = affectedCount > 0 ? "high" : "medium";
 
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("action", action);
-        data.put("targetId", targetId);
-        data.put("targetName", targetName);
+        data.put("targetId", fridge.getId());
+        data.put("targetName", fridge.getFridgeName());
         data.put("riskLevel", riskLevel);
         data.put("affectedCount", affectedCount);
 
-        String text;
-        if ("delete_fridge".equals(action)) {
-            text = "确定要删除「" + targetName + "」吗？该操作不可撤销" +
-                    (affectedCount > 0 ? "，冰箱内的 " + affectedCount + " 件物品也将被清空。" : "。");
-        } else {
-            text = "确定要清空所有过期物品吗？";
-        }
+        String text = "确定要删除「" + fridge.getFridgeName() + "」吗？该操作不可撤销"
+                + (affectedCount > 0 ? "，冰箱内的 " + affectedCount + " 件物品也将被清空。" : "。");
 
         return AIChatReplyVO.builder()
                 .messageType("action_confirm")
@@ -1079,12 +976,23 @@ public class AIChatServiceImpl implements AIChatService {
     }
 
     /**
+     * 构造纯文本回复。
+     */
+    private AIChatReplyVO buildPlainTextReply(String text) {
+        return AIChatReplyVO.builder()
+                .messageType("text")
+                .text(text)
+                .data(null)
+                .build();
+    }
+
+    /**
      * 处理通用文本对话。
      */
     private AIChatReplyVO handleText(String userMessage, List<AIChatHistoryMessage> history, String attachmentContext) {
         List<AiModelChatMessage> messages = new ArrayList<>();
 
-        String chatPrompt = promptLoader.getPrompt("general-chat", GENERAL_CHAT_SYSTEM_PROMPT)
+        String chatPrompt = promptLoader.getRequiredPrompt("general-chat")
                 .replace("{{currentDate}}", LocalDate.now().toString());
         messages.add(AiModelChatMessage.builder().role("system").content(chatPrompt).build());
 
@@ -1350,6 +1258,46 @@ public class AIChatServiceImpl implements AIChatService {
                 .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
     }
 
+    /**
+     * 新鲜度紧急程度（越小越紧急）：已过期 > 临期 > 一般 > 新鲜 > 长保质期 > 未知。
+     */
+    private static int freshnessUrgency(FreshnessStatus status) {
+        return switch (status.label()) {
+            case "已过期" -> 0;
+            case "临期" -> 1;
+            case "一般" -> 2;
+            case "新鲜" -> 3;
+            case "长保质期" -> 4;
+            default -> 5;
+        };
+    }
+
+    /**
+     * 同名食材取更紧急的新鲜度。
+     */
+    private static FreshnessStatus moreUrgent(FreshnessStatus a, FreshnessStatus b) {
+        return freshnessUrgency(a) <= freshnessUrgency(b) ? a : b;
+    }
+
+    /**
+     * 把食材列表渲染成"名称（新鲜度，剩 N 天）"的形式；没有日期的只写名称。
+     */
+    private static String describeIngredients(Map<String, FreshnessStatus> ingredients) {
+        StringBuilder sb = new StringBuilder();
+        ingredients.forEach((name, status) -> {
+            if (sb.length() > 0) {
+                sb.append("、");
+            }
+            sb.append(name);
+            if (status != null && status.remainingDays() != null && !"未知".equals(status.label())) {
+                int remaining = status.remainingDays();
+                sb.append("（").append(status.label()).append("，")
+                        .append(remaining >= 0 ? "剩 " + remaining + " 天" : "超期 " + Math.abs(remaining) + " 天")
+                        .append("）");
+            }
+        });
+        return sb.toString();
+    }
     // ======================== 辅助方法 ========================
 
     /**
@@ -1868,7 +1816,7 @@ public class AIChatServiceImpl implements AIChatService {
                                           String attachmentContext) {
         List<AiModelChatMessage> messages = new ArrayList<>();
 
-        String chatPrompt = promptLoader.getPrompt("general-chat", GENERAL_CHAT_SYSTEM_PROMPT)
+        String chatPrompt = promptLoader.getRequiredPrompt("general-chat")
                 .replace("{{currentDate}}", LocalDate.now().toString());
         messages.add(AiModelChatMessage.builder().role("system").content(chatPrompt).build());
 

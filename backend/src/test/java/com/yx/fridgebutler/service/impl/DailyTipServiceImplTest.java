@@ -70,8 +70,7 @@ class DailyTipServiceImplTest {
     void shouldRetryAndSaveValidTipWithRequiredFieldDefaults() {
         LocalDate today = LocalDate.now();
         when(dailyTipRepository.existsByTipDate(today)).thenReturn(false);
-        when(promptLoader.getPrompt(eq("daily-tip"), anyString()))
-                .thenAnswer(invocation -> invocation.getArgument(1));
+        when(promptLoader.getRequiredPrompt(eq("daily-tip"))).thenReturn("每日贴士系统提示词");
         when(aiModelService.chat(anyString(), anyString()))
                 .thenReturn("not-json")
                 .thenReturn("{\"type\":\"TIP\",\"emoji\":\"🥶\",\"title\":null,\"content\":\"先进的食物先取出。\",\"answer\":null}");
@@ -95,8 +94,7 @@ class DailyTipServiceImplTest {
     void shouldUseFallbackTipAfterTwoInvalidResponses() {
         LocalDate today = LocalDate.now();
         when(dailyTipRepository.existsByTipDate(today)).thenReturn(false);
-        when(promptLoader.getPrompt(eq("daily-tip"), anyString()))
-                .thenAnswer(invocation -> invocation.getArgument(1));
+        when(promptLoader.getRequiredPrompt(eq("daily-tip"))).thenReturn("每日贴士系统提示词");
         when(aiModelService.chat(anyString(), anyString())).thenReturn("invalid", "{}");
         when(dailyTipRepository.save(any(SysDailyTip.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));

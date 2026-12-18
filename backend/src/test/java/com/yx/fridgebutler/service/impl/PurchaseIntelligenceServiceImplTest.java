@@ -133,7 +133,7 @@ class PurchaseIntelligenceServiceImplTest {
         when(takeOutRecordRepository.findByFridge_IdAndCreateTimeAfter(eq(FRIDGE_ID), any(Instant.class)))
                 .thenReturn(List.of(takeOutRecord(), takeOutRecord(), takeOutRecord()));
         stubBasicData();
-        when(promptLoader.getPrompt(eq("purchase-daily-recommend"), anyString()))
+        when(promptLoader.getRequiredPrompt(eq("purchase-daily-recommend")))
                 .thenReturn("冰箱{{fridgeName}}利用率{{capacityRate}}");
         when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn("""
                 {"sufficientData":true,"tips":["按需采购"],"items":[
@@ -164,8 +164,8 @@ class PurchaseIntelligenceServiceImplTest {
         when(fridgeRepository.findByIdAndOwner_IdAndIsDeletedFalse(FRIDGE_ID, USER_ID))
                 .thenReturn(Optional.of(fridge()));
         stubBasicData();
-        when(promptLoader.getPrompt(eq("scene-hotpot"), isNull())).thenReturn("周末火锅，{{estimatedPeople}}人");
-        when(promptLoader.getPrompt(eq("purchase-special-generate"), anyString()))
+        when(promptLoader.getPrompt(eq("scene-hotpot"))).thenReturn("周末火锅，{{estimatedPeople}}人");
+        when(promptLoader.getRequiredPrompt(eq("purchase-special-generate")))
                 .thenReturn("场景：{{sceneDesc}}，人数：{{estimatedPeople}}");
         when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn("""
                 {"sufficientData":true,"tips":[],"items":[
@@ -201,8 +201,7 @@ class PurchaseIntelligenceServiceImplTest {
         List<StorageLocationSuggestRequest> items = List.of(
                 StorageLocationSuggestRequest.builder().itemName("牛奶").categoryName("乳制品").shelfLifeDays(7).build(),
                 StorageLocationSuggestRequest.builder().itemName("大米").build());
-        when(promptLoader.getPrompt(eq("purchase-settle-storage-location"), anyString()))
-                .thenAnswer(invocation -> invocation.getArgument(1));
+        when(promptLoader.getRequiredPrompt(eq("purchase-settle-storage-location"))).thenReturn("存放位置提示词：\n{{items}}");
         when(aiModelService.chat(any(AiModelChatRequest.class))).thenReturn("""
                 {"locations":[
                 {"index":0,"storageLocation":"冷藏室"},

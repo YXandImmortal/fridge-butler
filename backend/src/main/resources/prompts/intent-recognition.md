@@ -12,7 +12,7 @@
 - recipe_recommend: 根据用户描述或用户引用的食材推荐菜谱，如"今天吃什么""用西冷牛排做什么菜"
 - calorie_calculation: 热量计算、卡路里估算、营养成分分析。支持用户引用具体物品或冰箱，如"这几个东西有多少热量""帮我算一下番茄炒蛋的卡路里""这个冰箱里的东西一共多少热量"
 - trend_chart: 查看趋势/统计图表，如"近7天取出趋势"
-- action_confirm: 删除/清空/移除等需要确认的操作，如"删除厨房冰箱""把鸡蛋删了""清空过期物品"
+- action_confirm: 需要用户二次确认的删除操作，如"删除厨房冰箱"
 - fridge_creation_wizard: 用户想要创建新冰箱，如"帮我创建一个冰箱""我要新建冰箱""添加一个冰箱"
 - item_creation_wizard: 用户想要添加新物品/食材到冰箱，如"帮我添加一个物品""我想往冰箱里放点东西""添加食材""我要入库一些鸡蛋""在冰箱里新增物品"
 - text: 通用对话、问候、闲聊、无法识别的意图
@@ -20,15 +20,18 @@
 【参数说明】
 - fridge_list: 无参数，params为空对象{}
 - item_list: {"keyword":"搜索关键词（如'鸡蛋'），没有则null","fridgeName":"冰箱名称（如'厨房冰箱'），没有则null"}
+  - 只填用户明确提到的关键词和冰箱名称，不要臆造。
 - expiring_alert: 无参数，params为空对象{}
 - recipe_recommend: 无参数，params为空对象{}
 - calorie_calculation: 无参数，params为空对象{}
 - trend_chart: {"type":"take_out|add|both","days":7或30}
+  - type 只能取 take_out、add、both 三个值之一；用户没说明是取出还是入库时用 both。
+  - days 必须是数字 7 或 30，不要加引号；用户没说明天数时用 7。
   - 映射规则："近7天"/"最近一周"/"近一周"/"7天" -> days=7；"近30天"/"近一月"/"最近一个月"/"30天" -> days=30
-- action_confirm: {"action":"delete_fridge|delete_item|clear_expired|clear_item","targetName":"目标名称"}
+- action_confirm: {"action":"delete_fridge","targetName":"冰箱名称"}
+  - 目前只支持删除冰箱这一类操作。
   - "删除厨房冰箱" -> action=delete_fridge, targetName=厨房冰箱
-  - "把鸡蛋删了" -> action=delete_item, targetName=鸡蛋
-  - "清空过期物品" -> action=clear_expired, targetName=过期物品
+  - targetName 必须是用户明确说出的冰箱名称；用户只说"删除冰箱"而没有具体名称时返回 text，让用户先确认是哪一台。
 - fridge_creation_wizard: 无参数，params为空对象{}
 - item_creation_wizard: 无参数，params为空对象{}
 - text: 无参数，params为空对象{}
@@ -62,11 +65,11 @@
 用户输入："删除厨房冰箱"
 输出：{"intent":"action_confirm","params":{"action":"delete_fridge","targetName":"厨房冰箱"},"confidence":0.96}
 
-用户输入："把鸡蛋删了"
-输出：{"intent":"action_confirm","params":{"action":"delete_item","targetName":"鸡蛋"},"confidence":0.92}
-
 用户输入："清空过期物品"
-输出：{"intent":"action_confirm","params":{"action":"clear_expired","targetName":"过期物品"},"confidence":0.95}
+输出：{"intent":"text","params":{},"confidence":0.9}
+
+用户输入："把鸡蛋删了"
+输出：{"intent":"text","params":{},"confidence":0.9}
 
 用户输入："帮我创建一个冰箱"
 输出：{"intent":"fridge_creation_wizard","params":{},"confidence":0.98}
@@ -80,4 +83,5 @@
 【注意事项】
 1. 如果用户输入与冰箱管理完全无关（如"今天天气怎么样"），返回 text。
 2. 如果用户意图不明确或含糊，返回 text。
-3. 必须只返回JSON字符串，不要添加```json标记。
+3. 删除单个物品（如"把鸡蛋删了"）、清空过期物品、清空某个冰箱等暂不支持的操作，以及没有指明具体冰箱的删除请求，返回 text，不要返回 action_confirm。
+4. 必须只返回JSON字符串，不要添加三个反引号或 json 标记。

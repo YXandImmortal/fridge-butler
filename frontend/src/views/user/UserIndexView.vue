@@ -396,6 +396,20 @@ async function handleActionConfirm(msg: any) {
   const actionData = msg.data
   if (!actionData) return
 
+  // 目前只支持删除冰箱：其它动作或缺少目标 ID 时不调用任何接口，直接说明失败
+  if (actionData.action !== 'delete_fridge' || actionData.targetId == null) {
+    aiChatStore.updateMessageById(msg.id, {
+      confirmed: false,
+      content: actionData.action === 'delete_fridge'
+          ? '❌ 没有确定要删除的冰箱，请重新说明冰箱名称。'
+          : '❌ 暂不支持该操作，请手动处理。',
+      messageType: 'text',
+      data: null
+    })
+    scrollToBottom()
+    return
+  }
+
   aiChatStore.updateMessageById(msg.id, {
     confirmed: true,
     content: `已确认：${actionData.targetName || '操作'}正在执行...`,
@@ -404,26 +418,17 @@ async function handleActionConfirm(msg: any) {
   })
 
   try {
-    switch (actionData.action) {
-      case 'delete_fridge': {
-        const {deleteFridge} = await import('@/api/fridge')
-        const res = await deleteFridge(actionData.targetId)
-        if (res.code === 200) {
-          aiChatStore.updateMessageById(msg.id, {
-            content: `✅ 已删除「${actionData.targetName}」。`
-          })
-          await fetchPageData()
-        } else {
-          aiChatStore.updateMessageById(msg.id, {
-            content: `❌ 删除失败：${res.message || '未知错误'}`
-          })
-        }
-        break
-      }
-      default:
-        aiChatStore.updateMessageById(msg.id, {
-          content: `✅ 已确认执行「${actionData.action}」。`
-        })
+    const {deleteFridge} = await import('@/api/fridge')
+    const res = await deleteFridge(actionData.targetId)
+    if (res.code === 200) {
+      aiChatStore.updateMessageById(msg.id, {
+        content: `✅ 已删除「${actionData.targetName}」。`
+      })
+      await fetchPageData()
+    } else {
+      aiChatStore.updateMessageById(msg.id, {
+        content: `❌ 删除失败：${res.message || '未知错误'}`
+      })
     }
   } catch (err: any) {
     console.error('操作执行失败:', err)

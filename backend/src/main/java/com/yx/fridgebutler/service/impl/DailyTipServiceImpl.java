@@ -4,6 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.yx.fridgebutler.dto.dailytip.DailyTipGenerateResult;
 import com.yx.fridgebutler.entity.SysDailyTip;
 import com.yx.fridgebutler.enums.DailyTipType;
+import com.yx.fridgebutler.exception.BusinessException;
 import com.yx.fridgebutler.repository.DailyTipRepository;
 import com.yx.fridgebutler.config.PromptTemplateLoader;
 import com.yx.fridgebutler.service.AiModelService;
@@ -45,28 +46,6 @@ public class DailyTipServiceImpl implements DailyTipService {
      * 小贴士类型列表，用于随机选择生成类型。
      */
     private static final List<DailyTipType> TIP_TYPES = List.of(DailyTipType.FACT, DailyTipType.TIP, DailyTipType.JOKE, DailyTipType.RIDDLE);
-
-    /**
-     * 每日小贴士AI生成的系统提示词。
-     */
-    private static final String SYSTEM_PROMPT = """
-            你是"冰箱管家"的每日小贴士生成专家，擅长用轻松有趣的方式向用户传递冰箱相关的冷知识、实用技巧、冷笑话和谜语。
-
-            【生成规则】
-            - 冷知识需有科学依据，但表达要通俗有趣；
-            - 实用技巧要真实可行，用户可立即操作；
-            - 冷笑话要带反转、够"冷"，让人会心一笑；
-            - 谜语需与冰箱或食物有关，并附答案。
-            - 正文内容控制在80字以内，适合手机通知栏显示。
-            - 如遇节日或特殊节气，可巧妙融入冰箱使用场景。
-            - Emoji 必须选择1个与内容主题最贴切的表情符号。
-            - 标题简短有力，不超过8个字。
-
-            【输出要求】
-            - 必须输出纯 JSON，不要 Markdown 代码块，不要任何额外说明。
-            - type 字段只能从以下四个值中选择：FACT（冷知识）、TIP（实用技巧）、JOKE（冷笑话）、RIDDLE（谜语）。
-            - 非谜语类型，answer 字段必须为空字符串。
-            """;
 
     @Autowired
     private DailyTipRepository dailyTipRepository;
@@ -131,10 +110,14 @@ public class DailyTipServiceImpl implements DailyTipService {
         String userPrompt = String.format("今天是 %s（%s），请生成一条\"%s\"类别的冰箱每日小贴士。",
                 dateStr, weekday, type.name());
 
-        String systemPrompt = promptLoader.getPrompt("daily-tip", SYSTEM_PROMPT);
-
         DailyTipGenerateResult result = null;
-        for (int attempt = 1; attempt <= 2; attempt++) {
+        String systemPrompt = null;
+        try {
+            systemPrompt = promptLoader.getRequiredPrompt("daily-tip");
+        } catch (BusinessException e) {
+            log.error("每日小贴士提示词模板缺失，跳过 AI 生成，date={}", date, e);
+        }
+        for (int attempt = 1; attempt <= 2 && systemPrompt != null; attempt++) {
             String response = aiModelService.chat(systemPrompt, userPrompt);
             log.info("每日小贴士 AI 第{}次响应，date={}，响应长度：{}", attempt, date, response == null ? 0 : response.length());
             result = parseResponse(response);

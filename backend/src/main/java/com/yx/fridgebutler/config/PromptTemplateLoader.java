@@ -1,5 +1,7 @@
 package com.yx.fridgebutler.config;
 
+import com.yx.fridgebutler.enums.SceneTemplate;
+import com.yx.fridgebutler.exception.BusinessException;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -14,10 +16,13 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /**
@@ -26,7 +31,12 @@ import java.util.stream.Stream;
  * {@code ai.prompts.external-dir}（环境变量 {@code AI_PROMPTS_DIR}），
  * 则额外加载该目录下的 {@code *.md} 文件并覆盖同名内置模板，未覆盖的 key 继续使用内置版本。</p>
  * <p>使用方式：将 {@code .md} 文件放入 {@code src/main/resources/prompts/} 目录作为内置模板，
- * 或放入外部覆盖目录；文件名（不含扩展名）即为模板 key。修改文件后最多 60 秒自动生效，无需重启服务。</p>
+ * 或放入外部覆盖目录；文件名（不含扩展名）即为模板 key。</p>
+ * <p>生效时机：外部覆盖目录中的文件修改后最多 60 秒自动生效；内置模板在应用启动时从 classpath 读取，
+ * 修改后需要重新构建并重启服务。</p>
+ * <p>必需模板缺失时记录 ERROR 日志（只在缺失集合变化时记录），应用照常启动；
+ * 对应 AI 功能在调用 {@link #getRequiredPrompt(String)} 时抛出业务异常并走各自的降级逻辑，
+ * 不再使用硬编码兜底提示词。</p>
  */
 @Slf4j
 @Component
@@ -38,6 +48,22 @@ public class PromptTemplateLoader {
     private static final String PROMPTS_PATH = "classpath:prompts/*.md";
 
     /**
+     * 必需的功能提示词 key（场景文件由 {@link SceneTemplate} 枚举补充）
+     */
+    private static final List<String> REQUIRED_PROMPT_KEYS = List.of(
+            "intent-recognition",
+            "general-chat",
+            "recipe-recommendation",
+            "calorie-calculation",
+            "daily-tip",
+            "item-recommendation",
+            "capacity-estimate-system",
+            "purchase-daily-recommend",
+            "purchase-special-generate",
+            "purchase-settle-storage-location"
+    );
+
+    /**
      * 外部提示词模板覆盖目录，为空时仅使用内置模板
      */
     @Value("${ai.prompts.external-dir:}")
@@ -47,6 +73,11 @@ public class PromptTemplateLoader {
      * 已加载的提示词模板快照，key 为文件名（不含扩展名），value 为模板内容
      */
     private volatile Map<String, String> prompts = Map.of();
+
+    /**
+     * 上一次自检得到的缺失 key，用于避免每 60 秒重复记录同一条 ERROR
+     */
+    private volatile Set<String> lastMissingKeys = Set.of();
 
     /**
      * 资源路径解析器
@@ -105,18 +136,61 @@ public class PromptTemplateLoader {
         } else {
             log.debug("提示词模板刷新完成，内容无变化，共 {} 个", snapshot.size());
         }
+
+        checkRequiredKeys(snapshot);
     }
 
     /**
      * 获取指定 key 的提示词模板。
      *
-     * @param key      模板文件名（不含 .md 后缀），如 "intent-recognition"
-     * @param fallback 当模板不存在或为空时的兜底默认值
-     * @return 模板内容；若模板不存在则返回 fallback，保证服务可用性
+     * @param key 模板文件名（不含 .md 后缀），如 "intent-recognition"
+     * @return 模板内容；不存在或为空白时返回 null
      */
-    public String getPrompt(String key, String fallback) {
+    public String getPrompt(String key) {
         String prompt = prompts.get(key);
-        return (prompt != null && !prompt.isBlank()) ? prompt : fallback;
+        return (prompt != null && !prompt.isBlank()) ? prompt : null;
+    }
+
+    /**
+     * 获取必需的提示词模板，缺失或为空白时抛出业务异常。
+     *
+     * @param key 模板文件名（不含 .md 后缀）
+     * @return 模板内容
+     * @throws BusinessException 模板不存在或为空白
+     */
+    public String getRequiredPrompt(String key) {
+        String prompt = getPrompt(key);
+        if (prompt == null) {
+            throw BusinessException.aiPromptTemplateMissing(key);
+        }
+        return prompt;
+    }
+
+    /**
+     * 必需 key 自检：缺失集合发生变化时记录 ERROR，应用照常启动。
+     */
+    private void checkRequiredKeys(Map<String, String> snapshot) {
+        Set<String> missing = new LinkedHashSet<>(requiredKeys());
+        missing.removeAll(snapshot.keySet());
+        if (missing.equals(lastMissingKeys)) {
+            return;
+        }
+        lastMissingKeys = Set.copyOf(missing);
+        if (!missing.isEmpty()) {
+            log.error("缺少必需的提示词模板：{}，相关 AI 功能将不可用", String.join("、", missing));
+        }
+    }
+
+    /**
+     * 必需 key 清单：功能提示词加场景模板文件。
+     */
+    static List<String> requiredKeys() {
+        List<String> keys = new ArrayList<>(REQUIRED_PROMPT_KEYS);
+        for (SceneTemplate template : SceneTemplate.values()) {
+            String file = template.getPromptFile();
+            keys.add(file.endsWith(".md") ? file.substring(0, file.length() - 3) : file);
+        }
+        return keys;
     }
 
     /**
