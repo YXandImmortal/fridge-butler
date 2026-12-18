@@ -940,7 +940,7 @@ public class AIChatServiceImpl implements AIChatService {
                 .filter(f -> searchName.equals(f.getFridgeName()))
                 .findFirst();
         if (target.isEmpty() && matched.size() == 1) {
-            target = Optional.of(matched.get(0));
+            target = Optional.of(matched.getFirst());
         }
 
         if (target.isEmpty()) {
@@ -1285,7 +1285,7 @@ public class AIChatServiceImpl implements AIChatService {
     private static String describeIngredients(Map<String, FreshnessStatus> ingredients) {
         StringBuilder sb = new StringBuilder();
         ingredients.forEach((name, status) -> {
-            if (sb.length() > 0) {
+            if (!sb.isEmpty()) {
                 sb.append("、");
             }
             sb.append(name);

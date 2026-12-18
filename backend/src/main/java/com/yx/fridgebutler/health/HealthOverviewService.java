@@ -218,8 +218,7 @@ public class HealthOverviewService {
                     .checkedAt(checkedAt)
                     .build();
         }
-        Map<String, Object> healthDetails = health.getDetails() != null
-                ? health.getDetails() : Collections.emptyMap();
+        Map<String, Object> healthDetails = health.getDetails();
         Map<String, Object> rawMetrics = extractMetrics(healthDetails);
         Map<String, Object> metrics = sanitizeMetrics(rawMetrics);
         String level = asString(healthDetails.get(HealthCheckSupport.LEVEL));
@@ -308,10 +307,10 @@ public class HealthOverviewService {
         String profile = activeProfiles.length == 0 ? "default" : String.join(",", activeProfiles);
         long uptimeSeconds = ManagementFactory.getRuntimeMXBean().getUptime() / 1000L;
         return SystemHealthSystemInfoVO.builder()
-                .systemName(defaultText(systemName, "--"))
-                .version(defaultText(systemVersion, "--"))
+                .systemName(defaultText(systemName))
+                .version(defaultText(systemVersion))
                 .profile(profile)
-                .buildTime(defaultText(buildTime, "--"))
+                .buildTime(defaultText(buildTime))
                 .uptimeSeconds(uptimeSeconds)
                 .build();
     }
@@ -326,10 +325,10 @@ public class HealthOverviewService {
             systemInfo = buildSystemInfo();
         } catch (Exception e) {
             systemInfo = SystemHealthSystemInfoVO.builder()
-                    .systemName(defaultText(systemName, "--"))
-                    .version(defaultText(systemVersion, "--"))
+                    .systemName(defaultText(systemName))
+                    .version(defaultText(systemVersion))
                     .profile("default")
-                    .buildTime(defaultText(buildTime, "--"))
+                    .buildTime(defaultText(buildTime))
                     .uptimeSeconds(0L)
                     .build();
         }
@@ -347,8 +346,8 @@ public class HealthOverviewService {
         return value instanceof String text ? text : "";
     }
 
-    private String defaultText(String value, String fallback) {
-        return value == null || value.isBlank() ? fallback : value;
+    private String defaultText(String value) {
+        return value == null || value.isBlank() ? "--" : value;
     }
 
     private String truncate(String message, String status) {

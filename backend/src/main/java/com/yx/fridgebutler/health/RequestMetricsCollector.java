@@ -4,7 +4,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
 
 /**
@@ -47,10 +46,9 @@ public class RequestMetricsCollector {
         if (isIgnoredUri(uri)) {
             return;
         }
-        long now = nowMillis;
-        prune(now);
-        long bucketIndex = now / BUCKET_MILLIS;
-        Bucket bucket = buckets.computeIfAbsent(bucketIndex, key -> new Bucket());
+        prune(nowMillis);
+        long bucketIndex = nowMillis / BUCKET_MILLIS;
+        Bucket bucket = buckets.computeIfAbsent(bucketIndex, _ -> new Bucket());
         bucket.total++;
         if (statusCode >= 500) {
             bucket.serverErrors++;
@@ -90,12 +88,7 @@ public class RequestMetricsCollector {
 
     private void prune(long now) {
         long cutoff = (now - windowSeconds * 1000L) / BUCKET_MILLIS;
-        Iterator<Map.Entry<Long, Bucket>> iterator = buckets.entrySet().iterator();
-        while (iterator.hasNext()) {
-            if (iterator.next().getKey() < cutoff) {
-                iterator.remove();
-            }
-        }
+        buckets.entrySet().removeIf(longBucketEntry -> longBucketEntry.getKey() < cutoff);
     }
 
     private static final class Bucket {
