@@ -52,8 +52,8 @@ const loading = computed(() => gamificationStore.isSettingsLoading)
 const settingItems: Array<{key: keyof AchievementSettingsVO; title: string; desc: string; icon: string}> = [
   {
     key: 'panelHidden',
-    title: '隐藏成就面板',
-    desc: '开启后，个人中心顶部将不显示成就总览卡片',
+    title: '极简模式',
+    desc: '开启后个人中心仅保留个人信息卡片，隐藏成就概览、徽章墙、EXP 日志、月度报告与成就设置，可在个人信息卡片中恢复显示',
     icon: 'icon-hidden'
   },
   {
@@ -84,7 +84,11 @@ const handleToggle = async (key: keyof AchievementSettingsVO, val: boolean) => {
     payload[key] = val
     const res = await gamificationStore.updateSettings(payload)
     if (res?.code === 200) {
-      showMessage.success('设置已保存')
+      if (key === 'panelHidden') {
+        showMessage.success(val ? '已开启极简模式，可在个人信息卡片中恢复显示' : '已关闭极简模式')
+      } else {
+        showMessage.success('设置已保存')
+      }
     } else {
       showMessage.error(res?.message || '设置保存失败')
     }

@@ -8,7 +8,7 @@
   >
     <el-tour-step
         title="个人中心"
-        description="在这里管理账号信息，还能查看你的成就、徽章和冰箱保鲜数据。"
+        :description="tourIntroDescription"
     />
     <el-tour-step
         target=".profile-avatar"
@@ -32,6 +32,7 @@
         :show-arrow="false"
     />
     <el-tour-step
+        v-if="!minimalMode"
         target=".achievement-panel-wrapper"
         title="成就概览"
         description="这里展示你的等级、EXP、冰鲜连续天数、保鲜评分和最近徽章，点击右上角可折叠或进入设置。"
@@ -39,6 +40,7 @@
         :show-arrow="false"
     />
     <el-tour-step
+        v-if="!minimalMode"
         target=".achievement-tabs-card"
         title="成就详情"
         description="徽章墙、EXP 日志、月度报告和成就设置都在这里切换查看，帮助你追踪冰箱管理成就。"
@@ -46,15 +48,34 @@
         :show-arrow="false"
     />
     <el-tour-step
-        title="资料与成就管理"
-        description="以上就是个人中心的主要功能，保持信息更新、积极管理冰箱，解锁更多成就吧！"
+        :title="minimalMode ? '个人信息管理' : '资料与成就管理'"
+        :description="tourFinalDescription"
     />
   </el-tour>
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue'
+import {computed, ref} from 'vue'
 import {useTourStore, TOUR_SCENES} from '@/stores/tour'
+
+const props = defineProps({
+  minimalMode: {
+    type: Boolean,
+    default: false
+  }
+})
+
+const tourIntroDescription = computed(() =>
+  props.minimalMode
+    ? '在这里管理个人资料与账号安全。'
+    : '在这里管理账号信息，还能查看你的成就、徽章和冰箱保鲜数据。'
+)
+
+const tourFinalDescription = computed(() =>
+  props.minimalMode
+    ? '以上就是个人中心的主要功能，保持信息更新，保障账号安全。'
+    : '以上就是个人中心的主要功能，保持信息更新、积极管理冰箱，解锁更多成就吧！'
+)
 
 const visible = ref(false)
 const tourStore = useTourStore()

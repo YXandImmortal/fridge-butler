@@ -3,11 +3,11 @@
     <!-- 页面标题 -->
     <div class="page-header animate-card">
       <h1 class="page-title">个人中心</h1>
-      <p class="page-subtitle">管理个人信息，查看成就与冰箱保鲜数据</p>
+      <p class="page-subtitle">{{ pageSubtitle }}</p>
     </div>
 
-    <!-- 顶部双栏：个人信息 + 成就总览 -->
-    <div class="top-section">
+    <!-- 顶部双栏：个人信息 + 成就总览（极简模式下仅保留个人信息卡） -->
+    <div class="top-section" :class="{ 'is-minimal': settingsLoaded && isMinimalMode }">
       <!-- 左侧：个人信息卡 -->
       <div class="profile-card animate-card card-delay-1">
         <div class="profile-avatar">
@@ -19,6 +19,25 @@
           </div>
         </div>
         <h2 class="profile-title">个人信息</h2>
+
+        <!-- 极简模式恢复入口 -->
+        <div v-if="settingsLoaded && isMinimalMode" class="minimal-mode-tip">
+          <span class="minimal-mode-tip-text">
+            <i class="iconfont icon-hidden"/>
+            极简模式已开启，成就内容已隐藏
+          </span>
+          <CustomButton
+              type="link"
+              color="primary"
+              size="small"
+              :loading="restoringAchievements"
+              @click="handleRestoreAchievements"
+          >
+            <i v-if="!restoringAchievements" class="iconfont icon-visible"/>
+            恢复显示
+          </CustomButton>
+        </div>
+
         <el-form :model="userForm" label-position="top" class="profile-form">
           <el-form-item label="用户名">
             <CustomInput v-model="userForm.username" placeholder="请输入用户名" icon="icon-contact"/>
@@ -53,21 +72,19 @@
         </div>
       </div>
 
-      <!-- 右侧：成就总览面板 -->
-      <div class="animate-card card-delay-2 achievement-panel-wrapper">
+      <!-- 右侧：成就总览面板（极简模式下隐藏） -->
+      <div v-if="settingsLoaded && !isMinimalMode" class="animate-card card-delay-2 achievement-panel-wrapper">
         <AchievementPanel
             :overview="gamificationStore.overview"
-            :settings="gamificationStore.settings"
             :loading="gamificationStore.isOverviewLoading"
             @settings-click="activeTab = 'settings'"
-            @toggle-collapse="handleTogglePanel"
             @tab-change="activeTab = $event"
         />
       </div>
     </div>
 
-    <!-- 下方成就详情 Tabs -->
-    <div class="achievement-tabs-card animate-card card-delay-3">
+    <!-- 下方成就详情 Tabs（极简模式下隐藏） -->
+    <div v-if="settingsLoaded && !isMinimalMode" class="achievement-tabs-card animate-card card-delay-3">
       <el-tabs v-model="activeTab" class="achievement-tabs">
         <el-tab-pane label="徽章墙" name="badges" lazy>
           <BadgeSection/>
@@ -122,14 +139,14 @@
         cancel-text="取消"
         @confirm="handleLogout"
     />
-    <UserCenterTour ref="tourRef"/>
+    <UserCenterTour ref="tourRef" :minimal-mode="settingsLoaded && isMinimalMode"/>
   </div>
 </template>
 
 <script setup lang="ts">
 import UserCenterTour from '@/components/tour/UserCenterTour.vue'
 import {useTourStore, TOUR_SCENES} from '@/stores/tour'
-import {onMounted, ref, watch} from 'vue'
+import {computed, nextTick, onMounted, ref, watch} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {useUserStore} from '@/stores/user'
 import {useGamificationStore} from '@/stores/gamification'
@@ -164,6 +181,15 @@ const showChangeAvatarDialog = ref(false)
 const activeTab = ref('badges')
 
 const loadingSave = ref(false)
+const settingsLoaded = ref(false)
+const restoringAchievements = ref(false)
+
+const isMinimalMode = computed(() => gamificationStore.isPanelHidden)
+const pageSubtitle = computed(() =>
+    settingsLoaded.value && isMinimalMode.value
+        ? '管理个人基本信息与账号安全'
+        : '管理个人信息，查看成就与冰箱保鲜数据'
+)
 
 const userForm = ref({
   username: '',
@@ -193,9 +219,21 @@ onMounted(async () => {
     handleChangeEmail()
   }
 
-  // 加载成就数据
-  await gamificationStore.fetchOverview()
+  // 先加载成就设置，避免极简模式下先展示成就内容再隐藏
   await gamificationStore.fetchSettings()
+  settingsLoaded.value = true
+  await nextTick()
+
+  // 若进入页面前已触发页面引导，等设置加载并渲染完成后再启动
+  if (pendingTourStart.value) {
+    pendingTourStart.value = false
+    tourRef.value?.start()
+  }
+
+  // 极简模式下跳过成就总览加载，恢复显示时再补拉
+  if (!isMinimalMode.value) {
+    await gamificationStore.fetchOverview()
+  }
 
   // 消费可能残留的待展示奖励（Header 通常已经消费过，此处作为兜底）
   await consumePendingRewards()
@@ -246,13 +284,24 @@ const handleAvatarChanged = (avatar: any) => {
   userForm.value.avatar = avatar
 }
 
-// 折叠/展开成就面板
-const handleTogglePanel = async () => {
-  const newValue = !gamificationStore.isPanelHidden
+// 关闭极简模式并恢复成就内容显示
+const handleRestoreAchievements = async () => {
+  if (restoringAchievements.value) return
+  restoringAchievements.value = true
   try {
-    await gamificationStore.updateSettings({panelHidden: newValue})
+    const res = await gamificationStore.updateSettings({panelHidden: false})
+    if (res?.code === 200) {
+      showMessage.success('已恢复显示成就内容')
+      await gamificationStore.fetchOverview(true)
+      await consumePendingRewards()
+    } else {
+      showMessage.error(res?.message || '恢复显示失败')
+    }
   } catch (error: any) {
-    console.error('切换成就面板状态失败:', error)
+    console.error('恢复显示成就内容失败:', error)
+    showMessage.error('恢复显示失败')
+  } finally {
+    restoringAchievements.value = false
   }
 }
 
@@ -271,11 +320,15 @@ const handleLogout = (msg: any) => {
 // 页面引导
 const tourRef = ref<any>(null)
 const tourStore = useTourStore()
+const pendingTourStart = ref(false)
 
 watch(() => tourStore.pendingStartScene, (scene: any) => {
-  if (scene === TOUR_SCENES.USER_CENTER) {
-    tourRef.value?.start()
+  if (scene !== TOUR_SCENES.USER_CENTER) return
+  if (!settingsLoaded.value) {
+    pendingTourStart.value = true
+    return
   }
+  tourRef.value?.start()
 })
 </script>
 
@@ -305,6 +358,18 @@ watch(() => tourStore.pendingStartScene, (scene: any) => {
 
 .achievement-panel-wrapper {
   min-width: 0;
+}
+
+.top-section.is-minimal {
+  grid-template-columns: minmax(0, 500px);
+  justify-content: center;
+  margin-bottom: 0;
+}
+
+.top-section.is-minimal .profile-card {
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
 }
 
 .page-header {
@@ -357,6 +422,39 @@ watch(() => tourStore.pendingStartScene, (scene: any) => {
   margin-bottom: var(--space-5);
   text-align: center;
   color: var(--text-primary);
+}
+
+.minimal-mode-tip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--primary-10);
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.minimal-mode-tip-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+
+  .iconfont {
+    font-size: 14px;
+    color: var(--primary-color);
+    flex-shrink: 0;
+  }
+}
+
+.minimal-mode-tip :deep(.custom-button) {
+  padding: 4px 6px;
+  flex-shrink: 0;
 }
 
 .profile-avatar {

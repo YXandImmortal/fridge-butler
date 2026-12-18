@@ -104,20 +104,16 @@
 
 <script setup lang="ts">
 import type {PropType} from 'vue'
-import {computed} from 'vue'
+import {computed, ref} from 'vue'
 import LevelExpCard from './LevelExpCard.vue'
 import StreakCard from './StreakCard.vue'
 import FreshnessScoreCard from './FreshnessScoreCard.vue'
 import FreshnessHeatmap from './FreshnessHeatmap.vue'
-import type {AchievementSettingsVO, UserAchievementOverviewVO} from '@/api/generated/models'
+import type {UserAchievementOverviewVO} from '@/api/generated/models'
 
 const props = defineProps({
   overview: {
     type: Object as PropType<UserAchievementOverviewVO | null>,
-    default: null
-  },
-  settings: {
-    type: Object as PropType<AchievementSettingsVO | null>,
     default: null
   },
   loading: {
@@ -128,12 +124,12 @@ const props = defineProps({
 
 const emit = defineEmits([
   'settings-click',
-  'toggle-collapse',
   'tab-change',
   'score-click'
 ])
 
-const isCollapsed = computed(() => !!props.settings?.panelHidden)
+// 仅作为当前页面内的临时折叠状态，不再与持久化的极简模式设置共享
+const isCollapsed = ref(false)
 
 const recentBadges = computed(() => {
   // 从徽章列表中按解锁时间倒序派生最近解锁的徽章
@@ -149,7 +145,7 @@ const handleSettingsClick = () => {
 }
 
 const handleToggleCollapse = () => {
-  emit('toggle-collapse')
+  isCollapsed.value = !isCollapsed.value
 }
 
 const handleBadgeClick = () => {

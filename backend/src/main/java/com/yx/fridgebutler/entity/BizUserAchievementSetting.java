@@ -30,6 +30,7 @@ public class BizUserAchievementSetting {
     @JoinColumn(name = "user_id", nullable = false)
     private SysUser user;
 
+    /** 是否开启极简模式：1=仅保留个人信息卡片并隐藏成就相关内容，0=正常显示 */
     @ColumnDefault("0")
     @Column(name = "panel_hidden")
     private Byte panelHidden;
