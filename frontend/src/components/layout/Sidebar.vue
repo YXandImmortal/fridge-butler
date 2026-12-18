@@ -31,12 +31,12 @@
               :aria-expanded="isExpanded(feature.id)"
               @click="toggleExpand(feature.id)"
           >
-            <div class="nav-icon">
+            <span class="nav-icon">
               <i v-if="feature.icon" class="iconfont" :class="feature.icon"/>
               <svg v-else xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
               </svg>
-            </div>
+            </span>
             <span class="nav-text">{{ feature.name }}</span>
             <!-- 展开箭头 -->
             <i class="iconfont icon-chevron-down arrow-icon" :class="{ expanded: isExpanded(feature.id) }"/>
