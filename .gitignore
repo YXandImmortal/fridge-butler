@@ -55,3 +55,7 @@ docs/unused-controller-endpoints-2026-12-16.md
 
 # 微信小程序后端接入方案（本地工作文档，不纳入版本控制）
 docs/wechat-miniprogram-backend-plan-2026-12-18.md
+
+# 微信小程序本地私有配置与构建产物
+project.private.config.json
+miniprogram_npm/

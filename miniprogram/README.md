@@ -1,0 +1,59 @@
+# 智鲜·引擎微信小程序
+
+微信小程序本体的初始工程骨架（原生 + TypeScript）。
+
+## 目录结构
+
+```text
+miniprogram/
+├── project.config.json     # 微信开发者工具项目配置
+├── package.json            # 类型依赖与本地检查脚本
+├── tsconfig.json           # TypeScript 配置
+├── app.ts / app.json / app.wxss
+├── sitemap.json
+├── config/                 # 环境与接口地址配置
+├── services/               # 接口请求与会话
+│   ├── request.ts          # wx.request 统一封装
+│   ├── auth.ts             # 微信登录 / 手机号绑定接口
+│   └── session.ts          # 登录会话与用户快照
+├── pages/                  # 页面
+│   ├── login/              # 登录页（启动页）
+│   └── index/              # 初始占位首页
+├── components/             # 公共组件
+├── utils/                  # 工具函数
+├── assets/                 # 静态资源
+├── typings/                # 全局类型声明
+└── README.md
+```
+
+## 本地打开
+
+使用微信开发者工具导入本目录（`miniprogram/`）。
+
+- `project.config.json` 中的 AppID 当前为 `touristappid` 占位，联调前请替换为真实小程序 AppID。
+- `project.private.config.json` 用于本地个人配置，已在 `.gitignore` 中忽略。
+- 微信小程序 `AppSecret` 只能配置在后端环境变量中，禁止写入小程序代码或配置。
+
+## TypeScript 与请求封装
+
+首次使用先安装类型依赖：
+
+```powershell
+cd miniprogram
+npm install
+npm run type-check
+```
+
+- 已在 `project.config.json` 启用 `typescript` 编译插件，入口与页面使用 `.ts`。
+- `services/request.ts` 提供 `request`、`http`（get/post/put/patch/del）、`ApiError` 与本地令牌读写方法。
+- 请求会自动读取本地 JWT 并添加 `Authorization: Bearer <token>`，默认超时 15 秒，并解析后端统一 `Result<T>` 结构。
+- `config/index.ts` 按小程序运行版本选择后端地址：
+  - 开发版：`http://localhost:8081/api`
+  - 体验版 / 正式版：`https://fridge-butler.top/api`
+- 开发版访问本地 HTTP 接口时，需要在微信开发者工具中勾选“不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书”；正式发布必须使用已备案并配置到小程序后台的 HTTPS 合法域名。
+
+## 当前状态
+
+- 启动页为 `pages/login/login`，实现微信一键登录与首次登录手机号绑定流程。
+- 登录成功后保存令牌与用户快照并跳转 `pages/index/index` 占位页。
+- 后端接口上下文路径为 `/api`，正式联调需通过已配置的 HTTPS 合法域名访问。

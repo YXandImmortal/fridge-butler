@@ -1,0 +1,81 @@
+<view class="page" style="padding-top: {{topPadding}}px;">
+  <view class="frost-dots"></view>
+  <view class="hero">
+    <view class="hero-shelves">
+      <view class="shelf-line"></view>
+      <view class="shelf-line"></view>
+      <view class="shelf-line"></view>
+    </view>
+    <view class="logo-mark">
+      <view class="logo-fridge">
+        <view class="logo-shelf"></view>
+        <view class="logo-shelf logo-shelf-short"></view>
+        <view class="logo-shelf"></view>
+      </view>
+      <view class="logo-sun"></view>
+    </view>
+    <view class="brand-title">智鲜·引擎</view>
+    <view class="brand-slogan">智能管理您的冰箱，让食材更新鲜</view>
+  </view>
+
+  <view class="login-card">
+    <view class="card-title">欢迎回来</view>
+    <view class="card-desc">微信一键登录，同步你的冰箱与食材</view>
+
+    <button
+      class="primary-button"
+      hover-class="primary-button-hover"
+      loading="{{status === 'loggingIn'}}"
+      disabled="{{status !== 'idle'}}"
+      bindtap="handleWechatLogin"
+    >
+      {{status === 'loggingIn' ? '登录中…' : '微信一键登录'}}
+    </button>
+
+    <view wx:if="{{errorMessage}}" class="error-message">{{errorMessage}}</view>
+
+    <view class="account-hint">
+      已有网页账号无需输入密码，授权手机号后将自动关联
+    </view>
+  </view>
+
+  <view class="page-footer">
+    <text>登录即表示同意</text>
+    <text class="footer-link">《用户协议》</text>
+    <text>与</text>
+    <text class="footer-link">《隐私政策》</text>
+  </view>
+
+  <view
+    wx:if="{{status === 'needBindPhone' || status === 'bindingPhone'}}"
+    class="sheet-mask"
+    bindtap="handleCancelBind"
+  >
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="sheet-title">首次登录，绑定手机号</view>
+      <view class="sheet-desc">用于创建账号或关联已有账号，仅支持中国大陆手机号</view>
+
+      <button
+        class="primary-button sheet-primary"
+        hover-class="primary-button-hover"
+        open-type="getPhoneNumber"
+        loading="{{status === 'bindingPhone'}}"
+        disabled="{{status === 'bindingPhone'}}"
+        bindgetphonenumber="handleGetPhoneNumber"
+      >
+        {{status === 'bindingPhone' ? '登录中…' : '授权手机号并登录'}}
+      </button>
+
+      <button
+        class="ghost-button"
+        disabled="{{status === 'bindingPhone'}}"
+        bindtap="handleCancelBind"
+      >
+        暂不绑定
+      </button>
+
+      <view wx:if="{{sheetError}}" class="error-message sheet-error">{{sheetError}}</view>
+    </view>
+  </view>
+</view>
