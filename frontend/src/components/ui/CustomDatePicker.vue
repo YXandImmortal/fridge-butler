@@ -46,7 +46,11 @@
 
     <!-- 下拉面板 -->
     <transition name="dropdown">
-      <div v-show="isOpen" class="cdp-dropdown">
+      <div
+        v-show="isOpen"
+        class="cdp-dropdown"
+        :class="{ 'cdp-dropdown--end': panelAlign === 'end' }"
+      >
         <!-- 单日期面板 -->
         <div v-if="!isRange" class="cdp-calendar">
           <!-- 日期视图 -->
@@ -347,6 +351,11 @@ const props = defineProps({
   width: {
     type: [String, Number],
     default: ''
+  },
+  panelAlign: {
+    type: String,
+    default: 'start',
+    validator: (val: any) => ['start', 'end'].includes(val)
   }
 })
 
@@ -948,6 +957,7 @@ onUnmounted(() => {
   top: calc(100% + 6px);
   left: 0;
   z-index: 100;
+  box-sizing: border-box;
   background: var(--glass-bg);
   backdrop-filter: blur(10px);
   border: 1px solid var(--border-color);
@@ -955,6 +965,12 @@ onUnmounted(() => {
   box-shadow: var(--shadow-md);
   overflow: hidden;
   padding: 12px;
+}
+
+/* 面板右边缘与触发器右边缘对齐，向左延伸 */
+.cdp-dropdown--end {
+  left: auto;
+  right: 0;
 }
 
 /* ---------- 日历 ---------- */
@@ -1250,11 +1266,8 @@ onUnmounted(() => {
   font-size: 11px;
 }
 
-@media (max-width: 480px) {
-  .custom-date-picker.is-range {
-    min-width: 0;
-  }
-
+/* 窄屏下限制面板宽度并让双月面板纵向堆叠，避免横向溢出 */
+@media (max-width: 640px) {
   .cdp-dropdown {
     max-width: calc(100vw - 32px);
     max-height: 60vh;
@@ -1268,8 +1281,18 @@ onUnmounted(() => {
     width: min(280px, calc(100vw - 60px));
   }
 
+  .cdp-calendar--range {
+    min-width: 0;
+  }
+
   .cdp-range-panels {
     flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .custom-date-picker.is-range {
+    min-width: 0;
   }
 
   .cdp-header-btn {

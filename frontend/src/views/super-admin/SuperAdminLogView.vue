@@ -45,6 +45,7 @@
             variant="search"
             size="large"
             width="360px"
+            panel-align="end"
         />
         <CustomButton @click="handleReset" type="search-reset">
           重置
