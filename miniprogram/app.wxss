@@ -4,3 +4,45 @@ page {
   font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   font-size: 28rpx;
 }
+
+.placeholder-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 180rpx 56rpx 80rpx;
+  background: linear-gradient(160deg, #f6fbfe 0%, #eaf6ff 52%, #dfefff 100%);
+  color: #16324f;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.placeholder-mark {
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 32rpx;
+  background: linear-gradient(145deg, #64b5f6 0%, #42a5f5 58%, #2196f3 100%);
+  box-shadow: 0 18rpx 36rpx rgba(33, 150, 243, 0.22);
+  color: #ffffff;
+  font-size: 42rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.placeholder-title {
+  margin-top: 32rpx;
+  font-size: 38rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.placeholder-desc {
+  max-width: 520rpx;
+  margin-top: 14rpx;
+  color: #7b93a8;
+  font-size: 26rpx;
+  line-height: 1.6;
+}

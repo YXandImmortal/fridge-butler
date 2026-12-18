@@ -1,4 +1,7 @@
 {
   "navigationBarTitleText": "智鲜·引擎",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
+  "backgroundColor": "#F6FBFE",
   "usingComponents": {}
 }

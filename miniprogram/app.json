@@ -2,7 +2,11 @@
   "pages": [
     "pages/login/login",
     "pages/activation/activation",
-    "pages/index/index"
+    "pages/index/index",
+    "pages/fridge/list",
+    "pages/purchase/tasks",
+    "pages/notification/list",
+    "pages/user/center"
   ],
   "window": {
     "backgroundTextStyle": "light",
@@ -10,6 +14,44 @@
     "navigationBarTitleText": "智鲜·引擎",
     "navigationBarTextStyle": "black",
     "backgroundColor": "#f5f7fa"
+  },
+  "tabBar": {
+    "color": "#8AA0B4",
+    "selectedColor": "#1E88E5",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "assets/tabbar/home.png",
+        "selectedIconPath": "assets/tabbar/home-active.png"
+      },
+      {
+        "pagePath": "pages/fridge/list",
+        "text": "冰箱",
+        "iconPath": "assets/tabbar/fridge.png",
+        "selectedIconPath": "assets/tabbar/fridge-active.png"
+      },
+      {
+        "pagePath": "pages/purchase/tasks",
+        "text": "采购",
+        "iconPath": "assets/tabbar/purchase.png",
+        "selectedIconPath": "assets/tabbar/purchase-active.png"
+      },
+      {
+        "pagePath": "pages/notification/list",
+        "text": "消息",
+        "iconPath": "assets/tabbar/notification.png",
+        "selectedIconPath": "assets/tabbar/notification-active.png"
+      },
+      {
+        "pagePath": "pages/user/center",
+        "text": "我的",
+        "iconPath": "assets/tabbar/user.png",
+        "selectedIconPath": "assets/tabbar/user-active.png"
+      }
+    ]
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json",

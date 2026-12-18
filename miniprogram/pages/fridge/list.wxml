@@ -1,0 +1,5 @@
+<view class="placeholder-page">
+  <view class="placeholder-mark">冰</view>
+  <view class="placeholder-title">冰箱</view>
+  <view class="placeholder-desc">冰箱列表与物品管理将在后续阶段实现</view>
+</view>

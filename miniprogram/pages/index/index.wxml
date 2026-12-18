@@ -1,4 +1,98 @@
-<view class="container">
-  <view class="title">{{title}}</view>
-  <view class="description">{{description}}</view>
+<view class="page">
+  <view class="hero">
+    <view class="hero-shelves">
+      <view class="shelf-line"></view>
+      <view class="shelf-line"></view>
+      <view class="shelf-line"></view>
+    </view>
+    <view class="hero-top">
+      <view class="hero-copy">
+        <view class="greeting">{{greeting}}，{{username}}</view>
+        <view class="hero-subtitle">今天想怎么管理你的冰箱？</view>
+      </view>
+      <view class="avatar-badge">{{avatarText}}</view>
+    </view>
+  </view>
+
+  <view wx:if="{{loadError}}" class="error-banner">
+    <view class="error-text">{{loadError}}</view>
+    <button class="retry-button" bindtap="handleRetry">重新加载</button>
+  </view>
+
+  <view wx:if="{{!loaded && loading}}" class="skeleton-grid">
+    <view class="skeleton-card"></view>
+    <view class="skeleton-card"></view>
+    <view class="skeleton-card"></view>
+    <view class="skeleton-card"></view>
+  </view>
+
+  <block wx:if="{{loaded}}">
+    <view class="stats-grid">
+      <view class="stat-card">
+        <view class="stat-accent accent-blue"></view>
+        <view class="stat-label">我的冰箱</view>
+        <view class="stat-value">{{fridgeCount}}</view>
+        <view class="stat-foot">台冰箱在用</view>
+      </view>
+      <view class="stat-card">
+        <view class="stat-accent accent-green"></view>
+        <view class="stat-label">物品总数</view>
+        <view class="stat-value">{{itemCount}}</view>
+        <view class="stat-foot">在库食材</view>
+      </view>
+      <view class="stat-card" bindtap="handleViewFridges">
+        <view class="stat-accent {{expiringAlert ? 'accent-red' : 'accent-amber'}}"></view>
+        <view class="stat-label">需关注</view>
+        <view class="stat-value {{expiringAlert ? 'value-alert' : ''}}">{{totalExpiring}}</view>
+        <view class="stat-foot">{{expiringFoot}}</view>
+      </view>
+      <view class="stat-card" bindtap="handleNoticeTap">
+        <view class="stat-accent accent-violet"></view>
+        <view class="stat-label">未读消息</view>
+        <view class="stat-value">{{unreadCount}}</view>
+        <view class="stat-foot">点击查看消息</view>
+      </view>
+    </view>
+
+    <view wx:if="{{partialError}}" class="load-hint">部分数据加载失败，下拉可刷新</view>
+
+    <view wx:if="{{showNotice}}" class="notice-bar" bindtap="handleNoticeTap">
+      <view class="notice-tag">重要通知</view>
+      <view class="notice-title">{{noticeTitle}}</view>
+      <view class="notice-arrow">›</view>
+    </view>
+
+    <view class="section-card">
+      <view class="section-head">
+        <view class="section-title">我的冰箱</view>
+        <view wx:if="{{fridgeCount > 0}}" class="section-link" bindtap="handleViewFridges">查看全部 ›</view>
+      </view>
+
+      <block wx:if="{{hasFridges}}">
+        <view
+          wx:for="{{fridges}}"
+          wx:key="id"
+          class="fridge-row"
+          bindtap="handleViewFridges"
+        >
+          <view class="fridge-main">
+            <view class="fridge-name-line">
+              <text class="fridge-name">{{item.name}}</text>
+              <text wx:if="{{item.isDefault}}" class="default-tag">默认</text>
+            </view>
+            <view class="fridge-meta">{{item.typeName}} · {{item.itemCount}} 件物品</view>
+          </view>
+          <view class="row-arrow">›</view>
+        </view>
+      </block>
+
+      <view wx:else class="empty-fridge">
+        <view class="empty-title">还没有冰箱</view>
+        <view class="empty-desc">去冰箱页创建第一台冰箱，开始管理食材吧</view>
+        <button class="empty-button" bindtap="handleViewFridges">去添加冰箱</button>
+      </view>
+    </view>
+
+    <view class="page-end">保持新鲜，从每一格开始</view>
+  </block>
 </view>

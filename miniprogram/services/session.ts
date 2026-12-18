@@ -43,6 +43,21 @@ function readUserSnapshot(): LoginUserSnapshot | null {
 }
 
 /**
+ * 标记当前会话需要重新激活（用于鉴权守卫处理未激活响应）。
+ */
+export function markSessionNeedsActivation(): void {
+  const user = readUserSnapshot();
+  if (!user) {
+    return;
+  }
+  wx.setStorageSync(LOGIN_USER_STORAGE_KEY, {
+    ...user,
+    needActivation: true,
+    isActivated: false,
+  });
+}
+
+/**
  * 保存或合并更新登录令牌与用户快照。
  * <p>同一用户再次登录或激活后返回的 LoginVO 可能缺少邮箱等字段，此时保留原有快照字段。</p>
  */

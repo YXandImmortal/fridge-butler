@@ -1,0 +1,5 @@
+<view class="placeholder-page">
+  <view class="placeholder-mark">我</view>
+  <view class="placeholder-title">我的</view>
+  <view class="placeholder-desc">个人中心与成就将在后续阶段实现</view>
+</view>
