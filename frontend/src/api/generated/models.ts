@@ -788,18 +788,6 @@ export interface MonthlyReportViewRequest {
   yearMonth: string;
 }
 
-export interface NotificationSummaryVO {
-  bindEmailReminderCount?: number;
-  capacityWarningCount?: number;
-  expiredCount?: number;
-  expiringCriticalCount?: number;
-  expiringNoticeCount?: number;
-  expiringWarningCount?: number;
-  importantNoticeCount?: number;
-  systemNotificationCount?: number;
-  totalUnread?: number;
-}
-
 export type NotificationVOActionPayload = {[key: string]: unknown};
 
 export interface NotificationVO {
@@ -814,6 +802,24 @@ export interface NotificationVO {
   title?: string;
   type?: string;
   typeLabel?: string;
+}
+
+export interface NotificationSummaryVO {
+  bindEmailReminderCount?: number;
+  capacityWarningCount?: number;
+  expiredCount?: number;
+  expiringCriticalCount?: number;
+  expiringNoticeCount?: number;
+  expiringWarningCount?: number;
+  importantNoticeCount?: number;
+  systemNotificationCount?: number;
+  totalUnread?: number;
+}
+
+export interface NotificationPollVO {
+  latestImportantNotice?: NotificationVO;
+  summary?: NotificationSummaryVO;
+  unreadCount?: number;
 }
 
 export interface PageResultActivationKeyVO {
@@ -1396,6 +1402,12 @@ export interface ResultMonthlyReportRewardVO {
 export interface ResultMonthlyReportVO {
   code?: number;
   data?: MonthlyReportVO;
+  message?: string;
+}
+
+export interface ResultNotificationPollVO {
+  code?: number;
+  data?: NotificationPollVO;
   message?: string;
 }
 

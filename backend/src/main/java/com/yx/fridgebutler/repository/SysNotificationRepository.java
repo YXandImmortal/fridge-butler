@@ -57,6 +57,15 @@ public interface SysNotificationRepository extends JpaRepository<SysNotification
     long countUnreadByUser_IdAndType(@Param("userId") Long userId, @Param("type") String type);
 
     /**
+     * 按消息类型分组统计指定用户的未读消息数量。
+     *
+     * @param userId 用户ID
+     * @return 每行 {@code [type, count]} 分组统计结果
+     */
+    @Query("SELECT n.type, COUNT(n) FROM SysNotification n WHERE n.user.id = :userId AND n.status = 0 AND n.isDeleted = 0 GROUP BY n.type")
+    List<Object[]> countUnreadGroupByType(@Param("userId") Long userId);
+
+    /**
      * 判断指定冰箱是否存在指定类型的未读消息。
      * <p>用于容量预警去重，避免同一冰箱重复生成容量预警。</p>
      *
@@ -195,6 +204,21 @@ public interface SysNotificationRepository extends JpaRepository<SysNotification
     @Query("UPDATE SysNotification n SET n.status = 1, n.readTime = :readTime WHERE n.user.id = :userId AND n.type = :type AND n.status = 0 AND n.isDeleted = 0")
     int markAsReadByUser_IdAndType(@Param("userId") Long userId, @Param("type") String type,
                                    @Param("readTime") Instant readTime);
+
+    /**
+     * 将指定用户指定类型中除保留记录外的未读消息标记为已读。
+     * <p>用于重要通知查询时一次性清理较旧的未读重要通知，避免连续弹窗。</p>
+     *
+     * @param userId   用户ID
+     * @param type     消息类型
+     * @param keepId   保留为未读状态的消息ID
+     * @param readTime 读取时间
+     * @return 更新的记录数
+     */
+    @Modifying
+    @Query("UPDATE SysNotification n SET n.status = 1, n.readTime = :readTime WHERE n.user.id = :userId AND n.type = :type AND n.status = 0 AND n.isDeleted = 0 AND n.id <> :keepId")
+    int markUnreadByUser_IdAndTypeExceptId(@Param("userId") Long userId, @Param("type") String type,
+                                           @Param("keepId") Long keepId, @Param("readTime") Instant readTime);
 
     /**
      * 将指定ID列表的未读消息标记为已读。

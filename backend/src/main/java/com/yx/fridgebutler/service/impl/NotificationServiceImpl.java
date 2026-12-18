@@ -16,6 +16,7 @@ import com.yx.fridgebutler.repository.SysRoleRepository;
 import com.yx.fridgebutler.repository.SysUserRepository;
 import com.yx.fridgebutler.service.NotificationService;
 import com.yx.fridgebutler.vo.notification.ImportantNoticeVO;
+import com.yx.fridgebutler.vo.notification.NotificationPollVO;
 import com.yx.fridgebutler.vo.notification.NotificationSummaryVO;
 import com.yx.fridgebutler.vo.notification.NotificationVO;
 import lombok.extern.slf4j.Slf4j;
@@ -108,17 +109,23 @@ public class NotificationServiceImpl implements NotificationService {
     public NotificationSummaryVO getSummary() {
         Long currentUserId = getCurrentUserId();
         log.info("查询消息摘要，用户ID：{}", currentUserId);
+        return buildSummaryFromGroupedCounts(notificationRepository.countUnreadGroupByType(currentUserId));
+    }
 
-        return NotificationSummaryVO.builder()
-                .totalUnread(notificationRepository.countUnreadByUser_Id(currentUserId))
-                .expiredCount(notificationRepository.countUnreadByUser_IdAndType(currentUserId, NotificationType.EXPIRED.name()))
-                .expiringCriticalCount(notificationRepository.countUnreadByUser_IdAndType(currentUserId, NotificationType.EXPIRING_CRITICAL.name()))
-                .expiringWarningCount(notificationRepository.countUnreadByUser_IdAndType(currentUserId, NotificationType.EXPIRING_WARNING.name()))
-                .expiringNoticeCount(notificationRepository.countUnreadByUser_IdAndType(currentUserId, NotificationType.EXPIRING_NOTICE.name()))
-                .capacityWarningCount(notificationRepository.countUnreadByUser_IdAndType(currentUserId, NotificationType.CAPACITY_WARNING.name()))
-                .importantNoticeCount(notificationRepository.countUnreadByUser_IdAndType(currentUserId, NotificationType.IMPORTANT_NOTICE.name()))
-                .bindEmailReminderCount(notificationRepository.countUnreadByUser_IdAndType(currentUserId, NotificationType.BIND_EMAIL_REMINDER.name()))
-                .systemNotificationCount(notificationRepository.countUnreadByUser_IdAndType(currentUserId, NotificationType.SYSTEM.name()))
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    @Transactional
+    public NotificationPollVO getPollData() {
+        Long currentUserId = getCurrentUserId();
+        NotificationVO latestImportantNotice = resolveLatestImportantNotice(currentUserId);
+        NotificationSummaryVO summary = buildSummaryFromGroupedCounts(
+                notificationRepository.countUnreadGroupByType(currentUserId));
+        return NotificationPollVO.builder()
+                .unreadCount(summary.getTotalUnread())
+                .summary(summary)
+                .latestImportantNotice(latestImportantNotice)
                 .build();
     }
 
@@ -390,25 +397,77 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     @Transactional
     public NotificationVO getLatestImportantNotice() {
-        Long currentUserId = getCurrentUserId();
+        return resolveLatestImportantNotice(getCurrentUserId());
+    }
+
+    /**
+     * 根据按类型分组的未读统计构造消息摘要。
+     * <p>未知类型不映射到具体字段，但仍计入未读总数。</p>
+     */
+    private NotificationSummaryVO buildSummaryFromGroupedCounts(List<Object[]> rows) {
+        long total = 0L;
+        long expired = 0L;
+        long expiringCritical = 0L;
+        long expiringWarning = 0L;
+        long expiringNotice = 0L;
+        long capacityWarning = 0L;
+        long importantNotice = 0L;
+        long bindEmailReminder = 0L;
+        long system = 0L;
+        if (rows != null) {
+            for (Object[] row : rows) {
+                if (row == null || row.length < 2) {
+                    continue;
+                }
+                long count = row[1] instanceof Number number ? number.longValue() : 0L;
+                if (count <= 0L) {
+                    continue;
+                }
+                total += count;
+                NotificationType type = row[0] == null ? null : NotificationType.fromString(String.valueOf(row[0]));
+                if (type == null) {
+                    continue;
+                }
+                switch (type) {
+                    case EXPIRED -> expired = count;
+                    case EXPIRING_CRITICAL -> expiringCritical = count;
+                    case EXPIRING_WARNING -> expiringWarning = count;
+                    case EXPIRING_NOTICE -> expiringNotice = count;
+                    case CAPACITY_WARNING -> capacityWarning = count;
+                    case IMPORTANT_NOTICE -> importantNotice = count;
+                    case BIND_EMAIL_REMINDER -> bindEmailReminder = count;
+                    case SYSTEM -> system = count;
+                }
+            }
+        }
+        return NotificationSummaryVO.builder()
+                .totalUnread(total)
+                .expiredCount(expired)
+                .expiringCriticalCount(expiringCritical)
+                .expiringWarningCount(expiringWarning)
+                .expiringNoticeCount(expiringNotice)
+                .capacityWarningCount(capacityWarning)
+                .importantNoticeCount(importantNotice)
+                .bindEmailReminderCount(bindEmailReminder)
+                .systemNotificationCount(system)
+                .build();
+    }
+
+    /**
+     * 查询最新未读重要通知，并清理除最新一条外的旧未读重要通知。
+     */
+    private NotificationVO resolveLatestImportantNotice(Long currentUserId) {
         List<SysNotification> notifications = notificationRepository.findUnreadByUser_IdAndType(
-                currentUserId, NotificationType.IMPORTANT_NOTICE.name(), PageRequest.of(0, Integer.MAX_VALUE));
+                currentUserId, NotificationType.IMPORTANT_NOTICE.name(), PageRequest.of(0, 2));
         if (notifications.isEmpty()) {
             return null;
         }
-
         SysNotification latest = notifications.getFirst();
-
-        // 自动将其他旧的未读重要通知标记为已读，防止连续弹窗
         if (notifications.size() > 1) {
-            List<Long> oldIds = notifications.stream()
-                    .skip(1)
-                    .map(SysNotification::getId)
-                    .toList();
-            int markedCount = notificationRepository.markAsReadByIds(oldIds, Instant.now());
+            int markedCount = notificationRepository.markUnreadByUser_IdAndTypeExceptId(
+                    currentUserId, NotificationType.IMPORTANT_NOTICE.name(), latest.getId(), Instant.now());
             log.info("获取最新重要通知时自动清理旧通知，用户ID：{}，清理数量：{}", currentUserId, markedCount);
         }
-
         return convertToVO(latest);
     }
 

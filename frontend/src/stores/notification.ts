@@ -1,6 +1,6 @@
 import {defineStore} from 'pinia'
 import {ref, computed} from 'vue'
-import type {NotificationSummaryVO, NotificationVO} from '@/api/generated/models'
+import type {NotificationPollVO, NotificationSummaryVO, NotificationVO} from '@/api/generated/models'
 import {
     getUnreadCount,
     getNotificationSummary,
@@ -8,33 +8,62 @@ import {
     markAllAsRead,
     deleteNotification,
     getNotificationList,
-    getLatestImportantNotice
+    getLatestImportantNotice,
+    getNotificationPoll
 } from '@/api/notification'
 
-const POLL_INTERVAL = 30000 // 轮询间隔 30 秒
+const POLL_INTERVAL_MS = 30000
+const MAX_BACKOFF_MS = 120000
+const LIST_PAGE_SIZE = 20
+
+const EMPTY_SUMMARY: NotificationSummaryVO = {
+    totalUnread: 0,
+    expiredCount: 0,
+    expiringCriticalCount: 0,
+    expiringWarningCount: 0,
+    expiringNoticeCount: 0,
+    capacityWarningCount: 0,
+    importantNoticeCount: 0,
+    bindEmailReminderCount: 0,
+    systemNotificationCount: 0
+}
+
+const normalizeSummary = (data?: NotificationSummaryVO): NotificationSummaryVO => ({
+    totalUnread: data?.totalUnread ?? 0,
+    expiredCount: data?.expiredCount ?? 0,
+    expiringCriticalCount: data?.expiringCriticalCount ?? 0,
+    expiringWarningCount: data?.expiringWarningCount ?? 0,
+    expiringNoticeCount: data?.expiringNoticeCount ?? 0,
+    capacityWarningCount: data?.capacityWarningCount ?? 0,
+    importantNoticeCount: data?.importantNoticeCount ?? 0,
+    bindEmailReminderCount: data?.bindEmailReminderCount ?? 0,
+    systemNotificationCount: data?.systemNotificationCount ?? 0
+})
 
 export const useNotificationStore = defineStore('notification', () => {
     // ========== 状态 ==========
     const unreadCount = ref(0)
-    const summary = ref<NotificationSummaryVO>({
-        totalUnread: 0,
-        expiredCount: 0,
-        expiringCriticalCount: 0,
-        expiringWarningCount: 0,
-        expiringNoticeCount: 0,
-        capacityWarningCount: 0,
-        bindEmailReminderCount: 0,
-        systemNotificationCount: 0
-    })
+    const summary = ref<NotificationSummaryVO>(normalizeSummary())
     const notificationList = ref<NotificationVO[]>([])
     const totalCount = ref(0)
     const currentType = ref('') // 当前筛选类型
     const loading = ref(false)
-    const pollTimer = ref<any>(null)
+    const listPage = ref(1)
+    const listHasMore = ref(false)
+    const listLoadingMore = ref(false)
 
     // ========== 重要通知弹窗相关状态 ==========
     const latestImportantNotice = ref<NotificationVO | null>(null)
     const dismissedNoticeIds = ref(new Set<number>())
+
+    // ========== 轮询内部状态（非响应式） ==========
+    let pollTimer: ReturnType<typeof setTimeout> | null = null
+    let pollingActive = false
+    let pollInFlight = false
+    let pollFailures = 0
+    let pollGeneration = 0
+    let initPromise: Promise<void> | null = null
+    let listRequestToken = 0
 
     // ========== 计算属性 ==========
     const hasUnread = computed(() => unreadCount.value > 0)
@@ -105,15 +134,21 @@ export const useNotificationStore = defineStore('notification', () => {
         }
     ])
 
-    // ========== 方法 ==========
+    const isDocumentVisible = () => {
+        if (typeof document === 'undefined') return true
+        return document.visibilityState !== 'hidden'
+    }
+
+    // ========== 数据刷新方法 ==========
 
     /**
      * 获取未读消息总数
      */
     const fetchUnreadCount = async () => {
+        const generation = pollGeneration
         try {
             const res = await getUnreadCount()
-            if (res.code === 200 && typeof res.data === 'number') {
+            if (generation === pollGeneration && res.code === 200 && typeof res.data === 'number') {
                 unreadCount.value = res.data
             }
         } catch (error: any) {
@@ -125,20 +160,11 @@ export const useNotificationStore = defineStore('notification', () => {
      * 获取消息摘要统计
      */
     const fetchSummary = async () => {
+        const generation = pollGeneration
         try {
             const res = await getNotificationSummary()
-            if (res.code === 200 && res.data) {
-                summary.value = {
-                    totalUnread: res.data.totalUnread || 0,
-                    expiredCount: res.data.expiredCount || 0,
-                    expiringCriticalCount: res.data.expiringCriticalCount || 0,
-                    expiringWarningCount: res.data.expiringWarningCount || 0,
-                    expiringNoticeCount: res.data.expiringNoticeCount || 0,
-                    capacityWarningCount: res.data.capacityWarningCount || 0,
-                    importantNoticeCount: res.data.importantNoticeCount || 0,
-                    bindEmailReminderCount: res.data.bindEmailReminderCount || 0,
-                    systemNotificationCount: res.data.systemNotificationCount || 0
-                }
+            if (generation === pollGeneration && res.code === 200 && res.data) {
+                summary.value = normalizeSummary(res.data)
             }
         } catch (error: any) {
             console.error('获取消息摘要失败:', error)
@@ -146,32 +172,58 @@ export const useNotificationStore = defineStore('notification', () => {
     }
 
     /**
-     * 获取消息列表（按每页 100 条循环拉取全部）
+     * 获取消息列表（按需分页，默认重置为第一页，每页 20 条）
      */
-    const fetchList = async (type: string = '') => {
-        loading.value = true
-        currentType.value = type
+    const fetchList = async (type: string = '', resetList: boolean = true) => {
+        if (!resetList && (loading.value || listLoadingMore.value || !listHasMore.value)) {
+            return
+        }
+        if (resetList) {
+            listPage.value = 1
+            listHasMore.value = false
+            listLoadingMore.value = false
+            currentType.value = type
+            loading.value = true
+        } else {
+            listLoadingMore.value = true
+        }
+        const requestToken = ++listRequestToken
+        const targetPage = resetList ? 1 : listPage.value + 1
         try {
-            const pageSize = 100
-            const maxPages = 50
-            const allNotifications: NotificationVO[] = []
-            for (let page = 1; page <= maxPages; page++) {
-                const res = await getNotificationList({type, page, size: pageSize})
-                if (res.code !== 200 || !Array.isArray(res.data)) {
-                    return
-                }
-                allNotifications.push(...res.data)
-                if (res.data.length < pageSize) {
-                    break
+            const res = await getNotificationList({type, page: targetPage, size: LIST_PAGE_SIZE})
+            if (requestToken !== listRequestToken) return
+            if (res.code !== 200 || !Array.isArray(res.data)) return
+            if (resetList) {
+                notificationList.value = res.data
+            } else {
+                const existingIds = new Set(notificationList.value.map((item) => item.id))
+                const newItems = res.data.filter((item) => item.id == null || !existingIds.has(item.id))
+                notificationList.value = [...notificationList.value, ...newItems]
+            }
+            listPage.value = targetPage
+            listHasMore.value = res.data.length === LIST_PAGE_SIZE
+            totalCount.value = notificationList.value.length
+        } catch (error: any) {
+            if (requestToken === listRequestToken) {
+                console.error('获取消息列表失败:', error)
+            }
+        } finally {
+            if (requestToken === listRequestToken) {
+                if (resetList) {
+                    loading.value = false
+                } else {
+                    listLoadingMore.value = false
                 }
             }
-            notificationList.value = allNotifications
-            totalCount.value = allNotifications.length
-        } catch (error: any) {
-            console.error('获取消息列表失败:', error)
-        } finally {
-            loading.value = false
         }
+    }
+
+    /**
+     * 加载消息列表下一页
+     */
+    const loadMore = async () => {
+        if (!listHasMore.value || loading.value || listLoadingMore.value) return
+        await fetchList(currentType.value, false)
     }
 
     /**
@@ -181,13 +233,11 @@ export const useNotificationStore = defineStore('notification', () => {
         try {
             const res = await markAsRead(id)
             if (res.code === 200) {
-                // 本地更新状态
                 const item = notificationList.value.find((n) => n.id === id)
                 if (item) {
                     item.status = 'READ'
                     item.readTime = new Date().toISOString()
                 }
-                // 刷新统计
                 await fetchUnreadCount()
                 await fetchSummary()
                 return true
@@ -205,7 +255,6 @@ export const useNotificationStore = defineStore('notification', () => {
         try {
             const res = await markAllAsRead()
             if (res.code === 200) {
-                // 本地批量更新
                 notificationList.value.forEach((item) => {
                     item.status = 'READ'
                     item.readTime = new Date().toISOString()
@@ -231,6 +280,7 @@ export const useNotificationStore = defineStore('notification', () => {
                 if (idx !== -1) {
                     const wasUnread = notificationList.value[idx].status === 'UNREAD'
                     notificationList.value.splice(idx, 1)
+                    totalCount.value = notificationList.value.length
                     if (wasUnread) {
                         await fetchUnreadCount()
                         await fetchSummary()
@@ -272,35 +322,153 @@ export const useNotificationStore = defineStore('notification', () => {
         }
     }
 
+    // ========== 轮询状态机 ==========
+
+    const clearPollTimer = () => {
+        if (pollTimer !== null) {
+            clearTimeout(pollTimer)
+            pollTimer = null
+        }
+    }
+
+    const computePollDelay = () => {
+        if (pollFailures <= 0) return POLL_INTERVAL_MS
+        return Math.min(POLL_INTERVAL_MS * Math.pow(2, Math.min(pollFailures, 2)), MAX_BACKOFF_MS)
+    }
+
+    const applyPollData = (data: NotificationPollVO) => {
+        const normalizedSummary = normalizeSummary(data.summary)
+        summary.value = normalizedSummary
+        unreadCount.value = typeof data.unreadCount === 'number'
+            ? data.unreadCount
+            : (normalizedSummary.totalUnread ?? 0)
+        const notice = data.latestImportantNotice ?? null
+        if (notice && notice.id != null) {
+            if (!dismissedNoticeIds.value.has(notice.id)) {
+                latestImportantNotice.value = notice
+            }
+        } else {
+            latestImportantNotice.value = null
+        }
+    }
+
+    const pollOnce = async (): Promise<boolean> => {
+        const generation = pollGeneration
+        try {
+            const res = await getNotificationPoll()
+            if (generation !== pollGeneration) return false
+            if (res.code === 200 && res.data) {
+                applyPollData(res.data)
+                return true
+            }
+            return false
+        } catch (error: any) {
+            if (generation === pollGeneration) {
+                console.error('获取消息轮询数据失败:', error)
+            }
+            return false
+        }
+    }
+
+    const scheduleNextPoll = (delay: number) => {
+        clearPollTimer()
+        if (!pollingActive || !isDocumentVisible()) return
+        pollTimer = setTimeout(() => {
+            pollTimer = null
+            void runPollCycle()
+        }, delay)
+    }
+
+    const runPollCycle = async () => {
+        if (!pollingActive || pollInFlight || !isDocumentVisible()) return
+        const generation = pollGeneration
+        pollInFlight = true
+        const success = await pollOnce()
+        if (generation !== pollGeneration) {
+            return
+        }
+        pollInFlight = false
+        if (!pollingActive || !isDocumentVisible()) {
+            return
+        }
+        if (success) {
+            pollFailures = 0
+        } else {
+            pollFailures += 1
+        }
+        scheduleNextPoll(computePollDelay())
+    }
+
+    const handleVisibilityChange = () => {
+        if (!pollingActive) return
+        if (!isDocumentVisible()) {
+            clearPollTimer()
+            return
+        }
+        pollFailures = 0
+        clearPollTimer()
+        if (!pollInFlight) {
+            void runPollCycle()
+        }
+    }
+
     /**
-     * 启动轮询
+     * 启动轮询（幂等；实际周期由递归 setTimeout 调度）
      */
     const startPolling = () => {
-        stopPolling()
-        fetchUnreadCount()
-        fetchLatestImportantNotice()
-        pollTimer.value = setInterval(() => {
-            fetchUnreadCount()
-            fetchLatestImportantNotice()
-        }, POLL_INTERVAL)
+        if (pollingActive) return
+        pollingActive = true
+        if (typeof document !== 'undefined') {
+            document.addEventListener('visibilitychange', handleVisibilityChange)
+        }
+        if (isDocumentVisible()) {
+            scheduleNextPoll(computePollDelay())
+        }
     }
 
     /**
      * 停止轮询
      */
     const stopPolling = () => {
-        if (pollTimer.value) {
-            clearInterval(pollTimer.value)
-            pollTimer.value = null
+        pollingActive = false
+        clearPollTimer()
+        if (typeof document !== 'undefined') {
+            document.removeEventListener('visibilitychange', handleVisibilityChange)
         }
+        pollGeneration += 1
+        pollInFlight = false
     }
 
     /**
-     * 获取最新未读重要通知（用于全局弹窗）
+     * 重置所有通知状态（退出登录/切换用户/布局卸载时调用）
+     */
+    const reset = () => {
+        stopPolling()
+        unreadCount.value = 0
+        summary.value = normalizeSummary()
+        notificationList.value = []
+        totalCount.value = 0
+        currentType.value = ''
+        loading.value = false
+        listPage.value = 1
+        listHasMore.value = false
+        listLoadingMore.value = false
+        latestImportantNotice.value = null
+        dismissedNoticeIds.value = new Set()
+        pollFailures = 0
+        pollInFlight = false
+        initPromise = null
+        listRequestToken += 1
+    }
+
+    /**
+     * 获取最新未读重要通知（用于全局弹窗，保留兼容）
      */
     const fetchLatestImportantNotice = async () => {
+        const generation = pollGeneration
         try {
             const res = await getLatestImportantNotice()
+            if (generation !== pollGeneration) return
             if (res.code === 200 && res.data) {
                 const notice = res.data
                 if (notice.id != null && !dismissedNoticeIds.value.has(notice.id)) {
@@ -334,28 +502,42 @@ export const useNotificationStore = defineStore('notification', () => {
     }
 
     /**
-     * 初始化（获取摘要+启动轮询）
+     * 初始化（防重入：仅首次执行一次聚合轮询，然后启动定时调度）
      */
     const init = async () => {
-        await fetchSummary()
-        await fetchUnreadCount()
-        await fetchLatestImportantNotice()
-        startPolling()
+        if (initPromise) return initPromise
+        const generation = pollGeneration
+        initPromise = (async () => {
+            const success = await pollOnce()
+            if (generation !== pollGeneration) return
+            pollFailures = success ? 0 : 1
+            startPolling()
+        })()
+        return initPromise
     }
 
     return {
+        // 状态
         unreadCount,
         summary,
         notificationList,
         totalCount,
         currentType,
         loading,
+        listPage,
+        listHasMore,
+        listLoadingMore,
+        latestImportantNotice,
+
+        // 计算属性
         hasUnread,
         summaryItems,
-        latestImportantNotice,
+
+        // 方法
         fetchUnreadCount,
         fetchSummary,
         fetchList,
+        loadMore,
         readOne,
         readAll,
         removeOne,
@@ -365,6 +547,7 @@ export const useNotificationStore = defineStore('notification', () => {
         readImportantNotice,
         startPolling,
         stopPolling,
+        reset,
         init
     }
 })

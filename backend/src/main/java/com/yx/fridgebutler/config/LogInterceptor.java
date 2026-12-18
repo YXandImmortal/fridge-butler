@@ -64,8 +64,18 @@ public class LogInterceptor implements HandlerInterceptor {
      * 高频轮询接口 URI 列表（这些接口会产生大量周期性请求日志）
      */
     private static final Set<String> POLLING_URIS = Set.of(
+            "/api/notification/poll",
             "/api/notification/unread-count",
+            "/api/notification/latest-important",
             "/api/notification/list"
+    );
+    /**
+     * 成功时不落库操作日志的轻量轮询 URI 列表（失败/异常请求仍保留审计）
+     */
+    private static final Set<String> SKIP_OPER_LOG_URIS = Set.of(
+            "/api/notification/poll",
+            "/api/notification/unread-count",
+            "/api/notification/latest-important"
     );
     /**
      * 轮询接口日志采样率：每 N 次正常请求记录 1 次 INFO，其余降级为 DEBUG
@@ -96,7 +106,8 @@ public class LogInterceptor implements HandlerInterceptor {
 
         String clientIp = getClientIp(request);
         String method = request.getMethod();
-        String uri = request.getRequestURI();
+        String requestUri = request.getRequestURI();
+        String uri = requestUri;
         String queryString = request.getQueryString();
 
         if (queryString != null) {
@@ -105,7 +116,7 @@ public class LogInterceptor implements HandlerInterceptor {
             uri = uri + "?" + queryString;
         }
 
-        boolean isPolling = POLLING_URIS.contains(uri);
+        boolean isPolling = POLLING_URIS.contains(requestUri);
         if (isPolling) {
             log.debug("[请求开始] {} {} | IP: {} | TraceId: {}", method, uri, clientIp, traceId);
         } else {
@@ -162,8 +173,13 @@ public class LogInterceptor implements HandlerInterceptor {
             }
         }
 
-        // 异步持久化操作日志到数据库
-        persistOperLog(request, response, ex, duration, traceId);
+        // 成功的高频轻量轮询请求不落操作日志，失败/异常请求仍保留审计
+        boolean skipOperLog = "GET".equalsIgnoreCase(method) && status < 400 && ex == null
+                && SKIP_OPER_LOG_URIS.contains(uri);
+        if (!skipOperLog) {
+            // 异步持久化操作日志到数据库
+            persistOperLog(request, response, ex, duration, traceId);
+        }
 
         MDC.remove(TRACE_ID_KEY);
     }

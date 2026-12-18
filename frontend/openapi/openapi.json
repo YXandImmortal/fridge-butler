@@ -5184,6 +5184,64 @@
         "tags" : [ "notification" ]
       }
     },
+    "/notification/poll" : {
+      "get" : {
+        "operationId" : "poll",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultNotificationPollVO"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "500" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          }
+        },
+        "tags" : [ "notification" ]
+      }
+    },
     "/notification/read-all" : {
       "patch" : {
         "operationId" : "markAllAsRead",
@@ -9225,6 +9283,21 @@
           }
         }
       },
+      "NotificationPollVO" : {
+        "type" : "object",
+        "properties" : {
+          "latestImportantNotice" : {
+            "$ref" : "#/components/schemas/NotificationVO"
+          },
+          "summary" : {
+            "$ref" : "#/components/schemas/NotificationSummaryVO"
+          },
+          "unreadCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "NotificationSummaryVO" : {
         "type" : "object",
         "properties" : {
@@ -10722,6 +10795,21 @@
           },
           "data" : {
             "$ref" : "#/components/schemas/MonthlyReportVO"
+          },
+          "message" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ResultNotificationPollVO" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/NotificationPollVO"
           },
           "message" : {
             "type" : "string"

@@ -3,6 +3,7 @@ package com.yx.fridgebutler.controller;
 import com.yx.fridgebutler.dto.notification.NotificationListQueryRequest;
 import com.yx.fridgebutler.service.NotificationService;
 import com.yx.fridgebutler.vo.Result;
+import com.yx.fridgebutler.vo.notification.NotificationPollVO;
 import com.yx.fridgebutler.vo.notification.NotificationSummaryVO;
 import com.yx.fridgebutler.vo.notification.NotificationVO;
 import jakarta.validation.Valid;
@@ -66,6 +67,18 @@ public class NotificationController {
     public Result<NotificationSummaryVO> summary() {
         NotificationSummaryVO result = notificationService.getSummary();
         return Result.success(result);
+    }
+
+    /**
+     * 获取当前登录用户的消息轮询聚合数据。
+     * <p>一次返回未读总数、分类摘要与最新未读重要通知，供前端轻量轮询使用。</p>
+     *
+     * @return 轮询聚合数据
+     */
+    @GetMapping("/poll")
+    public Result<NotificationPollVO> poll() {
+        log.debug("查询消息轮询聚合数据");
+        return Result.success(notificationService.getPollData());
     }
 
     /**

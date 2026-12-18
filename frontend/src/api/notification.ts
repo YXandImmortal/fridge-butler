@@ -4,6 +4,7 @@ import {
     notificationList,
     notificationMarkAllAsRead,
     notificationMarkAsRead,
+    notificationPoll,
     notificationSummary,
     notificationUnreadCount,
 } from '@/api/generated/api/notification/notification'
@@ -50,6 +51,13 @@ export function getUnreadCount() {
  */
 export function getNotificationSummary() {
     return notificationSummary({silentError: true})
+}
+
+/**
+ * 获取消息中心轻量轮询聚合数据（未读总数、摘要与最新重要通知）
+ */
+export function getNotificationPoll() {
+    return notificationPoll({silentError: true})
 }
 
 /**

@@ -9,6 +9,7 @@ import type {
   NotificationListParams,
   ResultListNotificationVO,
   ResultLong,
+  ResultNotificationPollVO,
   ResultNotificationSummaryVO,
   ResultNotificationVO,
   ResultVoid
@@ -34,6 +35,14 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
       return orvalRequest<ResultListNotificationVO>(
       {url: `/notification/list`, method: 'GET',
         params
+    },
+      options);
+    }
+  export const notificationPoll = (
+
+ options?: SecondParameter<typeof orvalRequest<ResultNotificationPollVO>>,) => {
+      return orvalRequest<ResultNotificationPollVO>(
+      {url: `/notification/poll`, method: 'GET'
     },
       options);
     }
@@ -79,6 +88,7 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
     }
   export type NotificationLatestImportantResult = NonNullable<Awaited<ReturnType<typeof notificationLatestImportant>>>
 export type NotificationListResult = NonNullable<Awaited<ReturnType<typeof notificationList>>>
+export type NotificationPollResult = NonNullable<Awaited<ReturnType<typeof notificationPoll>>>
 export type NotificationMarkAllAsReadResult = NonNullable<Awaited<ReturnType<typeof notificationMarkAllAsRead>>>
 export type NotificationMarkAsReadResult = NonNullable<Awaited<ReturnType<typeof notificationMarkAsRead>>>
 export type NotificationSummaryResult = NonNullable<Awaited<ReturnType<typeof notificationSummary>>>

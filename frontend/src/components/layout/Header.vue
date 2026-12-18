@@ -276,7 +276,7 @@ onMounted(async () => {
 
 onUnmounted(() => {
   if (!isSuperAdmin.value) {
-    notificationStore.stopPolling()
+    notificationStore.reset()
   }
 })
 

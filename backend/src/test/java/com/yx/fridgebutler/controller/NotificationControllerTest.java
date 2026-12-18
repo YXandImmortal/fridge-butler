@@ -5,6 +5,8 @@ import com.yx.fridgebutler.repository.SysOperLogRepository;
 import com.yx.fridgebutler.security.JwtAuthenticationFilter;
 import com.yx.fridgebutler.service.NotificationService;
 import com.yx.fridgebutler.util.JwtUtil;
+import com.yx.fridgebutler.vo.notification.NotificationPollVO;
+import com.yx.fridgebutler.vo.notification.NotificationSummaryVO;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -48,6 +50,26 @@ class NotificationControllerTest {
                 .andExpect(jsonPath("$.code").value(200));
 
         verify(notificationService).listNotifications(null, null, 1, 20);
+    }
+
+    @Test
+    @WithMockUser(username = "tester", roles = "USER")
+    void pollReturnsAggregatedData() throws Exception {
+        NotificationSummaryVO summary = NotificationSummaryVO.builder().totalUnread(2L).build();
+        NotificationPollVO poll = NotificationPollVO.builder()
+                .unreadCount(2L)
+                .summary(summary)
+                .latestImportantNotice(null)
+                .build();
+        when(notificationService.getPollData()).thenReturn(poll);
+
+        mockMvc.perform(get("/notification/poll"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200))
+                .andExpect(jsonPath("$.data.unreadCount").value(2))
+                .andExpect(jsonPath("$.data.summary.totalUnread").value(2));
+
+        verify(notificationService).getPollData();
     }
 
     @Test

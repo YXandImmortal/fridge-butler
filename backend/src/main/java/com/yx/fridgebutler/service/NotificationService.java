@@ -2,6 +2,7 @@ package com.yx.fridgebutler.service;
 
 import com.yx.fridgebutler.entity.BizFridge;
 import com.yx.fridgebutler.vo.notification.ImportantNoticeVO;
+import com.yx.fridgebutler.vo.notification.NotificationPollVO;
 import com.yx.fridgebutler.vo.notification.NotificationSummaryVO;
 import com.yx.fridgebutler.vo.notification.NotificationVO;
 
@@ -37,6 +38,14 @@ public interface NotificationService {
      * @return 消息摘要统计
      */
     NotificationSummaryVO getSummary();
+
+    /**
+     * 获取当前登录用户的轮询聚合数据。
+     * <p>一次返回未读总数、分类摘要与最新未读重要通知。</p>
+     *
+     * @return 轮询聚合数据
+     */
+    NotificationPollVO getPollData();
 
     /**
      * 标记指定消息为已读。

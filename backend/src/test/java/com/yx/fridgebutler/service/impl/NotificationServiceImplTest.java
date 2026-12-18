@@ -15,6 +15,7 @@ import com.yx.fridgebutler.repository.SysNotificationRepository;
 import com.yx.fridgebutler.repository.SysRoleRepository;
 import com.yx.fridgebutler.repository.SysUserRepository;
 import com.yx.fridgebutler.vo.notification.ImportantNoticeVO;
+import com.yx.fridgebutler.vo.notification.NotificationPollVO;
 import com.yx.fridgebutler.vo.notification.NotificationSummaryVO;
 import com.yx.fridgebutler.vo.notification.NotificationVO;
 import org.junit.jupiter.api.AfterEach;
@@ -113,22 +114,83 @@ class NotificationServiceImplTest {
     @Test
     void shouldReturnUnreadCountAndTypedSummary() {
         when(notificationRepository.countUnreadByUser_Id(USER_ID)).thenReturn(8L);
-        when(notificationRepository.countUnreadByUser_IdAndType(eq(USER_ID), anyString()))
-                .thenReturn(1L);
+        when(notificationRepository.countUnreadGroupByType(USER_ID)).thenReturn(List.of(
+                new Object[]{NotificationType.EXPIRED.name(), 1L},
+                new Object[]{NotificationType.EXPIRING_CRITICAL.name(), 1L},
+                new Object[]{NotificationType.EXPIRING_WARNING.name(), 1L},
+                new Object[]{NotificationType.EXPIRING_NOTICE.name(), 1L},
+                new Object[]{NotificationType.CAPACITY_WARNING.name(), 1L},
+                new Object[]{NotificationType.IMPORTANT_NOTICE.name(), 2L},
+                new Object[]{NotificationType.BIND_EMAIL_REMINDER.name(), 1L},
+                new Object[]{NotificationType.SYSTEM.name(), 1L},
+                new Object[]{"UNKNOWN_TYPE", 1L}
+        ));
 
         Long unread = notificationService.getUnreadCount();
         NotificationSummaryVO summary = notificationService.getSummary();
 
         assertThat(unread).isEqualTo(8L);
-        assertThat(summary.getTotalUnread()).isEqualTo(8L);
+        assertThat(summary.getTotalUnread()).isEqualTo(10L);
         assertThat(summary.getExpiredCount()).isEqualTo(1L);
         assertThat(summary.getExpiringCriticalCount()).isEqualTo(1L);
         assertThat(summary.getExpiringWarningCount()).isEqualTo(1L);
         assertThat(summary.getExpiringNoticeCount()).isEqualTo(1L);
         assertThat(summary.getCapacityWarningCount()).isEqualTo(1L);
-        assertThat(summary.getImportantNoticeCount()).isEqualTo(1L);
+        assertThat(summary.getImportantNoticeCount()).isEqualTo(2L);
         assertThat(summary.getBindEmailReminderCount()).isEqualTo(1L);
         assertThat(summary.getSystemNotificationCount()).isEqualTo(1L);
+    }
+
+    @Test
+    void shouldReturnPollDataAndCleanOlderImportantNotices() {
+        SysNotification latest = notification(11L, NotificationType.IMPORTANT_NOTICE);
+        SysNotification older = notification(10L, NotificationType.IMPORTANT_NOTICE);
+        when(notificationRepository.findUnreadByUser_IdAndType(
+                eq(USER_ID), eq(NotificationType.IMPORTANT_NOTICE.name()), any(Pageable.class)))
+                .thenReturn(List.of(latest, older));
+        when(notificationRepository.markUnreadByUser_IdAndTypeExceptId(
+                eq(USER_ID), eq(NotificationType.IMPORTANT_NOTICE.name()), eq(11L), any(Instant.class)))
+                .thenReturn(1);
+        when(notificationRepository.countUnreadGroupByType(USER_ID)).thenReturn(List.of(
+                new Object[]{NotificationType.IMPORTANT_NOTICE.name(), 1L},
+                new Object[]{NotificationType.SYSTEM.name(), 2L}
+        ));
+
+        NotificationPollVO poll = notificationService.getPollData();
+
+        assertThat(poll.getUnreadCount()).isEqualTo(3L);
+        assertThat(poll.getSummary().getTotalUnread()).isEqualTo(3L);
+        assertThat(poll.getSummary().getImportantNoticeCount()).isEqualTo(1L);
+        assertThat(poll.getSummary().getSystemNotificationCount()).isEqualTo(2L);
+        assertThat(poll.getLatestImportantNotice()).isNotNull();
+        assertThat(poll.getLatestImportantNotice().getId()).isEqualTo(11L);
+        verify(userRepository, times(1)).findByUsername(USERNAME);
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+        verify(notificationRepository).findUnreadByUser_IdAndType(
+                eq(USER_ID), eq(NotificationType.IMPORTANT_NOTICE.name()), captor.capture());
+        assertThat(captor.getValue().getPageSize()).isEqualTo(2);
+        verify(notificationRepository).markUnreadByUser_IdAndTypeExceptId(
+                eq(USER_ID), eq(NotificationType.IMPORTANT_NOTICE.name()), eq(11L), any(Instant.class));
+    }
+
+    @Test
+    void shouldReturnPollDataWithoutCleanupWhenOnlyOneImportantNotice() {
+        SysNotification latest = notification(12L, NotificationType.IMPORTANT_NOTICE);
+        when(notificationRepository.findUnreadByUser_IdAndType(
+                eq(USER_ID), eq(NotificationType.IMPORTANT_NOTICE.name()), any(Pageable.class)))
+                .thenReturn(List.of(latest));
+        when(notificationRepository.countUnreadGroupByType(USER_ID)).thenReturn(List.<Object[]>of(
+                new Object[]{NotificationType.IMPORTANT_NOTICE.name(), 1L}
+        ));
+
+        NotificationPollVO poll = notificationService.getPollData();
+
+        assertThat(poll.getUnreadCount()).isEqualTo(1L);
+        assertThat(poll.getSummary().getImportantNoticeCount()).isEqualTo(1L);
+        assertThat(poll.getLatestImportantNotice()).isNotNull();
+        assertThat(poll.getLatestImportantNotice().getId()).isEqualTo(12L);
+        verify(notificationRepository, never()).markUnreadByUser_IdAndTypeExceptId(
+                any(), anyString(), any(), any());
     }
 
     @Test
@@ -277,7 +339,8 @@ class NotificationServiceImplTest {
         when(notificationRepository.findUnreadByUser_IdAndType(
                 eq(USER_ID), eq(NotificationType.IMPORTANT_NOTICE.name()), any(Pageable.class)))
                 .thenReturn(List.of(latest, older), List.of());
-        when(notificationRepository.markAsReadByIds(eq(List.of(10L)), any(Instant.class)))
+        when(notificationRepository.markUnreadByUser_IdAndTypeExceptId(
+                eq(USER_ID), eq(NotificationType.IMPORTANT_NOTICE.name()), eq(11L), any(Instant.class)))
                 .thenReturn(1);
 
         NotificationVO latestVO = notificationService.getLatestImportantNotice();
@@ -285,7 +348,8 @@ class NotificationServiceImplTest {
 
         assertThat(latestVO.getId()).isEqualTo(11L);
         assertThat(empty).isNull();
-        verify(notificationRepository).markAsReadByIds(eq(List.of(10L)), any(Instant.class));
+        verify(notificationRepository).markUnreadByUser_IdAndTypeExceptId(
+                eq(USER_ID), eq(NotificationType.IMPORTANT_NOTICE.name()), eq(11L), any(Instant.class));
     }
 
     @Test

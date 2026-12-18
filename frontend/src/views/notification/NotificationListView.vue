@@ -157,6 +157,11 @@
             </div>
           </el-scrollbar>
 
+          <div v-if="listHasMore" class="load-more-wrapper">
+            <CustomButton plain size="small" :loading="listLoadingMore" @click="loadMore">
+              加载更多
+            </CustomButton>
+          </div>
         </template>
       </main>
     </div>
@@ -176,7 +181,7 @@
 import ImportantNoticeDialog from '@/components/notification/ImportantNoticeDialog.vue'
 import NotificationTour from '@/components/tour/NotificationTour.vue'
 import {useTourStore, TOUR_SCENES} from '@/stores/tour'
-import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
+import {computed, onMounted, ref, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import {storeToRefs} from 'pinia'
 import CustomButton from '@/components/ui/CustomButton.vue'
@@ -192,17 +197,18 @@ const {
   summaryItems,
   notificationList,
   currentType,
-  loading
+  loading,
+  listHasMore,
+  listLoadingMore
 } = storeToRefs(notificationStore)
 
 const {
   fetchList,
+  loadMore,
   readOne,
   readAll,
   removeOne,
-  getActionRoute,
-  init,
-  stopPolling
+  getActionRoute
 } = notificationStore
 
 // ========== 重要通知弹窗 ==========
@@ -350,12 +356,8 @@ const handleCardClick = async (notification: any) => {
 
 // ========== 生命周期 ==========
 onMounted(() => {
-  init()
+  notificationStore.fetchSummary()
   fetchList()
-})
-
-onUnmounted(() => {
-  stopPolling()
 })
 // 页面引导
 const tourRef = ref<any>(null)
@@ -662,6 +664,12 @@ watch(() => tourStore.pendingStartScene, (scene: any) => {
   margin-top: var(--space-6);
   display: flex;
   justify-content: flex-end;
+}
+
+.load-more-wrapper {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--space-4);
 }
 
 /* ========== 动画 ========== */

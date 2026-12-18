@@ -243,6 +243,66 @@ class SysNotificationRepositoryTest {
                 .isZero();
     }
 
+    @Test
+    void shouldCountUnreadGroupedByType() {
+        saveNotification(user, "SYSTEM", (byte) 0, (byte) 0);
+        saveNotification(user, "SYSTEM", (byte) 0, (byte) 0);
+        saveNotification(user, "IMPORTANT_NOTICE", (byte) 0, (byte) 0);
+        saveNotification(user, "SYSTEM", (byte) 1, (byte) 0);
+        saveNotification(user, "SYSTEM", (byte) 0, (byte) 1);
+        saveNotification(otherUser, "SYSTEM", (byte) 0, (byte) 0);
+        entityManager.flush();
+
+        List<Object[]> rows = notificationRepository.countUnreadGroupByType(user.getId());
+
+        assertThat(rows).hasSize(2);
+        for (Object[] row : rows) {
+            String type = String.valueOf(row[0]);
+            long count = ((Number) row[1]).longValue();
+            if ("SYSTEM".equals(type)) {
+                assertThat(count).isEqualTo(2L);
+            } else if ("IMPORTANT_NOTICE".equals(type)) {
+                assertThat(count).isEqualTo(1L);
+            } else {
+                throw new AssertionError("unexpected notification type: " + type);
+            }
+        }
+    }
+
+    @Test
+    void shouldMarkUnreadTypeExceptKeepIdAsRead() {
+        SysNotification latest = saveNotification(user, "IMPORTANT_NOTICE", (byte) 0, (byte) 0);
+        SysNotification older1 = saveNotification(user, "IMPORTANT_NOTICE", (byte) 0, (byte) 0,
+                "旧通知1", BASE_TIME.minusSeconds(60));
+        SysNotification older2 = saveNotification(user, "IMPORTANT_NOTICE", (byte) 0, (byte) 0,
+                "旧通知2", BASE_TIME.minusSeconds(120));
+        SysNotification alreadyRead = saveNotification(user, "IMPORTANT_NOTICE", (byte) 1, (byte) 0,
+                "已读", BASE_TIME.minusSeconds(180));
+        SysNotification deleted = saveNotification(user, "IMPORTANT_NOTICE", (byte) 0, (byte) 1,
+                "已删除", BASE_TIME.minusSeconds(240));
+        SysNotification otherType = saveNotification(user, "SYSTEM", (byte) 0, (byte) 0,
+                "其它类型", BASE_TIME.minusSeconds(300));
+        SysNotification otherUserNotification = saveNotification(otherUser, "IMPORTANT_NOTICE", (byte) 0, (byte) 0,
+                "其他用户", BASE_TIME.minusSeconds(360));
+        Instant readTime = BASE_TIME.plusSeconds(600);
+
+        int updated = notificationRepository.markUnreadByUser_IdAndTypeExceptId(
+                user.getId(), "IMPORTANT_NOTICE", latest.getId(), readTime);
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(updated).isEqualTo(2);
+        assertThat(notificationRepository.findById(older1.getId()).orElseThrow().getStatus()).isEqualTo((byte) 1);
+        assertThat(notificationRepository.findById(older1.getId()).orElseThrow().getReadTime()).isEqualTo(readTime);
+        assertThat(notificationRepository.findById(older2.getId()).orElseThrow().getStatus()).isEqualTo((byte) 1);
+        assertThat(notificationRepository.findById(older2.getId()).orElseThrow().getReadTime()).isEqualTo(readTime);
+        assertThat(notificationRepository.findById(latest.getId()).orElseThrow().getStatus()).isZero();
+        assertThat(notificationRepository.findById(alreadyRead.getId()).orElseThrow().getReadTime()).isNull();
+        assertThat(notificationRepository.findById(deleted.getId()).orElseThrow().getStatus()).isZero();
+        assertThat(notificationRepository.findById(otherType.getId()).orElseThrow().getStatus()).isZero();
+        assertThat(notificationRepository.findById(otherUserNotification.getId()).orElseThrow().getStatus()).isZero();
+    }
+
     private SysUser saveUser(SysRole role, String username) {
         return userRepository.save(SysUser.builder()
                 .username(username)
