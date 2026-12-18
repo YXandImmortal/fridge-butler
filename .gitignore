@@ -52,3 +52,6 @@ docs/controller-issues-2026-12-15.md
 
 # 后端未使用接口待核对清单（本地工作文档，不纳入版本控制）
 docs/unused-controller-endpoints-2026-12-16.md
+
+# 微信小程序后端接入方案（本地工作文档，不纳入版本控制）
+docs/wechat-miniprogram-backend-plan-2026-12-18.md
