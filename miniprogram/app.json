@@ -1,6 +1,7 @@
 {
   "pages": [
     "pages/login/login",
+    "pages/activation/activation",
     "pages/index/index"
   ],
   "window": {

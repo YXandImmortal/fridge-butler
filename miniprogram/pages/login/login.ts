@@ -1,6 +1,6 @@
 import { wechatLogin, bindPhoneAndLogin } from "../../services/auth";
 import type { LoginVO } from "../../services/auth";
-import { saveLoginSession, getLoginSession, clearLoginSession } from "../../services/session";
+import { saveLoginSession, getLoginSession, clearLoginSession, needsActivation } from "../../services/session";
 import { ApiError } from "../../services/request";
 
 type LoginStatus = "restoring" | "idle" | "loggingIn" | "needBindPhone" | "bindingPhone";
@@ -20,6 +20,7 @@ interface PhoneNumberEventDetail {
 }
 
 const HOME_ROUTE = "/pages/index/index";
+const ACTIVATION_ROUTE = "/pages/activation/activation";
 const DEFAULT_TOP_PADDING = 64;
 
 Page({
@@ -52,7 +53,7 @@ Page({
   restoreSession() {
     const session = getLoginSession();
     if (session) {
-      wx.reLaunch({ url: HOME_ROUTE });
+      wx.reLaunch({ url: needsActivation(session.user) ? ACTIVATION_ROUTE : HOME_ROUTE });
       return;
     }
     this.setData({ status: "idle" });
@@ -168,6 +169,7 @@ Page({
       this.resetToIdle("保存登录状态失败，请重试");
       return;
     }
+    const targetRoute = needsActivation(login) ? ACTIVATION_ROUTE : HOME_ROUTE;
     this.setData({
       status: "idle",
       errorMessage: "",
@@ -176,7 +178,7 @@ Page({
       bindTicketExpireTime: 0,
     });
     wx.reLaunch({
-      url: HOME_ROUTE,
+      url: targetRoute,
       fail: () => {
         clearLoginSession();
         this.resetToIdle("页面跳转失败，请重试");

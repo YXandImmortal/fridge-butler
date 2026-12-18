@@ -1,0 +1,62 @@
+<view class="page" style="padding-top: {{topPadding}}px;">
+  <view class="frost-dots"></view>
+
+  <view class="hero">
+    <view class="hero-shelves">
+      <view class="shelf-line"></view>
+      <view class="shelf-line"></view>
+      <view class="shelf-line"></view>
+    </view>
+    <view class="logo-mark">
+      <view class="logo-fridge">
+        <view class="logo-shelf"></view>
+        <view class="logo-shelf logo-shelf-short"></view>
+        <view class="logo-shelf"></view>
+      </view>
+      <view class="logo-sun"></view>
+    </view>
+    <view class="page-title">激活账号</view>
+    <view class="page-subtitle">输入管理员提供的激活密钥，解锁智鲜·引擎完整功能</view>
+  </view>
+
+  <view class="pass-card">
+    <view class="pass-head">
+      <view class="field-label">激活密钥</view>
+      <view class="pass-badge">冷鲜通行证</view>
+    </view>
+
+    <view class="key-field">
+      <input
+        class="key-input"
+        placeholder-class="key-placeholder"
+        type="text"
+        maxlength="16"
+        confirm-type="done"
+        placeholder="例如 FB-A3F9K2M1"
+        value="{{keyCode}}"
+        disabled="{{status !== 'idle'}}"
+        bindinput="handleKeyInput"
+        bindconfirm="handleActivate"
+      />
+    </view>
+
+    <view class="field-hint">密钥通常以 FB- 开头，不区分大小写</view>
+    <view class="pass-divider"></view>
+
+    <view wx:if="{{errorMessage}}" class="error-message">{{errorMessage}}</view>
+
+    <button
+      class="primary-button"
+      hover-class="primary-button-hover"
+      loading="{{status === 'submitting'}}"
+      disabled="{{status !== 'idle'}}"
+      bindtap="handleActivate"
+    >
+      {{status === 'submitting' ? '激活中…' : '激活并进入'}}
+    </button>
+  </view>
+
+  <view class="footer-action">
+    <text class="logout-link" bindtap="handleLogout">退出当前账号</text>
+  </view>
+</view>

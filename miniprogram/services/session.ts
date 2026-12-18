@@ -25,25 +25,48 @@ export interface LoginSession {
 }
 
 /**
- * 保存登录成功后的令牌与用户快照。
+ * 判断用户是否需要进入激活页。
+ */
+export function needsActivation(user: { needActivation?: boolean; isActivated?: boolean }): boolean {
+  return user.needActivation === true || user.isActivated === false;
+}
+
+/**
+ * 读取本地保存的用户快照，不做有效性校验。
+ */
+function readUserSnapshot(): LoginUserSnapshot | null {
+  const stored = wx.getStorageSync(LOGIN_USER_STORAGE_KEY);
+  if (!stored || typeof stored !== "object") {
+    return null;
+  }
+  return stored as LoginUserSnapshot;
+}
+
+/**
+ * 保存或合并更新登录令牌与用户快照。
+ * <p>同一用户再次登录或激活后返回的 LoginVO 可能缺少邮箱等字段，此时保留原有快照字段。</p>
  */
 export function saveLoginSession(login: LoginVO): void {
   if (!login.token) {
     throw new Error("登录凭证缺失，请重试");
   }
+  const existing = readUserSnapshot();
+  const base: LoginUserSnapshot =
+    existing && login.userId !== undefined && existing.userId === login.userId ? existing : {};
+
   const user: LoginUserSnapshot = {
-    userId: login.userId,
-    username: login.username,
-    mobile: login.mobile,
-    email: login.email,
-    roleId: login.roleId,
-    roleName: login.roleName,
-    avatar: login.avatar,
-    createTime: login.createTime,
-    guideCompleted: login.guideCompleted,
-    needActivation: login.needActivation,
-    isActivated: login.isActivated,
-    expireTime: login.expireTime,
+    userId: login.userId ?? base.userId,
+    username: login.username ?? base.username,
+    mobile: login.mobile ?? base.mobile,
+    email: login.email ?? base.email,
+    roleId: login.roleId ?? base.roleId,
+    roleName: login.roleName ?? base.roleName,
+    avatar: login.avatar ?? base.avatar,
+    createTime: login.createTime ?? base.createTime,
+    guideCompleted: login.guideCompleted ?? base.guideCompleted,
+    needActivation: login.needActivation ?? base.needActivation,
+    isActivated: login.isActivated ?? base.isActivated,
+    expireTime: login.expireTime ?? base.expireTime,
   };
   setToken(login.token);
   wx.setStorageSync(LOGIN_USER_STORAGE_KEY, user);
@@ -58,12 +81,11 @@ export function getLoginSession(): LoginSession | null {
     clearLoginSession();
     return null;
   }
-  const stored = wx.getStorageSync(LOGIN_USER_STORAGE_KEY);
-  if (!stored || typeof stored !== "object") {
+  const user = readUserSnapshot();
+  if (!user) {
     clearLoginSession();
     return null;
   }
-  const user = stored as LoginUserSnapshot;
   if (typeof user.expireTime !== "number" || user.expireTime <= Date.now()) {
     clearLoginSession();
     return null;

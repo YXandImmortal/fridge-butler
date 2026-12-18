@@ -15,9 +15,11 @@ miniprogram/
 ├── services/               # 接口请求与会话
 │   ├── request.ts          # wx.request 统一封装
 │   ├── auth.ts             # 微信登录 / 手机号绑定接口
+│   ├── activation.ts       # 激活密钥验证接口
 │   └── session.ts          # 登录会话与用户快照
 ├── pages/                  # 页面
 │   ├── login/              # 登录页（启动页）
+│   ├── activation/         # 激活账号页
 │   └── index/              # 初始占位首页
 ├── components/             # 公共组件
 ├── utils/                  # 工具函数
@@ -55,5 +57,6 @@ npm run type-check
 ## 当前状态
 
 - 启动页为 `pages/login/login`，实现微信一键登录与首次登录手机号绑定流程。
-- 登录成功后保存令牌与用户快照并跳转 `pages/index/index` 占位页。
+- 未激活用户登录后进入 `pages/activation/activation`，输入激活密钥完成激活并换取新 Token。
+- 已激活用户登录成功后保存令牌与用户快照并跳转 `pages/index/index` 占位页。
 - 后端接口上下文路径为 `/api`，正式联调需通过已配置的 HTTPS 合法域名访问。
