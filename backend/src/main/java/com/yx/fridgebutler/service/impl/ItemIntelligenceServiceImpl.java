@@ -218,7 +218,7 @@ public class ItemIntelligenceServiceImpl implements ItemIntelligenceService {
                     .message(null)
                     .build();
         } catch (Exception e) {
-            log.warn("AI 推荐响应解析失败，物品名称：{}，响应长度：{}", originalItemName, cleaned == null ? 0 : cleaned.length(), e);
+            log.warn("AI 推荐响应解析失败，物品名称：{}，响应长度：{}", originalItemName, cleaned.length(), e);
             return invalidResult(originalItemName, "AI 推荐解析失败，请手动填写");
         }
     }

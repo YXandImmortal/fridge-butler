@@ -211,7 +211,7 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
                 }
             }
         } catch (Exception e) {
-            log.warn("AI 存放位置响应解析失败，响应长度：{}", response == null ? 0 : response.length(), e);
+            log.warn("AI 存放位置响应解析失败，响应长度：{}", response.length(), e);
         }
         return result;
     }
@@ -310,7 +310,7 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
 
         // 3. 加载模板并注入变量
         String prompt = buildSpecialPrompt(fridge, sceneDesc, request.getEstimatedPeople(), summary);
-        log.debug("特殊场景生成请求，Prompt 字符数：{}", prompt == null ? 0 : prompt.length());
+        log.debug("特殊场景生成请求，Prompt 字符数：{}", prompt.length());
 
         // 4. 调用 AI
         try {
@@ -573,7 +573,7 @@ public class PurchaseIntelligenceServiceImpl implements PurchaseIntelligenceServ
                     .items(items)
                     .build();
         } catch (Exception e) {
-            log.warn("AI 推荐响应解析失败，响应长度：{}", cleaned == null ? 0 : cleaned.length(), e);
+            log.warn("AI 推荐响应解析失败，响应长度：{}", cleaned.length(), e);
             return emptyResult();
         }
     }
