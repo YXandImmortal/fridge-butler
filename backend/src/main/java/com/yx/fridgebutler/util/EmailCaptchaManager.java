@@ -1,7 +1,6 @@
 package com.yx.fridgebutler.util;
 
 import jakarta.annotation.PreDestroy;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
@@ -42,7 +41,6 @@ public final class EmailCaptchaManager {
     /**
      * 创建邮箱验证码管理器并启动定时清理任务（每 5 分钟清理一次过期验证码）。
      */
-    @Autowired
     public EmailCaptchaManager() {
         this(createCleanupScheduler());
     }
