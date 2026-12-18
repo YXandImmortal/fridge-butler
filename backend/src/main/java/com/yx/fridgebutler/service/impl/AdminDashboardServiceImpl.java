@@ -2,9 +2,11 @@ package com.yx.fridgebutler.service.impl;
 
 import com.yx.fridgebutler.repository.BizFridgeItemRepository;
 import com.yx.fridgebutler.repository.BizFridgeRepository;
+import com.yx.fridgebutler.repository.SysOperLogRepository;
 import com.yx.fridgebutler.repository.SysUserRepository;
 import com.yx.fridgebutler.service.AdminDashboardService;
 import com.yx.fridgebutler.vo.admin.AdminDashboardStatsVO;
+import com.yx.fridgebutler.vo.admin.AdminLogResponseTrendVO;
 import com.yx.fridgebutler.vo.admin.AdminTrendVO;
 import com.yx.fridgebutler.vo.admin.FridgeTypeDistributionVO;
 import lombok.extern.slf4j.Slf4j;
@@ -44,6 +46,9 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
 
     @Autowired
     private BizFridgeItemRepository bizFridgeItemRepository;
+
+    @Autowired
+    private SysOperLogRepository sysOperLogRepository;
 
     /**
      * {@inheritDoc}
@@ -141,5 +146,69 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
 
         log.info("管理员查询数据看板趋势：近{}天", days);
         return result;
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * 查询近 N 天每日平均/最大响应耗时和日志条数，缺失日期补空
+     * （avgDurationMs / maxDurationMs 为 null，logCount 为 0），保证返回连续 N 天的数据。
+     * </p>
+     */
+    @Override
+    public List<AdminLogResponseTrendVO> getLogResponseTrend(Integer days) {
+        if (days == null || days < 1) {
+            days = 15;
+        }
+        if (days > 90) {
+            days = 90;
+        }
+
+        LocalDate today = LocalDate.now(ZONE_ID_SHANGHAI);
+        LocalDate startDate = today.minusDays(days - 1);
+        Instant startInstant = startDate.atStartOfDay(ZONE_ID_SHANGHAI).toInstant();
+        Instant endInstant = today.plusDays(1).atStartOfDay(ZONE_ID_SHANGHAI).toInstant();
+
+        List<Object[]> rows = sysOperLogRepository.aggregateDailyDuration(startInstant, endInstant);
+        Map<String, DurationSummary> summaryMap = new HashMap<>();
+        for (Object[] row : rows) {
+            String dateStr = row[0] != null ? row[0].toString() : "";
+            Double avgDurationMs = row[1] != null ? ((Number) row[1]).doubleValue() : null;
+            Integer maxDurationMs = row[2] != null ? ((Number) row[2]).intValue() : null;
+            Long logCount = row[3] != null ? ((Number) row[3]).longValue() : 0L;
+            summaryMap.put(dateStr, new DurationSummary(avgDurationMs, maxDurationMs, logCount));
+        }
+
+        List<AdminLogResponseTrendVO> result = new ArrayList<>();
+        for (int i = 0; i < days; i++) {
+            LocalDate date = startDate.plusDays(i);
+            String dateStr = date.format(DATE_FORMATTER);
+            DurationSummary summary = summaryMap.get(dateStr);
+            Double avgDurationMs = null;
+            Integer maxDurationMs = null;
+            Long logCount = 0L;
+            if (summary != null) {
+                maxDurationMs = summary.maxDurationMs();
+                logCount = summary.logCount();
+                if (summary.avgDurationMs() != null) {
+                    avgDurationMs = Math.round(summary.avgDurationMs() * 10.0) / 10.0;
+                }
+            }
+            result.add(AdminLogResponseTrendVO.builder()
+                    .date(dateStr)
+                    .avgDurationMs(avgDurationMs)
+                    .maxDurationMs(maxDurationMs)
+                    .logCount(logCount)
+                    .build());
+        }
+
+        log.info("管理员查询日志响应时间趋势：近{}天", days);
+        return result;
+    }
+
+    /**
+     * 单日日志耗时聚合结果。
+     */
+    private record DurationSummary(Double avgDurationMs, Integer maxDurationMs, Long logCount) {
     }
 }

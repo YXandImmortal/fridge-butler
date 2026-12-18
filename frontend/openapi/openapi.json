@@ -742,6 +742,73 @@
         "tags" : [ "admin-ai" ]
       }
     },
+    "/admin/dashboard/log-response-trend" : {
+      "get" : {
+        "operationId" : "getLogResponseTrend",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "days",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultListAdminLogResponseTrendVO"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "500" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          }
+        },
+        "tags" : [ "admin-dashboard" ]
+      }
+    },
     "/admin/dashboard/stats" : {
       "get" : {
         "operationId" : "getStats",
@@ -7508,6 +7575,26 @@
           }
         }
       },
+      "AdminLogResponseTrendVO" : {
+        "type" : "object",
+        "properties" : {
+          "avgDurationMs" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "date" : {
+            "type" : "string"
+          },
+          "logCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "maxDurationMs" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "AdminLogVO" : {
         "type" : "object",
         "properties" : {
@@ -10224,6 +10311,24 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ActivationKeyVO"
+            }
+          },
+          "message" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ResultListAdminLogResponseTrendVO" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AdminLogResponseTrendVO"
             }
           },
           "message" : {

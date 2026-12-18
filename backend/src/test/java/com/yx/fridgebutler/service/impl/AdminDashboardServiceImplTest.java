@@ -2,8 +2,10 @@ package com.yx.fridgebutler.service.impl;
 
 import com.yx.fridgebutler.repository.BizFridgeItemRepository;
 import com.yx.fridgebutler.repository.BizFridgeRepository;
+import com.yx.fridgebutler.repository.SysOperLogRepository;
 import com.yx.fridgebutler.repository.SysUserRepository;
 import com.yx.fridgebutler.vo.admin.AdminDashboardStatsVO;
+import com.yx.fridgebutler.vo.admin.AdminLogResponseTrendVO;
 import com.yx.fridgebutler.vo.admin.AdminTrendVO;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,6 +34,9 @@ class AdminDashboardServiceImplTest {
 
     @Mock
     private BizFridgeItemRepository bizFridgeItemRepository;
+
+    @Mock
+    private SysOperLogRepository sysOperLogRepository;
 
     @InjectMocks
     private AdminDashboardServiceImpl dashboardService;
@@ -84,5 +89,53 @@ class AdminDashboardServiceImplTest {
                 .containsExactly(0L, 2L, 1L);
         assertThat(result).extracting(AdminTrendVO::getActiveUsers)
                 .containsExactly(0L, 0L, 1L);
+    }
+
+    @Test
+    void shouldBuildContinuousLogResponseTrendAndFillMissingDays() {
+        LocalDate today = LocalDate.now(ZONE);
+        when(sysOperLogRepository.aggregateDailyDuration(any(), any())).thenReturn(List.<Object[]>of(
+                new Object[]{today.minusDays(1).toString(), 123.456, 500, 4L},
+                new Object[]{today.toString(), 80.0, 120, 2L}
+        ));
+
+        List<AdminLogResponseTrendVO> result = dashboardService.getLogResponseTrend(3);
+
+        assertThat(result).hasSize(3);
+        assertThat(result).extracting(AdminLogResponseTrendVO::getDate)
+                .containsExactly(today.minusDays(2).toString(),
+                        today.minusDays(1).toString(), today.toString());
+        assertThat(result).extracting(AdminLogResponseTrendVO::getAvgDurationMs)
+                .containsExactly(null, 123.5, 80.0);
+        assertThat(result).extracting(AdminLogResponseTrendVO::getMaxDurationMs)
+                .containsExactly(null, 500, 120);
+        assertThat(result).extracting(AdminLogResponseTrendVO::getLogCount)
+                .containsExactly(0L, 4L, 2L);
+    }
+
+    @Test
+    void shouldDefaultLogResponseTrendToFifteenDays() {
+        LocalDate today = LocalDate.now(ZONE);
+        when(sysOperLogRepository.aggregateDailyDuration(any(), any())).thenReturn(List.<Object[]>of());
+
+        List<AdminLogResponseTrendVO> result = dashboardService.getLogResponseTrend(null);
+
+        assertThat(result).hasSize(15);
+        assertThat(result.get(0).getDate()).isEqualTo(today.minusDays(14).toString());
+        assertThat(result.get(14).getDate()).isEqualTo(today.toString());
+        assertThat(result).allSatisfy(item -> {
+            assertThat(item.getAvgDurationMs()).isNull();
+            assertThat(item.getMaxDurationMs()).isNull();
+            assertThat(item.getLogCount()).isZero();
+        });
+    }
+
+    @Test
+    void shouldClampLogResponseTrendDaysToNinety() {
+        when(sysOperLogRepository.aggregateDailyDuration(any(), any())).thenReturn(List.<Object[]>of());
+
+        List<AdminLogResponseTrendVO> result = dashboardService.getLogResponseTrend(120);
+
+        assertThat(result).hasSize(90);
     }
 }

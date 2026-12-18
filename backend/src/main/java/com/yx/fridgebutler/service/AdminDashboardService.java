@@ -1,6 +1,7 @@
 package com.yx.fridgebutler.service;
 
 import com.yx.fridgebutler.vo.admin.AdminDashboardStatsVO;
+import com.yx.fridgebutler.vo.admin.AdminLogResponseTrendVO;
 import com.yx.fridgebutler.vo.admin.AdminTrendVO;
 
 import java.util.List;
@@ -24,4 +25,12 @@ public interface AdminDashboardService {
      * @return 每日趋势列表
      */
     List<AdminTrendVO> getTrend(Integer days);
+
+    /**
+     * 获取日志响应时间按天趋势（近 N 天）
+     *
+     * @param days 天数，默认 15
+     * @return 每日日志响应时间趋势列表
+     */
+    List<AdminLogResponseTrendVO> getLogResponseTrend(Integer days);
 }

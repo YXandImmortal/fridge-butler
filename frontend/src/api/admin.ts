@@ -1,4 +1,5 @@
 import {
+    adminDashboardGetLogResponseTrend,
     adminDashboardGetStats,
     adminDashboardGetTrend,
 } from '@/api/generated/api/admin-dashboard/admin-dashboard'
@@ -48,6 +49,13 @@ export const getDashboardStats = () => adminDashboardGetStats()
  */
 export const getDashboardTrend = (days?: number) =>
     adminDashboardGetTrend(days !== undefined ? {days} : undefined)
+
+/**
+ * 获取日志响应时间按天趋势
+ * @param days 查询天数，默认 15
+ */
+export const getLogResponseTrend = (days?: number) =>
+    adminDashboardGetLogResponseTrend(days !== undefined ? {days} : undefined)
 
 // ========== 用户管理 ==========
 

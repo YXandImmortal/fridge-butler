@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
+import java.util.List;
 
 /**
  * 操作日志数据访问层。
@@ -48,4 +49,25 @@ public interface SysOperLogRepository extends JpaRepository<SysOperLog, Long> {
                                       @Param("startTime") Instant startTime,
                                       @Param("endTime") Instant endTime,
                                       Pageable pageable);
+
+    /**
+     * 按天聚合操作日志响应耗时（原生 SQL）。
+     *
+     * @param startTime 统计开始时间（包含）
+     * @param endTime   统计结束时间（不包含）
+     * @return 每天 [日期, 平均耗时(ms), 最大耗时(ms), 日志条数] 列表
+     */
+    @Query(value = """
+            SELECT CAST(create_time AS DATE) AS log_date,
+                   AVG(duration_ms) AS avg_duration,
+                   MAX(duration_ms) AS max_duration,
+                   COUNT(*) AS log_count
+            FROM sys_oper_log
+            WHERE create_time >= :startTime
+              AND create_time < :endTime
+            GROUP BY CAST(create_time AS DATE)
+            ORDER BY CAST(create_time AS DATE)
+            """, nativeQuery = true)
+    List<Object[]> aggregateDailyDuration(@Param("startTime") Instant startTime,
+                                          @Param("endTime") Instant endTime);
 }

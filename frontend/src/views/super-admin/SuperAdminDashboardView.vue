@@ -114,12 +114,32 @@
           </el-table>
         </div>
       </div>
+
+      <!-- 最近 15 天日志响应时间 -->
+      <div class="log-response-row">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title-wrapper">
+              <i class="iconfont icon-trending chart-title-icon" />
+              <h3 class="chart-title">最近 15 天日志响应时间</h3>
+            </div>
+          </div>
+          <v-chart
+              v-if="hasLogResponseData"
+              class="chart-body"
+              :option="logResponseChartOption"
+              autoresize
+          />
+          <el-empty v-else description="最近15天暂无日志数据" class="chart-empty" />
+        </div>
+      </div>
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import type { AdminLogResponseTrendVO } from '@/api/generated/models'
 import { use, graphic } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import { PieChart, LineChart } from 'echarts/charts'
@@ -127,7 +147,7 @@ import { GridComponent, TooltipComponent, LegendComponent } from 'echarts/compon
 import { LegacyGridContainLabel } from 'echarts/features'
 import VChart from 'vue-echarts'
 import StatCard from '@/components/data-center/StatCard.vue'
-import { getDashboardStats, getDashboardTrend, getLogList } from '@/api/admin'
+import { getDashboardStats, getDashboardTrend, getLogList, getLogResponseTrend } from '@/api/admin'
 import { getChartThemeColors } from '@/utils/data-analysis'
 import { useThemeStore } from '@/stores/theme'
 import showMessage from '@/utils/message'
@@ -145,6 +165,7 @@ const stats = ref({
 const trendRawData = ref<any[]>([])
 const fridgeTypeData = ref<any[]>([])
 const recentLogs = ref<any[]>([])
+const logResponseTrendData = ref<AdminLogResponseTrendVO[]>([])
 
 const themeStore = useThemeStore()
 
@@ -313,6 +334,129 @@ const pieChartOption = computed(() => {
   }
 })
 
+// 日志响应时间图表是否有数据
+const hasLogResponseData = computed(() => {
+  return logResponseTrendData.value.some(
+      (item) => item.avgDurationMs != null || item.maxDurationMs != null
+  )
+})
+
+// 日志响应时间折线图配置
+const logResponseChartOption = computed(() => {
+  const colors = getChartThemeColors(themeStore.isDark)
+  const dates = logResponseTrendData.value.map((item) => item.date || '')
+  const avgDurations = logResponseTrendData.value.map((item) => item.avgDurationMs ?? null)
+  const maxDurations = logResponseTrendData.value.map((item) => item.maxDurationMs ?? null)
+
+  return {
+    color: colors.colors,
+    tooltip: {
+      trigger: 'axis',
+      backgroundColor: colors.tooltipBg,
+      borderColor: colors.tooltipBorder,
+      textStyle: { color: colors.textColor },
+      axisPointer: {
+        type: 'line',
+        lineStyle: { color: (colors as any).primaryColor, width: 1, type: 'dashed' }
+      },
+      formatter: (params: any) => {
+        const list = Array.isArray(params) ? params : [params]
+        const index = list[0]?.dataIndex ?? 0
+        const item = logResponseTrendData.value[index]
+        if (!item) return ''
+        const dot = (color: string) =>
+            '<span style="display:inline-block;margin-right:6px;border-radius:50%;width:8px;height:8px;background-color:' + color + ';"></span>'
+        return [
+          '<div style="font-weight:600;margin-bottom:4px;">' + (item.date || '') + '</div>',
+          dot('#64B5F6') + '平均响应时间：' + (item.avgDurationMs != null ? item.avgDurationMs + ' ms' : '暂无日志'),
+          dot('#FFB74D') + '最大响应时间：' + (item.maxDurationMs != null ? item.maxDurationMs + ' ms' : '-'),
+          '日志条数：' + (item.logCount ?? 0) + ' 条'
+        ].join('<br/>')
+      }
+    },
+    legend: {
+      data: ['平均响应时间(ms)', '最大响应时间(ms)'],
+      top: '2%',
+      textStyle: { color: colors.subTextColor, fontSize: 12 },
+      itemWidth: 12,
+      itemHeight: 8
+    },
+    grid: {
+      left: '3%',
+      right: '4%',
+      bottom: '3%',
+      top: '20%',
+      containLabel: true
+    },
+    xAxis: {
+      type: 'category',
+      boundaryGap: false,
+      data: dates,
+      axisLine: { lineStyle: { color: colors.axisLineColor } },
+      axisLabel: {
+        color: colors.subTextColor,
+        fontSize: 11,
+        formatter: (value: any) => {
+          if (typeof value === 'string' && value.includes('-')) {
+            const parts = value.split('-')
+            if (parts.length === 3) return Number(parts[1]) + '/' + Number(parts[2])
+          }
+          return value
+        }
+      }
+    },
+    yAxis: {
+      type: 'value',
+      min: 0,
+      axisLine: { show: false },
+      splitLine: { lineStyle: { color: colors.splitLineColor, type: 'dashed' } },
+      axisLabel: { color: colors.subTextColor, formatter: '{value} ms' }
+    },
+    series: [
+      {
+        name: '平均响应时间(ms)',
+        type: 'line',
+        smooth: true,
+        symbol: 'circle',
+        symbolSize: 6,
+        showSymbol: true,
+        connectNulls: false,
+        lineStyle: { width: 3, color: '#64B5F6' },
+        areaStyle: {
+          color: new graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: hexToRgba('#64B5F6', 0.3) },
+            { offset: 1, color: hexToRgba('#64B5F6', 0.02) }
+          ])
+        },
+        itemStyle: {
+          color: '#64B5F6',
+          borderColor: colors.tooltipBg,
+          borderWidth: 2
+        },
+        emphasis: { focus: 'series', itemStyle: { borderWidth: 3 } },
+        data: avgDurations
+      },
+      {
+        name: '最大响应时间(ms)',
+        type: 'line',
+        smooth: true,
+        symbol: 'circle',
+        symbolSize: 5,
+        showSymbol: true,
+        connectNulls: false,
+        lineStyle: { width: 2, type: 'dashed', color: '#FFB74D' },
+        itemStyle: {
+          color: '#FFB74D',
+          borderColor: colors.tooltipBg,
+          borderWidth: 2
+        },
+        emphasis: { focus: 'series', itemStyle: { borderWidth: 3 } },
+        data: maxDurations
+      }
+    ]
+  }
+})
+
 // ==================== 辅助函数 ====================
 
 const methodTagType = (method: any): 'info' | 'success' | 'warning' | 'primary' | 'danger' => {
@@ -337,7 +481,7 @@ const statusTagType = (code: any): 'info' | 'success' | 'warning' | 'primary' | 
 const fetchData = async () => {
   loading.value = true
   try {
-    const [statsRes, trendRes, logsRes] = await Promise.all([
+    const [statsRes, trendRes, logsRes, logResponseRes] = await Promise.all([
       getDashboardStats().catch((err: any) => {
         console.error('获取统计数据失败:', err)
         return { code: -1, data: null }
@@ -349,6 +493,10 @@ const fetchData = async () => {
       getLogList({ page: 1, size: 10 }).catch((err: any) => {
         console.error('获取日志数据失败:', err)
         return { code: -1, data: { list: [] } }
+      }),
+      getLogResponseTrend(15).catch((err: any) => {
+        console.error('获取日志响应时间趋势失败:', err)
+        return { code: -1, data: [] }
       })
     ])
 
@@ -377,6 +525,13 @@ const fetchData = async () => {
       recentLogs.value = list.slice(0, 10)
     } else {
       recentLogs.value = []
+    }
+
+    // 日志响应时间趋势数据
+    if (logResponseRes.code === 200 && Array.isArray(logResponseRes.data)) {
+      logResponseTrendData.value = logResponseRes.data
+    } else {
+      logResponseTrendData.value = []
     }
   } catch (error: any) {
     console.error('获取看板数据失败:', error)
@@ -525,6 +680,17 @@ onMounted(() => {
 
 .table-row :deep(.el-table) {
   min-width: 720px;
+}
+
+/* 日志响应时间图表行 */
+.log-response-row {
+  min-width: 0;
+  margin-bottom: var(--space-6);
+}
+
+.log-response-row .chart-card {
+  box-sizing: border-box;
+  min-width: 0;
 }
 
 /* 响应式适配 */

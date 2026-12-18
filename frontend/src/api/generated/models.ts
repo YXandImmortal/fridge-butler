@@ -172,6 +172,13 @@ export interface AdminDashboardStatsVO {
   userTotal?: number;
 }
 
+export interface AdminLogResponseTrendVO {
+  avgDurationMs?: number;
+  date?: string;
+  logCount?: number;
+  maxDurationMs?: number;
+}
+
 export interface AdminLogVO {
   createTime?: string;
   durationMs?: number;
@@ -1254,6 +1261,12 @@ export interface ResultListActivationKeyVO {
   message?: string;
 }
 
+export interface ResultListAdminLogResponseTrendVO {
+  code?: number;
+  data?: AdminLogResponseTrendVO[];
+  message?: string;
+}
+
 export interface ResultListAdminTrendVO {
   code?: number;
   data?: AdminTrendVO[];
@@ -1659,6 +1672,10 @@ export type AdminActivationKeysGetKeyListParams = {
 };
 
 export type AdminAiGetUsageParams = {
+  days?: number;
+};
+
+export type AdminDashboardGetLogResponseTrendParams = {
   days?: number;
 };
 

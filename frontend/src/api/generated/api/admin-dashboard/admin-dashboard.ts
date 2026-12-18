@@ -6,8 +6,10 @@
  * OpenAPI spec version: release 0.6.0
  */
 import type {
+  AdminDashboardGetLogResponseTrendParams,
   AdminDashboardGetTrendParams,
   ResultAdminDashboardStatsVO,
+  ResultListAdminLogResponseTrendVO,
   ResultListAdminTrendVO
 } from '../../models.ts';
 
@@ -17,6 +19,15 @@ import { orvalRequest } from '../../../orval-mutator.ts';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+  export const adminDashboardGetLogResponseTrend = (
+    params?: AdminDashboardGetLogResponseTrendParams,
+ options?: SecondParameter<typeof orvalRequest<ResultListAdminLogResponseTrendVO>>,) => {
+      return orvalRequest<ResultListAdminLogResponseTrendVO>(
+      {url: `/admin/dashboard/log-response-trend`, method: 'GET',
+        params
+    },
+      options);
+    }
   export const adminDashboardGetStats = (
 
  options?: SecondParameter<typeof orvalRequest<ResultAdminDashboardStatsVO>>,) => {
@@ -34,5 +45,6 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
     },
       options);
     }
-  export type AdminDashboardGetStatsResult = NonNullable<Awaited<ReturnType<typeof adminDashboardGetStats>>>
+  export type AdminDashboardGetLogResponseTrendResult = NonNullable<Awaited<ReturnType<typeof adminDashboardGetLogResponseTrend>>>
+export type AdminDashboardGetStatsResult = NonNullable<Awaited<ReturnType<typeof adminDashboardGetStats>>>
 export type AdminDashboardGetTrendResult = NonNullable<Awaited<ReturnType<typeof adminDashboardGetTrend>>>
