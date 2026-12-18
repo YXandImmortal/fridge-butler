@@ -175,6 +175,14 @@ const router = createRouter({
                     }
                 },
                 {
+                    path: 'health',
+                    name: 'super-admin-health',
+                    component: () => import('@/views/super-admin/SuperAdminSystemHealthView.vue'),
+                    meta: {
+                        roles: [SUPER_ADMIN_PERMISSION]
+                    }
+                },
+                {
                     path: 'users',
                     name: 'super-admin-users',
                     component: () => import('@/views/super-admin/SuperAdminUserView.vue'),

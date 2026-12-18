@@ -136,6 +136,8 @@ public class SecurityConfig {
                     }
                     auth.dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
                             .requestMatchers(publicPaths.toArray(new String[0])).permitAll()
+                            .requestMatchers("/actuator/health/liveness", "/actuator/health/readiness").permitAll()
+                            .requestMatchers("/actuator", "/actuator/health", "/actuator/health/**", "/actuator/info", "/actuator/**").hasRole("SUPER_ADMIN")
                             .requestMatchers("/admin/**").hasRole("SUPER_ADMIN")
                             .anyRequest().authenticated();
                 })

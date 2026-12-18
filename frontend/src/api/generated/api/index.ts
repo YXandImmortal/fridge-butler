@@ -2,6 +2,7 @@ export * from './activation-key/activation-key.ts';
 export * from './admin-activation-keys/admin-activation-keys.ts';
 export * from './admin-ai/admin-ai.ts';
 export * from './admin-dashboard/admin-dashboard.ts';
+export * from './admin-health/admin-health.ts';
 export * from './admin-log/admin-log.ts';
 export * from './admin-notices/admin-notices.ts';
 export * from './admin-system/admin-system.ts';

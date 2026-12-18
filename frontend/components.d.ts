@@ -43,6 +43,7 @@ declare module 'vue' {
     CustomSwitch: typeof import('./src/components/ui/CustomSwitch.vue')['default']
     CustomTrigger: typeof import('./src/components/ui/CustomTrigger.vue')['default']
     DataCenterTour: typeof import('./src/components/tour/DataCenterTour.vue')['default']
+    ElAlert: typeof import('element-plus/es')['ElAlert']
     ElBadge: typeof import('element-plus/es')['ElBadge']
     ElCarousel: typeof import('element-plus/es')['ElCarousel']
     ElCarouselItem: typeof import('element-plus/es')['ElCarouselItem']

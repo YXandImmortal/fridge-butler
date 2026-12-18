@@ -16,6 +16,41 @@
     </div>
 
     <template v-else>
+      <!-- 系统健康摘要 -->
+      <div class="health-summary-banner">
+        <div class="health-banner-left">
+          <span class="health-banner-icon">
+            <i class="iconfont icon-heart" />
+          </span>
+          <div class="health-banner-content">
+            <div class="health-banner-title-row">
+              <span class="health-banner-title">系统健康</span>
+              <el-tag
+                v-if="healthOverview"
+                :type="healthStatusTagType(healthOverview.overallStatus)"
+                size="small"
+                effect="light"
+                round
+              >
+                {{ healthStatusLabel(healthOverview.overallStatus) }}
+              </el-tag>
+            </div>
+            <p class="health-banner-desc">
+              {{ healthOverview ? healthBannerText : '健康状态暂不可用，不影响其他看板数据展示' }}
+            </p>
+          </div>
+        </div>
+        <div class="health-banner-right">
+          <div v-if="healthOverview && healthOverview.score != null" class="health-banner-score">
+            <span class="health-banner-score-value">{{ healthScoreText }}</span>
+            <span class="health-banner-score-label">健康评分</span>
+          </div>
+          <CustomButton plain size="small" @click="goHealthPage">
+            查看详情
+          </CustomButton>
+        </div>
+      </div>
+
       <!-- 顶部统计卡片 -->
       <div class="stats-row">
         <StatCard
@@ -139,7 +174,8 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import type { AdminLogResponseTrendVO } from '@/api/generated/models'
+import { useRouter } from 'vue-router'
+import type { AdminLogResponseTrendVO, SystemHealthOverviewVO } from '@/api/generated/models'
 import { use, graphic } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import { PieChart, LineChart } from 'echarts/charts'
@@ -147,7 +183,8 @@ import { GridComponent, TooltipComponent, LegendComponent } from 'echarts/compon
 import { LegacyGridContainLabel } from 'echarts/features'
 import VChart from 'vue-echarts'
 import StatCard from '@/components/data-center/StatCard.vue'
-import { getDashboardStats, getDashboardTrend, getLogList, getLogResponseTrend } from '@/api/admin'
+import CustomButton from '@/components/ui/CustomButton.vue'
+import { getDashboardStats, getDashboardTrend, getLogList, getLogResponseTrend, getHealthOverview } from '@/api/admin'
 import { getChartThemeColors } from '@/utils/data-analysis'
 import { useThemeStore } from '@/stores/theme'
 import showMessage from '@/utils/message'
@@ -166,7 +203,9 @@ const trendRawData = ref<any[]>([])
 const fridgeTypeData = ref<any[]>([])
 const recentLogs = ref<any[]>([])
 const logResponseTrendData = ref<AdminLogResponseTrendVO[]>([])
+const healthOverview = ref<SystemHealthOverviewVO | null>(null)
 
+const router = useRouter()
 const themeStore = useThemeStore()
 
 // ==================== 计算属性 ====================
@@ -477,11 +516,47 @@ const statusTagType = (code: any): 'info' | 'success' | 'warning' | 'primary' | 
   return 'info'
 }
 
+// ==================== 系统健康摘要 ====================
+type HealthTagType = 'info' | 'success' | 'warning' | 'danger'
+
+const HEALTH_STATUS_MAP: Record<string, { label: string; tag: HealthTagType }> = {
+  UP: { label: '正常', tag: 'success' },
+  DEGRADED: { label: '注意', tag: 'warning' },
+  DOWN: { label: '异常', tag: 'danger' },
+  UNKNOWN: { label: '未知', tag: 'info' },
+  DISABLED: { label: '已禁用', tag: 'info' }
+}
+
+const healthStatusLabel = (status?: string) =>
+    HEALTH_STATUS_MAP[status || 'UNKNOWN']?.label ?? '未知'
+
+const healthStatusTagType = (status?: string): HealthTagType =>
+    HEALTH_STATUS_MAP[status || 'UNKNOWN']?.tag ?? 'info'
+
+const healthBannerText = computed(() => {
+  const data = healthOverview.value
+  if (!data) return ''
+  const summary = data.summary
+  if (data.overallStatus === 'DOWN') return `${summary?.down ?? 0} 项组件异常，请尽快查看详情`
+  if (data.overallStatus === 'DEGRADED') return `${summary?.degraded ?? 0} 项组件需关注`
+  if (data.overallStatus === 'UP') return '所有已启用组件运行正常'
+  return '暂无足够的有效检查结果'
+})
+
+const healthScoreText = computed(() => {
+  const score = healthOverview.value?.score
+  return score == null ? '--' : score.toFixed(1)
+})
+
+const goHealthPage = () => {
+  router.push('/super-admin/health')
+}
+
 // ==================== 数据获取 ====================
 const fetchData = async () => {
   loading.value = true
   try {
-    const [statsRes, trendRes, logsRes, logResponseRes] = await Promise.all([
+    const [statsRes, trendRes, logsRes, logResponseRes, healthRes] = await Promise.all([
       getDashboardStats().catch((err: any) => {
         console.error('获取统计数据失败:', err)
         return { code: -1, data: null }
@@ -497,6 +572,10 @@ const fetchData = async () => {
       getLogResponseTrend(15).catch((err: any) => {
         console.error('获取日志响应时间趋势失败:', err)
         return { code: -1, data: [] }
+      }),
+      getHealthOverview().catch((err: any) => {
+        console.error('获取系统健康状态失败:', err)
+        return { code: -1, data: null }
       })
     ])
 
@@ -532,6 +611,13 @@ const fetchData = async () => {
       logResponseTrendData.value = logResponseRes.data
     } else {
       logResponseTrendData.value = []
+    }
+
+    // 系统健康摘要
+    if (healthRes.code === 200 && healthRes.data) {
+      healthOverview.value = healthRes.data
+    } else {
+      healthOverview.value = null
     }
   } catch (error: any) {
     console.error('获取看板数据失败:', error)
@@ -594,6 +680,99 @@ onMounted(() => {
   color: var(--text-secondary);
   font-size: 13px;
   margin-top: var(--space-4);
+}
+
+/* 系统健康摘要横幅 */
+.health-summary-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-5);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-color);
+  margin-bottom: var(--space-5);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    border-color: var(--primary-30);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+.health-banner-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.health-banner-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--primary-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  .iconfont {
+    font-size: 20px;
+    color: var(--primary-color);
+  }
+}
+
+.health-banner-content {
+  min-width: 0;
+}
+
+.health-banner-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: 4px;
+}
+
+.health-banner-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.health-banner-desc {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.health-banner-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-shrink: 0;
+}
+
+.health-banner-score {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.2;
+}
+
+.health-banner-score-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.health-banner-score-label {
+  font-size: 11px;
+  color: var(--text-tertiary);
 }
 
 /* 顶部指标行 */
@@ -709,6 +888,15 @@ onMounted(() => {
     font-size: 22px;
   }
 
+  .health-summary-banner {
+    flex-wrap: wrap;
+  }
+
+  .health-banner-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
   .stats-row {
     grid-template-columns: repeat(2, 1fr);
     gap: var(--space-4);
@@ -728,6 +916,17 @@ onMounted(() => {
 
   .page-title {
     font-size: 20px;
+  }
+
+  .health-banner-score {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .health-banner-icon {
+    width: 34px;
+    height: 34px;
   }
 }
 

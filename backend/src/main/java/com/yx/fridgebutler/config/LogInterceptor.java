@@ -1,6 +1,7 @@
 package com.yx.fridgebutler.config;
 
 import com.yx.fridgebutler.entity.SysOperLog;
+import com.yx.fridgebutler.health.RequestMetricsCollector;
 import com.yx.fridgebutler.repository.SysOperLogRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -52,6 +53,12 @@ public class LogInterceptor implements HandlerInterceptor {
      */
     @Autowired
     private SysOperLogRepository sysOperLogRepository;
+
+    /**
+     * 请求指标采集器（可选依赖，避免测试切片缺少该 Bean 时影响拦截器加载）
+     */
+    @Autowired(required = false)
+    private RequestMetricsCollector requestMetricsCollector;
 
     /**
      * 高频轮询接口 URI 列表（这些接口会产生大量周期性请求日志）
@@ -144,6 +151,15 @@ public class LogInterceptor implements HandlerInterceptor {
             }
         } else {
             log.info("[请求结束] {} {} | 状态码: {} | 耗时: {}ms", method, uri, status, duration);
+        }
+
+        // 采集内存请求指标，异常不影响业务请求
+        if (requestMetricsCollector != null) {
+            try {
+                requestMetricsCollector.record(duration, status, uri);
+            } catch (Exception e) {
+                log.debug("请求指标采集失败：{}", e.getClass().getSimpleName());
+            }
         }
 
         // 异步持久化操作日志到数据库

@@ -1491,6 +1491,49 @@ export interface ResultSystemConfigVO {
   message?: string;
 }
 
+export type SystemHealthComponentVODetails = {[key: string]: unknown};
+
+export interface SystemHealthComponentVO {
+  checkedAt?: string;
+  details?: SystemHealthComponentVODetails;
+  key?: string;
+  latencyMs?: number;
+  message?: string;
+  name?: string;
+  status?: string;
+}
+
+export interface SystemHealthSummaryVO {
+  degraded?: number;
+  disabled?: number;
+  down?: number;
+  unknown?: number;
+  up?: number;
+}
+
+export interface SystemHealthSystemInfoVO {
+  buildTime?: string;
+  profile?: string;
+  systemName?: string;
+  uptimeSeconds?: number;
+  version?: string;
+}
+
+export interface SystemHealthOverviewVO {
+  checkedAt?: string;
+  components?: SystemHealthComponentVO[];
+  overallStatus?: string;
+  score?: number;
+  summary?: SystemHealthSummaryVO;
+  systemInfo?: SystemHealthSystemInfoVO;
+}
+
+export interface ResultSystemHealthOverviewVO {
+  code?: number;
+  data?: SystemHealthOverviewVO;
+  message?: string;
+}
+
 export interface UpdateLogVO {
   changes?: string[];
   date?: string;

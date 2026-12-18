@@ -57,6 +57,11 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
+        <!-- 系统健康检查与探活端点（仅使用 Actuator Health，不接入 Prometheus） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
 
         <!-- 接口契约文档：生成 OpenAPI 3 规范供前端 Orval 使用 -->
         <dependency>

@@ -29,6 +29,59 @@ server:
   servlet:
     context-path: /api
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+      show-components: when-authorized
+      probes:
+        enabled: true
+      group:
+        liveness:
+          include: livenessState,ping
+          show-details: never
+        readiness:
+          include: readinessState,database,disk
+          show-details: never
+  health:
+    db:
+      enabled: false
+    diskspace:
+      enabled: false
+    mail:
+      enabled: false
+
+health:
+  cache-ttl-seconds: 30
+  check-timeout-ms: 2000
+  database:
+    warn-latency-ms: 500
+  disk:
+    path: .
+    warn-percent: 80
+    critical-percent: 90
+  memory:
+    warn-percent: 85
+    critical-percent: 95
+  api:
+    window-seconds: 300
+    minimum-requests: 20
+    error-rate-warn-percent: 5
+    error-rate-critical-percent: 20
+    latency-warn-ms: 800
+    latency-critical-ms: 2000
+  ai:
+    window-hours: 24
+    minimum-samples: 5
+    success-rate-warn-percent: 90
+    success-rate-critical-percent: 70
+  mail:
+    enabled-check: true
+
 jwt:
   secret: ${JWT_SECRET}
   expiration: ${JWT_EXPIRATION}

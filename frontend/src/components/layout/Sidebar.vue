@@ -187,6 +187,7 @@ interface SidebarMenuItem {
 // 管理员侧边栏菜单
 const adminFeatures: SidebarMenuItem[] = [
   {id: 'admin-dashboard', name: '数据看板', icon: 'icon-chart', path: '/super-admin/dashboard'},
+  {id: 'admin-health', name: '系统健康', icon: 'icon-heart', path: '/super-admin/health'},
   {id: 'admin-users', name: '用户管理', icon: 'icon-users', path: '/super-admin/users'},
   {id: 'admin-activation-keys', name: '密钥管理', icon: 'icon-key', path: '/super-admin/activation-keys'},
   {id: 'admin-logs', name: '操作日志', icon: 'icon-script-text', path: '/super-admin/logs'},

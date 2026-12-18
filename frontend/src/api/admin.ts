@@ -10,6 +10,7 @@ import {
     adminUsersUpdateUserStatus,
 } from '@/api/generated/api/admin-users/admin-users'
 import {adminLogGetLogList} from '@/api/generated/api/admin-log/admin-log'
+import {adminHealthGetOverview1} from '@/api/generated/api/admin-health/admin-health'
 import {
     adminSystemGetSystemConfig,
     adminSystemUpdateSystemConfig,
@@ -56,6 +57,13 @@ export const getDashboardTrend = (days?: number) =>
  */
 export const getLogResponseTrend = (days?: number) =>
     adminDashboardGetLogResponseTrend(days !== undefined ? {days} : undefined)
+
+// ========== 系统健康 ==========
+
+/**
+ * 获取系统健康概览
+ */
+export const getHealthOverview = () => adminHealthGetOverview1()
 
 // ========== 用户管理 ==========
 
