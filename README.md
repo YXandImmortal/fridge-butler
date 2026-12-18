@@ -35,14 +35,15 @@
 ## 🚀 核心功能
 
 ### 📦 冰箱与物品管理
-- 支持管理多台冰箱，覆盖单门、双门、三门、对开门、十字对开门、法式多门、日式多门等 **8 种常见冰箱类型**
+- 支持管理多台冰箱，覆盖单门、双门、三门、对开门、十字对开门、T 型三门、法式多门、日式多门等 **8 种常见冰箱类型**
 - 食材入库、取出、变更全生命周期记录，操作可追溯
 - 自定义物品分类与计量单位，灵活适配不同生活习惯
 
 ### 🤖 AI 智能管家（多模型可配置）
 - **自然语言对话**：基于 SSE 流式输出，实现逐字打字机效果的实时交互体验
+- **多会话管理**：支持新建、切换、删除会话，并自动恢复上次会话的历史消息
 - **AI 冰箱创建向导**：通过聊天引导，6 步完成冰箱信息录入
-- **AI 物品创建向导**：对话式添加食材，自动识别分类、保质期与单位
+- **AI 物品创建向导**：对话式添加食材，7 步收集名称、分类、数量单位、存放位置、日期与备注
 - **智能菜谱推荐**：根据冰箱现有食材推荐菜谱，优先使用临期食材
 - **热量计算**：基于食材清单自动估算总热量与营养成分
 - **容量智能估算**：AI 估算冰箱空间利用率，辅助整理决策
@@ -51,6 +52,7 @@
 
 ### 🛒 智能采购助手
 - **三种方式制定采购方案**：手动创建、从个人模板快速创建、AI 智能推荐生成
+- **个人模板**：采购任务可将方案另存为模板，模板支持整页编辑、复用与删除（最多 10 个）
 - **采购任务管理**：以纸张便签形式展示待采购方案，支持修改、取消与完成
 - **核对入库结算**：逐项核对计划与实际数量，一键完成采购到入库的闭环
 - **场景化 AI 推荐**：支持日常补货与 baby-food / bbq / family-gathering / hotpot 等特殊场景
@@ -62,6 +64,7 @@
 - **连续冰鲜（Streak）**：每日无过期食材即可累积连续天数，获得额外加成
 - **新鲜度评分**：基于冰箱食材状态每日生成新鲜度评分，直观了解管理健康度
 - **月度报告**：按月汇总食材消耗、浪费与采购数据，回顾管理成效
+- **极简模式**：用户中心可隐藏成就面板与成就详情，只保留个人信息卡片
 
 ### 🔔 智能提醒与通知
 - **临期/过期预警**：自动计算保质期，分 7 天 / 3 天 / 1 天 / 已过期多级提醒
@@ -69,14 +72,21 @@
 - **消息中心**：统一查看、筛选与管理所有系统通知
 
 ### 📊 数据中心可视化
-- 冰箱容量利用率仪表盘（实时统计）
-- 物品分类饼图、新鲜度分布、临期物品排行
-- 取出趋势折线图、保质期柱状图、各冰箱物品数量对比
+- 概览指标：冰箱数量、物品总件数、平均容量利用率、临期 / 过期预警
+- 各冰箱物品数量对比、物品分类占比、新鲜度分布
+- 近 30 天出入库趋势、保质期分布、冰箱容量利用率仪表盘与临期物品清单
+
+### 🛡️ 超级管理员后台
+- **仪表盘**：用户与请求概览、最近 15 天日志响应时间趋势（平均 / 最大）
+- **系统健康**：整体状态、健康评分与各组件状态，支持 30 秒自动刷新
+- **操作日志**：按条件筛选请求记录，查看耗时与详情
+- **用户 / 通知 / 激活码 / 系统配置**：配套管理页面
 
 ### 🌗 其他亮点
 - **每日小贴士**：AI 每日自动生成冰箱冷知识、实用技巧与趣味内容
 - **浅色 / 深色主题**：一键切换，全站自适应
 - **新手指引（Tour）**：基于 Element Plus Tour 的分步交互式引导，覆盖全部核心页面
+- **落地页**：未登录访客看到产品介绍、核心功能与登录 / 注册入口
 - **安全与权限**：基于 Spring Security + JWT 的认证授权体系，支持超级管理员后台
 
 ---
@@ -85,8 +95,8 @@
 
 | 层级 | 技术 |
 |:---:|:---|
-| **前端** | Vue 3 · Vite · Element Plus · Pinia · Vue Router · Axios · ECharts · SCSS |
-| **后端** | Spring Boot 4 · Java 25 · Spring Security · Spring Data JPA · JWT |
+| **前端** | Vue 3 · TypeScript · Vite · Element Plus · Pinia · Vue Router · Axios · ECharts · SCSS · Orval |
+| **后端** | Spring Boot 4 · Java 25 · Spring Security · Spring Data JPA · JWT · Flyway · SpringDoc |
 | **AI** | DeepSeek · 通义千问 · OpenAI 兼容接口 · SSE 流式推送 |
 | **数据库** | MySQL 8 |
 | **构建工具** | Maven (后端) · npm (前端) |
@@ -108,6 +118,15 @@ $bytes = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Cr
 ```
 
 请安全备份该主密钥；更换或丢失后，已保存的密钥密文将无法解密，需要重新填写。尚未在后台保存配置时，系统继续兼容原有 `DEEPSEEK_API_KEY` 和 `deepseek.*` 配置。现有数据库启用本功能前，请执行 `database/migrations/20261027_add_ai_request_log.sql`。
+
+### AI 提示词模板
+
+所有 AI 提示词以 Markdown 模板文件为唯一来源，Java 代码中不再保留硬编码兜底提示词：
+
+- **内置模板**：位于 `backend/src/main/resources/prompts/*.md`，共 14 个（10 个功能模板 + 4 个采购场景模板），文件名（不含扩展名）即模板 key。
+- **外部覆盖**：通过环境变量 `AI_PROMPTS_DIR`（配置项 `ai.prompts.external-dir`）指定目录，目录中的同名 `.md` 会覆盖内置模板，未覆盖的 key 继续使用内置版本；外部文件修改后最多 60 秒自动生效，无需重启。
+- **内置模板生效时机**：内置模板在应用启动时从 classpath 读取，修改后需要重新构建并重启服务。
+- **必需模板自检**：启动时与每次刷新都会检查必需 key（10 个功能模板与全部场景模板），缺失时记录 ERROR 日志（仅在缺失集合变化时记录），应用照常启动；对应 AI 功能在调用时抛出业务异常并走各自的降级逻辑。
 
 ### 开发环境验证码开关
 
@@ -155,7 +174,7 @@ $bytes = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Cr
 fridge-butler/
 ├── backend/                 # Spring Boot 后端服务
 │   ├── src/main/java/       # Java 源代码
-│   ├── src/main/resources/  # 配置文件、AI 提示词模板
+│   ├── src/main/resources/  # 配置文件、prompts/*.md 提示词模板
 │   └── pom.xml              # Maven 依赖管理
 ├── frontend/                # Vue 3 前端应用
 │   ├── openapi/             # 后端导出的 OpenAPI 契约快照
@@ -168,8 +187,14 @@ fridge-butler/
 │   │   ├── stores/          # Pinia 状态管理
 │   │   └── styles/          # SCSS 全局样式
 │   └── package.json
-├── database/                # 数据库初始化脚本
-│   └── fridge-butler-database.sql
+├── database/                # 数据库脚本
+│   ├── fridge-butler-database.sql  # 初始化脚本
+│   └── migrations/          # 现有数据库的增量升级脚本
+├── docs/                    # 文档与资源
+│   ├── screenshots/         # README 界面预览截图
+│   ├── brand/               # 品牌 Logo 资源
+│   └── database-naming-conventions.md
+├── CHANGELOG.md             # 版本变更记录
 └── LICENSE                  # AGPL-3.0 许可证
 ```
 
@@ -179,26 +204,18 @@ fridge-butler/
 
 | 预览 | 说明 |
 |:---:|:---|
-| ![用户首页](docs/screenshots/home.png) | **用户首页**：个性化欢迎、数据统计卡片、AI 聊天入口 |
-| ![冰箱列表](docs/screenshots/fridge-list.png) | **冰箱列表**：多冰箱管理、类型图标、容量利用率展示 |
-| ![物品管理](docs/screenshots/item-manage.png) | **物品管理**：食材列表、新鲜度排序、批量取出、AI 字段推荐 |
-| ![采购助手](docs/screenshots/purchase-plan.png) | **采购助手**：制定采购方案、AI 推荐、模板管理 |
-| ![采购任务](docs/screenshots/purchase-task.png) | **采购任务**：便签式任务视图、发送至邮箱 |
+| ![用户首页](docs/screenshots/home.png) | **用户首页**：个性化欢迎、数据统计卡片、AI 聊天入口、今日小贴士 |
+| ![冰箱列表](docs/screenshots/fridge-list.png) | **冰箱列表**：多冰箱管理、搜索筛选、物品数量与容量概览 |
+| ![物品管理](docs/screenshots/item-manage.png) | **物品管理**：食材列表、筛选排序、批量取出、AI 帮我添加 |
+| ![采购助手](docs/screenshots/purchase-plan.png) | **采购助手**：制定采购方案、AI 推荐、我的模板 |
+| ![采购任务](docs/screenshots/purchase-task.png) | **采购任务**：便签式任务视图、发送至邮箱、另存为模板 |
 | ![核对入库](docs/screenshots/purchase-check-in.png) | **核对入库**：逐项核对计划与实际数量并完成入库 |
-| ![游戏化系统](docs/screenshots/gamification.png) | **游戏化系统**：等级徽章、连续冰鲜、新鲜度评分、月度报告 |
+| ![个人中心](docs/screenshots/gamification.png) | **个人中心 / 游戏化**：成就概览、徽章墙、连续冰鲜、保鲜评分、月度报告 |
 | ![数据中心](docs/screenshots/data-center.png) | **数据中心**：多维度可视化图表 |
-| ![AI 聊天](docs/screenshots/ai-chat.png) | **AI 聊天**：流式对话、结构化卡片、向导交互 |
+| ![AI 聊天](docs/screenshots/ai-chat.png) | **AI 聊天**：多会话管理、结构化卡片、快捷指令 |
 | ![消息中心](docs/screenshots/notification.png) | **消息中心**：临期/过期/容量预警通知 |
 | ![深色模式](docs/screenshots/dark-mode.png) | **深色模式**：全站深色主题适配 |
-
-> 📸 **截图待补充/更新说明**：
-> 1. `docs/screenshots/home.png`：建议重新截取，用户首页已集成游戏化数据卡片（等级、经验、连续冰鲜等）。
-> 2. `docs/screenshots/item-manage.png`：建议重新截取，物品管理页已新增批量取出按钮与 AI 字段推荐交互。
-> 3. `docs/screenshots/purchase-plan.png`：**新增截图**，展示采购助手制定计划页（含手动/模板/AI 推荐创建）。
-> 4. `docs/screenshots/purchase-task.png`：**新增截图**，展示采购任务便签视图与「发送至邮箱」按钮。
-> 5. `docs/screenshots/purchase-check-in.png`：**新增截图**，展示核对入库结算流程。
-> 6. `docs/screenshots/gamification.png`：**新增截图**，展示用户中心游戏化面板（徽章、等级、连续冰鲜、新鲜度评分、月度报告）。
-> 7. `docs/screenshots/ai-chat.png`：建议检查是否需要更新，以体现最新的 AI 推荐与意图识别效果。
+| ![落地页](docs/screenshots/landing.png) | **落地页**：产品介绍、核心功能与登录 / 注册入口 |
 
 ---
 
@@ -214,8 +231,11 @@ fridge-butler/
 - [x] 游戏化系统（等级、徽章、连续打卡、新鲜度评分、月度报告）
 - [x] 智能采购助手（方案 / 任务 / 核对入库 / AI 推荐）
 - [x] 物品字段 AI 推荐与批量取出
+- [x] 多模型 AI 配置与调用用量统计（超级管理员）
+- [x] OpenAPI 接口契约与类型化前端客户端（SpringDoc + Orval）
+- [x] 落地页与明暗主题切换
 - [ ] 📄 详细使用手册（内测期间逐步完善）
-- [ ] 📄 API 接口文档（内测期间逐步完善）
+- [ ] 📄 API 接口说明文档（内测期间逐步完善，契约见 `frontend/openapi/`）
 - [ ] 移动端响应式适配
 
 ---
