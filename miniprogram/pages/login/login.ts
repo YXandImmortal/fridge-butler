@@ -2,6 +2,8 @@ import { wechatLogin, bindPhoneAndLogin } from "../../services/auth";
 import type { LoginVO } from "../../services/auth";
 import { saveLoginSession, getLoginSession, clearLoginSession, needsActivation } from "../../services/session";
 import { ApiError } from "../../services/request";
+import { isMockAvailable } from "../../mock/mode";
+import { enterMockMode } from "../../mock/session";
 
 type LoginStatus = "restoring" | "idle" | "loggingIn" | "needBindPhone" | "bindingPhone";
 
@@ -12,10 +14,12 @@ interface LoginPageData {
   sheetError: string;
   bindTicket: string;
   bindTicketExpireTime: number;
+  mockAvailable: boolean;
 }
 
 interface PhoneNumberEventDetail {
   errMsg?: string;
+  errno?: number;
   code?: string;
 }
 
@@ -31,10 +35,12 @@ Page({
     sheetError: "",
     bindTicket: "",
     bindTicketExpireTime: 0,
+    mockAvailable: false,
   } as LoginPageData,
 
   onLoad() {
     this.initSafeArea();
+    this.setData({ mockAvailable: isMockAvailable() });
     this.restoreSession();
   },
 
@@ -123,11 +129,7 @@ Page({
     const detail = event.detail || {};
     const phoneCode = detail.code || "";
     if (!phoneCode) {
-      const errMsg = detail.errMsg || "";
-      const message = errMsg.toLowerCase().includes("deny")
-        ? "需要授权手机号才能完成登录"
-        : "获取手机号失败，请重试";
-      this.setData({ sheetError: message });
+      this.setData({ sheetError: this.resolvePhoneAuthErrorMessage(detail) });
       return;
     }
 
@@ -147,6 +149,29 @@ Page({
     } catch (error) {
       this.handleBindError(error);
     }
+  },
+
+  resolvePhoneAuthErrorMessage(detail: PhoneNumberEventDetail): string {
+    const errMsg = detail.errMsg || "";
+    const lowerErrMsg = errMsg.toLowerCase();
+    const errno = detail.errno;
+    if (errno !== undefined || errMsg) {
+      console.warn("[wechat-login] getPhoneNumber failed", { errno, errMsg });
+    }
+    if (errno === 112 || lowerErrMsg.includes("privacy") || lowerErrMsg.includes("scope")) {
+      return "小程序隐私保护指引未声明手机号，请先在微信公众平台补充隐私声明";
+    }
+    if (errno === 1400001 || lowerErrMsg.includes("quota")) {
+      return "手机号获取额度不足，请联系管理员";
+    }
+    if (lowerErrMsg.includes("deny") || lowerErrMsg.includes("cancel")) {
+      return "需要授权手机号才能完成登录";
+    }
+    if (lowerErrMsg.includes("no permission") || lowerErrMsg.includes("banned")
+      || lowerErrMsg.includes("not support")) {
+      return "当前小程序未开通手机号获取能力，请确认已完成微信认证";
+    }
+    return "获取手机号失败，请重试";
   },
 
   handleBindError(error: unknown) {
@@ -216,6 +241,31 @@ Page({
       return error.message;
     }
     return fallback;
+  },
+
+  handleMockEnter() {
+    this.handleMockLaunch(false);
+  },
+
+  handleMockActivationEnter() {
+    this.handleMockLaunch(true);
+  },
+
+  handleMockLaunch(pendingActivation: boolean) {
+    if (this.data.status !== "idle") {
+      return;
+    }
+    if (!enterMockMode(pendingActivation)) {
+      return;
+    }
+    this.setData({
+      status: "idle",
+      errorMessage: "",
+      sheetError: "",
+      bindTicket: "",
+      bindTicketExpireTime: 0,
+    });
+    wx.reLaunch({ url: pendingActivation ? ACTIVATION_ROUTE : HOME_ROUTE });
   },
 
   noop() {

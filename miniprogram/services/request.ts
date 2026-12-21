@@ -1,4 +1,6 @@
 import { API_BASE_URL, REQUEST_TIMEOUT_MS, TOKEN_STORAGE_KEY } from "../config/index";
+import { isMockEnabled } from "../mock/mode";
+import { mockRequest } from "../mock/request";
 
 /** 支持的 HTTP 方法 */
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -68,6 +70,7 @@ export function clearToken(): void {
 
 /**
  * 发起统一请求，自动拼接 API 地址、携带 JWT，并解析后端 Result 结构。
+ * <p>开发环境开启 Mock 走查模式时，请求由本地 Mock 路由响应，不访问真实后端。</p>
  *
  * @param options 请求配置
  * @returns 后端 Result.data
@@ -81,6 +84,17 @@ export function request<T = unknown>(options: RequestOptions): Promise<T> {
     timeout = REQUEST_TIMEOUT_MS,
     withToken = true,
   } = options;
+
+  if (isMockEnabled()) {
+    return mockRequest({ url, method, data })
+      .then((res) => resolveResponse<T>(res.statusCode, res.data))
+      .catch((error) => {
+        if (error instanceof ApiError) {
+          throw error;
+        }
+        throw new ApiError(-1, "Mock 请求处理异常", 0);
+      });
+  }
 
   const requestHeader: Record<string, string> = {
     "Content-Type": "application/json",
@@ -105,31 +119,36 @@ export function request<T = unknown>(options: RequestOptions): Promise<T> {
       header: requestHeader,
       timeout,
       success: (res) => {
-        const body = parseResponseBody<T>(res.data);
-        if (res.statusCode >= 200 && res.statusCode < 300) {
-          if (body && typeof body.code === "number") {
-            if (body.code === 200) {
-              resolve(body.data as T);
-              return;
-            }
-            reject(new ApiError(body.code, body.message || "请求失败", res.statusCode, body.data));
-            return;
-          }
-          resolve(res.data as T);
-          return;
+        try {
+          resolve(resolveResponse<T>(res.statusCode, res.data));
+        } catch (error) {
+          reject(error);
         }
-
-        const errorCode = body && typeof body.code === "number" ? body.code : res.statusCode;
-        const errorMessage = body && typeof body.message === "string" && body.message
-          ? body.message
-          : `请求失败（HTTP ${res.statusCode}）`;
-        reject(new ApiError(errorCode, errorMessage, res.statusCode, body?.data));
       },
       fail: (err) => {
         reject(new ApiError(-1, err.errMsg || "网络请求失败，请稍后重试", 0));
       },
     });
   });
+}
+
+function resolveResponse<T>(statusCode: number, rawData: unknown): T {
+  const body = parseResponseBody<T>(rawData);
+  if (statusCode >= 200 && statusCode < 300) {
+    if (body && typeof body.code === "number") {
+      if (body.code === 200) {
+        return body.data as T;
+      }
+      throw new ApiError(body.code, body.message || "请求失败", statusCode, body.data);
+    }
+    return rawData as T;
+  }
+
+  const errorCode = body && typeof body.code === "number" ? body.code : statusCode;
+  const errorMessage = body && typeof body.message === "string" && body.message
+    ? body.message
+    : `请求失败（HTTP ${statusCode}）`;
+  throw new ApiError(errorCode, errorMessage, statusCode, body?.data);
 }
 
 function parseResponseBody<T>(data: unknown): Partial<ApiResponse<T>> | null {

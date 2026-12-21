@@ -12,6 +12,7 @@ miniprogram/
 ├── app.ts / app.json / app.wxss
 ├── sitemap.json
 ├── config/                 # 环境与接口地址配置
+├── mock/                   # 开发环境 Mock 走查数据与请求拦截
 ├── services/               # 接口请求与会话
 │   ├── request.ts          # wx.request 统一封装
 │   ├── auth.ts             # 微信登录 / 手机号绑定接口
@@ -25,7 +26,8 @@ miniprogram/
 │   ├── login/              # 登录页（启动页）
 │   ├── activation/         # 激活账号页
 │   ├── index/              # 首页（Tab）
-│   ├── fridge/list         # 冰箱 Tab（占位）
+│   ├── fridge/list         # 冰箱列表（Tab）
+│   ├── fridge/form         # 新建 / 编辑冰箱
 │   ├── purchase/tasks      # 采购 Tab（占位）
 │   ├── notification/list   # 消息 Tab（占位）
 │   └── user/center         # 我的 Tab（占位）
@@ -40,7 +42,7 @@ miniprogram/
 
 使用微信开发者工具导入本目录（`miniprogram/`）。
 
-- `project.config.json` 中的 AppID 当前为 `touristappid` 占位，联调前请替换为真实小程序 AppID。
+- `project.config.json` 当前已配置测试 AppID，正式联调/发布前请替换为真实小程序 AppID。
 - `project.private.config.json` 用于本地个人配置，已在 `.gitignore` 中忽略。
 - 微信小程序 `AppSecret` 只能配置在后端环境变量中，禁止写入小程序代码或配置。
 
@@ -62,10 +64,22 @@ npm run type-check
   - 体验版 / 正式版：`https://fridge-butler.top/api`
 - 开发版访问本地 HTTP 接口时，需要在微信开发者工具中勾选“不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书”；正式发布必须使用已备案并配置到小程序后台的 HTTPS 合法域名。
 
+## Mock 走查模式
+
+仅开发版可用，体验版和正式版不会显示入口也不会启用 Mock 拦截。
+
+- 登录页底部点击“开发调试 · 使用 Mock 数据走查”，会自动写入 Mock 会话并进入首页，无需真实微信登录或后端服务。
+- 登录页底部还提供“激活页 · Mock 未激活账号走查”入口：写入未激活 Mock 会话并进入激活页，输入 1~16 位激活密钥即可完成 Mock 激活并进入首页。
+- 首页顶部显示 `MOCK` 标识，点击可退出 Mock 模式并返回登录页。
+- Mock 模式覆盖登录/退出、激活页、首页统计、冰箱列表、搜索/筛选、新建/编辑、删除、设为默认以及占位 Tab 页面。
+- 冰箱数据保存在运行时内存中，重新进入 Mock 模式会重置为初始演示数据。
+- Mock 响应与后端 `Result<T>` 结构一致，未覆盖接口会返回明确错误提示，不会转发真实后端。
+
 ## 当前状态
 
 - 启动页为 `pages/login/login`，实现微信一键登录与首次登录手机号绑定流程。
 - 未激活用户登录后进入 `pages/activation/activation`，输入激活密钥完成激活并换取新 Token。
 - 已激活用户登录成功后进入首页；首页展示冰箱/物品/临期/未读概览、默认冰箱卡片与重要通知。
 - 主框架包含 5 个 Tab（首页、冰箱、采购、消息、我的），其余 Tab 当前为占位页，统一接入会话守卫。
+- 冰箱模块已支持列表、搜索、类型筛选、容量利用率展示、新建/编辑、删除与设为默认。
 - 后端接口上下文路径为 `/api`，正式联调需通过已配置的 HTTPS 合法域名访问。

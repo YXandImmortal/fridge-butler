@@ -46,6 +46,16 @@
     <text class="footer-link">《隐私政策》</text>
   </view>
 
+  <view wx:if="{{mockAvailable}}" class="dev-entry" bindtap="handleMockEnter">
+    <text class="dev-tag">开发调试</text>
+    <text class="dev-link">使用 Mock 数据走查</text>
+  </view>
+
+  <view wx:if="{{mockAvailable}}" class="dev-entry dev-entry-secondary" bindtap="handleMockActivationEnter">
+    <text class="dev-tag">激活页</text>
+    <text class="dev-link">Mock 未激活账号走查</text>
+  </view>
+
   <view
     wx:if="{{status === 'needBindPhone' || status === 'bindingPhone'}}"
     class="sheet-mask"
@@ -72,7 +82,7 @@
         disabled="{{status === 'bindingPhone'}}"
         bindtap="handleCancelBind"
       >
-        暂不绑定
+        取消登录
       </button>
 
       <view wx:if="{{sheetError}}" class="error-message sheet-error">{{sheetError}}</view>

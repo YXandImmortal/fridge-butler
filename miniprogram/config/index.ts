@@ -35,3 +35,6 @@ export const TOKEN_STORAGE_KEY = "fridge_butler_token";
 
 /** 登录用户快照本地存储键 */
 export const LOGIN_USER_STORAGE_KEY = "fridge_butler_login_user";
+
+/** Mock 走查模式本地存储键（仅开发环境可用） */
+export const MOCK_ENABLED_STORAGE_KEY = "fridge_butler_mock_enabled";

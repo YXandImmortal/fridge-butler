@@ -4,6 +4,7 @@
     "pages/activation/activation",
     "pages/index/index",
     "pages/fridge/list",
+    "pages/fridge/form",
     "pages/purchase/tasks",
     "pages/notification/list",
     "pages/user/center"

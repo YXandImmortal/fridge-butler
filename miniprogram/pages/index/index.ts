@@ -3,6 +3,8 @@ import { listMyFridges } from "../../services/fridge";
 import type { FridgeVO } from "../../services/fridge";
 import { getExpiringSummary } from "../../services/item";
 import { getNotificationPoll } from "../../services/notification";
+import { isMockEnabled } from "../../mock/mode";
+import { exitMockMode } from "../../mock/session";
 
 interface FridgePreview {
   id: number;
@@ -32,6 +34,7 @@ interface HomePageData {
   hasFridges: boolean;
   showNotice: boolean;
   noticeTitle: string;
+  mockMode: boolean;
 }
 
 const NOTIFICATION_TAB_INDEX = 3;
@@ -92,6 +95,7 @@ Page({
     hasFridges: false,
     showNotice: false,
     noticeTitle: "",
+    mockMode: false,
   } as HomePageData,
 
   onShow() {
@@ -104,6 +108,7 @@ Page({
       greeting: getGreeting(),
       username,
       avatarText: username.slice(0, 1).toUpperCase(),
+      mockMode: isMockEnabled(),
     });
     void this.loadHomeData(false);
   },
@@ -218,5 +223,23 @@ Page({
 
   handleNoticeTap() {
     wx.switchTab({ url: "/pages/notification/list" });
+  },
+
+  handleMockExit() {
+    if (!this.data.mockMode) {
+      return;
+    }
+    wx.showModal({
+      title: "Mock 走查模式",
+      content: "是否退出 Mock 模式并返回登录页？",
+      confirmText: "退出",
+      confirmColor: "#e05353",
+      success: (res) => {
+        if (res.confirm) {
+          exitMockMode();
+          wx.reLaunch({ url: "/pages/login/login" });
+        }
+      },
+    });
   },
 });

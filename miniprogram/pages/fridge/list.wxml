@@ -1,5 +1,108 @@
-<view class="placeholder-page">
-  <view class="placeholder-mark">冰</view>
-  <view class="placeholder-title">冰箱</view>
-  <view class="placeholder-desc">冰箱列表与物品管理将在后续阶段实现</view>
+<view class="page">
+  <view class="summary-card">
+    <view class="summary-copy">
+      <view class="summary-title">我的冰箱</view>
+      <view class="summary-meta">共 {{fridgeCount}} 台 · 平均利用率 {{avgRateText}}</view>
+    </view>
+    <button class="create-button" hover-class="create-button-hover" bindtap="handleCreate">＋ 新建</button>
+  </view>
+
+  <view class="filter-bar">
+    <view class="search-box">
+      <input
+        class="search-input"
+        placeholder="搜索名称 / 地址 / 备注"
+        placeholder-class="search-placeholder"
+        value="{{keyword}}"
+        confirm-type="search"
+        bindinput="handleKeywordInput"
+      />
+      <view wx:if="{{keyword}}" class="clear-keyword" bindtap="handleClearKeyword">×</view>
+    </view>
+    <picker
+      class="type-picker-wrap"
+      mode="selector"
+      range="{{typeFilterOptions}}"
+      value="{{typeFilterIndex}}"
+      bindchange="handleTypeChange"
+    >
+      <view class="type-picker">{{typeFilterLabel}} ▾</view>
+    </picker>
+  </view>
+
+  <view wx:if="{{loadError}}" class="error-card">
+    <view class="error-text">{{loadError}}</view>
+    <button class="retry-button" bindtap="handleRetry">重新加载</button>
+  </view>
+
+  <view wx:if="{{!loaded && loading}}" class="skeleton-list">
+    <view class="skeleton-card"></view>
+    <view class="skeleton-card"></view>
+    <view class="skeleton-card"></view>
+  </view>
+
+  <block wx:if="{{loaded}}">
+    <view wx:if="{{partialError}}" class="load-hint">容量统计加载失败，下拉可刷新</view>
+
+    <view wx:if="{{!hasAnyFridge}}" class="empty-card">
+      <view class="empty-mark">冰</view>
+      <view class="empty-title">还没有冰箱</view>
+      <view class="empty-desc">创建第一台冰箱，开始管理你的食材吧</view>
+      <button class="empty-button" hover-class="empty-button-hover" bindtap="handleCreate">创建第一台冰箱</button>
+    </view>
+
+    <view wx:elif="{{!hasFilteredFridge}}" class="empty-card filter-empty">
+      <view class="empty-title">没有找到匹配的冰箱</view>
+      <view class="empty-desc">试试更换关键词或筛选条件</view>
+      <button class="ghost-button" bindtap="handleClearFilters">清除筛选</button>
+    </view>
+
+    <view
+      wx:for="{{filteredFridges}}"
+      wx:key="id"
+      class="fridge-card {{item.isDefault ? 'fridge-card-default' : ''}} {{!item.status ? 'fridge-card-disabled' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="handleOpenActions"
+    >
+      <view class="card-top">
+        <view class="name-line">
+          <text class="fridge-name">{{item.fridgeName}}</text>
+          <text wx:if="{{item.isDefault}}" class="tag tag-default">默认</text>
+          <text wx:if="{{!item.status}}" class="tag tag-disabled">已停用</text>
+        </view>
+        <view
+          class="more-button"
+          data-id="{{item.id}}"
+          catchtap="handleOpenActions"
+        >···</view>
+      </view>
+
+      <view class="fridge-sub">{{item.fridgeTypeName}}<text wx:if="{{item.addressText}}"> · {{item.addressText}}</text></view>
+      <view wx:if="{{item.remark}}" class="fridge-remark">{{item.remark}}</view>
+
+      <view class="card-stats">
+        <view class="stat-cell">
+          <view class="stat-num">{{item.itemCount}}</view>
+          <view class="stat-cap">物品</view>
+        </view>
+        <view class="stat-divider"></view>
+        <view class="stat-cell">
+          <view class="stat-num">{{item.capacityText}}</view>
+          <view class="stat-cap">容量</view>
+        </view>
+        <view class="stat-divider"></view>
+        <view class="stat-cell">
+          <view class="stat-num {{item.rateWarning ? 'rate-high' : ''}}">{{item.rateText}}</view>
+          <view class="stat-cap">利用率</view>
+        </view>
+      </view>
+
+      <view wx:if="{{item.hasRate}}" class="rate-track">
+        <view
+          class="rate-fill {{item.rateWarning ? 'rate-fill-high' : ''}}"
+          style="width: {{item.rateWidth}}%;"
+        ></view>
+      </view>
+    </view>
+  </block>
 </view>

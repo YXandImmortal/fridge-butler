@@ -1,3 +1,7 @@
 {
-  "navigationBarTitleText": "冰箱"
+  "navigationBarTitleText": "冰箱",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
+  "backgroundColor": "#F6FBFE",
+  "usingComponents": {}
 }

@@ -7,7 +7,10 @@
     </view>
     <view class="hero-top">
       <view class="hero-copy">
-        <view class="greeting">{{greeting}}，{{username}}</view>
+        <view class="greeting-row">
+          <view class="greeting">{{greeting}}，{{username}}</view>
+          <view wx:if="{{mockMode}}" class="mock-badge" bindtap="handleMockExit">MOCK</view>
+        </view>
         <view class="hero-subtitle">今天想怎么管理你的冰箱？</view>
       </view>
       <view class="avatar-badge">{{avatarText}}</view>

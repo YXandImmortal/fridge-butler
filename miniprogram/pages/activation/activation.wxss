@@ -61,7 +61,6 @@ page {
   border-radius: 34rpx;
   background: linear-gradient(145deg, #64b5f6 0%, #42a5f5 58%, #2196f3 100%);
   box-shadow: 0 20rpx 40rpx rgba(33, 150, 243, 0.22), inset 0 2rpx 0 rgba(255, 255, 255, 0.34);
-  transform: rotate(-5deg);
 }
 
 .logo-fridge {
@@ -69,7 +68,7 @@ page {
   top: 32rpx;
   left: 27rpx;
   width: 70rpx;
-  height: 78rpx;
+  height: 70rpx;
   padding: 20rpx 8rpx 10rpx;
   box-sizing: border-box;
   border-radius: 10rpx;
@@ -89,6 +88,10 @@ page {
 
 .logo-shelf-short {
   width: 66%;
+}
+
+.logo-shelf:last-child {
+  margin-bottom: 0;
 }
 
 .logo-sun {

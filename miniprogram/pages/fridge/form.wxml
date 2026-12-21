@@ -1,0 +1,117 @@
+<view class="page">
+  <view wx:if="{{isEdit && loading}}" class="state-card">
+    <view class="state-title">正在加载冰箱信息…</view>
+  </view>
+
+  <view wx:elif="{{isEdit && loadError}}" class="state-card error-card">
+    <view class="error-text">{{loadError}}</view>
+    <button class="retry-button" bindtap="handleRetryLoad">重新加载</button>
+  </view>
+
+  <block wx:else>
+    <view class="form-card">
+      <view class="field">
+        <view class="field-label">冰箱名称<text class="required">*</text></view>
+        <input
+          class="field-input"
+          placeholder="例如：主冰箱"
+          placeholder-class="field-placeholder"
+          maxlength="30"
+          value="{{fridgeName}}"
+          bindinput="handleNameInput"
+        />
+        <view wx:if="{{fridgeNameError}}" class="field-error">{{fridgeNameError}}</view>
+      </view>
+
+      <view class="field">
+        <view class="field-label">冰箱类型</view>
+        <picker
+          mode="selector"
+          range="{{fridgeTypeOptions}}"
+          value="{{fridgeTypeIndex}}"
+          bindchange="handleTypeChange"
+        >
+          <view class="picker-value">
+            <text>{{fridgeTypeLabel}}</text>
+            <text class="picker-arrow">›</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="field field-last">
+        <view class="field-label">总容量（升）</view>
+        <input
+          class="field-input"
+          type="number"
+          placeholder="可选，例如 500"
+          placeholder-class="field-placeholder"
+          maxlength="6"
+          value="{{totalCapacity}}"
+          bindinput="handleCapacityInput"
+        />
+        <view wx:if="{{totalCapacityError}}" class="field-error">{{totalCapacityError}}</view>
+      </view>
+    </view>
+
+    <view class="form-card">
+      <view class="field">
+        <view class="field-label">冰箱地址</view>
+        <input
+          class="field-input"
+          placeholder="可选，例如：厨房 / 客厅"
+          placeholder-class="field-placeholder"
+          maxlength="200"
+          value="{{fridgeAddress}}"
+          bindinput="handleAddressInput"
+        />
+        <view wx:if="{{addressError}}" class="field-error">{{addressError}}</view>
+      </view>
+
+      <view class="field field-last">
+        <view class="field-label">备注</view>
+        <textarea
+          class="field-textarea"
+          placeholder="可选，记录冰箱用途或提醒"
+          placeholder-class="field-placeholder"
+          maxlength="200"
+          auto-height
+          value="{{remark}}"
+          bindinput="handleRemarkInput"
+        />
+        <view class="field-counter">{{remarkLength}}/200</view>
+        <view wx:if="{{remarkError}}" class="field-error">{{remarkError}}</view>
+      </view>
+    </view>
+
+    <view class="form-card switch-card">
+      <view class="switch-row">
+        <view class="switch-copy">
+          <view class="switch-title">设为默认冰箱</view>
+          <view class="switch-desc">首页优先展示这台冰箱</view>
+        </view>
+        <switch checked="{{isDefault}}" color="#42A5F5" bindchange="handleDefaultChange" />
+      </view>
+      <view wx:if="{{isEdit}}" class="switch-row switch-row-last">
+        <view class="switch-copy">
+          <view class="switch-title">启用冰箱</view>
+          <view class="switch-desc">关闭后冰箱在列表中显示为已停用</view>
+        </view>
+        <switch checked="{{status}}" color="#42A5F5" bindchange="handleStatusChange" />
+      </view>
+    </view>
+
+    <view wx:if="{{formError}}" class="form-error">{{formError}}</view>
+  </block>
+
+  <view class="bottom-bar">
+    <button
+      class="submit-button"
+      hover-class="submit-button-hover"
+      loading="{{submitting}}"
+      disabled="{{submitting || loading || loadFailed}}"
+      bindtap="handleSubmit"
+    >
+      {{submitting ? '保存中…' : (isEdit ? '保存修改' : '创建冰箱')}}
+    </button>
+  </view>
+</view>
