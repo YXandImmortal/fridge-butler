@@ -14,6 +14,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.net.SocketTimeoutException;
 import java.util.concurrent.atomic.AtomicLong;
@@ -48,7 +49,7 @@ class WechatMiniProgramClientImplTest {
         server = MockRestServiceServer.bindTo(builder).build();
         RestClient restClient = builder.build();
         now = new AtomicLong(1_000_000L);
-        client = new WechatMiniProgramClientImpl(restClient, properties, now::get);
+        client = new WechatMiniProgramClientImpl(restClient, properties, JsonMapper.builder().build(), now::get);
     }
 
     @AfterEach
@@ -63,7 +64,7 @@ class WechatMiniProgramClientImplTest {
                 .andExpect(method(HttpMethod.GET))
                 .andRespond(withSuccess("""
                         {"openid":"openid-1","session_key":"not-persisted","unionid":"union-1"}
-                        """, MediaType.APPLICATION_JSON));
+                        """, MediaType.TEXT_PLAIN));
 
         WechatSession session = client.code2Session("login-code-1");
 
@@ -81,6 +82,29 @@ class WechatMiniProgramClientImplTest {
 
         assertThat(session.openid()).isEqualTo("openid-2");
         assertThat(session.unionid()).isNull();
+    }
+
+    @Test
+    void shouldGetPhoneNumberWhenWechatResponseUsesTextPlainContentType() {
+        expectToken("token-placeholder-1");
+        server.expect(requestTo(BASE_URL + "/wxa/business/getuserphonenumber?access_token=token-placeholder-1"))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(jsonPath("$.code").value("phone-code-1"))
+                .andRespond(withSuccess("{\"errcode\":0,\"phone_info\":{\"purePhoneNumber\":\"13900000001\"}}",
+                        MediaType.TEXT_PLAIN));
+
+        assertThat(client.getPhoneNumber("phone-code-1")).isEqualTo("13900000001");
+    }
+
+    @Test
+    void shouldRejectCode2SessionWhenWechatReturnsInvalidJson() {
+        server.expect(requestTo(BASE_URL + "/sns/jscode2session?appid=" + APP_ID
+                        + "&secret=" + APP_SECRET + "&js_code=invalid-json-code&grant_type=authorization_code"))
+                .andRespond(withSuccess("<html>bad gateway</html>", MediaType.TEXT_PLAIN));
+
+        assertThatThrownBy(() -> client.code2Session("invalid-json-code"))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(BusinessException.wechatLoginFailed().getMessage());
     }
 
     @Test

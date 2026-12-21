@@ -7,9 +7,11 @@ import com.yx.fridgebutler.service.WechatMiniProgramClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.Map;
 import java.util.function.LongSupplier;
@@ -29,8 +31,12 @@ public class WechatMiniProgramClientImpl implements WechatMiniProgramClient {
     /** 微信 token 过期错误码 */
     private static final int EXPIRED_TOKEN_ERRCODE = 42001;
 
+    private static final TypeReference<Map<String, Object>> WECHAT_RESPONSE_TYPE = new TypeReference<>() {
+    };
+
     private final RestClient restClient;
     private final WechatMiniProgramProperties properties;
+    private final ObjectMapper objectMapper;
     private final LongSupplier nowMillisProvider;
     private final Object tokenLock = new Object();
 
@@ -39,8 +45,9 @@ public class WechatMiniProgramClientImpl implements WechatMiniProgramClient {
 
     @Autowired
     public WechatMiniProgramClientImpl(@Qualifier("wechatRestClient") RestClient restClient,
-                                       WechatMiniProgramProperties properties) {
-        this(restClient, properties, System::currentTimeMillis);
+                                       WechatMiniProgramProperties properties,
+                                       ObjectMapper objectMapper) {
+        this(restClient, properties, objectMapper, System::currentTimeMillis);
     }
 
     /**
@@ -48,16 +55,18 @@ public class WechatMiniProgramClientImpl implements WechatMiniProgramClient {
      */
     WechatMiniProgramClientImpl(RestClient restClient,
                                 WechatMiniProgramProperties properties,
+                                ObjectMapper objectMapper,
                                 LongSupplier nowMillisProvider) {
         this.restClient = restClient;
         this.properties = properties;
+        this.objectMapper = objectMapper;
         this.nowMillisProvider = nowMillisProvider;
     }
 
     @Override
     public WechatSession code2Session(String code) {
         try {
-            Map<String, Object> body = restClient.get()
+            byte[] responseBody = restClient.get()
                     .uri(uriBuilder -> uriBuilder
                             .path("/sns/jscode2session")
                             .queryParam("appid", properties.getAppId())
@@ -66,8 +75,8 @@ public class WechatMiniProgramClientImpl implements WechatMiniProgramClient {
                             .queryParam("grant_type", "authorization_code")
                             .build())
                     .retrieve()
-                    .body(new ParameterizedTypeReference<Map<String, Object>>() {
-                    });
+                    .body(byte[].class);
+            Map<String, Object> body = parseResponse(responseBody);
             if (body == null) {
                 throw BusinessException.wechatLoginFailed();
             }
@@ -96,15 +105,15 @@ public class WechatMiniProgramClientImpl implements WechatMiniProgramClient {
         for (int attempt = 0; attempt < 2; attempt++) {
             String accessToken = getAccessToken();
             try {
-                Map<String, Object> body = restClient.post()
+                byte[] responseBody = restClient.post()
                         .uri(uriBuilder -> uriBuilder
                                 .path("/wxa/business/getuserphonenumber")
                                 .queryParam("access_token", accessToken)
                                 .build())
                         .body(Map.of("code", phoneCode))
                         .retrieve()
-                        .body(new ParameterizedTypeReference<Map<String, Object>>() {
-                        });
+                        .body(byte[].class);
+                Map<String, Object> body = parseResponse(responseBody);
                 if (body == null) {
                     throw BusinessException.wechatPhoneFailed();
                 }
@@ -151,7 +160,7 @@ public class WechatMiniProgramClientImpl implements WechatMiniProgramClient {
                 return token;
             }
             try {
-                Map<String, Object> body = restClient.get()
+                byte[] responseBody = restClient.get()
                         .uri(uriBuilder -> uriBuilder
                                 .path("/cgi-bin/token")
                                 .queryParam("grant_type", "client_credential")
@@ -159,8 +168,8 @@ public class WechatMiniProgramClientImpl implements WechatMiniProgramClient {
                                 .queryParam("secret", properties.getAppSecret())
                                 .build())
                         .retrieve()
-                        .body(new ParameterizedTypeReference<Map<String, Object>>() {
-                        });
+                        .body(byte[].class);
+                Map<String, Object> body = parseResponse(responseBody);
                 if (body == null) {
                     throw BusinessException.wechatPhoneFailed();
                 }
@@ -196,6 +205,18 @@ public class WechatMiniProgramClientImpl implements WechatMiniProgramClient {
                 accessTokenExpiresAtMillis = 0L;
             }
         }
+    }
+
+    /**
+     * 解析微信接口响应。
+     * <p>微信接口响应体为 JSON，但 Content-Type 可能为 text/plain，
+     * 因此先按原始字节读取再解析 JSON，避免依赖响应头选择消息转换器失败。</p>
+     */
+    private Map<String, Object> parseResponse(byte[] responseBody) throws JacksonException {
+        if (responseBody == null || responseBody.length == 0) {
+            return null;
+        }
+        return objectMapper.readValue(responseBody, WECHAT_RESPONSE_TYPE);
     }
 
     private static int toInt(Object value, int defaultValue) {
