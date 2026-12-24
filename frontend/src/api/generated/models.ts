@@ -1636,7 +1636,7 @@ export interface WechatLoginVO {
   bindTicket?: string;
   bindTicketExpireTime?: number;
   login?: LoginVO;
-  needBindPhone?: boolean;
+  needBindAccount?: boolean;
 }
 
 export interface ResultWechatLoginVO {
@@ -1727,7 +1727,7 @@ export interface UserUpdateRequest {
   username: string;
 }
 
-export interface WechatBindPhoneRequest {
+export interface WechatBindEmailCaptchaRequest {
   /**
      * @minLength 0
      * @maxLength 128
@@ -1735,9 +1735,27 @@ export interface WechatBindPhoneRequest {
   bindTicket: string;
   /**
      * @minLength 0
+     * @maxLength 100
+     */
+  email: string;
+}
+
+export interface WechatBindEmailRequest {
+  /**
+     * @minLength 0
      * @maxLength 128
      */
-  phoneCode: string;
+  bindTicket: string;
+  /**
+     * @minLength 1
+     * @pattern ^\d{6}$
+     */
+  captcha: string;
+  /**
+     * @minLength 0
+     * @maxLength 100
+     */
+  email: string;
 }
 
 export interface WechatLoginRequest {
@@ -1746,6 +1764,19 @@ export interface WechatLoginRequest {
      * @maxLength 128
      */
   code: string;
+}
+
+export interface WechatRegisterRequest {
+  /**
+     * @minLength 0
+     * @maxLength 128
+     */
+  bindTicket: string;
+  /**
+     * @minLength 1
+     * @pattern ^\S{2,20}$
+     */
+  username: string;
 }
 
 export type AdminActivationKeysGetKeyListParams = {

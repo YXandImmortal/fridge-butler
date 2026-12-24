@@ -20,7 +20,7 @@
 
   <view class="login-card">
     <view class="card-title">欢迎回来</view>
-    <view class="card-desc">微信一键登录，同步你的冰箱与食材</view>
+    <view class="card-desc">一键登录，同步你的冰箱与食材</view>
 
     <button
       class="primary-button"
@@ -29,13 +29,13 @@
       disabled="{{status !== 'idle'}}"
       bindtap="handleWechatLogin"
     >
-      {{status === 'loggingIn' ? '登录中…' : '微信一键登录'}}
+      {{status === 'loggingIn' ? '登录中…' : '一键登录'}}
     </button>
 
     <view wx:if="{{errorMessage}}" class="error-message">{{errorMessage}}</view>
 
     <view class="account-hint">
-      已有网页账号无需输入密码，授权手机号后将自动关联
+      已有账号可通过邮箱验证码绑定，新用户可直接创建账号
     </view>
   </view>
 
@@ -56,34 +56,139 @@
     <text class="dev-link">Mock 未激活账号走查</text>
   </view>
 
-  <view
-    wx:if="{{status === 'needBindPhone' || status === 'bindingPhone'}}"
-    class="sheet-mask"
-    bindtap="handleCancelBind"
-  >
+  <view wx:if="{{sheetStep}}" class="sheet-mask" bindtap="handleCancelBind">
     <view class="sheet" catchtap="noop">
       <view class="sheet-handle"></view>
-      <view class="sheet-title">首次登录，绑定手机号</view>
-      <view class="sheet-desc">用于创建账号或关联已有账号，仅支持中国大陆手机号</view>
 
-      <button
-        class="primary-button sheet-primary"
-        hover-class="primary-button-hover"
-        open-type="getPhoneNumber"
-        loading="{{status === 'bindingPhone'}}"
-        disabled="{{status === 'bindingPhone'}}"
-        bindgetphonenumber="handleGetPhoneNumber"
-      >
-        {{status === 'bindingPhone' ? '登录中…' : '授权手机号并登录'}}
-      </button>
+      <block wx:if="{{sheetStep === 'choose'}}">
+        <view class="sheet-title">选择登录方式</view>
+        <view class="sheet-desc">当前微信尚未绑定账号，请选择绑定已有账号或创建新账号</view>
 
-      <button
-        class="ghost-button"
-        disabled="{{status === 'bindingPhone'}}"
-        bindtap="handleCancelBind"
-      >
-        取消登录
-      </button>
+        <button
+          class="primary-button sheet-primary"
+          hover-class="primary-button-hover"
+          disabled="{{status !== 'idle'}}"
+          bindtap="handleChooseEmailBind"
+        >
+          已有账号，绑定邮箱登录
+        </button>
+
+        <button
+          class="sheet-choice-button"
+          hover-class="sheet-choice-button-hover"
+          disabled="{{status !== 'idle'}}"
+          bindtap="handleChooseRegister"
+        >
+          新用户，创建账号
+        </button>
+
+        <button
+          class="ghost-button"
+          disabled="{{status !== 'idle'}}"
+          bindtap="handleCancelBind"
+        >
+          取消登录
+        </button>
+      </block>
+
+      <block wx:elif="{{sheetStep === 'email'}}">
+        <view class="sheet-title">绑定已有账号</view>
+        <view class="sheet-desc">请输入已注册账号的邮箱，验证通过后将与当前微信关联</view>
+
+        <view class="sheet-field">
+          <view class="sheet-field-label">邮箱</view>
+          <input
+            class="sheet-input"
+            placeholder-class="sheet-placeholder"
+            type="text"
+            maxlength="100"
+            placeholder="请输入已注册邮箱"
+            value="{{email}}"
+            disabled="{{status !== 'idle'}}"
+            bindinput="handleEmailInput"
+          />
+        </view>
+
+        <view class="sheet-field">
+          <view class="sheet-field-label">邮箱验证码</view>
+          <view class="sheet-code-row">
+            <input
+              class="sheet-input sheet-code-input"
+              placeholder-class="sheet-placeholder"
+              type="number"
+              maxlength="6"
+              placeholder="6位验证码"
+              value="{{emailCaptcha}}"
+              disabled="{{status !== 'idle'}}"
+              bindinput="handleEmailCaptchaInput"
+            />
+            <button
+              class="sheet-code-button"
+              hover-class="primary-button-hover"
+              loading="{{status === 'sendingEmailCode'}}"
+              disabled="{{status !== 'idle' || emailCountdown > 0}}"
+              bindtap="handleSendEmailCode"
+            >
+              {{emailCodeText}}
+            </button>
+          </view>
+        </view>
+
+        <button
+          class="primary-button sheet-primary"
+          hover-class="primary-button-hover"
+          loading="{{status === 'bindingEmail'}}"
+          disabled="{{status !== 'idle'}}"
+          bindtap="handleBindEmail"
+        >
+          {{status === 'bindingEmail' ? '绑定中…' : '绑定并登录'}}
+        </button>
+
+        <button
+          class="ghost-button"
+          disabled="{{status !== 'idle'}}"
+          bindtap="handleBackToChoose"
+        >
+          返回上一步
+        </button>
+      </block>
+
+      <block wx:else>
+        <view class="sheet-title">创建新账号</view>
+        <view class="sheet-desc">设置用户名即可完成创建，后续可在个人中心绑定邮箱</view>
+
+        <view class="sheet-field">
+          <view class="sheet-field-label">用户名</view>
+          <input
+            class="sheet-input"
+            placeholder-class="sheet-placeholder"
+            type="text"
+            maxlength="20"
+            placeholder="请输入用户名（2-20位）"
+            value="{{username}}"
+            disabled="{{status !== 'idle'}}"
+            bindinput="handleUsernameInput"
+          />
+        </view>
+
+        <button
+          class="primary-button sheet-primary"
+          hover-class="primary-button-hover"
+          loading="{{status === 'registering'}}"
+          disabled="{{status !== 'idle'}}"
+          bindtap="handleRegister"
+        >
+          {{status === 'registering' ? '创建中…' : '创建账号并登录'}}
+        </button>
+
+        <button
+          class="ghost-button"
+          disabled="{{status !== 'idle'}}"
+          bindtap="handleBackToChoose"
+        >
+          返回上一步
+        </button>
+      </block>
 
       <view wx:if="{{sheetError}}" class="error-message sheet-error">{{sheetError}}</view>
     </view>

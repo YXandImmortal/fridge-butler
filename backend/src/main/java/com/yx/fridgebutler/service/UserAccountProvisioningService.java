@@ -36,12 +36,12 @@ public interface UserAccountProvisioningService {
     ProvisionedUser createWebUser(String username, String rawPassword, String mobile, String email);
 
     /**
-     * 创建微信手机号自动注册普通用户并初始化相关数据。
+     * 创建微信小程序注册普通用户并初始化相关数据。
      *
-     * @param mobile 微信手机号（大陆 11 位）
+     * @param username 用户输入的用户名
      * @return 新用户、角色及初始等级信息
      */
-    ProvisionedUser createWechatUser(String mobile);
+    ProvisionedUser createWechatUser(String username);
 
     /**
      * 新用户创建结果。

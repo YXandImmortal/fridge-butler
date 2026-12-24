@@ -35,10 +35,6 @@ public class UserAccountProvisioningServiceImpl implements UserAccountProvisioni
     private static final String KEY_REGISTER_OPEN = "sys.register_open";
     /** 激活开关配置键 */
     private static final String KEY_REQUIRE_ACTIVATION = "sys.require_activation_key";
-    /** 微信自动注册用户名前缀 */
-    private static final String WECHAT_USERNAME_PREFIX = "wx_";
-    /** 微信用户名生成最大重试次数 */
-    private static final int MAX_USERNAME_GENERATE_ATTEMPTS = 5;
 
     @Autowired
     private SysUserRepository userRepository;
@@ -116,18 +112,21 @@ public class UserAccountProvisioningServiceImpl implements UserAccountProvisioni
      * {@inheritDoc}
      */
     @Override
-    public ProvisionedUser createWechatUser(String mobile) {
+    public ProvisionedUser createWechatUser(String username) {
         ensureRegistrationOpen();
+        if (userRepository.existsByUsername(username)) {
+            log.warn("微信注册失败，用户名已存在：{}", username);
+            throw BusinessException.registerUserExist();
+        }
         SysRole role = findNormalUserRole();
         boolean needActivation = isActivationRequired();
         Instant now = Instant.now();
-        String username = generateUniqueWechatUsername();
         String placeholderPassword = passwordEncoder.encode(UUID.randomUUID().toString());
 
         SysUser user = SysUser.builder()
                 .username(username)
                 .password(placeholderPassword)
-                .mobile(mobile)
+                .mobile(null)
                 .email(null)
                 .avatar(DEFAULT_AVATAR_ID)
                 .isDeleted(false)
@@ -139,7 +138,7 @@ public class UserAccountProvisioningServiceImpl implements UserAccountProvisioni
                 .build();
         user.setRoleId(role.getId());
 
-        return saveAndInitialize(user, role, "微信自动注册");
+        return saveAndInitialize(user, role, "微信注册");
     }
 
     private void ensureRegistrationOpen() {
@@ -155,18 +154,6 @@ public class UserAccountProvisioningServiceImpl implements UserAccountProvisioni
                     log.warn("创建新用户失败，普通用户角色不存在，角色ID：{}", NORMAL_USER_ROLE_ID);
                     return BusinessException.registerUserRoleNotFound();
                 });
-    }
-
-    private String generateUniqueWechatUsername() {
-        for (int attempt = 0; attempt < MAX_USERNAME_GENERATE_ATTEMPTS; attempt++) {
-            String candidate = WECHAT_USERNAME_PREFIX
-                    + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
-            if (!userRepository.existsByUsername(candidate)) {
-                return candidate;
-            }
-        }
-        log.warn("微信自动注册用户名生成冲突，已达到最大重试次数");
-        throw BusinessException.registerUserExist();
     }
 
     private ProvisionedUser saveAndInitialize(SysUser user, SysRole role, String channel) {

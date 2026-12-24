@@ -94,15 +94,22 @@ class OpenApiExportTest {
         assertThat(paths.has("/ai/chat/stream")).isFalse();
 
         assertThat(paths.path("/auth/wechat/login").has("post")).isTrue();
-        assertThat(paths.path("/auth/wechat/bind-phone").has("post")).isTrue();
+        assertThat(paths.has("/auth/wechat/bind-phone")).isFalse();
+        assertThat(paths.path("/auth/wechat/bind-email/captcha").has("post")).isTrue();
+        assertThat(paths.path("/auth/wechat/bind-email").has("post")).isTrue();
+        assertThat(paths.path("/auth/wechat/register").has("post")).isTrue();
         assertThat(paths.path("/auth/wechat/login").path("post").path("requestBody").toString())
                 .contains("WechatLoginRequest");
-        assertThat(paths.path("/auth/wechat/bind-phone").path("post").path("requestBody").toString())
-                .contains("WechatBindPhoneRequest");
+        assertThat(paths.path("/auth/wechat/bind-email/captcha").path("post").path("requestBody").toString())
+                .contains("WechatBindEmailCaptchaRequest");
+        assertThat(paths.path("/auth/wechat/bind-email").path("post").path("requestBody").toString())
+                .contains("WechatBindEmailRequest");
+        assertThat(paths.path("/auth/wechat/register").path("post").path("requestBody").toString())
+                .contains("WechatRegisterRequest");
 
         JsonNode wechatLoginSchema = root.path("components").path("schemas")
                 .path("WechatLoginVO").path("properties");
-        assertThat(wechatLoginSchema.has("needBindPhone")).isTrue();
+        assertThat(wechatLoginSchema.has("needBindAccount")).isTrue();
         assertThat(wechatLoginSchema.has("bindTicket")).isTrue();
         assertThat(wechatLoginSchema.has("bindTicketExpireTime")).isTrue();
         assertThat(wechatLoginSchema.has("login")).isTrue();

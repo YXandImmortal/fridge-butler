@@ -208,6 +208,9 @@ public enum ResultCode {
     WECHAT_PHONE_UNSUPPORTED(400, HttpStatus.BAD_REQUEST, "暂仅支持中国大陆手机号"),
     WECHAT_PHONE_BOUND_OTHER(409, HttpStatus.CONFLICT, "该手机号已绑定其他微信账号"),
     WECHAT_PHONE_UNMERGEABLE(403, HttpStatus.FORBIDDEN, "该手机号对应的账号不支持微信登录"),
+    WECHAT_EMAIL_ACCOUNT_UNAVAILABLE(400, HttpStatus.BAD_REQUEST, "该邮箱未注册或账号不可用"),
+    WECHAT_EMAIL_BOUND_OTHER(409, HttpStatus.CONFLICT, "该邮箱已绑定其他微信账号"),
+    WECHAT_EMAIL_UNMERGEABLE(403, HttpStatus.FORBIDDEN, "该邮箱对应的账号不支持微信登录"),
     WECHAT_RATE_LIMITED(429, HttpStatus.TOO_MANY_REQUESTS, "请求过于频繁，请稍后再试"),
     REGISTER_CLOSED(403, HttpStatus.FORBIDDEN, "注册暂未开放");
 

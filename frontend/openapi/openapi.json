@@ -10,9 +10,6 @@
     "url" : "/api"
   } ],
   "tags" : [ {
-    "description" : "微信小程序登录与手机号绑定",
-    "name" : "wechat-auth"
-  }, {
     "description" : "公开系统信息与配置",
     "name" : "system"
   }, {
@@ -69,6 +66,9 @@
   }, {
     "description" : "管理端系统配置",
     "name" : "admin-system"
+  }, {
+    "description" : "微信小程序一键登录与账号绑定",
+    "name" : "wechat-auth"
   } ],
   "paths" : {
     "/activation-key/verify" : {
@@ -2360,14 +2360,14 @@
         "tags" : [ "auth" ]
       }
     },
-    "/auth/wechat/bind-phone" : {
+    "/auth/wechat/bind-email" : {
       "post" : {
-        "operationId" : "wechatBindPhone",
+        "operationId" : "wechatBindEmail",
         "requestBody" : {
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/WechatBindPhoneRequest"
+                "$ref" : "#/components/schemas/WechatBindEmailRequest"
               }
             }
           },
@@ -2425,7 +2425,76 @@
             "description" : "Internal Server Error"
           }
         },
-        "summary" : "微信手机号绑定并登录",
+        "summary" : "微信绑定邮箱账号并登录",
+        "tags" : [ "wechat-auth" ]
+      }
+    },
+    "/auth/wechat/bind-email/captcha" : {
+      "post" : {
+        "operationId" : "wechatBindEmailCaptcha",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WechatBindEmailCaptchaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "500" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          }
+        },
+        "summary" : "发送微信绑定邮箱验证码",
         "tags" : [ "wechat-auth" ]
       }
     },
@@ -2494,7 +2563,76 @@
             "description" : "Internal Server Error"
           }
         },
-        "summary" : "微信小程序登录",
+        "summary" : "微信小程序一键登录",
+        "tags" : [ "wechat-auth" ]
+      }
+    },
+    "/auth/wechat/register" : {
+      "post" : {
+        "operationId" : "wechatRegister",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WechatRegisterRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultLoginVO"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "500" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          }
+        },
+        "summary" : "微信新建账号并登录",
         "tags" : [ "wechat-auth" ]
       }
     },
@@ -11757,7 +11895,7 @@
         },
         "required" : [ "username" ]
       },
-      "WechatBindPhoneRequest" : {
+      "WechatBindEmailCaptchaRequest" : {
         "type" : "object",
         "properties" : {
           "bindTicket" : {
@@ -11765,13 +11903,36 @@
             "maxLength" : 128,
             "minLength" : 0
           },
-          "phoneCode" : {
+          "email" : {
             "type" : "string",
-            "maxLength" : 128,
+            "format" : "email",
+            "maxLength" : 100,
             "minLength" : 0
           }
         },
-        "required" : [ "bindTicket", "phoneCode" ]
+        "required" : [ "bindTicket", "email" ]
+      },
+      "WechatBindEmailRequest" : {
+        "type" : "object",
+        "properties" : {
+          "bindTicket" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          },
+          "captcha" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^\\d{6}$"
+          },
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "bindTicket", "captcha", "email" ]
       },
       "WechatLoginRequest" : {
         "type" : "object",
@@ -11797,10 +11958,26 @@
           "login" : {
             "$ref" : "#/components/schemas/LoginVO"
           },
-          "needBindPhone" : {
+          "needBindAccount" : {
             "type" : "boolean"
           }
         }
+      },
+      "WechatRegisterRequest" : {
+        "type" : "object",
+        "properties" : {
+          "bindTicket" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          },
+          "username" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^\\S{2,20}$"
+          }
+        },
+        "required" : [ "bindTicket", "username" ]
       }
     },
     "securitySchemes" : {

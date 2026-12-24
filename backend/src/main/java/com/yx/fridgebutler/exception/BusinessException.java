@@ -886,6 +886,33 @@ public class BusinessException extends RuntimeException {
     }
 
     /**
+     * 创建微信绑定邮箱账号不存在或不可用异常。
+     *
+     * @return 邮箱未注册或账号不可用业务异常
+     */
+    public static BusinessException wechatEmailAccountUnavailable() {
+        return new BusinessException(ResultCode.WECHAT_EMAIL_ACCOUNT_UNAVAILABLE);
+    }
+
+    /**
+     * 创建邮箱已绑定其他微信账号异常。
+     *
+     * @return 邮箱已绑定其他微信账号业务异常
+     */
+    public static BusinessException wechatEmailBoundOther() {
+        return new BusinessException(ResultCode.WECHAT_EMAIL_BOUND_OTHER);
+    }
+
+    /**
+     * 创建邮箱对应账号不支持微信登录异常。
+     *
+     * @return 邮箱对应账号不支持微信登录业务异常
+     */
+    public static BusinessException wechatEmailUnmergeable() {
+        return new BusinessException(ResultCode.WECHAT_EMAIL_UNMERGEABLE);
+    }
+
+    /**
      * 创建微信认证接口限流异常。
      *
      * @return 请求过于频繁业务异常

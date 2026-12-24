@@ -2,6 +2,7 @@ import type { FridgeVO } from "../services/fridge";
 import type { ExpiringSummaryVO } from "../services/item";
 import type { LoginVO } from "../services/auth";
 import type { NotificationPollVO } from "../services/notification";
+import type { ItemCategoryVO, ItemUnitVO, ItemVO } from "../services/item";
 
 /** Mock 冰箱记录（包含单独维护的容量利用率） */
 export interface MockFridgeRecord {
@@ -133,3 +134,96 @@ export function createMockNotificationPoll(): NotificationPollVO {
     },
   };
 }
+
+const MOCK_ITEM_CATEGORIES: ItemCategoryVO[] = [
+  { id: 1, categoryName: "蔬菜", isSystemDefault: true },
+  { id: 2, categoryName: "水果", isSystemDefault: true },
+  { id: 3, categoryName: "肉蛋", isSystemDefault: true },
+  { id: 4, categoryName: "乳制品", isSystemDefault: true },
+  { id: 5, categoryName: "饮料", isSystemDefault: true },
+  { id: 6, categoryName: "主食熟食", isSystemDefault: true },
+  { id: 7, categoryName: "调味品", isSystemDefault: true },
+];
+
+const MOCK_ITEM_UNITS: ItemUnitVO[] = [
+  { id: 1, unitName: "个", unitTypeId: 1, unitTypeName: "数量", isSystemDefault: true },
+  { id: 2, unitName: "盒", unitTypeId: 2, unitTypeName: "包装", isSystemDefault: true },
+  { id: 3, unitName: "瓶", unitTypeId: 2, unitTypeName: "包装", isSystemDefault: true },
+  { id: 4, unitName: "袋", unitTypeId: 2, unitTypeName: "包装", isSystemDefault: true },
+  { id: 5, unitName: "斤", unitTypeId: 3, unitTypeName: "重量", isSystemDefault: true },
+];
+
+/** 创建 Mock 物品分类列表 */
+export function createMockItemCategories(): ItemCategoryVO[] {
+  return MOCK_ITEM_CATEGORIES.map((item) => ({ ...item }));
+}
+
+/** 创建 Mock 物品单位列表 */
+export function createMockItemUnits(): ItemUnitVO[] {
+  return MOCK_ITEM_UNITS.map((item) => ({ ...item }));
+}
+
+function mockItem(
+  id: number,
+  fridgeId: number,
+  itemName: string,
+  categoryId: number,
+  itemUnitId: number,
+  itemNum: number,
+  storageLocation: string,
+  storedDate: string,
+  productionDate: string,
+  shelfLifeDays: number,
+  remark: string,
+): ItemVO {
+  const category = MOCK_ITEM_CATEGORIES.find((item) => item.id === categoryId);
+  const unit = MOCK_ITEM_UNITS.find((item) => item.id === itemUnitId);
+  return {
+    id,
+    fridgeId,
+    itemName,
+    categoryId,
+    categoryName: category?.categoryName || "未分类",
+    itemUnitId,
+    unitName: unit?.unitName || "",
+    unitTypeId: unit?.unitTypeId,
+    unitTypeName: unit?.unitTypeName,
+    itemNum,
+    storageLocation,
+    storedDate,
+    productionDate,
+    shelfLifeDays,
+    remark,
+    createTime: "2026-12-20 10:00:00",
+    updateTime: "2026-12-20 10:00:00",
+  };
+}
+
+/** 创建初始 Mock 物品数据（主冰箱12件、客厅小冰箱6件、备用冰柜4件） */
+export function createInitialItemRecords(): ItemVO[] {
+  return [
+    mockItem(1001, 101, "牛奶", 4, 2, 2, "冷藏室上层", "2026-12-21", "2026-12-19", 7, "早餐饮用"),
+    mockItem(1002, 101, "鸡蛋", 3, 1, 10, "冷藏室中层", "2026-12-20", "2026-12-18", 30, ""),
+    mockItem(1003, 101, "西红柿", 1, 1, 4, "果蔬抽屉", "2026-12-22", "2026-12-21", 7, ""),
+    mockItem(1004, 101, "黄瓜", 1, 1, 3, "果蔬抽屉", "2026-12-22", "2026-12-21", 5, ""),
+    mockItem(1005, 101, "苹果", 2, 1, 6, "冷藏室下层", "2026-12-20", "2026-12-18", 14, ""),
+    mockItem(1006, 101, "酸奶", 4, 2, 4, "冷藏室上层", "2026-12-21", "2026-12-18", 15, "原味"),
+    mockItem(1007, 101, "鸡胸肉", 3, 4, 2, "冷藏室下层", "2026-12-21", "2026-12-21", 3, "近期食用"),
+    mockItem(1008, 101, "西兰花", 1, 1, 1, "果蔬抽屉", "2026-12-23", "2026-12-22", 5, ""),
+    mockItem(1009, 101, "全麦面包", 6, 4, 1, "冷藏室中层", "2026-12-22", "2026-12-22", 5, ""),
+    mockItem(1010, 101, "橙汁", 5, 3, 1, "门架", "2026-12-19", "2026-12-18", 12, ""),
+    mockItem(1011, 101, "黄油", 4, 2, 1, "门架", "2026-12-15", "2026-12-15", 30, ""),
+    mockItem(1012, 101, "生菜", 1, 4, 1, "果蔬抽屉", "2026-12-23", "2026-12-22", 4, ""),
+    mockItem(1013, 102, "可乐", 5, 3, 4, "冷藏室", "2026-12-18", "2026-12-18", 60, ""),
+    mockItem(1014, 102, "矿泉水", 5, 3, 6, "冷藏室", "2026-12-18", "2026-12-18", 180, ""),
+    mockItem(1015, 102, "葡萄", 2, 2, 2, "冷藏室", "2026-12-21", "2026-12-20", 5, ""),
+    mockItem(1016, 102, "草莓", 2, 2, 1, "冷藏室", "2026-12-22", "2026-12-22", 3, ""),
+    mockItem(1017, 102, "啤酒", 5, 3, 3, "门架", "2026-12-15", "2026-12-15", 90, ""),
+    mockItem(1018, 102, "橙子", 2, 1, 4, "冷藏室", "2026-12-20", "2026-12-19", 14, ""),
+    mockItem(1019, 103, "猪肉", 3, 4, 3, "冷冻层", "2026-12-10", "2026-12-10", 90, ""),
+    mockItem(1020, 103, "饺子", 6, 4, 2, "冷冻层", "2026-12-12", "2026-12-12", 60, ""),
+    mockItem(1021, 103, "牛肉", 3, 4, 2, "冷冻层", "2026-12-08", "2026-12-08", 120, ""),
+    mockItem(1022, 103, "冰淇淋", 6, 2, 1, "冷冻层", "2026-12-01", "2026-12-01", 180, ""),
+  ];
+}
+

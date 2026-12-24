@@ -59,6 +59,12 @@ class BusinessExceptionFactoryTest {
                 ResultCode.WECHAT_PHONE_BOUND_OTHER, 409, HttpStatus.CONFLICT, "该手机号已绑定其他微信账号");
         assertException(BusinessException.wechatPhoneUnmergeable(),
                 ResultCode.WECHAT_PHONE_UNMERGEABLE, 403, HttpStatus.FORBIDDEN, "该手机号对应的账号不支持微信登录");
+        assertException(BusinessException.wechatEmailAccountUnavailable(),
+                ResultCode.WECHAT_EMAIL_ACCOUNT_UNAVAILABLE, 400, HttpStatus.BAD_REQUEST, "该邮箱未注册或账号不可用");
+        assertException(BusinessException.wechatEmailBoundOther(),
+                ResultCode.WECHAT_EMAIL_BOUND_OTHER, 409, HttpStatus.CONFLICT, "该邮箱已绑定其他微信账号");
+        assertException(BusinessException.wechatEmailUnmergeable(),
+                ResultCode.WECHAT_EMAIL_UNMERGEABLE, 403, HttpStatus.FORBIDDEN, "该邮箱对应的账号不支持微信登录");
         assertException(BusinessException.wechatRateLimited(),
                 ResultCode.WECHAT_RATE_LIMITED, 429, HttpStatus.TOO_MANY_REQUESTS, "请求过于频繁，请稍后再试");
         assertException(BusinessException.registerClosed(),

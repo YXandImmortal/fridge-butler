@@ -1,15 +1,22 @@
 package com.yx.fridgebutler.service.impl;
 
 import com.yx.fridgebutler.config.WechatMiniProgramProperties;
-import com.yx.fridgebutler.dto.auth.WechatBindPhoneRequest;
+import com.yx.fridgebutler.dto.auth.WechatBindEmailCaptchaRequest;
+import com.yx.fridgebutler.dto.auth.WechatBindEmailRequest;
 import com.yx.fridgebutler.dto.auth.WechatLoginRequest;
+import com.yx.fridgebutler.dto.auth.WechatRegisterRequest;
 import com.yx.fridgebutler.dto.wechat.WechatSession;
 import com.yx.fridgebutler.entity.SysRole;
 import com.yx.fridgebutler.entity.SysUser;
+import com.yx.fridgebutler.enums.EmailTemplate;
 import com.yx.fridgebutler.exception.BusinessException;
+import com.yx.fridgebutler.repository.SysRoleRepository;
+import com.yx.fridgebutler.repository.SysUserRepository;
 import com.yx.fridgebutler.service.AuthLoginService;
+import com.yx.fridgebutler.service.EmailService;
 import com.yx.fridgebutler.service.WechatAccountBindingService;
 import com.yx.fridgebutler.service.WechatMiniProgramClient;
+import com.yx.fridgebutler.util.EmailCaptchaManager;
 import com.yx.fridgebutler.util.WechatBindTicketManager;
 import com.yx.fridgebutler.util.WechatRateLimiter;
 import com.yx.fridgebutler.vo.auth.LoginVO;
@@ -40,7 +47,8 @@ class WechatAuthServiceImplTest {
     private static final String APP_SECRET = "test-placeholder-secret";
     private static final String OPENID = "openid-1";
     private static final String TICKET = "ticket-1";
-    private static final String MOBILE = "13900000001";
+    private static final String EMAIL = "user@example.com";
+    private static final String CAPTCHA_TYPE = "WECHAT_BIND";
 
     @Mock
     private WechatMiniProgramClient wechatMiniProgramClient;
@@ -56,6 +64,18 @@ class WechatAuthServiceImplTest {
 
     @Mock
     private AuthLoginService authLoginService;
+
+    @Mock
+    private SysUserRepository userRepository;
+
+    @Mock
+    private SysRoleRepository roleRepository;
+
+    @Mock
+    private EmailCaptchaManager emailCaptchaManager;
+
+    @Mock
+    private EmailService emailService;
 
     @Mock
     private HttpServletRequest httpRequest;
@@ -76,6 +96,10 @@ class WechatAuthServiceImplTest {
         ReflectionTestUtils.setField(wechatAuthService, "bindTicketManager", bindTicketManager);
         ReflectionTestUtils.setField(wechatAuthService, "wechatRateLimiter", wechatRateLimiter);
         ReflectionTestUtils.setField(wechatAuthService, "authLoginService", authLoginService);
+        ReflectionTestUtils.setField(wechatAuthService, "userRepository", userRepository);
+        ReflectionTestUtils.setField(wechatAuthService, "roleRepository", roleRepository);
+        ReflectionTestUtils.setField(wechatAuthService, "emailCaptchaManager", emailCaptchaManager);
+        ReflectionTestUtils.setField(wechatAuthService, "emailService", emailService);
     }
 
     // ======================== login ========================
@@ -119,7 +143,7 @@ class WechatAuthServiceImplTest {
     }
 
     @Test
-    void shouldLoginBoundUserWithoutRequiringBindPhone() {
+    void shouldLoginBoundUserWithoutRequiringAccountBinding() {
         SysUser user = user();
         SysRole role = role();
         LoginVO loginVO = LoginVO.builder().token("token-value").userId(user.getId()).build();
@@ -132,7 +156,7 @@ class WechatAuthServiceImplTest {
 
         WechatLoginVO result = wechatAuthService.login(new WechatLoginRequest("code-1"), httpRequest);
 
-        assertThat(result.getNeedBindPhone()).isFalse();
+        assertThat(result.getNeedBindAccount()).isFalse();
         assertThat(result.getLogin()).isSameAs(loginVO);
         assertThat(result.getBindTicket()).isNull();
         assertThat(result.getBindTicketExpireTime()).isNull();
@@ -152,11 +176,12 @@ class WechatAuthServiceImplTest {
 
         WechatLoginVO result = wechatAuthService.login(new WechatLoginRequest("code-2"), httpRequest);
 
-        assertThat(result.getNeedBindPhone()).isTrue();
+        assertThat(result.getNeedBindAccount()).isTrue();
         assertThat(result.getBindTicket()).isEqualTo("ticket-abc");
         assertThat(result.getBindTicketExpireTime()).isEqualTo(1790000000000L);
         assertThat(result.getLogin()).isNull();
-        verify(wechatAccountBindingService, never()).bindOrCreate(anyString(), anyString(), any(), anyString());
+        verify(wechatAccountBindingService, never()).registerWithUsername(anyString(), anyString(), any(), anyString());
+        verify(wechatAccountBindingService, never()).bindByEmail(anyString(), anyString(), any(), anyString());
         verifyNoInteractions(authLoginService);
     }
 
@@ -173,115 +198,229 @@ class WechatAuthServiceImplTest {
         verifyNoInteractions(wechatAccountBindingService, bindTicketManager, authLoginService);
     }
 
-    // ======================== bindPhone ========================
+    // ======================== sendBindEmailCaptcha ========================
 
     @Test
-    void shouldRejectBindPhoneWhenRateLimited() {
+    void shouldRejectSendBindEmailCaptchaWhenRateLimited() {
         when(wechatRateLimiter.tryAcquire(anyString())).thenReturn(false);
 
-        assertThatThrownBy(() -> wechatAuthService.bindPhone(
-                new WechatBindPhoneRequest(TICKET, "phone-code-1"), httpRequest))
+        assertThatThrownBy(() -> wechatAuthService.sendBindEmailCaptcha(
+                new WechatBindEmailCaptchaRequest(TICKET, EMAIL), httpRequest))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.wechatRateLimited().getMessage());
 
-        verifyNoInteractions(wechatMiniProgramClient, wechatAccountBindingService,
-                bindTicketManager, authLoginService);
+        verifyNoInteractions(bindTicketManager, emailCaptchaManager, emailService);
     }
 
     @Test
-    void shouldRejectBindPhoneWhenTicketInvalid() {
+    void shouldRejectSendBindEmailCaptchaWhenTicketInvalid() {
         when(wechatRateLimiter.tryAcquire(anyString())).thenReturn(true);
-        when(bindTicketManager.findValid("bad-ticket")).thenReturn(null);
+        when(bindTicketManager.findValid(TICKET)).thenReturn(null);
 
-        assertThatThrownBy(() -> wechatAuthService.bindPhone(
-                new WechatBindPhoneRequest("bad-ticket", "phone-code-1"), httpRequest))
+        assertThatThrownBy(() -> wechatAuthService.sendBindEmailCaptcha(
+                new WechatBindEmailCaptchaRequest(TICKET, EMAIL), httpRequest))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.wechatBindTicketInvalid().getMessage());
 
-        verifyNoInteractions(wechatMiniProgramClient, wechatAccountBindingService, authLoginService);
+        verifyNoInteractions(emailCaptchaManager, emailService);
     }
 
     @Test
-    void shouldRejectBindPhoneWhenTicketBelongsToOtherApp() {
+    void shouldSendBindEmailCaptchaForEligibleNormalUser() {
+        when(wechatRateLimiter.tryAcquire(anyString())).thenReturn(true);
+        when(bindTicketManager.findValid(TICKET)).thenReturn(validTicket());
+        when(emailService.isEmailEnabled()).thenReturn(true);
+        when(emailCaptchaManager.generateCaptcha(CAPTCHA_TYPE, EMAIL)).thenReturn("123456");
+        SysUser user = user();
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
+        when(roleRepository.findById(2L)).thenReturn(Optional.of(role()));
+
+        wechatAuthService.sendBindEmailCaptcha(new WechatBindEmailCaptchaRequest(TICKET, "  User@Example.COM "), httpRequest);
+
+        verify(emailCaptchaManager).generateCaptcha(CAPTCHA_TYPE, EMAIL);
+        verify(emailService).sendTemplateMail(EMAIL, EmailTemplate.WECHAT_BIND_CAPTCHA, "123456");
+    }
+
+    @Test
+    void shouldReturnGenericSuccessWithoutSendingForUnknownOrAdminEmail() {
+        when(wechatRateLimiter.tryAcquire(anyString())).thenReturn(true);
+        when(bindTicketManager.findValid(TICKET)).thenReturn(validTicket());
+        when(emailService.isEmailEnabled()).thenReturn(true);
+        when(emailCaptchaManager.generateCaptcha(CAPTCHA_TYPE, EMAIL)).thenReturn("123456");
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.empty());
+
+        wechatAuthService.sendBindEmailCaptcha(new WechatBindEmailCaptchaRequest(TICKET, EMAIL), httpRequest);
+
+        verify(emailCaptchaManager).generateCaptcha(CAPTCHA_TYPE, EMAIL);
+        verify(emailService, never()).sendTemplateMail(anyString(), any(EmailTemplate.class), any());
+    }
+
+    @Test
+    void shouldNotSendBindEmailCaptchaWhenAccountRoleIsNotNormal() {
+        when(wechatRateLimiter.tryAcquire(anyString())).thenReturn(true);
+        when(bindTicketManager.findValid(TICKET)).thenReturn(validTicket());
+        when(emailService.isEmailEnabled()).thenReturn(true);
+        when(emailCaptchaManager.generateCaptcha(CAPTCHA_TYPE, EMAIL)).thenReturn("123456");
+        SysUser admin = user();
+        admin.setRoleId(1L);
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(admin));
+        when(roleRepository.findById(1L)).thenReturn(Optional.of(
+                SysRole.builder().id(1L).roleCode("SUPER_ADMIN").roleName("超级管理员").build()));
+
+        wechatAuthService.sendBindEmailCaptcha(new WechatBindEmailCaptchaRequest(TICKET, EMAIL), httpRequest);
+
+        verify(emailService, never()).sendTemplateMail(anyString(), any(EmailTemplate.class), any());
+    }
+
+    @Test
+    void shouldRejectSendBindEmailCaptchaWhenEmailServiceDisabled() {
+        when(wechatRateLimiter.tryAcquire(anyString())).thenReturn(true);
+        when(bindTicketManager.findValid(TICKET)).thenReturn(validTicket());
+        when(emailService.isEmailEnabled()).thenReturn(false);
+
+        assertThatThrownBy(() -> wechatAuthService.sendBindEmailCaptcha(
+                new WechatBindEmailCaptchaRequest(TICKET, EMAIL), httpRequest))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(BusinessException.emailSendFailed().getMessage());
+
+        verifyNoInteractions(emailCaptchaManager);
+    }
+
+    @Test
+    void shouldRejectSendBindEmailCaptchaWhenTooFrequent() {
+        when(wechatRateLimiter.tryAcquire(anyString())).thenReturn(true);
+        when(bindTicketManager.findValid(TICKET)).thenReturn(validTicket());
+        when(emailService.isEmailEnabled()).thenReturn(true);
+        when(emailCaptchaManager.generateCaptcha(CAPTCHA_TYPE, EMAIL))
+                .thenThrow(new IllegalStateException("发送过于频繁"));
+
+        assertThatThrownBy(() -> wechatAuthService.sendBindEmailCaptcha(
+                new WechatBindEmailCaptchaRequest(TICKET, EMAIL), httpRequest))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(BusinessException.emailSendTooFrequent().getMessage());
+
+        verify(emailService, never()).sendTemplateMail(anyString(), any(EmailTemplate.class), any());
+    }
+
+    // ======================== bindEmail ========================
+
+    @Test
+    void shouldRejectBindEmailWhenTicketInvalid() {
+        when(wechatRateLimiter.tryAcquire(anyString())).thenReturn(true);
+        when(bindTicketManager.findValid("bad-ticket")).thenReturn(null);
+
+        assertThatThrownBy(() -> wechatAuthService.bindEmail(
+                new WechatBindEmailRequest("bad-ticket", EMAIL, "123456"), httpRequest))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(BusinessException.wechatBindTicketInvalid().getMessage());
+
+        verifyNoInteractions(emailCaptchaManager, wechatAccountBindingService, authLoginService);
+    }
+
+    @Test
+    void shouldRejectBindEmailWhenTicketBelongsToOtherApp() {
         when(wechatRateLimiter.tryAcquire(anyString())).thenReturn(true);
         when(bindTicketManager.findValid(TICKET)).thenReturn(new WechatBindTicketManager.BindTicket(
                 TICKET, "other-app", OPENID, null, 1790000000000L));
 
-        assertThatThrownBy(() -> wechatAuthService.bindPhone(
-                new WechatBindPhoneRequest(TICKET, "phone-code-1"), httpRequest))
+        assertThatThrownBy(() -> wechatAuthService.bindEmail(
+                new WechatBindEmailRequest(TICKET, EMAIL, "123456"), httpRequest))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.wechatBindTicketInvalid().getMessage());
 
-        verifyNoInteractions(wechatMiniProgramClient, wechatAccountBindingService, authLoginService);
+        verifyNoInteractions(emailCaptchaManager, wechatAccountBindingService, authLoginService);
     }
 
     @Test
-    void shouldRecordAttemptAndPropagateWhenPhoneCodeFails() {
+    void shouldRecordAttemptWhenEmailCaptchaInvalid() {
         when(wechatRateLimiter.tryAcquire(anyString())).thenReturn(true);
         when(bindTicketManager.findValid(TICKET)).thenReturn(validTicket());
-        when(wechatMiniProgramClient.getPhoneNumber("phone-code-1"))
-                .thenThrow(BusinessException.wechatPhoneFailed());
+        when(emailCaptchaManager.verifyCaptcha(CAPTCHA_TYPE, EMAIL, "000000")).thenReturn(false);
 
-        assertThatThrownBy(() -> wechatAuthService.bindPhone(
-                new WechatBindPhoneRequest(TICKET, "phone-code-1"), httpRequest))
+        assertThatThrownBy(() -> wechatAuthService.bindEmail(
+                new WechatBindEmailRequest(TICKET, " User@Example.COM ", "000000"), httpRequest))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.wechatPhoneFailed().getMessage());
+                .hasMessage(BusinessException.emailCaptchaError().getMessage());
 
+        verify(emailCaptchaManager).verifyCaptcha(CAPTCHA_TYPE, EMAIL, "000000");
         verify(bindTicketManager).recordAttempt(TICKET);
         verify(bindTicketManager, never()).consume(TICKET);
         verifyNoInteractions(wechatAccountBindingService, authLoginService);
     }
 
     @Test
-    void shouldRejectUnsupportedPhoneNumber() {
-        when(wechatRateLimiter.tryAcquire(anyString())).thenReturn(true);
-        when(bindTicketManager.findValid(TICKET)).thenReturn(validTicket());
-        when(wechatMiniProgramClient.getPhoneNumber("phone-code-1")).thenReturn("12345");
-
-        assertThatThrownBy(() -> wechatAuthService.bindPhone(
-                new WechatBindPhoneRequest(TICKET, "phone-code-1"), httpRequest))
-                .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.wechatPhoneUnsupported().getMessage());
-
-        verify(bindTicketManager, never()).consume(TICKET);
-        verifyNoInteractions(wechatAccountBindingService, authLoginService);
-    }
-
-    @Test
-    void shouldBindPhoneConsumeTicketAndCompleteLogin() {
+    void shouldBindEmailConsumeTicketAndCompleteLogin() {
         SysUser user = user();
         SysRole role = role();
         LoginVO loginVO = LoginVO.builder().token("token-value").userId(user.getId()).build();
         when(wechatRateLimiter.tryAcquire(anyString())).thenReturn(true);
         when(bindTicketManager.findValid(TICKET)).thenReturn(validTicket());
-        when(wechatMiniProgramClient.getPhoneNumber("phone-code-1")).thenReturn(MOBILE);
-        when(wechatAccountBindingService.bindOrCreate(APP_ID, OPENID, "union-1", MOBILE))
+        when(emailCaptchaManager.verifyCaptcha(CAPTCHA_TYPE, EMAIL, "123456")).thenReturn(true);
+        when(wechatAccountBindingService.bindByEmail(APP_ID, OPENID, "union-1", EMAIL))
                 .thenReturn(new WechatAccountBindingService.BoundAccount(user, role));
         when(bindTicketManager.consume(TICKET)).thenReturn(true);
         when(authLoginService.completeLogin(user, role, true, true)).thenReturn(loginVO);
 
-        LoginVO result = wechatAuthService.bindPhone(
-                new WechatBindPhoneRequest(TICKET, "phone-code-1"), httpRequest);
+        LoginVO result = wechatAuthService.bindEmail(
+                new WechatBindEmailRequest(TICKET, " User@Example.COM ", "123456"), httpRequest);
 
         assertThat(result).isSameAs(loginVO);
-        verify(wechatMiniProgramClient).getPhoneNumber("phone-code-1");
-        verify(wechatAccountBindingService).bindOrCreate(APP_ID, OPENID, "union-1", MOBILE);
+        verify(wechatAccountBindingService).bindByEmail(APP_ID, OPENID, "union-1", EMAIL);
         verify(bindTicketManager).consume(TICKET);
         verify(authLoginService).completeLogin(user, role, true, true);
     }
 
     @Test
-    void shouldNotConsumeTicketWhenBindingConflictOccurs() {
+    void shouldNotConsumeTicketWhenEmailBindingConflictOccurs() {
         when(wechatRateLimiter.tryAcquire(anyString())).thenReturn(true);
         when(bindTicketManager.findValid(TICKET)).thenReturn(validTicket());
-        when(wechatMiniProgramClient.getPhoneNumber("phone-code-1")).thenReturn(MOBILE);
-        when(wechatAccountBindingService.bindOrCreate(APP_ID, OPENID, "union-1", MOBILE))
-                .thenThrow(BusinessException.wechatPhoneBoundOther());
+        when(emailCaptchaManager.verifyCaptcha(CAPTCHA_TYPE, EMAIL, "123456")).thenReturn(true);
+        when(wechatAccountBindingService.bindByEmail(APP_ID, OPENID, "union-1", EMAIL))
+                .thenThrow(BusinessException.wechatEmailBoundOther());
 
-        assertThatThrownBy(() -> wechatAuthService.bindPhone(
-                new WechatBindPhoneRequest(TICKET, "phone-code-1"), httpRequest))
+        assertThatThrownBy(() -> wechatAuthService.bindEmail(
+                new WechatBindEmailRequest(TICKET, EMAIL, "123456"), httpRequest))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.wechatPhoneBoundOther().getMessage());
+                .hasMessage(BusinessException.wechatEmailBoundOther().getMessage());
+
+        verify(bindTicketManager, never()).consume(TICKET);
+        verifyNoInteractions(authLoginService);
+    }
+
+    // ======================== register ========================
+
+    @Test
+    void shouldRegisterWithUsernameConsumeTicketAndCompleteLogin() {
+        SysUser user = user();
+        SysRole role = role();
+        LoginVO loginVO = LoginVO.builder().token("token-value").userId(user.getId()).build();
+        when(wechatRateLimiter.tryAcquire(anyString())).thenReturn(true);
+        when(bindTicketManager.findValid(TICKET)).thenReturn(validTicket());
+        when(wechatAccountBindingService.registerWithUsername(APP_ID, OPENID, "union-1", "new-user"))
+                .thenReturn(new WechatAccountBindingService.BoundAccount(user, role));
+        when(bindTicketManager.consume(TICKET)).thenReturn(true);
+        when(authLoginService.completeLogin(user, role, true, true)).thenReturn(loginVO);
+
+        LoginVO result = wechatAuthService.register(
+                new WechatRegisterRequest(TICKET, "  new-user  "), httpRequest);
+
+        assertThat(result).isSameAs(loginVO);
+        verify(wechatAccountBindingService).registerWithUsername(APP_ID, OPENID, "union-1", "new-user");
+        verify(bindTicketManager).consume(TICKET);
+        verify(authLoginService).completeLogin(user, role, true, true);
+    }
+
+    @Test
+    void shouldNotConsumeTicketWhenRegisterUsernameExists() {
+        when(wechatRateLimiter.tryAcquire(anyString())).thenReturn(true);
+        when(bindTicketManager.findValid(TICKET)).thenReturn(validTicket());
+        when(wechatAccountBindingService.registerWithUsername(APP_ID, OPENID, "union-1", "existing"))
+                .thenThrow(BusinessException.registerUserExist());
+
+        assertThatThrownBy(() -> wechatAuthService.register(
+                new WechatRegisterRequest(TICKET, "existing"), httpRequest))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(BusinessException.registerUserExist().getMessage());
 
         verify(bindTicketManager, never()).consume(TICKET);
         verifyNoInteractions(authLoginService);
@@ -297,7 +436,7 @@ class WechatAuthServiceImplTest {
                 .id(31L)
                 .username("wx_user")
                 .password("encoded-password")
-                .mobile(MOBILE)
+                .email(EMAIL)
                 .avatar("ice")
                 .isDeleted(false)
                 .isActivated(true)

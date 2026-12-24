@@ -1,7 +1,9 @@
 package com.yx.fridgebutler.controller;
 
-import com.yx.fridgebutler.dto.auth.WechatBindPhoneRequest;
+import com.yx.fridgebutler.dto.auth.WechatBindEmailCaptchaRequest;
+import com.yx.fridgebutler.dto.auth.WechatBindEmailRequest;
 import com.yx.fridgebutler.dto.auth.WechatLoginRequest;
+import com.yx.fridgebutler.dto.auth.WechatRegisterRequest;
 import com.yx.fridgebutler.enums.ResultCode;
 import com.yx.fridgebutler.service.WechatAuthService;
 import com.yx.fridgebutler.vo.Result;
@@ -20,12 +22,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 微信小程序认证控制器。
- * <p>提供 wx.login 登录与手机号绑定两个公开接口，位于 /auth/** 匿名放行范围内。</p>
+ * <p>提供 wx.login 一键登录、邮箱绑定已有账号与用户名新建账号接口，位于 /auth/** 匿名放行范围内。</p>
  */
 @Slf4j
 @RestController
 @RequestMapping("/auth/wechat")
-@Tag(name = "wechat-auth", description = "微信小程序登录与手机号绑定")
+@Tag(name = "wechat-auth", description = "微信小程序一键登录与账号绑定")
 public class WechatAuthController {
 
     /** 微信小程序认证服务 */
@@ -33,14 +35,14 @@ public class WechatAuthController {
     private WechatAuthService wechatAuthService;
 
     /**
-     * 微信小程序登录。
+     * 微信小程序一键登录。
      *
      * @param request     微信登录请求（wx.login code）
      * @param httpRequest HTTP 请求
      * @return 已绑定账号返回登录信息，未绑定返回绑定票据
      */
     @PostMapping("/login")
-    @Operation(operationId = "wechatLogin", summary = "微信小程序登录")
+    @Operation(operationId = "wechatLogin", summary = "微信小程序一键登录")
     public Result<WechatLoginVO> login(@Valid @RequestBody WechatLoginRequest request,
                                        HttpServletRequest httpRequest) {
         WechatLoginVO response = wechatAuthService.login(request, httpRequest);
@@ -48,17 +50,47 @@ public class WechatAuthController {
     }
 
     /**
-     * 微信手机号绑定并登录。
+     * 发送绑定邮箱验证码。
      *
-     * @param request     绑定票据与手机号凭证
+     * @param request     绑定邮箱验证码请求
+     * @param httpRequest HTTP 请求
+     * @return 发送提示
+     */
+    @PostMapping("/bind-email/captcha")
+    @Operation(operationId = "wechatBindEmailCaptcha", summary = "发送微信绑定邮箱验证码")
+    public Result<Void> sendBindEmailCaptcha(@Valid @RequestBody WechatBindEmailCaptchaRequest request,
+                                             HttpServletRequest httpRequest) {
+        wechatAuthService.sendBindEmailCaptcha(request, httpRequest);
+        return Result.success("验证码已发送，请查收邮件", null);
+    }
+
+    /**
+     * 使用邮箱验证码绑定已有账号并登录。
+     *
+     * @param request     邮箱绑定请求
      * @param httpRequest HTTP 请求
      * @return 与网页登录一致的登录响应
      */
-    @PostMapping("/bind-phone")
-    @Operation(operationId = "wechatBindPhone", summary = "微信手机号绑定并登录")
-    public Result<LoginVO> bindPhone(@Valid @RequestBody WechatBindPhoneRequest request,
+    @PostMapping("/bind-email")
+    @Operation(operationId = "wechatBindEmail", summary = "微信绑定邮箱账号并登录")
+    public Result<LoginVO> bindEmail(@Valid @RequestBody WechatBindEmailRequest request,
                                      HttpServletRequest httpRequest) {
-        LoginVO response = wechatAuthService.bindPhone(request, httpRequest);
+        LoginVO response = wechatAuthService.bindEmail(request, httpRequest);
+        return Result.success(ResultCode.LOGIN_SUCCESS, response);
+    }
+
+    /**
+     * 使用用户名创建新账号并登录。
+     *
+     * @param request     新建账号请求
+     * @param httpRequest HTTP 请求
+     * @return 与网页登录一致的登录响应
+     */
+    @PostMapping("/register")
+    @Operation(operationId = "wechatRegister", summary = "微信新建账号并登录")
+    public Result<LoginVO> register(@Valid @RequestBody WechatRegisterRequest request,
+                                    HttpServletRequest httpRequest) {
+        LoginVO response = wechatAuthService.register(request, httpRequest);
         return Result.success(ResultCode.LOGIN_SUCCESS, response);
     }
 }

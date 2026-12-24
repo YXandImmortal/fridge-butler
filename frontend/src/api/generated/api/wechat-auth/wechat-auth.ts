@@ -7,9 +7,12 @@
  */
 import type {
   ResultLoginVO,
+  ResultVoid,
   ResultWechatLoginVO,
-  WechatBindPhoneRequest,
-  WechatLoginRequest
+  WechatBindEmailCaptchaRequest,
+  WechatBindEmailRequest,
+  WechatLoginRequest,
+  WechatRegisterRequest
 } from '../../models.ts';
 
 import { orvalRequest } from '../../../orval-mutator.ts';
@@ -19,20 +22,33 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
   /**
- * @summary 微信手机号绑定并登录
+ * @summary 微信绑定邮箱账号并登录
  */
-export const wechatAuthWechatBindPhone = (
-    wechatBindPhoneRequest: WechatBindPhoneRequest,
+export const wechatAuthWechatBindEmail = (
+    wechatBindEmailRequest: WechatBindEmailRequest,
  options?: SecondParameter<typeof orvalRequest<ResultLoginVO>>,) => {
       return orvalRequest<ResultLoginVO>(
-      {url: `/auth/wechat/bind-phone`, method: 'POST',
+      {url: `/auth/wechat/bind-email`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: wechatBindPhoneRequest
+      data: wechatBindEmailRequest
     },
       options);
     }
   /**
- * @summary 微信小程序登录
+ * @summary 发送微信绑定邮箱验证码
+ */
+export const wechatAuthWechatBindEmailCaptcha = (
+    wechatBindEmailCaptchaRequest: WechatBindEmailCaptchaRequest,
+ options?: SecondParameter<typeof orvalRequest<ResultVoid>>,) => {
+      return orvalRequest<ResultVoid>(
+      {url: `/auth/wechat/bind-email/captcha`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: wechatBindEmailCaptchaRequest
+    },
+      options);
+    }
+  /**
+ * @summary 微信小程序一键登录
  */
 export const wechatAuthWechatLogin = (
     wechatLoginRequest: WechatLoginRequest,
@@ -44,5 +60,20 @@ export const wechatAuthWechatLogin = (
     },
       options);
     }
-  export type WechatAuthWechatBindPhoneResult = NonNullable<Awaited<ReturnType<typeof wechatAuthWechatBindPhone>>>
+  /**
+ * @summary 微信新建账号并登录
+ */
+export const wechatAuthWechatRegister = (
+    wechatRegisterRequest: WechatRegisterRequest,
+ options?: SecondParameter<typeof orvalRequest<ResultLoginVO>>,) => {
+      return orvalRequest<ResultLoginVO>(
+      {url: `/auth/wechat/register`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: wechatRegisterRequest
+    },
+      options);
+    }
+  export type WechatAuthWechatBindEmailResult = NonNullable<Awaited<ReturnType<typeof wechatAuthWechatBindEmail>>>
+export type WechatAuthWechatBindEmailCaptchaResult = NonNullable<Awaited<ReturnType<typeof wechatAuthWechatBindEmailCaptcha>>>
 export type WechatAuthWechatLoginResult = NonNullable<Awaited<ReturnType<typeof wechatAuthWechatLogin>>>
+export type WechatAuthWechatRegisterResult = NonNullable<Awaited<ReturnType<typeof wechatAuthWechatRegister>>>

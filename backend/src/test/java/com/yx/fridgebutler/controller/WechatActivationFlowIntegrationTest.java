@@ -66,7 +66,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class WechatActivationFlowIntegrationTest {
 
     private static final String APP_ID = "wx-test-app";
-    private static final String MOBILE = "13900000001";
+    private static final String USERNAME = "wx_activation_user";
     private static final String OPENID = "openid-activation-flow";
     private static final String ACTIVATION_KEY = "WX-ACT-0001";
 
@@ -107,7 +107,6 @@ class WechatActivationFlowIntegrationTest {
 
         when(wechatMiniProgramClient.code2Session("login-code"))
                 .thenReturn(new WechatSession(OPENID, "union-activation"));
-        when(wechatMiniProgramClient.getPhoneNumber("phone-code-1")).thenReturn(MOBILE);
 
         ObjectMapper mapper = new ObjectMapper();
 
@@ -116,21 +115,21 @@ class WechatActivationFlowIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"code\":\"login-code\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.needBindPhone").value(true))
+                .andExpect(jsonPath("$.data.needBindAccount").value(true))
                 .andExpect(jsonPath("$.data.bindTicket").isString())
                 .andReturn();
         JsonNode loginJson = mapper.readTree(
                 loginResult.getResponse().getContentAsString(StandardCharsets.UTF_8));
         String bindTicket = loginJson.path("data").path("bindTicket").asString();
         assertThat(bindTicket).isNotBlank();
-        assertThat(userRepository.findByMobile(MOBILE)).isEmpty();
+        assertThat(userRepository.findByUsername(USERNAME)).isEmpty();
 
-        // 2. 手机号绑定：自动注册并返回未激活登录凭证
-        MvcResult bindResult = mockMvc.perform(post("/auth/wechat/bind-phone")
+        // 2. 用户名注册：创建并绑定账号，返回未激活登录凭证
+        MvcResult bindResult = mockMvc.perform(post("/auth/wechat/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(mapper.writeValueAsString(Map.of(
                                 "bindTicket", bindTicket,
-                                "phoneCode", "phone-code-1"))))
+                                "username", USERNAME))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.needActivation").value(true))
                 .andExpect(jsonPath("$.data.isActivated").value(false))
@@ -141,8 +140,9 @@ class WechatActivationFlowIntegrationTest {
         String unactivatedToken = bindJson.path("data").path("token").asString();
         assertThat(unactivatedToken).isNotBlank();
 
-        SysUser created = userRepository.findByMobile(MOBILE).orElseThrow();
-        assertThat(created.getUsername()).startsWith("wx_");
+        SysUser created = userRepository.findByUsername(USERNAME).orElseThrow();
+        assertThat(created.getUsername()).isEqualTo(USERNAME);
+        assertThat(created.getMobile()).isNull();
         assertThat(created.getRoleId()).isEqualTo(2L);
         assertThat(created.getIsActivated()).isFalse();
         assertThat(created.getPasswordUpdatedAt()).isNotNull();

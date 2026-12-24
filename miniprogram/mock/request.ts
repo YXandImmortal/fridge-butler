@@ -1,11 +1,15 @@
 import {
   createInitialFridgeRecords,
+  createInitialItemRecords,
   createMockExpiringSummary,
+  createMockItemCategories,
+  createMockItemUnits,
   createMockLoginVO,
   createMockNotificationPoll,
   createMockUserInfo,
 } from "./data";
 import type { MockFridgeRecord } from "./data";
+import type { ItemVO } from "../services/item";
 import { getFridgeTypeName } from "../utils/fridgeTypes";
 
 /** Mock 请求参数 */
@@ -22,12 +26,14 @@ export interface MockResponse {
 }
 
 let fridgeRecords: MockFridgeRecord[] = createInitialFridgeRecords();
+let itemRecords: ItemVO[] = createInitialItemRecords();
 
 /**
- * 重置 Mock 冰箱数据为初始状态。
+ * 重置 Mock 冰箱与物品数据为初始状态。
  */
 export function resetMockData(): void {
   fridgeRecords = createInitialFridgeRecords();
+  itemRecords = createInitialItemRecords();
 }
 
 function ok(data: unknown): MockResponse {
@@ -214,7 +220,232 @@ function handleFridgeRequest(method: string, path: string, data: unknown): MockR
       return fail(404, 404, "资源不存在");
     }
     fridgeRecords.splice(index, 1);
+    itemRecords = itemRecords.filter((item) => item.fridgeId !== id);
     return ok(null);
+  }
+
+  return null;
+}
+
+function cloneItem(item: ItemVO): ItemVO {
+  return { ...item };
+}
+
+function findItemIndex(id: number): number {
+  return itemRecords.findIndex((item) => item.id === id);
+}
+
+function parsePositiveNumber(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : undefined;
+}
+
+function syncFridgeItemStats(fridgeId: number, deltaCount: number): void {
+  const record = fridgeRecords.find((item) => item.fridge.id === fridgeId);
+  if (!record) {
+    return;
+  }
+  record.fridge.itemCount = itemRecords.filter((item) => item.fridgeId === fridgeId).length;
+  if (deltaCount !== 0) {
+    record.rate = Math.max(0, Math.min(100, record.rate + deltaCount * 5));
+  }
+}
+
+function itemResult() {
+  return {
+    expGained: 5,
+    dailyExpToday: 0,
+    dailyExpLimit: 150,
+    leveledUp: false,
+    currentLevel: 1,
+    badgesUnlocked: [],
+  };
+}
+
+function handleItemRequest(method: string, path: string, data: unknown): MockResponse | null {
+  if (method === "GET" && path === "/item/category/list") {
+    return ok(createMockItemCategories());
+  }
+
+  if (method === "GET" && path === "/item/unit/list") {
+    return ok(createMockItemUnits());
+  }
+
+  if (method === "POST" && path === "/item/search") {
+    const payload = asRecord(data);
+    const fridgeId = asOptionalNumber(payload.fridgeId);
+    const keyword = (asOptionalString(payload.keyword) || "").toLowerCase();
+    const categoryId = asOptionalNumber(payload.categoryId);
+    const sortField = typeof payload.sortField === "string" ? payload.sortField : "storedDate";
+    const sortOrder = payload.sortOrder === "asc" ? "asc" : "desc";
+    const list = itemRecords.filter((item) => {
+      if (fridgeId !== undefined && item.fridgeId !== fridgeId) {
+        return false;
+      }
+      if (categoryId !== undefined && item.categoryId !== categoryId) {
+        return false;
+      }
+      if (keyword && !(item.itemName || "").toLowerCase().includes(keyword)) {
+        return false;
+      }
+      return true;
+    }).sort((left, right) => {
+      let diff = sortField === "itemNum"
+        ? (left.itemNum ?? 0) - (right.itemNum ?? 0)
+        : (left.storedDate || "").localeCompare(right.storedDate || "");
+      if (diff === 0) {
+        diff = (left.id ?? 0) - (right.id ?? 0);
+      }
+      return sortOrder === "asc" ? diff : -diff;
+    });
+    return ok(list.map(cloneItem));
+  }
+
+  if (method === "POST" && path === "/item/create") {
+    const payload = asRecord(data);
+    const fridgeId = asOptionalNumber(payload.fridgeId);
+    if (fridgeId === undefined || !fridgeRecords.some((item) => item.fridge.id === fridgeId)) {
+      return fail(404, 404, "冰箱不存在");
+    }
+    const itemName = typeof payload.itemName === "string" ? payload.itemName.trim() : "";
+    if (!itemName) {
+      return fail(400, 400, "物品名称不能为空");
+    }
+    if (itemName.length > 50) {
+      return fail(400, 400, "物品名称长度不能超过50");
+    }
+    const itemNum = parsePositiveNumber(payload.itemNum);
+    if (itemNum === undefined) {
+      return fail(400, 400, "数量必须大于0");
+    }
+    const categoryId = asOptionalNumber(payload.categoryId);
+    const itemUnitId = asOptionalNumber(payload.itemUnitId);
+    const categories = createMockItemCategories();
+    const units = createMockItemUnits();
+    const category = categories.find((item) => item.id === categoryId);
+    const unit = units.find((item) => item.id === itemUnitId);
+    if (categoryId !== undefined && !category) {
+      return fail(400, 400, "分类不存在");
+    }
+    if (itemUnitId !== undefined && !unit) {
+      return fail(400, 400, "单位不存在");
+    }
+    const maxId = itemRecords.reduce((max, item) => Math.max(max, item.id ?? 0), 1000);
+    const now = nowText();
+    const newItem: ItemVO = {
+      id: maxId + 1,
+      fridgeId,
+      itemName,
+      categoryId,
+      categoryName: category?.categoryName,
+      itemUnitId,
+      unitName: unit?.unitName,
+      unitTypeId: unit?.unitTypeId,
+      unitTypeName: unit?.unitTypeName,
+      itemNum,
+      storageLocation: asOptionalString(payload.storageLocation),
+      storedDate: asOptionalString(payload.storedDate) || now.slice(0, 10),
+      productionDate: asOptionalString(payload.productionDate),
+      shelfLifeDays: asOptionalNumber(payload.shelfLifeDays),
+      remark: asOptionalString(payload.remark),
+      createTime: now,
+      updateTime: now,
+    };
+    itemRecords.unshift(newItem);
+    syncFridgeItemStats(fridgeId, 1);
+    return ok({ itemId: newItem.id, ...itemResult() });
+  }
+
+  if (method === "POST" && path === "/item/update") {
+    const payload = asRecord(data);
+    const id = asOptionalNumber(payload.id);
+    const index = id !== undefined ? findItemIndex(id) : -1;
+    if (index < 0) {
+      return fail(404, 404, "物品不存在");
+    }
+    const itemName = typeof payload.itemName === "string" ? payload.itemName.trim() : "";
+    if (!itemName) {
+      return fail(400, 400, "物品名称不能为空");
+    }
+    if (itemName.length > 50) {
+      return fail(400, 400, "物品名称长度不能超过50");
+    }
+    const itemNum = parsePositiveNumber(payload.itemNum);
+    if (itemNum === undefined) {
+      return fail(400, 400, "数量必须大于0");
+    }
+    const categoryId = asOptionalNumber(payload.categoryId);
+    const itemUnitId = asOptionalNumber(payload.itemUnitId);
+    const categories = createMockItemCategories();
+    const units = createMockItemUnits();
+    const category = categories.find((item) => item.id === categoryId);
+    const unit = units.find((item) => item.id === itemUnitId);
+    if (categoryId !== undefined && !category) {
+      return fail(400, 400, "分类不存在");
+    }
+    if (itemUnitId !== undefined && !unit) {
+      return fail(400, 400, "单位不存在");
+    }
+    const previous = itemRecords[index];
+    itemRecords[index] = {
+      ...previous,
+      itemName,
+      itemNum,
+      categoryId,
+      categoryName: category?.categoryName,
+      itemUnitId,
+      unitName: unit?.unitName,
+      unitTypeId: unit?.unitTypeId,
+      unitTypeName: unit?.unitTypeName,
+      storageLocation: asOptionalString(payload.storageLocation),
+      storedDate: asOptionalString(payload.storedDate),
+      productionDate: asOptionalString(payload.productionDate),
+      shelfLifeDays: asOptionalNumber(payload.shelfLifeDays),
+      remark: asOptionalString(payload.remark),
+      updateTime: nowText(),
+    };
+    return ok(itemResult());
+  }
+
+  if (method === "DELETE" && path.startsWith("/item/delete/")) {
+    const id = Number(path.split("/").pop());
+    const index = findItemIndex(id);
+    if (index < 0) {
+      return fail(404, 404, "物品不存在");
+    }
+    const fridgeId = itemRecords[index].fridgeId;
+    itemRecords.splice(index, 1);
+    if (fridgeId !== undefined) {
+      syncFridgeItemStats(fridgeId, -1);
+    }
+    return ok(null);
+  }
+
+  if (method === "POST" && path === "/item/take-out") {
+    const payload = asRecord(data);
+    const id = asOptionalNumber(payload.id);
+    const index = id !== undefined ? findItemIndex(id) : -1;
+    if (index < 0) {
+      return fail(404, 404, "物品不存在");
+    }
+    const takeOutNum = parsePositiveNumber(payload.takeOutNum);
+    if (takeOutNum === undefined) {
+      return fail(400, 400, "取出数量必须大于0");
+    }
+    const item = itemRecords[index];
+    const current = item.itemNum ?? 0;
+    if (takeOutNum > current) {
+      return fail(400, 400, "取出数量不能超过现有数量");
+    }
+    const remaining = Math.round((current - takeOutNum) * 100) / 100;
+    if (remaining <= 0) {
+      itemRecords.splice(index, 1);
+      if (item.fridgeId !== undefined) {
+        syncFridgeItemStats(item.fridgeId, -1);
+      }
+    } else {
+      itemRecords[index] = { ...item, itemNum: remaining, updateTime: nowText() };
+    }
+    return ok(itemResult());
   }
 
   return null;
@@ -226,6 +457,11 @@ function buildMockResponse(method: string, rawUrl: string, data: unknown): MockR
   const fridgeResponse = handleFridgeRequest(method, path, data);
   if (fridgeResponse) {
     return fridgeResponse;
+  }
+
+  const itemResponse = handleItemRequest(method, path, data);
+  if (itemResponse) {
+    return itemResponse;
   }
 
   if (method === "GET" && path === "/item/expiring/summary") {
@@ -240,15 +476,21 @@ function buildMockResponse(method: string, rawUrl: string, data: unknown): MockR
     return ok(createMockUserInfo());
   }
 
-  if (
-    (method === "POST" && (path === "/auth/wechat/login" || path === "/auth/wechat/bind-phone"))
-    || (method === "POST" && path === "/activation-key/verify")
-  ) {
+  if (method === "POST" && path === "/auth/wechat/login") {
     const login = createMockLoginVO();
-    if (path === "/auth/wechat/login") {
-      return ok({ needBindPhone: false, bindTicket: null, bindTicketExpireTime: null, login });
-    }
-    return ok(login);
+    return ok({ needBindAccount: false, bindTicket: null, bindTicketExpireTime: null, login });
+  }
+
+  if (method === "POST" && path === "/auth/wechat/bind-email/captcha") {
+    return ok(null);
+  }
+
+  if (method === "POST" && (path === "/auth/wechat/bind-email" || path === "/auth/wechat/register")) {
+    return ok(createMockLoginVO());
+  }
+
+  if (method === "POST" && path === "/activation-key/verify") {
+    return ok(createMockLoginVO());
   }
 
   return fail(404, 404, `Mock 模式暂未覆盖接口：${method} ${path}`);

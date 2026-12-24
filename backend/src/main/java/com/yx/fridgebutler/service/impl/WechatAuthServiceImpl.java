@@ -1,16 +1,24 @@
 package com.yx.fridgebutler.service.impl;
 
-import cn.hutool.core.util.PhoneUtil;
 import com.yx.fridgebutler.config.WechatMiniProgramProperties;
-import com.yx.fridgebutler.dto.auth.WechatBindPhoneRequest;
+import com.yx.fridgebutler.dto.auth.WechatBindEmailCaptchaRequest;
+import com.yx.fridgebutler.dto.auth.WechatBindEmailRequest;
 import com.yx.fridgebutler.dto.auth.WechatLoginRequest;
+import com.yx.fridgebutler.dto.auth.WechatRegisterRequest;
 import com.yx.fridgebutler.dto.wechat.WechatSession;
+import com.yx.fridgebutler.entity.SysRole;
+import com.yx.fridgebutler.entity.SysUser;
+import com.yx.fridgebutler.enums.EmailTemplate;
 import com.yx.fridgebutler.exception.BusinessException;
+import com.yx.fridgebutler.repository.SysRoleRepository;
+import com.yx.fridgebutler.repository.SysUserRepository;
 import com.yx.fridgebutler.service.AuthLoginService;
+import com.yx.fridgebutler.service.EmailService;
 import com.yx.fridgebutler.service.WechatAccountBindingService;
 import com.yx.fridgebutler.service.WechatAuthService;
 import com.yx.fridgebutler.service.WechatMiniProgramClient;
 import com.yx.fridgebutler.util.ClientIpResolver;
+import com.yx.fridgebutler.util.EmailCaptchaManager;
 import com.yx.fridgebutler.util.WechatBindTicketManager;
 import com.yx.fridgebutler.util.WechatRateLimiter;
 import com.yx.fridgebutler.vo.auth.LoginVO;
@@ -30,6 +38,11 @@ import java.util.Optional;
 @Service
 public class WechatAuthServiceImpl implements WechatAuthService {
 
+    /** 微信绑定邮箱验证码业务类型 */
+    private static final String TYPE_WECHAT_BIND_CAPTCHA = "WECHAT_BIND";
+    /** 普通用户角色编码 */
+    private static final String NORMAL_USER_ROLE_CODE = "USER";
+
     @Autowired
     private WechatMiniProgramProperties properties;
 
@@ -48,6 +61,18 @@ public class WechatAuthServiceImpl implements WechatAuthService {
     @Autowired
     private AuthLoginService authLoginService;
 
+    @Autowired
+    private SysUserRepository userRepository;
+
+    @Autowired
+    private SysRoleRepository roleRepository;
+
+    @Autowired
+    private EmailCaptchaManager emailCaptchaManager;
+
+    @Autowired
+    private EmailService emailService;
+
     /**
      * {@inheritDoc}
      */
@@ -64,18 +89,18 @@ public class WechatAuthServiceImpl implements WechatAuthService {
             WechatAccountBindingService.BoundAccount account = boundAccount.get();
             LoginVO loginVO = authLoginService.completeLogin(
                     account.user(), account.role(), true, true);
-            log.info("微信登录成功，用户ID：{}", account.user().getId());
+            log.info("微信一键登录成功，用户ID：{}", account.user().getId());
             return WechatLoginVO.builder()
-                    .needBindPhone(false)
+                    .needBindAccount(false)
                     .login(loginVO)
                     .build();
         }
 
         WechatBindTicketManager.BindTicket bindTicket =
                 bindTicketManager.create(appId, session.openid(), session.unionid());
-        log.info("微信用户未绑定手机号，生成绑定票据");
+        log.info("微信用户未绑定账号，生成绑定票据");
         return WechatLoginVO.builder()
-                .needBindPhone(true)
+                .needBindAccount(true)
                 .bindTicket(bindTicket.ticket())
                 .bindTicketExpireTime(bindTicket.expireAtMillis())
                 .build();
@@ -83,40 +108,113 @@ public class WechatAuthServiceImpl implements WechatAuthService {
 
     /**
      * {@inheritDoc}
+     * <p>对未注册或不可绑定的邮箱保持统一成功响应，真实原因只写日志，避免账号枚举。</p>
      */
     @Override
-    public LoginVO bindPhone(WechatBindPhoneRequest request, HttpServletRequest httpRequest) {
-        checkRateLimit(httpRequest, "微信手机号绑定");
+    public void sendBindEmailCaptcha(WechatBindEmailCaptchaRequest request, HttpServletRequest httpRequest) {
+        checkRateLimit(httpRequest, "微信邮箱绑定验证码");
+        ensureWechatAvailable();
+        requireValidBindTicket(request.getBindTicket());
+        String email = normalizeEmail(request.getEmail());
+
+        if (!emailService.isEmailEnabled()) {
+            log.error("邮件服务未启用，无法发送微信绑定验证码，邮箱：{}", maskEmail(email));
+            throw BusinessException.emailSendFailed();
+        }
+
+        String captcha;
+        try {
+            captcha = emailCaptchaManager.generateCaptcha(TYPE_WECHAT_BIND_CAPTCHA, email);
+        } catch (IllegalStateException e) {
+            log.warn("微信邮箱绑定验证码发送过于频繁，邮箱：{}", maskEmail(email));
+            throw BusinessException.emailSendTooFrequent();
+        }
+
+        if (!isBindableEmailAccount(email)) {
+            log.warn("微信邮箱绑定验证码请求未命中可绑定账号（不发送、不对外区分），邮箱：{}", maskEmail(email));
+            return;
+        }
+
+        emailService.sendTemplateMail(email, EmailTemplate.WECHAT_BIND_CAPTCHA, captcha);
+        log.info("微信邮箱绑定验证码已生成并提交异步发送，邮箱：{}", maskEmail(email));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public LoginVO bindEmail(WechatBindEmailRequest request, HttpServletRequest httpRequest) {
+        checkRateLimit(httpRequest, "微信邮箱绑定");
         ensureWechatAvailable();
         String appId = properties.getAppId();
+        WechatBindTicketManager.BindTicket bindTicket = requireValidBindTicket(request.getBindTicket());
+        String email = normalizeEmail(request.getEmail());
 
-        WechatBindTicketManager.BindTicket bindTicket = bindTicketManager.findValid(request.getBindTicket());
-        if (bindTicket == null || !appId.equals(bindTicket.appId())) {
-            log.warn("微信手机号绑定失败，绑定票据无效或已过期");
-            throw BusinessException.wechatBindTicketInvalid();
+        if (!emailCaptchaManager.verifyCaptcha(TYPE_WECHAT_BIND_CAPTCHA, email, request.getCaptcha())) {
+            bindTicketManager.recordAttempt(bindTicket.ticket());
+            log.warn("微信邮箱绑定失败，验证码错误或已过期，邮箱：{}", maskEmail(email));
+            throw BusinessException.emailCaptchaError();
         }
 
-        String phone;
-        try {
-            phone = wechatMiniProgramClient.getPhoneNumber(request.getPhoneCode());
-        } catch (BusinessException e) {
-            bindTicketManager.recordAttempt(request.getBindTicket());
-            log.warn("微信手机号获取失败，已记录绑定票据尝试次数");
-            throw e;
-        }
-        if (phone == null || !PhoneUtil.isMobile(phone)) {
-            log.warn("微信返回手机号格式不受支持，暂仅支持中国大陆手机号");
-            throw BusinessException.wechatPhoneUnsupported();
-        }
-
-        WechatAccountBindingService.BoundAccount boundAccount = wechatAccountBindingService.bindOrCreate(
-                appId, bindTicket.openid(), bindTicket.unionid(), phone);
-        bindTicketManager.consume(bindTicket.ticket());
+        WechatAccountBindingService.BoundAccount boundAccount = wechatAccountBindingService.bindByEmail(
+                appId, bindTicket.openid(), bindTicket.unionid(), email);
+        consumeBindTicket(bindTicket.ticket());
 
         LoginVO loginVO = authLoginService.completeLogin(
                 boundAccount.user(), boundAccount.role(), true, true);
-        log.info("微信手机号绑定并登录成功，用户ID：{}", boundAccount.user().getId());
+        log.info("微信邮箱绑定并登录成功，用户ID：{}", boundAccount.user().getId());
         return loginVO;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public LoginVO register(WechatRegisterRequest request, HttpServletRequest httpRequest) {
+        checkRateLimit(httpRequest, "微信新建账号");
+        ensureWechatAvailable();
+        String appId = properties.getAppId();
+        WechatBindTicketManager.BindTicket bindTicket = requireValidBindTicket(request.getBindTicket());
+        String username = request.getUsername().trim();
+
+        WechatAccountBindingService.BoundAccount boundAccount = wechatAccountBindingService.registerWithUsername(
+                appId, bindTicket.openid(), bindTicket.unionid(), username);
+        consumeBindTicket(bindTicket.ticket());
+
+        LoginVO loginVO = authLoginService.completeLogin(
+                boundAccount.user(), boundAccount.role(), true, true);
+        log.info("微信新账号注册并登录成功，用户ID：{}", boundAccount.user().getId());
+        return loginVO;
+    }
+
+    private WechatBindTicketManager.BindTicket requireValidBindTicket(String ticket) {
+        WechatBindTicketManager.BindTicket bindTicket = bindTicketManager.findValid(ticket);
+        if (bindTicket == null || !properties.getAppId().equals(bindTicket.appId())) {
+            log.warn("微信绑定票据无效或已过期");
+            throw BusinessException.wechatBindTicketInvalid();
+        }
+        return bindTicket;
+    }
+
+    private void consumeBindTicket(String ticket) {
+        if (!bindTicketManager.consume(ticket)) {
+            log.warn("微信绑定票据已被使用或已过期");
+            throw BusinessException.wechatBindTicketInvalid();
+        }
+    }
+
+    private boolean isBindableEmailAccount(String email) {
+        Optional<SysUser> userOpt = userRepository.findByEmail(email);
+        if (userOpt.isEmpty() || Boolean.TRUE.equals(userOpt.get().getIsDeleted())) {
+            return false;
+        }
+        SysUser user = userOpt.get();
+        if (user.getRoleId() == null) {
+            return false;
+        }
+        return roleRepository.findById(user.getRoleId())
+                .map(role -> NORMAL_USER_ROLE_CODE.equals(role.getRoleCode()))
+                .orElse(false);
     }
 
     private void checkRateLimit(HttpServletRequest httpRequest, String scene) {
@@ -137,5 +235,22 @@ public class WechatAuthServiceImpl implements WechatAuthService {
             log.warn("微信小程序登录配置不完整");
             throw BusinessException.wechatConfigError();
         }
+    }
+
+    private static String normalizeEmail(String email) {
+        return email == null ? "" : email.trim().toLowerCase();
+    }
+
+    private static String maskEmail(String email) {
+        if (email == null || email.isBlank()) {
+            return "****";
+        }
+        int at = email.indexOf('@');
+        if (at <= 0) {
+            return "****";
+        }
+        String local = email.substring(0, at);
+        String maskedLocal = local.length() <= 2 ? local.charAt(0) + "***" : local.substring(0, 2) + "***";
+        return maskedLocal + email.substring(at);
     }
 }

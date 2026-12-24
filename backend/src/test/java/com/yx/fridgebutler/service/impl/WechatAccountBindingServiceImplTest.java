@@ -35,7 +35,8 @@ class WechatAccountBindingServiceImplTest {
     private static final Long USER_ID = 31L;
     private static final String APP_ID = "wx-app";
     private static final String OPENID = "openid-1";
-    private static final String MOBILE = "13900000001";
+    private static final String EMAIL = "user@example.com";
+    private static final String USERNAME = "new-user";
     private static final Instant BASE_TIME = Instant.parse("2026-12-18T00:00:00Z");
 
     @Mock
@@ -110,30 +111,30 @@ class WechatAccountBindingServiceImplTest {
 
         assertThatThrownBy(() -> bindingService.findBoundAccount(APP_ID, OPENID))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.wechatPhoneUnmergeable().getMessage());
+                .hasMessage(BusinessException.wechatEmailUnmergeable().getMessage());
         verify(wechatRepository, never()).save(any(SysUserWechat.class));
     }
 
     @Test
-    void shouldMergeExistingNormalUserByMobileWithoutOverwritingProfile() {
+    void shouldBindExistingNormalUserByEmailWithoutOverwritingProfile() {
         SysUser user = user(USER_ID, "existing-user", false);
         user.setPassword("existing-password");
-        user.setEmail("existing@example.com");
+        user.setEmail(EMAIL);
         user.setIsActivated(false);
         SysRole role = normalRole();
         when(wechatRepository.findByAppIdAndOpenid(APP_ID, OPENID)).thenReturn(Optional.empty());
-        when(userRepository.findByMobile(MOBILE)).thenReturn(Optional.of(user));
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
         when(roleRepository.findById(2L)).thenReturn(Optional.of(role));
         when(wechatRepository.existsByAppIdAndUserId(APP_ID, USER_ID)).thenReturn(false);
 
         WechatAccountBindingService.BoundAccount result =
-                bindingService.bindOrCreate(APP_ID, OPENID, "union-1", MOBILE);
+                bindingService.bindByEmail(APP_ID, OPENID, "union-1", EMAIL);
 
         assertThat(result.user()).isSameAs(user);
         assertThat(result.role()).isSameAs(role);
         assertThat(user.getUsername()).isEqualTo("existing-user");
         assertThat(user.getPassword()).isEqualTo("existing-password");
-        assertThat(user.getEmail()).isEqualTo("existing@example.com");
+        assertThat(user.getEmail()).isEqualTo(EMAIL);
         assertThat(user.getIsActivated()).isFalse();
 
         ArgumentCaptor<SysUserWechat> captor = ArgumentCaptor.forClass(SysUserWechat.class);
@@ -149,30 +150,44 @@ class WechatAccountBindingServiceImplTest {
     }
 
     @Test
-    void shouldRejectDisabledExistingUserOnPhoneMerge() {
-        SysUser user = user(USER_ID, "disabled", true);
+    void shouldRejectWhenEmailAccountNotFound() {
         when(wechatRepository.findByAppIdAndOpenid(APP_ID, OPENID)).thenReturn(Optional.empty());
-        when(userRepository.findByMobile(MOBILE)).thenReturn(Optional.of(user));
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> bindingService.bindOrCreate(APP_ID, OPENID, null, MOBILE))
+        assertThatThrownBy(() -> bindingService.bindByEmail(APP_ID, OPENID, null, EMAIL))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.loginForbidden().getMessage());
+                .hasMessage(BusinessException.wechatEmailAccountUnavailable().getMessage());
         verify(wechatRepository, never()).save(any(SysUserWechat.class));
         verifyNoInteractions(provisioningService);
     }
 
     @Test
-    void shouldRejectAdminAccountOnPhoneMerge() {
+    void shouldRejectDeletedEmailAccount() {
+        SysUser user = user(USER_ID, "disabled", true);
+        user.setEmail(EMAIL);
+        when(wechatRepository.findByAppIdAndOpenid(APP_ID, OPENID)).thenReturn(Optional.empty());
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
+
+        assertThatThrownBy(() -> bindingService.bindByEmail(APP_ID, OPENID, null, EMAIL))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(BusinessException.wechatEmailAccountUnavailable().getMessage());
+        verify(wechatRepository, never()).save(any(SysUserWechat.class));
+        verifyNoInteractions(provisioningService);
+    }
+
+    @Test
+    void shouldRejectAdminAccountOnEmailBind() {
         SysUser user = user(USER_ID, "admin", false);
         user.setRoleId(1L);
+        user.setEmail(EMAIL);
         SysRole adminRole = SysRole.builder().id(1L).roleCode("SUPER_ADMIN").roleName("超级管理员").build();
         when(wechatRepository.findByAppIdAndOpenid(APP_ID, OPENID)).thenReturn(Optional.empty());
-        when(userRepository.findByMobile(MOBILE)).thenReturn(Optional.of(user));
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
         when(roleRepository.findById(1L)).thenReturn(Optional.of(adminRole));
 
-        assertThatThrownBy(() -> bindingService.bindOrCreate(APP_ID, OPENID, null, MOBILE))
+        assertThatThrownBy(() -> bindingService.bindByEmail(APP_ID, OPENID, null, EMAIL))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.wechatPhoneUnmergeable().getMessage());
+                .hasMessage(BusinessException.wechatEmailUnmergeable().getMessage());
         verify(wechatRepository, never()).save(any(SysUserWechat.class));
         verifyNoInteractions(provisioningService);
     }
@@ -180,46 +195,47 @@ class WechatAccountBindingServiceImplTest {
     @Test
     void shouldRejectWhenUserAlreadyBoundToAnotherOpenidInSameApp() {
         SysUser user = user(USER_ID, "existing", false);
+        user.setEmail(EMAIL);
         when(wechatRepository.findByAppIdAndOpenid(APP_ID, OPENID)).thenReturn(Optional.empty());
-        when(userRepository.findByMobile(MOBILE)).thenReturn(Optional.of(user));
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
         when(roleRepository.findById(2L)).thenReturn(Optional.of(normalRole()));
         when(wechatRepository.existsByAppIdAndUserId(APP_ID, USER_ID)).thenReturn(true);
 
-        assertThatThrownBy(() -> bindingService.bindOrCreate(APP_ID, OPENID, null, MOBILE))
+        assertThatThrownBy(() -> bindingService.bindByEmail(APP_ID, OPENID, null, EMAIL))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.wechatPhoneBoundOther().getMessage());
+                .hasMessage(BusinessException.wechatEmailBoundOther().getMessage());
         verify(wechatRepository, never()).save(any(SysUserWechat.class));
     }
 
     @Test
-    void shouldRejectPhoneMergeWhenRoleMissing() {
+    void shouldRejectEmailBindWhenRoleMissing() {
         SysUser user = user(USER_ID, "existing", false);
+        user.setEmail(EMAIL);
         when(wechatRepository.findByAppIdAndOpenid(APP_ID, OPENID)).thenReturn(Optional.empty());
-        when(userRepository.findByMobile(MOBILE)).thenReturn(Optional.of(user));
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
         when(roleRepository.findById(2L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> bindingService.bindOrCreate(APP_ID, OPENID, null, MOBILE))
+        assertThatThrownBy(() -> bindingService.bindByEmail(APP_ID, OPENID, null, EMAIL))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.loginRoleNotFound().getMessage());
         verify(wechatRepository, never()).save(any(SysUserWechat.class));
     }
 
     @Test
-    void shouldAutoRegisterAndBindWhenMobileNotFound() {
-        SysUser newUser = user(USER_ID, "wx_abc", false);
-        newUser.setMobile(MOBILE);
-        newUser.setIsActivated(true);
+    void shouldRegisterNewUserWithUsernameAndBindOpenid() {
+        SysUser newUser = user(USER_ID, USERNAME, false);
+        newUser.setMobile(null);
+        newUser.setEmail(null);
         SysRole role = normalRole();
         LevelInfoVO level = LevelInfoVO.builder().currentLevel(1).build();
         UserAccountProvisioningService.ProvisionedUser provisioned =
                 new UserAccountProvisioningService.ProvisionedUser(newUser, role, level);
         when(wechatRepository.findByAppIdAndOpenid(APP_ID, OPENID)).thenReturn(Optional.empty());
-        when(userRepository.findByMobile(MOBILE)).thenReturn(Optional.empty());
-        when(provisioningService.createWechatUser(MOBILE)).thenReturn(provisioned);
-        when(wechatRepository.existsByAppIdAndUserId(APP_ID, USER_ID)).thenReturn(false);
+        when(userRepository.existsByUsername(USERNAME)).thenReturn(false);
+        when(provisioningService.createWechatUser(USERNAME)).thenReturn(provisioned);
 
         WechatAccountBindingService.BoundAccount result =
-                bindingService.bindOrCreate(APP_ID, OPENID, null, MOBILE);
+                bindingService.registerWithUsername(APP_ID, OPENID, null, USERNAME);
 
         assertThat(result.user()).isSameAs(newUser);
         assertThat(result.role()).isSameAs(role);
@@ -228,17 +244,29 @@ class WechatAccountBindingServiceImplTest {
         assertThat(captor.getValue().getUser()).isSameAs(newUser);
         assertThat(captor.getValue().getOpenid()).isEqualTo(OPENID);
         assertThat(captor.getValue().getUnionid()).isNull();
-        verify(provisioningService).createWechatUser(MOBILE);
+        verify(provisioningService).createWechatUser(USERNAME);
     }
 
     @Test
-    void shouldPropagateRegisterClosedWhenAutoRegisterRejected() {
+    void shouldRejectRegisterWhenUsernameExists() {
         when(wechatRepository.findByAppIdAndOpenid(APP_ID, OPENID)).thenReturn(Optional.empty());
-        when(userRepository.findByMobile(MOBILE)).thenReturn(Optional.empty());
-        when(provisioningService.createWechatUser(MOBILE))
+        when(userRepository.existsByUsername(USERNAME)).thenReturn(true);
+
+        assertThatThrownBy(() -> bindingService.registerWithUsername(APP_ID, OPENID, null, USERNAME))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(BusinessException.registerUserExist().getMessage());
+        verify(wechatRepository, never()).save(any(SysUserWechat.class));
+        verifyNoInteractions(provisioningService);
+    }
+
+    @Test
+    void shouldPropagateRegisterClosedWhenRegisterRejected() {
+        when(wechatRepository.findByAppIdAndOpenid(APP_ID, OPENID)).thenReturn(Optional.empty());
+        when(userRepository.existsByUsername(USERNAME)).thenReturn(false);
+        when(provisioningService.createWechatUser(USERNAME))
                 .thenThrow(BusinessException.registerClosed());
 
-        assertThatThrownBy(() -> bindingService.bindOrCreate(APP_ID, OPENID, null, MOBILE))
+        assertThatThrownBy(() -> bindingService.registerWithUsername(APP_ID, OPENID, null, USERNAME))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.registerClosed().getMessage());
         verify(wechatRepository, never()).save(any(SysUserWechat.class));
@@ -254,7 +282,7 @@ class WechatAccountBindingServiceImplTest {
         when(roleRepository.findById(2L)).thenReturn(Optional.of(role));
 
         WechatAccountBindingService.BoundAccount result =
-                bindingService.bindOrCreate(APP_ID, OPENID, "union-new", MOBILE);
+                bindingService.bindByEmail(APP_ID, OPENID, "union-new", EMAIL);
 
         assertThat(result.user()).isSameAs(user);
         assertThat(result.role()).isSameAs(role);
@@ -265,18 +293,37 @@ class WechatAccountBindingServiceImplTest {
     }
 
     @Test
-    void shouldConvertUniqueConstraintConflictToBoundOtherError() {
+    void shouldConvertUniqueConstraintConflictToEmailBoundOtherError() {
         SysUser user = user(USER_ID, "existing", false);
+        user.setEmail(EMAIL);
         when(wechatRepository.findByAppIdAndOpenid(APP_ID, OPENID)).thenReturn(Optional.empty());
-        when(userRepository.findByMobile(MOBILE)).thenReturn(Optional.of(user));
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
         when(roleRepository.findById(2L)).thenReturn(Optional.of(normalRole()));
         when(wechatRepository.existsByAppIdAndUserId(APP_ID, USER_ID)).thenReturn(false);
         when(wechatRepository.save(any(SysUserWechat.class)))
                 .thenThrow(new DataIntegrityViolationException("duplicate"));
 
-        assertThatThrownBy(() -> bindingService.bindOrCreate(APP_ID, OPENID, null, MOBILE))
+        assertThatThrownBy(() -> bindingService.bindByEmail(APP_ID, OPENID, null, EMAIL))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage(BusinessException.wechatPhoneBoundOther().getMessage());
+                .hasMessage(BusinessException.wechatEmailBoundOther().getMessage());
+    }
+
+    @Test
+    void shouldConvertUniqueConstraintConflictOnRegisterToUserExistError() {
+        SysUser newUser = user(USER_ID, USERNAME, false);
+        SysRole role = normalRole();
+        UserAccountProvisioningService.ProvisionedUser provisioned =
+                new UserAccountProvisioningService.ProvisionedUser(newUser, role,
+                        LevelInfoVO.builder().currentLevel(1).build());
+        when(wechatRepository.findByAppIdAndOpenid(APP_ID, OPENID)).thenReturn(Optional.empty());
+        when(userRepository.existsByUsername(USERNAME)).thenReturn(false);
+        when(provisioningService.createWechatUser(USERNAME)).thenReturn(provisioned);
+        when(wechatRepository.save(any(SysUserWechat.class)))
+                .thenThrow(new DataIntegrityViolationException("duplicate"));
+
+        assertThatThrownBy(() -> bindingService.registerWithUsername(APP_ID, OPENID, null, USERNAME))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(BusinessException.registerUserExist().getMessage());
     }
 
     private SysUser user(Long id, String username, boolean deleted) {
@@ -284,7 +331,7 @@ class WechatAccountBindingServiceImplTest {
                 .id(id)
                 .username(username)
                 .password("encoded-password")
-                .mobile(MOBILE)
+                .mobile(null)
                 .email(null)
                 .avatar("bot")
                 .isDeleted(deleted)

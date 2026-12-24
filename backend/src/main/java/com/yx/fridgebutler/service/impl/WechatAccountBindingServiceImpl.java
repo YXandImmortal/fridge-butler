@@ -68,49 +68,72 @@ public class WechatAccountBindingServiceImpl implements WechatAccountBindingServ
      */
     @Override
     @Transactional
-    public BoundAccount bindOrCreate(String appId, String openid, String unionid, String mobile) {
+    public BoundAccount bindByEmail(String appId, String openid, String unionid, String email) {
         try {
             Optional<SysUserWechat> existingBinding = wechatRepository.findByAppIdAndOpenid(appId, openid);
             if (existingBinding.isPresent()) {
-                SysUserWechat binding = existingBinding.get();
-                SysUser user = loadUser(binding.getUserId());
-                validateActiveUser(user);
-                SysRole role = loadRole(user);
-                ensureNormalRole(role);
-                updateBindingForLogin(binding, unionid);
-                return new BoundAccount(user, role);
+                return loadExistingAccount(existingBinding.get(), unionid);
             }
 
-            Optional<SysUser> existingUserOpt = userRepository.findByMobile(mobile);
-            if (existingUserOpt.isPresent()) {
-                SysUser user = existingUserOpt.get();
-                validateActiveUser(user);
-                SysRole role = loadRole(user);
-                ensureNormalRole(role);
-                if (wechatRepository.existsByAppIdAndUserId(appId, user.getId())) {
-                    log.warn("微信手机号绑定失败，该用户在当前小程序下已绑定其他微信账号，用户ID：{}", user.getId());
-                    throw BusinessException.wechatPhoneBoundOther();
-                }
-                SysUserWechat binding = buildBinding(user, appId, openid, unionid);
-                wechatRepository.save(binding);
-                log.info("微信手机号合并已有账号成功，用户ID：{}，手机号：{}", user.getId(), maskMobile(mobile));
-                return new BoundAccount(user, role);
+            SysUser user = userRepository.findByEmail(email)
+                    .filter(candidate -> !Boolean.TRUE.equals(candidate.getIsDeleted()))
+                    .orElseThrow(() -> {
+                        log.warn("微信邮箱绑定失败，邮箱未注册或账号不可用，邮箱：{}", maskEmail(email));
+                        return BusinessException.wechatEmailAccountUnavailable();
+                    });
+            SysRole role = loadRole(user);
+            ensureNormalRole(role);
+            if (wechatRepository.existsByAppIdAndUserId(appId, user.getId())) {
+                log.warn("微信邮箱绑定失败，该账号在当前小程序下已绑定其他微信，用户ID：{}", user.getId());
+                throw BusinessException.wechatEmailBoundOther();
             }
 
-            UserAccountProvisioningService.ProvisionedUser provisioned = provisioningService.createWechatUser(mobile);
+            SysUserWechat binding = buildBinding(user, appId, openid, unionid);
+            wechatRepository.save(binding);
+            log.info("微信邮箱绑定已有账号成功，用户ID：{}，邮箱：{}", user.getId(), maskEmail(email));
+            return new BoundAccount(user, role);
+        } catch (DataIntegrityViolationException e) {
+            log.warn("微信邮箱绑定发生唯一约束冲突，按邮箱已绑定其他微信账号处理");
+            throw BusinessException.wechatEmailBoundOther();
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    @Transactional
+    public BoundAccount registerWithUsername(String appId, String openid, String unionid, String username) {
+        try {
+            Optional<SysUserWechat> existingBinding = wechatRepository.findByAppIdAndOpenid(appId, openid);
+            if (existingBinding.isPresent()) {
+                return loadExistingAccount(existingBinding.get(), unionid);
+            }
+
+            if (userRepository.existsByUsername(username)) {
+                log.warn("微信注册失败，用户名已存在：{}", username);
+                throw BusinessException.registerUserExist();
+            }
+
+            UserAccountProvisioningService.ProvisionedUser provisioned = provisioningService.createWechatUser(username);
             SysUser newUser = provisioned.user();
-            if (wechatRepository.existsByAppIdAndUserId(appId, newUser.getId())) {
-                log.warn("微信自动注册绑定失败，新用户已存在绑定关系，用户ID：{}", newUser.getId());
-                throw BusinessException.wechatPhoneBoundOther();
-            }
             SysUserWechat binding = buildBinding(newUser, appId, openid, unionid);
             wechatRepository.save(binding);
-            log.info("微信手机号自动注册并绑定成功，用户ID：{}，手机号：{}", newUser.getId(), maskMobile(mobile));
+            log.info("微信新账号注册并绑定成功，用户ID：{}，用户名：{}", newUser.getId(), newUser.getUsername());
             return new BoundAccount(newUser, provisioned.role());
         } catch (DataIntegrityViolationException e) {
-            log.warn("微信账号绑定发生唯一约束冲突，按手机号已绑定其他微信账号处理");
-            throw BusinessException.wechatPhoneBoundOther();
+            log.warn("微信注册发生唯一约束冲突");
+            throw BusinessException.registerUserExist();
         }
+    }
+
+    private BoundAccount loadExistingAccount(SysUserWechat binding, String unionid) {
+        SysUser user = loadUser(binding.getUserId());
+        validateActiveUser(user);
+        SysRole role = loadRole(user);
+        ensureNormalRole(role);
+        updateBindingForLogin(binding, unionid);
+        return new BoundAccount(user, role);
     }
 
     private void updateBindingForLogin(SysUserWechat binding, String unionid) {
@@ -168,14 +191,20 @@ public class WechatAccountBindingServiceImpl implements WechatAccountBindingServ
     private void ensureNormalRole(SysRole role) {
         if (!NORMAL_USER_ROLE_CODE.equals(role.getRoleCode())) {
             log.warn("微信登录失败，仅支持普通用户角色，角色ID：{}", role.getId());
-            throw BusinessException.wechatPhoneUnmergeable();
+            throw BusinessException.wechatEmailUnmergeable();
         }
     }
 
-    private static String maskMobile(String mobile) {
-        if (mobile == null || mobile.length() < 7) {
+    private static String maskEmail(String email) {
+        if (email == null || email.isBlank()) {
             return "****";
         }
-        return mobile.substring(0, 3) + "****" + mobile.substring(mobile.length() - 4);
+        int at = email.indexOf('@');
+        if (at <= 0) {
+            return "****";
+        }
+        String local = email.substring(0, at);
+        String maskedLocal = local.length() <= 2 ? local.charAt(0) + "***" : local.substring(0, 2) + "***";
+        return maskedLocal + email.substring(at);
     }
 }

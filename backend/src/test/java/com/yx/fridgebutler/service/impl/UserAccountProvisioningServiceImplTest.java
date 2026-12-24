@@ -162,14 +162,14 @@ class UserAccountProvisioningServiceImplTest {
     }
 
     @Test
-    void shouldCreateWechatUserWithGeneratedUsernamePlaceholderPasswordAndEmailReminder() {
+    void shouldCreateWechatUserWithChosenUsernamePlaceholderPasswordAndEmailReminder() {
         SysRole role = role();
         when(sysConfigRepository.findByConfigKey(KEY_REGISTER_OPEN))
                 .thenReturn(Optional.of(config("true")));
         when(sysConfigRepository.findByConfigKey(KEY_REQUIRE_ACTIVATION))
                 .thenReturn(Optional.of(config("false")));
+        when(userRepository.existsByUsername("new-user")).thenReturn(false);
         when(roleRepository.findById(2L)).thenReturn(Optional.of(role));
-        when(userRepository.existsByUsername(anyString())).thenReturn(false);
         when(passwordEncoder.encode(anyString())).thenReturn("encoded-placeholder");
         when(userRepository.save(any(SysUser.class))).thenAnswer(invocation -> {
             SysUser saved = invocation.getArgument(0);
@@ -179,14 +179,14 @@ class UserAccountProvisioningServiceImplTest {
         when(expService.getLevelInfo(USER_ID)).thenReturn(LevelInfoVO.builder().currentLevel(1).build());
 
         UserAccountProvisioningService.ProvisionedUser result =
-                provisioningService.createWechatUser("13900000001");
+                provisioningService.createWechatUser("new-user");
 
         ArgumentCaptor<SysUser> captor = ArgumentCaptor.forClass(SysUser.class);
         verify(userRepository).save(captor.capture());
         SysUser user = captor.getValue();
-        assertThat(user.getUsername()).startsWith("wx_").hasSizeLessThanOrEqualTo(50);
+        assertThat(user.getUsername()).isEqualTo("new-user");
         assertThat(user.getPassword()).isEqualTo("encoded-placeholder");
-        assertThat(user.getMobile()).isEqualTo("13900000001");
+        assertThat(user.getMobile()).isNull();
         assertThat(user.getEmail()).isNull();
         assertThat(user.getAvatar()).isEqualTo("ice");
         assertThat(user.getIsDeleted()).isFalse();
@@ -204,19 +204,16 @@ class UserAccountProvisioningServiceImplTest {
     }
 
     @Test
-    void shouldFailWechatUserCreationWhenUsernameGenerationKeepsColliding() {
+    void shouldFailWechatUserCreationWhenUsernameExists() {
         when(sysConfigRepository.findByConfigKey(KEY_REGISTER_OPEN))
                 .thenReturn(Optional.of(config("true")));
-        when(roleRepository.findById(2L)).thenReturn(Optional.of(role()));
-        when(sysConfigRepository.findByConfigKey(KEY_REQUIRE_ACTIVATION))
-                .thenReturn(Optional.of(config("false")));
-        when(userRepository.existsByUsername(anyString())).thenReturn(true);
+        when(userRepository.existsByUsername("new-user")).thenReturn(true);
 
-        assertThatThrownBy(() -> provisioningService.createWechatUser("13900000002"))
+        assertThatThrownBy(() -> provisioningService.createWechatUser("new-user"))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.registerUserExist().getMessage());
 
-        verifyNoInteractions(passwordEncoder);
+        verifyNoInteractions(passwordEncoder, roleRepository);
         verify(userRepository, never()).save(any(SysUser.class));
     }
 

@@ -41,6 +41,16 @@ public enum EmailTemplate {
     ),
 
     /**
+     * 绑定微信账号验证码邮件（内联 HTML 模板）
+     */
+    WECHAT_BIND_CAPTCHA(
+            "绑定微信账号验证码",
+            "您的验证码为：<b>{0}</b>，用于绑定微信小程序账号，有效期 5 分钟。\n" +
+                    "如非本人操作，请忽略此邮件。",
+            null
+    ),
+
+    /**
      * 未来扩展：系统通知邮件
      */
     SYSTEM_NOTIFICATION(
