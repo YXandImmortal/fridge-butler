@@ -1,4 +1,6 @@
 import {
+  createMockBadges,
+  createMockExpLogs,
   createInitialFridgeRecords,
   createInitialItemRecords,
   createInitialNotificationRecords,
@@ -1190,6 +1192,19 @@ function buildMockResponse(method: string, rawUrl: string, data: unknown): MockR
 
   if (method === "POST" && path === "/activation-key/verify") {
     return ok(createMockLoginVO());
+  }
+
+  if (method === "GET" && path === "/gamification/badges") {
+    return ok(createMockBadges());
+  }
+
+  if (method === "GET" && path === "/gamification/exp-log") {
+    const payload = asRecord(data);
+    const page = Math.max(1, Math.floor(Number(payload.page) || 1));
+    const size = Math.max(1, Math.min(100, Math.floor(Number(payload.size) || 20)));
+    const all = createMockExpLogs();
+    const start = (page - 1) * size;
+    return ok({ list: all.slice(start, start + size), total: all.length });
   }
 
   if (method === "GET" && path === "/gamification/overview") {

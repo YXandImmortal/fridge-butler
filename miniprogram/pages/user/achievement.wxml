@@ -82,6 +82,25 @@
       </view>
     </view>
 
+    <view class="card entry-card">
+      <view class="entry-row" hover-class="entry-row-hover" bindtap="handleOpenBadges">
+        <view class="entry-icon"><text class="iconfont icon-a-MedallionAward1"></text></view>
+        <view class="entry-main">
+          <view class="entry-title">徽章墙</view>
+          <view class="entry-desc">已解锁 {{unlockedCount}} / {{badgeCount}} 枚</view>
+        </view>
+        <view class="entry-arrow"><text class="iconfont icon-chevron-right"></text></view>
+      </view>
+      <view class="entry-row entry-row-last" hover-class="entry-row-hover" bindtap="handleOpenExpLog">
+        <view class="entry-icon"><text class="iconfont icon-star"></text></view>
+        <view class="entry-main">
+          <view class="entry-title">经验记录</view>
+          <view class="entry-desc">查看每一笔经验的来源</view>
+        </view>
+        <view class="entry-arrow"><text class="iconfont icon-chevron-right"></text></view>
+      </view>
+    </view>
+
     <view wx:if="{{recentBadges.length}}" class="card">
       <view class="card-title">最近徽章</view>
       <view class="badge-row">

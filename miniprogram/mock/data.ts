@@ -3,6 +3,7 @@ import type { ExpiringSummaryVO } from "../services/item";
 import type { LoginVO } from "../services/auth";
 import type { NotificationPollVO, NotificationVO } from "../services/notification";
 import type { ItemCategoryVO, ItemUnitVO, ItemVO } from "../services/item";
+import type { BadgeVO, ExpLogVO } from "../services/gamification";
 import type { PurchasePlanItemVO, PurchasePlanVO, SceneTemplateVO } from "../services/purchase";
 
 /** Mock 冰箱记录（包含单独维护的容量利用率） */
@@ -473,6 +474,51 @@ export function createInitialPurchasePlanRecords(): PurchasePlanVO[] {
       item.planId = plan.id;
     });
   });
+  return records;
+}
+
+/** 创建 Mock 徽章墙数据（已解锁与未解锁各若干） */
+export function createMockBadges(): BadgeVO[] {
+  return [
+    { code: "first_item", name: "初出茅庐", iconClass: "icon-a-Number1Badge", description: "首次添加食材", unlocked: true, unlockedAt: "2026-12-01 10:00:00", expReward: 50, unlockConditionDesc: "添加第一个食材" },
+    { code: "fridge_master", name: "冰箱达人", iconClass: "icon-a-AcademyAward", description: "管理冰箱数达到3个", unlocked: true, unlockedAt: "2026-12-10 09:20:00", expReward: 50, unlockConditionDesc: "管理3个冰箱" },
+    { code: "first_purchase_plan", name: "采购新手", iconClass: "icon-a-MedallionAward1", description: "首次创建采购方案", unlocked: true, unlockedAt: "2026-12-20 18:40:00", expReward: 50, unlockConditionDesc: "首次创建采购方案" },
+    { code: "batch_master", name: "采购达人", iconClass: "icon-a-ChampionAward", description: "累计批量入库10次", unlocked: false, expReward: 50, unlockConditionDesc: "批量入库10次" },
+    { code: "security_expert", name: "安全达人", iconClass: "icon-a-AwardShield", description: "完成邮箱绑定", unlocked: false, expReward: 50, unlockConditionDesc: "绑定邮箱" },
+    { code: "zero_waste", name: "零浪费先锋", iconClass: "icon-a-MovieAward", description: "连续30天无过期", unlocked: false, expReward: 100, unlockConditionDesc: "连续30天无过期" },
+    { code: "streak_guardian", name: "冰鲜守护者", iconClass: "icon-a-WinnerCup", description: "连续冰鲜90天", unlocked: false, expReward: 150, unlockConditionDesc: "连续冰鲜90天" },
+    { code: "anniversary", name: "周年用户", iconClass: "icon-cake", description: "注册满1年", unlocked: false, expReward: 100, unlockConditionDesc: "注册满1年" },
+  ];
+}
+
+/** 创建 Mock 经验流水（25 条，覆盖分页加载） */
+export function createMockExpLogs(): ExpLogVO[] {
+  const samples: Array<{ actionType: string; actionDesc: string; expGained: number }> = [
+    { actionType: "ADD_ITEM", actionDesc: "添加食材「牛奶」", expGained: 5 },
+    { actionType: "CONSUME_EXPIRING", actionDesc: "取出临期食材「生菜」", expGained: 8 },
+    { actionType: "LOGIN", actionDesc: "每日登录", expGained: 2 },
+    { actionType: "ORGANIZE", actionDesc: "整理冰箱", expGained: 6 },
+    { actionType: "BADGE", actionDesc: "解锁徽章「初出茅庐」", expGained: 50 },
+    { actionType: "STREAK_BONUS", actionDesc: "冰鲜连续 6 天加成", expGained: 10 },
+    { actionType: "NO_EXPIRE", actionDesc: "今日无过期", expGained: 5 },
+    { actionType: "BIND_EMAIL", actionDesc: "绑定邮箱", expGained: 20 },
+  ];
+  const records: ExpLogVO[] = [];
+  let balance = 620;
+  for (let index = 0; index < 25; index++) {
+    const sample = samples[index % samples.length];
+    const day = String(24 - Math.floor(index / 3)).padStart(2, "0");
+    const hour = String(20 - (index % 8)).padStart(2, "0");
+    records.push({
+      id: 7000 - index,
+      actionType: sample.actionType,
+      actionDesc: sample.actionDesc,
+      expGained: sample.expGained,
+      expBalance: balance,
+      createdAt: `2026-12-${day} ${hour}:15:00`,
+    });
+    balance -= sample.expGained;
+  }
   return records;
 }
 

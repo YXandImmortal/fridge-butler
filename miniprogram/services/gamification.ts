@@ -92,3 +92,35 @@ export interface UserAchievementOverviewVO {
 export function getAchievementOverview(): Promise<UserAchievementOverviewVO> {
   return http.get<UserAchievementOverviewVO>("/gamification/overview");
 }
+
+/** 经验流水 */
+export interface ExpLogVO {
+  id?: number;
+  actionType?: string;
+  actionDesc?: string;
+  expGained?: number;
+  expBalance?: number;
+  createdAt?: string;
+}
+
+/** 分页结果 */
+export interface PageResult<T> {
+  list?: T[];
+  total?: number;
+}
+
+/**
+ * 查询徽章墙（全部徽章，含未解锁）。
+ */
+export function listBadges(): Promise<BadgeVO[]> {
+  return http.get<BadgeVO[]>("/gamification/badges");
+}
+
+/**
+ * 分页查询经验流水。
+ * @param page 页码，从 1 开始
+ * @param size 每页数量，1~100
+ */
+export function getExpLog(page: number, size: number): Promise<PageResult<ExpLogVO>> {
+  return http.get<PageResult<ExpLogVO>>("/gamification/exp-log", { page, size });
+}

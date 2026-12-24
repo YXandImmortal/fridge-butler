@@ -1,0 +1,207 @@
+/* =========================================================
+ * 徽章墙
+ * 设计语言对齐 Web 端 BadgeSection：已解锁在前，未解锁灰度并显示解锁条件。
+ * ========================================================= */
+
+page {
+  background-color: var(--main-content-bg);
+}
+
+.page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 24rpx 32rpx calc(56rpx + env(safe-area-inset-bottom));
+}
+
+.state-card {
+  margin-top: 40rpx;
+  padding: 64rpx 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.error-card {
+  background: var(--danger-light);
+  border-color: var(--danger-40);
+}
+
+.error-text {
+  color: var(--danger-dark);
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+.retry-button {
+  width: 260rpx !important;
+  height: 88rpx;
+  line-height: 84rpx;
+  margin: 28rpx auto 0;
+  padding: 0 24rpx;
+  border: 2rpx solid var(--primary-color);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  color: var(--primary-dark);
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.retry-button::after {
+  border: none;
+}
+
+.skeleton-stack {
+  padding-top: 4rpx;
+}
+
+.skeleton-card {
+  height: 180rpx;
+  margin-top: 24rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% { opacity: 0.55; }
+  50% { opacity: 1; }
+  100% { opacity: 0.55; }
+}
+
+/* ---------- 汇总 ---------- */
+.summary-card {
+  padding: 28rpx 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.summary-title {
+  color: var(--text-primary);
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.summary-track {
+  height: 16rpx;
+  margin-top: 16rpx;
+  border-radius: var(--radius-full);
+  background: var(--input-bg);
+  overflow: hidden;
+}
+
+.summary-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--gradient-btn);
+}
+
+/* ---------- 空状态 ---------- */
+.empty-card {
+  margin-top: 24rpx;
+  padding: 72rpx 40rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.empty-title {
+  color: var(--text-secondary);
+  font-size: 28rpx;
+  line-height: 1.6;
+}
+
+/* ---------- 徽章卡片 ---------- */
+.badge-card {
+  margin-top: 24rpx;
+  padding: 28rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: flex-start;
+  gap: 24rpx;
+}
+
+.badge-card-locked {
+  background: var(--main-content-bg);
+}
+
+.badge-card-locked .badge-icon {
+  filter: grayscale(100%);
+  opacity: 0.55;
+}
+
+.badge-icon {
+  flex-shrink: 0;
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.badge-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.badge-name-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.badge-name {
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.badge-reward {
+  flex-shrink: 0;
+  color: var(--warn-dark);
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.badge-desc {
+  margin-top: 8rpx;
+  color: var(--text-secondary);
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+
+.badge-card-locked .badge-desc {
+  color: var(--text-tertiary);
+}
+
+.badge-foot {
+  margin-top: 10rpx;
+}
+
+.badge-time {
+  color: var(--text-tertiary);
+  font-size: 22rpx;
+}
+
+.badge-locked {
+  color: var(--text-tertiary);
+  font-size: 22rpx;
+}

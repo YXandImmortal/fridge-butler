@@ -365,6 +365,66 @@ page {
   background: var(--gradient-btn);
 }
 
+/* ---------- 入口 ---------- */
+.entry-card {
+  padding: 4rpx 32rpx;
+}
+
+.entry-row {
+  height: 104rpx;
+  border-bottom: 2rpx solid var(--border-color);
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.entry-row-last {
+  border-bottom: none;
+}
+
+.entry-row-hover {
+  opacity: 0.86;
+}
+
+.entry-icon {
+  flex-shrink: 0;
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: var(--radius-md);
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 36rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.entry-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.entry-title {
+  color: var(--text-primary);
+  font-size: 28rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.entry-desc {
+  margin-top: 4rpx;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+  line-height: 1.4;
+}
+
+.entry-arrow {
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+  font-size: 32rpx;
+  line-height: 1;
+}
+
 /* ---------- 最近徽章 ---------- */
 .badge-row {
   margin-top: 20rpx;

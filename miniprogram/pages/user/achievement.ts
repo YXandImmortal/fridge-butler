@@ -57,6 +57,8 @@ interface AchievementData {
   scoreNoData: boolean;
   dimensions: DimensionItem[];
   recentBadges: BadgeItem[];
+  badgeCount: number;
+  unlockedCount: number;
 }
 
 const LEVEL_ICON_CONFIG: Array<{ key: keyof LevelIconsVO; iconClass: string }> = [
@@ -145,6 +147,8 @@ Page({
     scoreNoData: true,
     dimensions: [],
     recentBadges: [],
+    badgeCount: 0,
+    unlockedCount: 0,
   } as AchievementData,
 
   onShow() {
@@ -238,7 +242,17 @@ Page({
       scoreNoData,
       dimensions: toDimensions(overview.freshnessDimensions),
       recentBadges: toRecentBadges(overview.badges),
+      badgeCount: (overview.badges || []).length,
+      unlockedCount: (overview.badges || []).filter((badge) => badge.unlocked === true).length,
     });
+  },
+
+  handleOpenBadges() {
+    wx.navigateTo({ url: "/pages/user/badges" });
+  },
+
+  handleOpenExpLog() {
+    wx.navigateTo({ url: "/pages/user/exp-log" });
   },
 
   resolveErrorMessage(error: unknown, fallback: string): string {

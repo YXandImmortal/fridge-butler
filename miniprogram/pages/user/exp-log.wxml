@@ -1,0 +1,35 @@
+<view class="page">
+  <view wx:if="{{loadError && !loaded}}" class="state-card error-card">
+    <view class="error-text">{{loadError}}</view>
+    <button class="retry-button" hover-class="tap-hover" bindtap="handleRetry">重新加载</button>
+  </view>
+
+  <view wx:if="{{!loaded && loading}}" class="skeleton-stack">
+    <view class="skeleton-card"></view>
+    <view class="skeleton-card"></view>
+    <view class="skeleton-card"></view>
+  </view>
+
+  <block wx:if="{{loaded}}">
+    <view wx:if="{{!items.length}}" class="empty-card">
+      <view class="empty-title">暂无经验记录</view>
+      <view class="empty-desc">添加食材、取出临期食材等操作都会获得经验</view>
+    </view>
+
+    <view wx:for="{{items}}" wx:key="id" class="log-card">
+      <view class="log-icon"><text class="iconfont {{item.iconClass}}"></text></view>
+      <view class="log-main">
+        <view class="log-title">{{item.actionLabel}}</view>
+        <view wx:if="{{item.actionDesc}}" class="log-desc">{{item.actionDesc}}</view>
+        <view class="log-time">{{item.timeText}}</view>
+      </view>
+      <view class="log-exp">
+        <view class="log-gained">+{{item.expGained}}</view>
+        <view class="log-balance">总经验 {{item.expBalance}}</view>
+      </view>
+    </view>
+
+    <view wx:if="{{loadingMore}}" class="list-footer">加载中…</view>
+    <view wx:elif="{{!hasMore && items.length}}" class="list-footer">没有更多了</view>
+  </block>
+</view>
