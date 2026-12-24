@@ -4,6 +4,7 @@ import type { FridgeVO } from "../../services/fridge";
 import { getExpiringSummary } from "../../services/item";
 import { getNotificationPoll } from "../../services/notification";
 import { isMockEnabled } from "../../mock/mode";
+import { getAvatarSrc } from "../../utils/avatars";
 import { exitMockMode } from "../../mock/session";
 
 interface FridgePreview {
@@ -17,7 +18,7 @@ interface FridgePreview {
 interface HomePageData {
   greeting: string;
   username: string;
-  avatarText: string;
+  avatarSrc: string;
   loading: boolean;
   loaded: boolean;
   loadError: string;
@@ -78,7 +79,7 @@ Page({
   data: {
     greeting: getGreeting(),
     username: "朋友",
-    avatarText: "友",
+    avatarSrc: getAvatarSrc(""),
     loading: false,
     loaded: false,
     loadError: "",
@@ -107,7 +108,7 @@ Page({
     this.setData({
       greeting: getGreeting(),
       username,
-      avatarText: username.slice(0, 1).toUpperCase(),
+      avatarSrc: getAvatarSrc(session.user.avatar),
       mockMode: isMockEnabled(),
     });
     void this.loadHomeData(false);

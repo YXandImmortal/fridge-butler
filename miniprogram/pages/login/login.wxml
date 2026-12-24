@@ -1,11 +1,6 @@
 <view class="page" style="padding-top: {{topPadding}}px;">
   <view class="frost-dots"></view>
   <view class="hero">
-    <view class="hero-shelves">
-      <view class="shelf-line"></view>
-      <view class="shelf-line"></view>
-      <view class="shelf-line"></view>
-    </view>
     <view class="logo-mark">
       <view class="logo-fridge">
         <view class="logo-shelf"></view>
@@ -46,12 +41,12 @@
     <text class="footer-link">《隐私政策》</text>
   </view>
 
-  <view wx:if="{{mockAvailable}}" class="dev-entry" bindtap="handleMockEnter">
+  <view wx:if="{{mockAvailable}}" class="dev-entry" hover-class="tap-hover" bindtap="handleMockEnter">
     <text class="dev-tag">开发调试</text>
     <text class="dev-link">使用 Mock 数据走查</text>
   </view>
 
-  <view wx:if="{{mockAvailable}}" class="dev-entry dev-entry-secondary" bindtap="handleMockActivationEnter">
+  <view wx:if="{{mockAvailable}}" class="dev-entry dev-entry-secondary" hover-class="tap-hover" bindtap="handleMockActivationEnter">
     <text class="dev-tag">激活页</text>
     <text class="dev-link">Mock 未激活账号走查</text>
   </view>
@@ -84,6 +79,7 @@
 
         <button
           class="ghost-button"
+          hover-class="tap-hover"
           disabled="{{status !== 'idle'}}"
           bindtap="handleCancelBind"
         >
@@ -146,6 +142,7 @@
 
         <button
           class="ghost-button"
+          hover-class="tap-hover"
           disabled="{{status !== 'idle'}}"
           bindtap="handleBackToChoose"
         >
@@ -183,6 +180,7 @@
 
         <button
           class="ghost-button"
+          hover-class="tap-hover"
           disabled="{{status !== 'idle'}}"
           bindtap="handleBackToChoose"
         >

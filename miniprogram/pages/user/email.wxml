@@ -5,7 +5,7 @@
 
   <view wx:elif="{{loadError}}" class="state-card error-card">
     <view class="error-text">{{loadError}}</view>
-    <button class="retry-button" bindtap="handleRetryLoad">重新加载</button>
+    <button class="retry-button" hover-class="tap-hover" bindtap="handleRetryLoad">重新加载</button>
   </view>
 
   <block wx:elif="{{loaded}}">

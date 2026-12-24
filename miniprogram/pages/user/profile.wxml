@@ -5,12 +5,14 @@
 
   <view wx:elif="{{loadError}}" class="state-card error-card">
     <view class="error-text">{{loadError}}</view>
-    <button class="retry-button" bindtap="handleRetryLoad">重新加载</button>
+    <button class="retry-button" hover-class="tap-hover" bindtap="handleRetryLoad">重新加载</button>
   </view>
 
   <block wx:elif="{{loaded}}">
     <view class="preview-card">
-      <view class="preview-avatar">{{selectedEmoji}}</view>
+      <view class="preview-avatar">
+        <image class="avatar-image" src="{{selectedSrc}}" mode="aspectFit" />
+      </view>
       <view class="preview-copy">
         <view class="preview-label">当前账号</view>
         <view class="preview-name">{{currentUsername || "未设置用户名"}}</view>
@@ -25,10 +27,11 @@
           wx:for="{{avatarOptions}}"
           wx:key="id"
           class="avatar-item {{item.id === selectedAvatar ? 'avatar-item-active' : ''}}"
+          hover-class="tap-hover"
           data-id="{{item.id}}"
           bindtap="handleSelectAvatar"
         >
-          <view class="avatar-emoji">{{item.emoji}}</view>
+          <image class="avatar-option-image" src="{{item.src}}" mode="aspectFit" />
           <view class="avatar-label">{{item.label}}</view>
         </view>
       </view>

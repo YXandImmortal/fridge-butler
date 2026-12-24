@@ -1,14 +1,16 @@
 <view class="page">
   <view wx:if="{{loadError}}" class="error-card">
     <view class="error-text">{{loadError}}</view>
-    <button class="retry-button" bindtap="handleRetry">重新加载</button>
+    <button class="retry-button" hover-class="tap-hover" bindtap="handleRetry">重新加载</button>
   </view>
 
   <view wx:if="{{!loaded && loading}}" class="skeleton-card"></view>
 
   <block wx:if="{{loaded}}">
     <view class="profile-card">
-      <view class="avatar-circle">{{avatarEmoji}}</view>
+      <view class="avatar-circle">
+        <image class="avatar-image" src="{{avatarSrc}}" mode="aspectFit" />
+      </view>
       <view class="profile-main">
         <view class="name-row">
           <text class="profile-name">{{username}}</text>
@@ -37,20 +39,20 @@
 
     <view class="menu-card">
       <view class="menu-row" hover-class="menu-row-hover" bindtap="handleOpenProfile">
-        <view class="menu-icon">👤</view>
+        <view class="menu-icon"><text class="iconfont icon-user"></text></view>
         <view class="menu-main">
           <view class="menu-title">个人资料</view>
           <view class="menu-desc">修改用户名与头像</view>
         </view>
-        <view class="menu-arrow">›</view>
+        <view class="menu-arrow"><text class="iconfont icon-chevron-right"></text></view>
       </view>
       <view class="menu-row" hover-class="menu-row-hover" bindtap="handleOpenEmail">
-        <view class="menu-icon">✉️</view>
+        <view class="menu-icon"><text class="iconfont icon-mail"></text></view>
         <view class="menu-main">
           <view class="menu-title">账号邮箱</view>
           <view class="menu-desc">{{emailBound ? "更换绑定邮箱" : "绑定邮箱，保障账号安全"}}</view>
         </view>
-        <view class="menu-arrow">›</view>
+        <view class="menu-arrow"><text class="iconfont icon-chevron-right"></text></view>
       </view>
     </view>
 

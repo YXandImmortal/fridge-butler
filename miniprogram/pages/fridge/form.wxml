@@ -5,7 +5,7 @@
 
   <view wx:elif="{{isEdit && loadError}}" class="state-card error-card">
     <view class="error-text">{{loadError}}</view>
-    <button class="retry-button" bindtap="handleRetryLoad">重新加载</button>
+    <button class="retry-button" hover-class="tap-hover" bindtap="handleRetryLoad">重新加载</button>
   </view>
 
   <block wx:else>
@@ -31,9 +31,9 @@
           value="{{fridgeTypeIndex}}"
           bindchange="handleTypeChange"
         >
-          <view class="picker-value">
+          <view class="picker-value" hover-class="tap-hover">
             <text>{{fridgeTypeLabel}}</text>
-            <text class="picker-arrow">›</text>
+            <text class="iconfont icon-chevron-right picker-arrow"></text>
           </view>
         </picker>
       </view>
@@ -89,14 +89,14 @@
           <view class="switch-title">设为默认冰箱</view>
           <view class="switch-desc">首页优先展示这台冰箱</view>
         </view>
-        <switch checked="{{isDefault}}" color="#42A5F5" bindchange="handleDefaultChange" />
+        <switch checked="{{isDefault}}" color="#64B5F6" bindchange="handleDefaultChange" />
       </view>
       <view wx:if="{{isEdit}}" class="switch-row switch-row-last">
         <view class="switch-copy">
           <view class="switch-title">启用冰箱</view>
           <view class="switch-desc">关闭后冰箱在列表中显示为已停用</view>
         </view>
-        <switch checked="{{status}}" color="#42A5F5" bindchange="handleStatusChange" />
+        <switch checked="{{status}}" color="#64B5F6" bindchange="handleStatusChange" />
       </view>
     </view>
 

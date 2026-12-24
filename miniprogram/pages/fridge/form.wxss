@@ -1,72 +1,79 @@
+/* =========================================================
+ * 冰箱表单
+ * 设计语言对齐 Web 端 CustomInput / CustomButton：
+ * 白底输入框 + 细边框 + 轻阴影，主按钮为品牌色。
+ * 触屏：输入框、选择器、提交按钮均为 88rpx。
+ * ========================================================= */
+
 page {
-  background: #f6fbfe;
-  color: #16324f;
-  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--main-content-bg);
 }
 
 .page {
   box-sizing: border-box;
   min-height: 100vh;
-  padding: 24rpx 32rpx calc(180rpx + env(safe-area-inset-bottom));
-  background: linear-gradient(165deg, #f6fbfe 0%, #ebf6ff 42%, #f4f9fd 100%);
+  padding: 24rpx 32rpx calc(200rpx + env(safe-area-inset-bottom));
 }
 
+/* ---------- 加载与错误状态 ---------- */
 .state-card {
   margin-top: 40rpx;
   padding: 64rpx 32rpx;
-  border-radius: 30rpx;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 14rpx 36rpx rgba(30, 136, 229, 0.08);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
   text-align: center;
 }
 
 .state-title {
-  color: #607a90;
-  font-size: 27rpx;
+  color: var(--text-secondary);
+  font-size: 28rpx;
   line-height: 1.6;
 }
 
 .error-card {
-  background: rgba(239, 83, 80, 0.08);
-  border: 2rpx solid rgba(239, 83, 80, 0.14);
+  background: var(--danger-light);
+  border-color: var(--danger-40);
 }
 
 .error-text {
-  color: #c62828;
+  color: var(--danger-dark);
   font-size: 26rpx;
   line-height: 1.6;
 }
 
 .retry-button {
-  width: 220rpx;
-  height: 68rpx;
-  line-height: 68rpx;
+  width: 260rpx !important;
+  height: 88rpx;
+  line-height: 84rpx;
   margin: 28rpx auto 0;
   padding: 0 24rpx;
-  border: none;
-  border-radius: 999rpx;
-  background: #ffffff;
-  color: #1e88e5;
-  font-size: 25rpx;
-  font-weight: 600;
+  border: 2rpx solid var(--primary-color);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  color: var(--primary-dark);
+  font-size: 28rpx;
+  font-weight: 500;
 }
 
 .retry-button::after {
   border: none;
 }
 
+/* ---------- 表单卡片 ---------- */
 .form-card {
   margin-bottom: 24rpx;
-  padding: 8rpx 28rpx;
-  border-radius: 30rpx;
-  background: rgba(255, 255, 255, 0.93);
-  border: 2rpx solid rgba(255, 255, 255, 0.96);
-  box-shadow: 0 14rpx 36rpx rgba(30, 136, 229, 0.08);
+  padding: 8rpx 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
 }
 
 .field {
-  padding: 26rpx 0;
-  border-bottom: 2rpx solid rgba(66, 165, 245, 0.1);
+  padding: 28rpx 0;
+  border-bottom: 2rpx solid var(--border-color);
 }
 
 .field-last {
@@ -74,93 +81,97 @@ page {
 }
 
 .field-label {
-  color: #35556f;
-  font-size: 25rpx;
+  color: var(--text-primary);
+  font-size: 28rpx;
   font-weight: 600;
   line-height: 1.5;
 }
 
 .required {
-  margin-left: 4rpx;
-  color: #e05353;
+  margin-left: 6rpx;
+  color: var(--danger-color);
 }
 
 .field-input {
   box-sizing: border-box;
   width: 100%;
-  height: 78rpx;
-  margin-top: 14rpx;
-  padding: 0 22rpx;
-  border-radius: 20rpx;
-  background: #f2f9ff;
-  border: 2rpx solid rgba(66, 165, 245, 0.16);
-  color: #16324f;
-  font-size: 27rpx;
+  height: 88rpx;
+  margin-top: 16rpx;
+  padding: 0 24rpx;
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-input);
+  color: var(--text-primary);
+  font-size: 30rpx;
 }
 
 .field-textarea {
   box-sizing: border-box;
   width: 100%;
-  min-height: 132rpx;
-  margin-top: 14rpx;
-  padding: 18rpx 22rpx;
-  border-radius: 20rpx;
-  background: #f2f9ff;
-  border: 2rpx solid rgba(66, 165, 245, 0.16);
-  color: #16324f;
-  font-size: 27rpx;
+  min-height: 160rpx;
+  margin-top: 16rpx;
+  padding: 20rpx 24rpx;
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-input);
+  color: var(--text-primary);
+  font-size: 30rpx;
   line-height: 1.6;
 }
 
 .field-placeholder {
-  color: #9eb4c6;
-  font-size: 25rpx;
+  color: var(--text-tertiary);
+  font-size: 28rpx;
 }
 
 .field-error {
   margin-top: 10rpx;
-  color: #c62828;
-  font-size: 23rpx;
+  color: var(--danger-dark);
+  font-size: 24rpx;
   line-height: 1.5;
 }
 
 .field-counter {
   margin-top: 8rpx;
-  color: #9eb4c6;
-  font-size: 21rpx;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
   line-height: 1.4;
   text-align: right;
 }
 
 .picker-value {
-  height: 78rpx;
-  margin-top: 14rpx;
-  padding: 0 22rpx;
   box-sizing: border-box;
-  border-radius: 20rpx;
-  background: #f2f9ff;
-  border: 2rpx solid rgba(66, 165, 245, 0.16);
-  color: #16324f;
-  font-size: 27rpx;
+  height: 88rpx;
+  margin-top: 16rpx;
+  padding: 0 24rpx;
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-input);
+  color: var(--text-primary);
+  font-size: 30rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
 .picker-arrow {
-  color: #9eb4c6;
-  font-size: 32rpx;
+  color: var(--text-tertiary);
+  font-size: 34rpx;
   line-height: 1;
 }
 
+/* ---------- 开关卡片 ---------- */
 .switch-card {
   padding-top: 4rpx;
   padding-bottom: 4rpx;
 }
 
 .switch-row {
-  padding: 26rpx 0;
-  border-bottom: 2rpx solid rgba(66, 165, 245, 0.1);
+  padding: 28rpx 0;
+  border-bottom: 2rpx solid var(--border-color);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -177,29 +188,30 @@ page {
 }
 
 .switch-title {
-  color: #16324f;
-  font-size: 27rpx;
+  color: var(--text-primary);
+  font-size: 30rpx;
   font-weight: 600;
   line-height: 1.4;
 }
 
 .switch-desc {
   margin-top: 6rpx;
-  color: #7b93a8;
-  font-size: 23rpx;
+  color: var(--text-secondary);
+  font-size: 24rpx;
   line-height: 1.5;
 }
 
 .form-error {
   margin-top: 4rpx;
   padding: 20rpx 24rpx;
-  border-radius: 20rpx;
-  background: rgba(239, 83, 80, 0.08);
-  color: #c62828;
-  font-size: 25rpx;
+  border-radius: var(--radius-md);
+  background: var(--danger-light);
+  color: var(--danger-dark);
+  font-size: 26rpx;
   line-height: 1.5;
 }
 
+/* ---------- 底部提交栏 ---------- */
 .bottom-bar {
   position: fixed;
   right: 0;
@@ -207,24 +219,22 @@ page {
   left: 0;
   z-index: 10;
   padding: 20rpx 32rpx calc(20rpx + env(safe-area-inset-bottom));
-  background: rgba(255, 255, 255, 0.94);
-  border-top: 2rpx solid rgba(66, 165, 245, 0.1);
-  box-shadow: 0 -8rpx 24rpx rgba(30, 136, 229, 0.06);
+  background: var(--card-bg);
+  border-top: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-footer);
 }
 
 .submit-button {
-  width: 100%;
+  width: 100% !important;
   height: 88rpx;
   line-height: 88rpx;
   padding: 0 32rpx;
   border: none;
-  border-radius: 26rpx;
-  background: linear-gradient(135deg, #42a5f5 0%, #1e88e5 100%);
-  box-shadow: 0 14rpx 28rpx rgba(33, 150, 243, 0.24);
-  color: #ffffff;
-  font-size: 29rpx;
-  font-weight: 600;
-  letter-spacing: 1rpx;
+  border-radius: var(--radius-md);
+  background: var(--primary-color);
+  color: var(--text-inverse);
+  font-size: 30rpx;
+  font-weight: 500;
 }
 
 .submit-button::after {
@@ -232,12 +242,11 @@ page {
 }
 
 .submit-button-hover {
-  opacity: 0.88;
+  background: var(--primary-dark);
 }
 
 .submit-button[disabled] {
-  background: linear-gradient(135deg, #7cc0f8 0%, #4b9be7 100%);
-  color: #ffffff;
-  opacity: 0.72;
-  box-shadow: none;
+  background: var(--primary-color);
+  color: var(--text-inverse);
+  opacity: 0.65;
 }

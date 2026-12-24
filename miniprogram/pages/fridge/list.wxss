@@ -1,22 +1,26 @@
+/* =========================================================
+ * 冰箱列表
+ * 设计语言对齐 Web 端 FridgeListView：页面标题卡 + 筛选栏 + 冰箱卡片。
+ * 触屏：搜索框、类型筛选、更多按钮均不小于 88rpx 或 72rpx 热区。
+ * ========================================================= */
+
 page {
-  background: #f6fbfe;
-  color: #16324f;
-  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--main-content-bg);
 }
 
 .page {
   box-sizing: border-box;
   min-height: 100vh;
   padding: 24rpx 32rpx calc(48rpx + env(safe-area-inset-bottom));
-  background: linear-gradient(165deg, #f6fbfe 0%, #ebf6ff 42%, #f4f9fd 100%);
 }
 
+/* ---------- 顶部标题卡 ---------- */
 .summary-card {
-  padding: 32rpx 32rpx;
-  border-radius: 32rpx;
-  background: linear-gradient(135deg, #42a5f5 0%, #1e88e5 100%);
-  box-shadow: 0 18rpx 40rpx rgba(30, 136, 229, 0.24);
-  color: #ffffff;
+  padding: 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -25,45 +29,60 @@ page {
 
 .summary-copy {
   min-width: 0;
+  flex: 1;
 }
 
 .summary-title {
-  font-size: 34rpx;
+  color: var(--text-primary);
+  font-size: 36rpx;
   font-weight: 700;
   line-height: 1.35;
 }
 
 .summary-meta {
   margin-top: 10rpx;
-  color: rgba(255, 255, 255, 0.86);
-  font-size: 24rpx;
+  color: var(--text-secondary);
+  font-size: 26rpx;
   line-height: 1.5;
 }
 
 .create-button {
   flex-shrink: 0;
+  width: auto !important;
   margin: 0;
-  padding: 0 24rpx;
-  height: 64rpx;
-  line-height: 64rpx;
+  padding: 0 28rpx;
+  height: 80rpx;
+  line-height: 80rpx;
   border: none;
-  border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.94);
-  color: #1e88e5;
-  font-size: 25rpx;
-  font-weight: 600;
+  border-radius: var(--radius-md);
+  background: var(--primary-color);
+  color: var(--text-inverse);
+  font-size: 28rpx;
+  font-weight: 500;
 }
 
 .create-button::after {
   border: none;
 }
 
-.create-button-hover {
-  opacity: 0.86;
+/* 图标墨迹比汉字矮，按基线对齐时中心偏高约 2rpx，这里下移对齐 */
+.create-button .iconfont {
+  position: relative;
+  top: 2rpx;
 }
 
+.create-button-hover {
+  background: var(--primary-dark);
+}
+
+/* ---------- 筛选栏（吸顶） ---------- */
 .filter-bar {
-  margin-top: 24rpx;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 16rpx -32rpx 0;
+  padding: 16rpx 32rpx;
+  background-color: var(--main-content-bg);
   display: flex;
   align-items: center;
   gap: 16rpx;
@@ -72,12 +91,13 @@ page {
 .search-box {
   flex: 1;
   min-width: 0;
-  height: 76rpx;
-  padding: 0 24rpx;
+  height: 88rpx;
+  padding: 0 16rpx 0 24rpx;
   box-sizing: border-box;
-  border-radius: 24rpx;
-  background: rgba(255, 255, 255, 0.92);
-  border: 2rpx solid rgba(66, 165, 245, 0.14);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-input);
   display: flex;
   align-items: center;
 }
@@ -86,23 +106,23 @@ page {
   flex: 1;
   min-width: 0;
   height: 100%;
-  color: #16324f;
-  font-size: 26rpx;
+  color: var(--text-primary);
+  font-size: 28rpx;
 }
 
 .search-placeholder {
-  color: #9eb4c6;
-  font-size: 25rpx;
+  color: var(--text-tertiary);
+  font-size: 26rpx;
 }
 
 .clear-keyword {
   flex-shrink: 0;
-  width: 44rpx;
-  height: 44rpx;
-  line-height: 42rpx;
+  width: 72rpx;
+  height: 72rpx;
+  line-height: 68rpx;
   text-align: center;
-  color: #8aa0b4;
-  font-size: 30rpx;
+  color: var(--text-tertiary);
+  font-size: 32rpx;
 }
 
 .type-picker-wrap {
@@ -110,26 +130,29 @@ page {
 }
 
 .type-picker {
-  height: 76rpx;
-  line-height: 76rpx;
-  padding: 0 22rpx;
-  border-radius: 24rpx;
-  background: rgba(255, 255, 255, 0.92);
-  border: 2rpx solid rgba(66, 165, 245, 0.14);
-  color: #4a6b85;
-  font-size: 24rpx;
-  max-width: 220rpx;
+  box-sizing: border-box;
+  height: 88rpx;
+  line-height: 84rpx;
+  padding: 0 24rpx;
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-input);
+  color: var(--text-primary);
+  font-size: 26rpx;
+  max-width: 240rpx;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* ---------- 错误提示与骨架屏 ---------- */
 .error-card {
   margin-top: 24rpx;
   padding: 24rpx 28rpx;
-  border-radius: 24rpx;
-  background: rgba(239, 83, 80, 0.08);
-  border: 2rpx solid rgba(239, 83, 80, 0.14);
+  border-radius: var(--radius-md);
+  background: var(--danger-light);
+  border: 2rpx solid var(--danger-40);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -138,22 +161,24 @@ page {
 
 .error-text {
   flex: 1;
-  color: #c62828;
+  color: var(--danger-dark);
   font-size: 26rpx;
   line-height: 1.5;
 }
 
 .retry-button {
+  flex-shrink: 0;
+  width: auto !important;
   margin: 0;
-  padding: 0 24rpx;
-  height: 60rpx;
-  line-height: 60rpx;
-  border-radius: 999rpx;
-  border: none;
-  background: #ffffff;
-  color: #1e88e5;
-  font-size: 24rpx;
-  font-weight: 600;
+  padding: 0 28rpx;
+  height: 76rpx;
+  line-height: 72rpx;
+  border: 2rpx solid var(--primary-color);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  color: var(--primary-dark);
+  font-size: 26rpx;
+  font-weight: 500;
 }
 
 .retry-button::after {
@@ -161,32 +186,34 @@ page {
 }
 
 .skeleton-list {
-  margin-top: 24rpx;
+  margin-top: 8rpx;
 }
 
 .skeleton-card {
   height: 248rpx;
-  margin-bottom: 20rpx;
-  border-radius: 30rpx;
-  background: rgba(255, 255, 255, 0.72);
-  box-shadow: 0 10rpx 26rpx rgba(30, 136, 229, 0.06);
+  margin-top: 24rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
 }
 
 .load-hint {
   margin-top: 14rpx;
-  color: #9a6b1f;
+  color: var(--warn-dark);
   font-size: 24rpx;
   line-height: 1.5;
   text-align: center;
 }
 
+/* ---------- 空状态 ---------- */
 .empty-card {
   margin-top: 24rpx;
-  padding: 64rpx 40rpx 56rpx;
-  border-radius: 32rpx;
-  background: rgba(255, 255, 255, 0.92);
-  border: 2rpx solid rgba(255, 255, 255, 0.96);
-  box-shadow: 0 16rpx 40rpx rgba(30, 136, 229, 0.08);
+  padding: 72rpx 40rpx 64rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
   text-align: center;
 }
 
@@ -194,10 +221,9 @@ page {
   width: 104rpx;
   height: 104rpx;
   margin: 0 auto;
-  border-radius: 30rpx;
-  background: linear-gradient(145deg, #64b5f6 0%, #42a5f5 58%, #2196f3 100%);
-  box-shadow: 0 16rpx 32rpx rgba(33, 150, 243, 0.22);
-  color: #ffffff;
+  border-radius: var(--radius-md);
+  background: var(--primary-light);
+  color: var(--primary-dark);
   font-size: 40rpx;
   font-weight: 700;
   display: flex;
@@ -207,7 +233,7 @@ page {
 
 .empty-title {
   margin-top: 28rpx;
-  color: #16324f;
+  color: var(--text-primary);
   font-size: 32rpx;
   font-weight: 600;
   line-height: 1.4;
@@ -215,67 +241,67 @@ page {
 
 .empty-desc {
   margin-top: 12rpx;
-  color: #7b93a8;
+  color: var(--text-secondary);
   font-size: 26rpx;
   line-height: 1.6;
 }
 
 .empty-button {
-  width: 300rpx;
-  height: 76rpx;
-  line-height: 76rpx;
+  width: 320rpx !important;
+  height: 88rpx;
+  line-height: 88rpx;
   margin: 32rpx auto 0;
   padding: 0 24rpx;
   border: none;
-  border-radius: 999rpx;
-  background: linear-gradient(135deg, #42a5f5 0%, #1e88e5 100%);
-  color: #ffffff;
-  font-size: 27rpx;
-  font-weight: 600;
+  border-radius: var(--radius-md);
+  background: var(--primary-color);
+  color: var(--text-inverse);
+  font-size: 28rpx;
+  font-weight: 500;
 }
 
 .empty-button::after {
   border: none;
 }
 
-.empty-button-hover {
-  opacity: 0.88;
-}
-
 .filter-empty {
-  padding-top: 52rpx;
+  padding-top: 56rpx;
 }
 
 .ghost-button {
-  width: 220rpx;
-  height: 68rpx;
-  line-height: 68rpx;
-  margin: 26rpx auto 0;
+  width: 260rpx !important;
+  height: 88rpx;
+  line-height: 84rpx;
+  margin: 28rpx auto 0;
   padding: 0 24rpx;
-  border: 2rpx solid rgba(66, 165, 245, 0.3);
-  border-radius: 999rpx;
+  border: 2rpx solid var(--gray-40);
+  border-radius: var(--radius-md);
   background: transparent;
-  color: #1e88e5;
-  font-size: 25rpx;
+  color: var(--text-primary);
+  font-size: 28rpx;
 }
 
 .ghost-button::after {
   border: none;
 }
 
+/* ---------- 冰箱卡片 ---------- */
 .fridge-card {
   position: relative;
   margin-top: 24rpx;
-  padding: 28rpx 28rpx 26rpx;
-  border-radius: 30rpx;
-  background: rgba(255, 255, 255, 0.93);
-  border: 2rpx solid rgba(255, 255, 255, 0.96);
-  box-shadow: 0 14rpx 36rpx rgba(30, 136, 229, 0.09);
+  padding: 28rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.fridge-card-hover {
+  background-color: var(--primary-10);
 }
 
 .fridge-card-default {
-  border-color: rgba(66, 165, 245, 0.5);
-  box-shadow: 0 16rpx 40rpx rgba(30, 136, 229, 0.15);
+  border-color: var(--primary-30);
 }
 
 .fridge-card-disabled {
@@ -295,57 +321,61 @@ page {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10rpx;
+  gap: 12rpx;
 }
 
 .fridge-name {
-  color: #16324f;
-  font-size: 31rpx;
+  color: var(--text-primary);
+  font-size: 32rpx;
   font-weight: 600;
   line-height: 1.4;
 }
 
 .tag {
   flex-shrink: 0;
-  padding: 4rpx 12rpx;
-  border-radius: 999rpx;
-  font-size: 20rpx;
+  padding: 4rpx 14rpx;
+  border-radius: var(--radius-sm);
+  font-size: 22rpx;
   line-height: 1.4;
 }
 
 .tag-default {
-  background: rgba(66, 165, 245, 0.14);
-  color: #1e88e5;
+  background: var(--primary-light);
+  color: var(--primary-dark);
 }
 
 .tag-disabled {
-  background: rgba(138, 160, 180, 0.16);
-  color: #6c8398;
+  background: var(--gray-20);
+  color: var(--text-tertiary);
 }
 
 .more-button {
   flex-shrink: 0;
-  width: 60rpx;
-  height: 50rpx;
-  line-height: 44rpx;
+  width: 72rpx;
+  height: 72rpx;
+  line-height: 68rpx;
+  margin: -6rpx -6rpx 0 0;
   text-align: center;
-  border-radius: 16rpx;
-  background: rgba(66, 165, 245, 0.08);
-  color: #607a90;
-  font-size: 30rpx;
-  letter-spacing: 2rpx;
+  border-radius: var(--radius-md);
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 32rpx;
+}
+
+.more-button-hover {
+  background: var(--primary-20);
 }
 
 .fridge-sub {
   margin-top: 12rpx;
-  color: #5b7890;
-  font-size: 25rpx;
+  color: var(--text-secondary);
+  font-size: 26rpx;
   line-height: 1.5;
 }
 
 .fridge-remark {
   margin-top: 8rpx;
-  color: #8aa0b4;
+  color: var(--text-tertiary);
   font-size: 24rpx;
   line-height: 1.5;
   overflow: hidden;
@@ -354,9 +384,9 @@ page {
 }
 
 .card-stats {
-  margin-top: 22rpx;
+  margin-top: 24rpx;
   padding-top: 20rpx;
-  border-top: 2rpx solid rgba(66, 165, 245, 0.1);
+  border-top: 2rpx solid var(--border-color);
   display: flex;
   align-items: center;
 }
@@ -368,8 +398,8 @@ page {
 }
 
 .stat-num {
-  color: #16324f;
-  font-size: 28rpx;
+  color: var(--text-primary);
+  font-size: 30rpx;
   font-weight: 600;
   line-height: 1.4;
   overflow: hidden;
@@ -378,36 +408,36 @@ page {
 }
 
 .rate-high {
-  color: #df7a20;
+  color: var(--warn-dark);
 }
 
 .stat-cap {
   margin-top: 6rpx;
-  color: #8aa0b4;
-  font-size: 22rpx;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
   line-height: 1.4;
 }
 
 .stat-divider {
   width: 2rpx;
   height: 40rpx;
-  background: rgba(66, 165, 245, 0.12);
+  background: var(--divider-color);
 }
 
 .rate-track {
-  height: 10rpx;
-  margin-top: 18rpx;
-  border-radius: 999rpx;
-  background: rgba(66, 165, 245, 0.12);
+  height: 12rpx;
+  margin-top: 20rpx;
+  border-radius: var(--radius-full);
+  background: var(--primary-10);
   overflow: hidden;
 }
 
 .rate-fill {
   height: 100%;
-  border-radius: 999rpx;
-  background: linear-gradient(90deg, #64b5f6 0%, #1e88e5 100%);
+  border-radius: var(--radius-full);
+  background: var(--gradient-btn);
 }
 
 .rate-fill-high {
-  background: linear-gradient(90deg, #ffcc80 0%, #ffa726 100%);
+  background: linear-gradient(90deg, #FFCC80 0%, #FFA726 100%);
 }

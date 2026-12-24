@@ -5,7 +5,7 @@ import { clearLoginSession, updateSessionUser } from "../../services/session";
 import type { LoginUserSnapshot } from "../../services/session";
 import { isMockEnabled } from "../../mock/mode";
 import { exitMockMode } from "../../mock/session";
-import { AVATAR_OPTIONS, getAvatarOption } from "../../utils/avatars";
+import { AVATAR_OPTIONS, getAvatarOption, getAvatarSrc, isPresetAvatar } from "../../utils/avatars";
 import type { AvatarOption } from "../../utils/avatars";
 
 interface ProfilePageData {
@@ -15,7 +15,7 @@ interface ProfilePageData {
   avatarOptions: AvatarOption[];
   currentAvatar: string;
   selectedAvatar: string;
-  selectedEmoji: string;
+  selectedSrc: string;
   avatarSaving: boolean;
   currentUsername: string;
   username: string;
@@ -32,9 +32,9 @@ Page({
     loaded: false,
     loadError: "",
     avatarOptions: AVATAR_OPTIONS,
-    currentAvatar: "ice",
-    selectedAvatar: "ice",
-    selectedEmoji: "🧊",
+    currentAvatar: "",
+    selectedAvatar: "",
+    selectedSrc: getAvatarSrc("ice"),
     avatarSaving: false,
     currentUsername: "",
     username: "",
@@ -55,7 +55,7 @@ Page({
     this.setData({ loading: true, loadError: "" });
     try {
       const info = await getUserInfo();
-      const option = getAvatarOption(info.avatar);
+      const currentAvatar = isPresetAvatar(info.avatar) ? String(info.avatar) : "";
       const username = info.username || "";
       const patch: Partial<LoginUserSnapshot> = {};
       if (info.username !== undefined) patch.username = info.username;
@@ -67,9 +67,9 @@ Page({
         loading: false,
         loaded: true,
         loadError: "",
-        currentAvatar: option.id,
-        selectedAvatar: option.id,
-        selectedEmoji: option.emoji,
+        currentAvatar,
+        selectedAvatar: currentAvatar,
+        selectedSrc: getAvatarSrc(info.avatar),
         currentUsername: username,
         username,
         mobile: (info.mobile || "").trim(),
@@ -105,7 +105,7 @@ Page({
     const option = getAvatarOption(id);
     this.setData({
       selectedAvatar: option.id,
-      selectedEmoji: option.emoji,
+      selectedSrc: option.src,
       formError: "",
     });
   },

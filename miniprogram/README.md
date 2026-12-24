@@ -38,7 +38,7 @@ miniprogram/
 │   └── user/profile        # 编辑头像与用户名
 ├── components/             # 公共组件
 ├── utils/                  # 工具函数
-├── assets/                 # 静态资源（含 tabbar 图标）
+├── assets/                 # 静态资源（tabbar 图标由 iconfont 字形渲染、预设头像 SVG 与 Web 端一致）
 ├── typings/                # 全局类型声明
 └── README.md
 ```
@@ -90,3 +90,13 @@ npm run type-check
 - 冰箱详情页支持物品列表、搜索与分类筛选、新增/编辑/删除物品、部分/全部取出；Mock 数据会同步更新物品数量与容量利用率。
 - 我的 Tab 已支持个人中心（用户信息、邮箱绑定状态）、个人资料（6 个预设头像即时更换；修改用户名后需重新登录）、账号邮箱绑定/修改与退出登录。
 - 后端接口上下文路径为 `/api`，正式联调需通过已配置的 HTTPS 合法域名访问。
+
+## 样式约定
+
+- 设计令牌集中在 `app.wxss` 的 `page` 选择器下，取值与 Web 端 `frontend/src/styles/css-variables.scss` 保持一致（尺寸按 1px = 2rpx 换算）；页面样式只引用令牌，不写死颜色。
+- 内容页背景使用 `--main-content-bg`，卡片使用 `--card-bg` + `--radius-lg` / `--radius-md` + `--shadow-sm`；认证页使用 `--gradient-page` 加细点纹理。
+- 触屏规范：可点击控件高度不小于 72rpx（主按钮、输入框、选择器为 88rpx），列表行与卡片通过 `hover-class` 提供按压反馈，底部固定操作栏与弹层需预留 `env(safe-area-inset-bottom)`。
+- 微信 `button` 组件自带宽度规则且优先级高于单类选择器：按钮需要撑满时写 `width: 100% !important`，固定宽度写具体数值加 `!important`，按内容收缩写 `width: auto !important`。
+- 按钮里只有图标时用 flex 居中（`display: flex` + `align-items: center` + `justify-content: center` + `line-height: 1`），并让 `.iconfont` 继承按钮字号（`font-size: inherit`）；用 `line-height` 做基线居中时，字号不同的图标会整体偏下。图标与文字并排的按钮保持基线对齐，但图标墨迹比汉字矮，中心会偏高约 2rpx，用 `position: relative; top` 按实测微调。
+- Tab 图标由 iconfont 字形渲染为 81×81 PNG（`home` / `fridge-line` / `cart` / `notification` / `user`，未选中 `#718096`、选中 `#42A5F5`）；这套图标是 12×12 像素网格风格，重绘时需按整数倍栅格（每格 6px）渲染并关闭抗锯齿，否则边缘发虚。
+- 小程序目前只提供浅色主题。

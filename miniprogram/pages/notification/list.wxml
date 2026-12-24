@@ -30,13 +30,13 @@
       value="{{typeIndex}}"
       bindchange="handleTypeChange"
     >
-      <view class="type-picker">{{typeLabel}} ▾</view>
+      <view class="type-picker" hover-class="tap-hover">{{typeLabel}}<text class="iconfont icon-chevron-down icon-gap-left"></text></view>
     </picker>
   </view>
 
   <view wx:if="{{loadError}}" class="error-card">
     <view class="error-text">{{loadError}}</view>
-    <button class="retry-button" bindtap="handleRetry">重新加载</button>
+    <button class="retry-button" hover-class="tap-hover" bindtap="handleRetry">重新加载</button>
   </view>
 
   <view wx:if="{{!loaded && loading}}" class="skeleton-list">
@@ -50,7 +50,7 @@
       <view class="empty-mark">信</view>
       <view class="empty-title">{{hasFilter ? "没有找到匹配的消息" : "暂无消息"}}</view>
       <view class="empty-desc">{{hasFilter ? "试试调整筛选条件" : "有新的提醒会第一时间出现在这里"}}</view>
-      <button wx:if="{{hasFilter}}" class="ghost-button" bindtap="handleClearFilters">清除筛选</button>
+      <button wx:if="{{hasFilter}}" class="ghost-button" hover-class="tap-hover" bindtap="handleClearFilters">清除筛选</button>
     </view>
 
     <view wx:else class="notification-list">
@@ -58,6 +58,7 @@
         wx:for="{{items}}"
         wx:key="id"
         class="notification-card {{item.isUnread ? 'notification-unread' : ''}}"
+        hover-class="card-hover"
         data-id="{{item.id}}"
         bindtap="handleTapNotification"
       >
@@ -74,9 +75,9 @@
         <view class="notif-content">{{item.content}}</view>
 
         <view class="card-foot">
-          <text wx:if="{{item.hasAction}}" class="notif-action">{{item.actionText}} ›</text>
+          <text wx:if="{{item.hasAction}}" class="notif-action">{{item.actionText}}<text class="iconfont icon-chevron-right icon-gap-left"></text></text>
           <text wx:else class="notif-action-empty"></text>
-          <text class="delete-link" data-id="{{item.id}}" catchtap="handleDeleteNotification">删除</text>
+          <view class="delete-link" hover-class="tap-hover" data-id="{{item.id}}" catchtap="handleDeleteNotification">删除</view>
         </view>
       </view>
 

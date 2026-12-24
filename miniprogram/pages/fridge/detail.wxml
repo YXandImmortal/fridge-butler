@@ -1,7 +1,7 @@
 <view class="page">
   <view wx:if="{{loadError}}" class="error-card">
     <view class="error-text">{{loadError}}</view>
-    <button class="retry-button" bindtap="handleRetry">重新加载</button>
+    <button class="retry-button" hover-class="tap-hover" bindtap="handleRetry">重新加载</button>
   </view>
 
   <view wx:if="{{!loaded && loading}}" class="skeleton-stack">
@@ -53,7 +53,7 @@
           confirm-type="search"
           bindinput="handleKeywordInput"
         />
-        <view wx:if="{{keyword}}" class="clear-keyword" bindtap="handleClearKeyword">×</view>
+        <view wx:if="{{keyword}}" class="clear-keyword" hover-class="tap-hover" bindtap="handleClearKeyword"><text class="iconfont icon-close"></text></view>
       </view>
       <picker
         class="category-picker-wrap"
@@ -62,26 +62,25 @@
         value="{{categoryIndex}}"
         bindchange="handleCategoryChange"
       >
-        <view class="category-picker">{{categoryLabel}} ▾</view>
+        <view class="category-picker" hover-class="tap-hover">{{categoryLabel}}<text class="iconfont icon-chevron-down icon-gap-left"></text></view>
       </picker>
     </view>
 
     <view class="list-head">
       <view class="list-title">物品列表</view>
-      <button class="add-button" hover-class="add-button-hover" bindtap="handleAddItem">＋ 新增物品</button>
     </view>
 
     <view wx:if="{{!hasItems}}" class="empty-card">
       <view class="empty-mark">物</view>
       <view class="empty-title">还没有物品</view>
       <view class="empty-desc">把食材放进这台冰箱，开始管理保质期吧</view>
-      <button class="empty-button" bindtap="handleAddItem">新增第一件物品</button>
+      <button class="empty-button" hover-class="tap-hover" bindtap="handleAddItem">新增第一件物品</button>
     </view>
 
     <view wx:elif="{{!hasFilteredItems}}" class="empty-card">
       <view class="empty-title">没有找到匹配的物品</view>
       <view class="empty-desc">试试更换关键词或筛选条件</view>
-      <button class="ghost-button" bindtap="handleClearFilters">清除筛选</button>
+      <button class="ghost-button" hover-class="tap-hover" bindtap="handleClearFilters">清除筛选</button>
     </view>
 
     <view wx:else class="item-list">
@@ -101,11 +100,13 @@
         <view class="item-actions">
           <button
             class="mini-button"
+            hover-class="tap-hover"
             data-id="{{item.id}}"
             bindtap="handleOpenTakeOut"
           >取出</button>
           <button
             class="mini-button mini-button-primary"
+            hover-class="tap-hover"
             data-id="{{item.id}}"
             bindtap="handleEditItem"
           >编辑</button>
@@ -113,6 +114,8 @@
       </view>
     </view>
   </block>
+
+  <button wx:if="{{loaded && hasItems}}" class="fab" hover-class="fab-hover" bindtap="handleAddItem" aria-label="新增物品"><text class="iconfont icon-add-box"></text></button>
 
   <view wx:if="{{takeOutVisible}}" class="modal-mask" bindtap="handleCloseTakeOut">
     <view class="modal-card" catchtap="noop">
@@ -134,14 +137,14 @@
         <text class="modal-unit">{{takeOutUnitName}}</text>
       </view>
       <view class="all-row">
-        <text class="all-link" bindtap="handleFillAllTakeOut">全部取出</text>
+        <view class="all-link" hover-class="tap-hover" bindtap="handleFillAllTakeOut">全部取出</view>
         <text class="modal-hint">最多可取出 {{takeOutCurrentText}}</text>
       </view>
       <view wx:if="{{takeOutError}}" class="modal-error">{{takeOutError}}</view>
 
       <view class="modal-actions">
-        <button class="modal-cancel {{takingOut ? 'modal-disabled' : ''}}" disabled="{{takingOut}}" bindtap="handleCloseTakeOut">取消</button>
-        <button class="modal-confirm {{takingOut ? 'modal-disabled' : ''}}" loading="{{takingOut}}" disabled="{{takingOut}}" bindtap="handleTakeOut">
+        <button class="modal-cancel {{takingOut ? 'modal-disabled' : ''}}" hover-class="tap-hover" disabled="{{takingOut}}" bindtap="handleCloseTakeOut">取消</button>
+        <button class="modal-confirm {{takingOut ? 'modal-disabled' : ''}}" hover-class="tap-hover" loading="{{takingOut}}" disabled="{{takingOut}}" bindtap="handleTakeOut">
           {{takingOut ? '取出中…' : '确认取出'}}
         </button>
       </view>

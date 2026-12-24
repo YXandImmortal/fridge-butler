@@ -2,11 +2,6 @@
   <view class="frost-dots"></view>
 
   <view class="hero">
-    <view class="hero-shelves">
-      <view class="shelf-line"></view>
-      <view class="shelf-line"></view>
-      <view class="shelf-line"></view>
-    </view>
     <view class="logo-mark">
       <view class="logo-fridge">
         <view class="logo-shelf"></view>
@@ -57,6 +52,6 @@
   </view>
 
   <view class="footer-action">
-    <text class="logout-link" bindtap="handleLogout">退出当前账号</text>
+    <view class="logout-link" hover-class="tap-hover" bindtap="handleLogout">退出当前账号</view>
   </view>
 </view>

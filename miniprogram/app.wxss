@@ -1,17 +1,132 @@
+/* =========================================================
+ * 全局样式与设计令牌
+ * 令牌取值与 Web 端 frontend/src/styles/css-variables.scss 保持一致，
+ * 尺寸按 1px = 2rpx 换算（750rpx 设计稿）。
+ * ========================================================= */
+
+@import "./styles/iconfont.wxss";
+
 page {
-  background-color: #f5f7fa;
-  color: #1f2937;
-  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  font-size: 28rpx;
+  /* ---------- 品牌色 ---------- */
+  --color-primary-50: #E3F2FD;
+  --color-primary-100: #BBDEFB;
+  --color-primary-200: #90CAF9;
+  --color-primary-300: #64B5F6;
+  --color-primary-400: #42A5F5;
+  --color-primary-500: #2196F3;
+  --primary-color: #64B5F6;
+  --primary-dark: #42A5F5;
+  --primary-light: #E3F2FD;
+  --primary-10: rgba(100, 181, 246, 0.1);
+  --primary-20: rgba(100, 181, 246, 0.2);
+  --primary-30: rgba(100, 181, 246, 0.3);
+  --primary-40: rgba(100, 181, 246, 0.4);
+
+  /* ---------- 状态色 ---------- */
+  --success-color: #81D4FA;
+  --success-light: rgba(129, 212, 250, 0.15);
+  --warn-color: #FFB74D;
+  --warn-dark: #EAA239;
+  --warning-light: rgba(255, 183, 77, 0.15);
+  --danger-color: #F87171;
+  --danger-dark: #EF5350;
+  --danger-light: rgba(248, 113, 113, 0.15);
+  --danger-40: rgba(248, 113, 113, 0.4);
+  --color-emerald: #81C784;
+  --color-purple-500: #9575CD;
+
+  /* ---------- 文本 ---------- */
+  --text-primary: #2D3748;
+  --text-secondary: #606266;
+  --text-tertiary: #718096;
+  --text-inverse: #FFFFFF;
+
+  /* ---------- 背景 ---------- */
+  --page-bg: #F2F2F2;
+  --main-content-bg: #FAFAFA;
+  --card-bg: #FFFFFF;
+  --input-bg: #F0F0F0;
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  --overlay-bg: rgba(0, 0, 0, 0.5);
+
+  /* ---------- 边框与分隔线 ---------- */
+  --border-color: rgba(0, 0, 0, 0.06);
+  --border-light: rgba(100, 181, 246, 0.15);
+  --divider-color: rgba(0, 0, 0, 0.1);
+  --gray-20: rgba(120, 120, 120, 0.2);
+  --gray-30: rgba(120, 120, 120, 0.3);
+  --gray-40: rgba(120, 120, 120, 0.4);
+
+  /* ---------- 阴影 ---------- */
+  --shadow-sm: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 16rpx 64rpx rgba(0, 0, 0, 0.1);
+  --shadow-input: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+  --shadow-footer: 0 -4rpx 20rpx rgba(0, 0, 0, 0.03);
+  --shadow-avatar: 0 8rpx 24rpx rgba(0, 0, 0, 0.15);
+
+  /* ---------- 圆角 ---------- */
+  --radius-sm: 16rpx;
+  --radius-md: 24rpx;
+  --radius-lg: 40rpx;
+  --radius-xl: 56rpx;
+  --radius-full: 9999rpx;
+
+  /* ---------- 间距（4px 基数） ---------- */
+  --space-1: 12rpx;
+  --space-2: 16rpx;
+  --space-3: 24rpx;
+  --space-4: 32rpx;
+  --space-5: 40rpx;
+  --space-6: 48rpx;
+  --space-8: 64rpx;
+  --space-10: 80rpx;
+  --space-12: 96rpx;
+
+  /* ---------- 字阶 ---------- */
+  --font-xs: 24rpx;
+  --font-sm: 26rpx;
+  --font-base: 28rpx;
+  --font-md: 32rpx;
+  --font-lg: 40rpx;
+  --font-xl: 56rpx;
+
+  /* ---------- 触屏规范 ---------- */
+  /* 最小可点击尺寸 44pt = 88rpx */
+  --tap-min: 88rpx;
+
+  /* ---------- 渐变 ---------- */
+  --gradient-page: linear-gradient(135deg, #F2F2F2 0%, #E3F2FD 100%);
+  --gradient-btn: linear-gradient(90deg, #64B5F6 0%, #81D4FA 100%);
+  --auth-dot-color: rgba(100, 181, 246, 0.16);
+
+  background-color: var(--main-content-bg);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", Arial, sans-serif;
+  font-size: var(--font-base);
+  line-height: 1.5;
 }
 
+/* ---------- 按钮宽度说明 ----------
+ * 微信 button 组件自带宽度规则，优先级高于页面的单类选择器，
+ * 因此按钮需要固定宽度或撑满时必须写 width: ... !important，
+ * 需要按内容收缩时写 width: auto !important。
+ * ---------- */
+
+/* ---------- 通用按压反馈（配合 hover-class 使用） ---------- */
+.tap-hover {
+  opacity: 0.86;
+}
+
+.card-hover {
+  background-color: var(--primary-10) !important;
+}
+
+/* ---------- 占位页（尚未实现的 Tab） ---------- */
 .placeholder-page {
-  min-height: 100vh;
   box-sizing: border-box;
-  padding: 180rpx 56rpx 80rpx;
-  background: linear-gradient(160deg, #f6fbfe 0%, #eaf6ff 52%, #dfefff 100%);
-  color: #16324f;
-  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  min-height: 100vh;
+  padding: 200rpx 56rpx 96rpx;
+  background-color: var(--main-content-bg);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -19,13 +134,12 @@ page {
 }
 
 .placeholder-mark {
-  width: 112rpx;
-  height: 112rpx;
-  border-radius: 32rpx;
-  background: linear-gradient(145deg, #64b5f6 0%, #42a5f5 58%, #2196f3 100%);
-  box-shadow: 0 18rpx 36rpx rgba(33, 150, 243, 0.22);
-  color: #ffffff;
-  font-size: 42rpx;
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: var(--radius-md);
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 48rpx;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -34,15 +148,16 @@ page {
 
 .placeholder-title {
   margin-top: 32rpx;
-  font-size: 38rpx;
+  color: var(--text-primary);
+  font-size: var(--font-lg);
   font-weight: 600;
   line-height: 1.4;
 }
 
 .placeholder-desc {
   max-width: 520rpx;
-  margin-top: 14rpx;
-  color: #7b93a8;
-  font-size: 26rpx;
+  margin-top: 16rpx;
+  color: var(--text-tertiary);
+  font-size: var(--font-sm);
   line-height: 1.6;
 }

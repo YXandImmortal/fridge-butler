@@ -4,7 +4,7 @@ import { clearLoginSession, updateSessionUser } from "../../services/session";
 import type { LoginUserSnapshot } from "../../services/session";
 import { isMockEnabled } from "../../mock/mode";
 import { exitMockMode } from "../../mock/session";
-import { getAvatarOption } from "../../utils/avatars";
+import { getAvatarSrc } from "../../utils/avatars";
 
 interface UserCenterData {
   loading: boolean;
@@ -12,8 +12,7 @@ interface UserCenterData {
   loadError: string;
   username: string;
   avatar: string;
-  avatarEmoji: string;
-  avatarLabel: string;
+  avatarSrc: string;
   email: string;
   emailBound: boolean;
   emailText: string;
@@ -33,8 +32,7 @@ Page({
     loadError: "",
     username: "",
     avatar: "ice",
-    avatarEmoji: "🧊",
-    avatarLabel: "冰块",
+    avatarSrc: getAvatarSrc("ice"),
     email: "",
     emailBound: false,
     emailText: "未绑定邮箱",
@@ -73,7 +71,6 @@ Page({
     this.setData({ loading: true, loadError: "" });
     try {
       const info = await getUserInfo();
-      const avatarOption = getAvatarOption(info.avatar);
       const email = (info.email || "").trim();
       const emailBound = Boolean(email && EMAIL_PATTERN.test(email));
       const patch: Partial<LoginUserSnapshot> = {};
@@ -91,9 +88,8 @@ Page({
         loaded: true,
         loadError: "",
         username: info.username || "未设置用户名",
-        avatar: avatarOption.id,
-        avatarEmoji: avatarOption.emoji,
-        avatarLabel: avatarOption.label,
+        avatar: info.avatar || "",
+        avatarSrc: getAvatarSrc(info.avatar),
         email,
         emailBound,
         emailText: email || "未绑定邮箱",
