@@ -242,6 +242,15 @@ Page({
     return this.data.allFridges.find((item) => item.id === id);
   },
 
+  handleOpenFridge(event: WechatMiniprogram.CustomEvent<Record<string, unknown>>) {
+    const dataset = event.currentTarget.dataset as { id?: number | string };
+    const id = Number(dataset.id);
+    if (!id) {
+      return;
+    }
+    wx.navigateTo({ url: `/pages/fridge/detail?id=${id}` });
+  },
+
   handleOpenActions(event: WechatMiniprogram.CustomEvent<Record<string, unknown>>) {
     const dataset = event.currentTarget.dataset as { id?: number | string };
     const id = Number(dataset.id);

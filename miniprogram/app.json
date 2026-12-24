@@ -5,6 +5,8 @@
     "pages/index/index",
     "pages/fridge/list",
     "pages/fridge/form",
+    "pages/fridge/detail",
+    "pages/item/form",
     "pages/purchase/tasks",
     "pages/notification/list",
     "pages/user/center"

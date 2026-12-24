@@ -1,0 +1,159 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="state-card">
+    <view class="state-title">正在加载物品信息…</view>
+  </view>
+
+  <view wx:elif="{{loadError}}" class="state-card error-card">
+    <view class="error-text">{{loadError}}</view>
+    <button class="retry-button" bindtap="handleRetryLoad">重新加载</button>
+  </view>
+
+  <block wx:elif="{{loaded}}">
+    <view class="context-card">
+      <view class="context-label">{{isEdit ? "所属冰箱" : "存放到"}}</view>
+      <view class="context-value">{{fridgeName || "未命名冰箱"}}</view>
+    </view>
+
+    <view class="form-card">
+      <view class="field">
+        <view class="field-label">物品名称<text class="required">*</text></view>
+        <input
+          class="field-input"
+          placeholder="例如：牛奶"
+          placeholder-class="field-placeholder"
+          maxlength="50"
+          value="{{itemName}}"
+          bindinput="handleNameInput"
+        />
+        <view wx:if="{{itemNameError}}" class="field-error">{{itemNameError}}</view>
+      </view>
+
+      <view class="field">
+        <view class="field-label">分类</view>
+        <picker mode="selector" range="{{categoryOptions}}" value="{{categoryIndex}}" bindchange="handleCategoryChange">
+          <view class="picker-value">
+            <text>{{categoryLabel}}</text>
+            <text class="picker-arrow">›</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <view class="field-label">单位</view>
+        <picker mode="selector" range="{{unitOptions}}" value="{{unitIndex}}" bindchange="handleUnitChange">
+          <view class="picker-value">
+            <text>{{unitLabel}}</text>
+            <text class="picker-arrow">›</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="field field-last">
+        <view class="field-label">数量<text class="required">*</text></view>
+        <input
+          class="field-input"
+          type="digit"
+          maxlength="10"
+          placeholder="例如 2 或 0.5"
+          placeholder-class="field-placeholder"
+          value="{{itemNum}}"
+          bindinput="handleNumInput"
+        />
+        <view wx:if="{{itemNumError}}" class="field-error">{{itemNumError}}</view>
+      </view>
+    </view>
+
+    <view class="form-card">
+      <view class="field">
+        <view class="field-label">存储位置</view>
+        <input
+          class="field-input"
+          placeholder="可选，例如：冷藏室上层 / 果蔬抽屉"
+          placeholder-class="field-placeholder"
+          maxlength="50"
+          value="{{storageLocation}}"
+          bindinput="handleLocationInput"
+        />
+        <view wx:if="{{locationError}}" class="field-error">{{locationError}}</view>
+      </view>
+
+      <view class="field">
+        <view class="field-label">入库日期</view>
+        <picker mode="date" value="{{storedDate}}" bindchange="handleStoredDateChange">
+          <view class="picker-value">
+            <text>{{storedDate}}</text>
+            <text class="picker-arrow">›</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <view class="field-label">生产日期</view>
+        <picker mode="date" value="{{productionDate || storedDate}}" bindchange="handleProductionDateChange">
+          <view class="picker-value">
+            <text class="{{productionDate ? '' : 'picker-placeholder'}}">{{productionDate || "可选，选择生产日期"}}</text>
+            <text class="picker-arrow">›</text>
+          </view>
+        </picker>
+        <view wx:if="{{productionDate}}" class="clear-date-link" bindtap="handleClearProductionDate">清除生产日期</view>
+      </view>
+
+      <view class="field field-last">
+        <view class="field-label">保质期（天）</view>
+        <input
+          class="field-input"
+          type="number"
+          maxlength="4"
+          placeholder="可选，例如 7"
+          placeholder-class="field-placeholder"
+          value="{{shelfLifeDays}}"
+          bindinput="handleShelfLifeInput"
+        />
+        <view wx:if="{{shelfLifeError}}" class="field-error">{{shelfLifeError}}</view>
+      </view>
+    </view>
+
+    <view class="form-card">
+      <view class="field field-last">
+        <view class="field-label">备注</view>
+        <textarea
+          class="field-textarea"
+          placeholder="可选，记录品牌、口味或食用提醒"
+          placeholder-class="field-placeholder"
+          maxlength="255"
+          auto-height
+          value="{{remark}}"
+          bindinput="handleRemarkInput"
+        />
+        <view class="field-counter">{{remarkLength}}/255</view>
+        <view wx:if="{{remarkError}}" class="field-error">{{remarkError}}</view>
+      </view>
+    </view>
+
+    <view wx:if="{{formError}}" class="form-error">{{formError}}</view>
+  </block>
+
+  <view class="bottom-bar">
+    <view class="bottom-actions">
+      <button
+        wx:if="{{isEdit}}"
+        class="delete-button {{(submitting || loading || loadFailed || deleting) ? 'button-disabled' : ''}}"
+        hover-class="delete-button-hover"
+        loading="{{deleting}}"
+        disabled="{{submitting || loading || loadFailed || deleting}}"
+        bindtap="handleDelete"
+      >
+        {{deleting ? "删除中…" : "删除物品"}}
+      </button>
+      <button
+        class="submit-button {{(submitting || loading || loadFailed || deleting) ? 'button-disabled' : ''}}"
+        hover-class="submit-button-hover"
+        loading="{{submitting}}"
+        disabled="{{submitting || loading || loadFailed || deleting}}"
+        bindtap="handleSubmit"
+      >
+        {{submitting ? "保存中…" : (isEdit ? "保存修改" : "确认存放")}}
+      </button>
+    </view>
+  </view>
+</view>

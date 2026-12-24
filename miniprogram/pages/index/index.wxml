@@ -76,7 +76,8 @@
           wx:for="{{fridges}}"
           wx:key="id"
           class="fridge-row"
-          bindtap="handleViewFridges"
+          data-id="{{item.id}}"
+          bindtap="handleOpenFridge"
         >
           <view class="fridge-main">
             <view class="fridge-name-line">

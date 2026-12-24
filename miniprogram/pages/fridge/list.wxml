@@ -62,7 +62,7 @@
       wx:key="id"
       class="fridge-card {{item.isDefault ? 'fridge-card-default' : ''}} {{!item.status ? 'fridge-card-disabled' : ''}}"
       data-id="{{item.id}}"
-      bindtap="handleOpenActions"
+      bindtap="handleOpenFridge"
     >
       <view class="card-top">
         <view class="name-line">

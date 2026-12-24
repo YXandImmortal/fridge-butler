@@ -1,0 +1,150 @@
+<view class="page">
+  <view wx:if="{{loadError}}" class="error-card">
+    <view class="error-text">{{loadError}}</view>
+    <button class="retry-button" bindtap="handleRetry">重新加载</button>
+  </view>
+
+  <view wx:if="{{!loaded && loading}}" class="skeleton-stack">
+    <view class="skeleton-hero"></view>
+    <view class="skeleton-item"></view>
+    <view class="skeleton-item"></view>
+    <view class="skeleton-item"></view>
+  </view>
+
+  <block wx:if="{{loaded}}">
+    <view class="hero-card">
+      <view class="hero-title-row">
+        <text class="hero-name">{{fridgeName}}</text>
+        <text wx:if="{{isDefault}}" class="tag tag-default">默认</text>
+        <text wx:if="{{!status}}" class="tag tag-disabled">已停用</text>
+      </view>
+      <view class="hero-sub">{{fridgeTypeName}}<text wx:if="{{addressText}}"> · {{addressText}}</text></view>
+      <view wx:if="{{remark}}" class="hero-remark">{{remark}}</view>
+
+      <view class="hero-stats">
+        <view class="stat-cell">
+          <view class="stat-num">{{itemCount}}</view>
+          <view class="stat-cap">物品</view>
+        </view>
+        <view class="stat-divider"></view>
+        <view class="stat-cell">
+          <view class="stat-num">{{capacityText}}</view>
+          <view class="stat-cap">容量</view>
+        </view>
+        <view class="stat-divider"></view>
+        <view class="stat-cell">
+          <view class="stat-num {{rateWarning ? 'rate-high' : ''}}">{{rateText}}</view>
+          <view class="stat-cap">利用率</view>
+        </view>
+      </view>
+
+      <view wx:if="{{hasRate}}" class="rate-track">
+        <view class="rate-fill {{rateWarning ? 'rate-fill-high' : ''}}" style="width: {{rateWidth}}%;"></view>
+      </view>
+    </view>
+
+    <view class="toolbar">
+      <view class="search-box">
+        <input
+          class="search-input"
+          placeholder="搜索物品名称 / 位置 / 备注"
+          placeholder-class="search-placeholder"
+          value="{{keyword}}"
+          confirm-type="search"
+          bindinput="handleKeywordInput"
+        />
+        <view wx:if="{{keyword}}" class="clear-keyword" bindtap="handleClearKeyword">×</view>
+      </view>
+      <picker
+        class="category-picker-wrap"
+        mode="selector"
+        range="{{categoryOptions}}"
+        value="{{categoryIndex}}"
+        bindchange="handleCategoryChange"
+      >
+        <view class="category-picker">{{categoryLabel}} ▾</view>
+      </picker>
+    </view>
+
+    <view class="list-head">
+      <view class="list-title">物品列表</view>
+      <button class="add-button" hover-class="add-button-hover" bindtap="handleAddItem">＋ 新增物品</button>
+    </view>
+
+    <view wx:if="{{!hasItems}}" class="empty-card">
+      <view class="empty-mark">物</view>
+      <view class="empty-title">还没有物品</view>
+      <view class="empty-desc">把食材放进这台冰箱，开始管理保质期吧</view>
+      <button class="empty-button" bindtap="handleAddItem">新增第一件物品</button>
+    </view>
+
+    <view wx:elif="{{!hasFilteredItems}}" class="empty-card">
+      <view class="empty-title">没有找到匹配的物品</view>
+      <view class="empty-desc">试试更换关键词或筛选条件</view>
+      <button class="ghost-button" bindtap="handleClearFilters">清除筛选</button>
+    </view>
+
+    <view wx:else class="item-list">
+      <view wx:for="{{filteredItems}}" wx:key="id" class="item-card">
+        <view class="item-main">
+          <view class="item-title-row">
+            <text class="item-name">{{item.itemName}}</text>
+            <text class="item-qty">{{item.quantityText}}</text>
+          </view>
+          <view class="item-tags">
+            <text class="item-tag">{{item.categoryName}}</text>
+            <text class="item-tag item-tag-loc">{{item.storageLocation}}</text>
+          </view>
+          <view class="item-meta">{{item.storedDateText}} · {{item.shelfLifeText}}</view>
+          <view wx:if="{{item.remark}}" class="item-remark">{{item.remark}}</view>
+        </view>
+        <view class="item-actions">
+          <button
+            class="mini-button"
+            data-id="{{item.id}}"
+            bindtap="handleOpenTakeOut"
+          >取出</button>
+          <button
+            class="mini-button mini-button-primary"
+            data-id="{{item.id}}"
+            bindtap="handleEditItem"
+          >编辑</button>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <view wx:if="{{takeOutVisible}}" class="modal-mask" bindtap="handleCloseTakeOut">
+    <view class="modal-card" catchtap="noop">
+      <view class="modal-title">取出物品</view>
+      <view class="modal-desc">「{{takeOutItemName}}」当前库存 {{takeOutCurrentText}}</view>
+
+      <view class="modal-label">取出数量</view>
+      <view class="modal-input-row">
+        <input
+          class="modal-input"
+          type="digit"
+          maxlength="10"
+          placeholder="请输入取出数量"
+          placeholder-class="modal-placeholder"
+          value="{{takeOutNum}}"
+          disabled="{{takingOut}}"
+          bindinput="handleTakeOutInput"
+        />
+        <text class="modal-unit">{{takeOutUnitName}}</text>
+      </view>
+      <view class="all-row">
+        <text class="all-link" bindtap="handleFillAllTakeOut">全部取出</text>
+        <text class="modal-hint">最多可取出 {{takeOutCurrentText}}</text>
+      </view>
+      <view wx:if="{{takeOutError}}" class="modal-error">{{takeOutError}}</view>
+
+      <view class="modal-actions">
+        <button class="modal-cancel {{takingOut ? 'modal-disabled' : ''}}" disabled="{{takingOut}}" bindtap="handleCloseTakeOut">取消</button>
+        <button class="modal-confirm {{takingOut ? 'modal-disabled' : ''}}" loading="{{takingOut}}" disabled="{{takingOut}}" bindtap="handleTakeOut">
+          {{takingOut ? '取出中…' : '确认取出'}}
+        </button>
+      </view>
+    </view>
+  </view>
+</view>

@@ -221,6 +221,16 @@ Page({
     wx.switchTab({ url: "/pages/fridge/list" });
   },
 
+  handleOpenFridge(event: WechatMiniprogram.CustomEvent<Record<string, unknown>>) {
+    const dataset = event.currentTarget.dataset as { id?: number | string };
+    const id = Number(dataset.id);
+    if (!id) {
+      wx.switchTab({ url: "/pages/fridge/list" });
+      return;
+    }
+    wx.navigateTo({ url: `/pages/fridge/detail?id=${id}` });
+  },
+
   handleNoticeTap() {
     wx.switchTab({ url: "/pages/notification/list" });
   },
