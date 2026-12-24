@@ -419,7 +419,7 @@ export function createInitialPurchasePlanRecords(): PurchasePlanVO[] {
   const mainFridgeId = fridgeRecords[0].fridge.id ?? 101;
   const livingFridgeId = fridgeRecords[1].fridge.id ?? 102;
   const spareFridgeId = fridgeRecords[2].fridge.id ?? 103;
-  return [
+  const records: PurchasePlanVO[] = [
     {
       id: 101,
       fridgeId: mainFridgeId,
@@ -467,6 +467,13 @@ export function createInitialPurchasePlanRecords(): PurchasePlanVO[] {
       ],
     },
   ];
+  records.forEach((plan) => {
+    (plan.items || []).forEach((item, index) => {
+      item.id = (plan.id ?? 0) * 100 + index + 1;
+      item.planId = plan.id;
+    });
+  });
+  return records;
 }
 
 /** 创建 Mock 特殊场景模板列表 */

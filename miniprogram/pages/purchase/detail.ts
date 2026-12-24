@@ -196,6 +196,13 @@ Page({
     wx.navigateTo({ url: `/pages/purchase/form?id=${this.data.planId}` });
   },
 
+  handleCheckIn() {
+    if (!this.data.canEdit || this.data.submitting) {
+      return;
+    }
+    wx.navigateTo({ url: `/pages/purchase/checkin?id=${this.data.planId}` });
+  },
+
   handleCancel() {
     if (!this.data.canEdit || this.data.submitting) {
       return;

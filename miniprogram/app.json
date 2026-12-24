@@ -10,6 +10,7 @@
     "pages/purchase/tasks",
     "pages/purchase/detail",
     "pages/purchase/form",
+    "pages/purchase/checkin",
     "pages/notification/list",
     "pages/user/center",
     "pages/user/email",

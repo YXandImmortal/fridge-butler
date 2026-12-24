@@ -182,3 +182,51 @@ export function recommendPurchase(data: PurchaseRecommendRequest): Promise<Purch
 export function listSceneTemplates(): Promise<SceneTemplateVO[]> {
   return http.get<SceneTemplateVO[]>("/purchase/scene-templates");
 }
+
+/** 核对入库物品请求 */
+export interface PurchasePlanSettleItemRequest {
+  planItemId?: number;
+  itemName?: string;
+  categoryId?: number;
+  itemUnitId?: number;
+  /** 是否跳过（本次没有采购） */
+  skip: boolean;
+  actualNum?: number;
+  productionDate?: string;
+  shelfLifeDays?: number;
+  storageLocation?: string;
+  remark?: string;
+  /** 覆盖方案的入库标记：true=强制入库，false=强制不入库 */
+  forceStoreInFridge?: boolean;
+}
+
+/** 核对入库请求（原有物品必须全部覆盖） */
+export interface PurchasePlanSettleRequest {
+  items: PurchasePlanSettleItemRequest[];
+}
+
+/** 核对入库结果 */
+export interface PurchasePlanSettleResultVO {
+  planId?: number;
+  settledCount?: number;
+  notStoredCount?: number;
+  skippedCount?: number;
+  expGained?: number;
+  badgeExpTotal?: number;
+  dailyExpToday?: number;
+  dailyExpLimit?: number;
+  leveledUp?: boolean;
+  currentLevel?: number;
+  level?: unknown;
+  badgesUnlocked?: unknown[];
+}
+
+/**
+ * 采购方案核对入库结算（仅待采购状态）。
+ */
+export function settlePurchasePlan(
+  id: number,
+  data: PurchasePlanSettleRequest,
+): Promise<PurchasePlanSettleResultVO> {
+  return http.post<PurchasePlanSettleResultVO>(`/purchase/plan/${id}/settle`, data);
+}

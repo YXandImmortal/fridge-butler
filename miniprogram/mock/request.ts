@@ -743,8 +743,16 @@ function buildPurchasePlanItems(rawItems: unknown): { items?: PurchasePlanItemVO
   return { items };
 }
 
+function assignPurchaseItemIds(plan: PurchasePlanVO): void {
+  const planId = plan.id ?? 0;
+  (plan.items || []).forEach((item, index) => {
+    item.id = planId * 100 + index + 1;
+    item.planId = planId;
+  });
+}
+
 function parsePurchasePlanPath(path: string): { id: number; action?: string } | null {
-  const match = /^\/purchase\/plan\/(\d+)(?:\/(cancel|send-email))?$/.exec(path);
+  const match = /^\/purchase\/plan\/(\d+)(?:\/(cancel|send-email|settle))?$/.exec(path);
   if (!match) {
     return null;
   }
@@ -877,6 +885,7 @@ function handlePurchaseRequest(method: string, path: string, data: unknown): Moc
       updateTime: now,
       items: itemsResult.items,
     };
+    assignPurchaseItemIds(plan);
     purchasePlanRecords.unshift(plan);
     return ok(toPurchasePlanVO(plan));
   }
@@ -916,6 +925,7 @@ function handlePurchaseRequest(method: string, path: string, data: unknown): Moc
       items: itemsResult.items,
       updateTime: nowText(),
     };
+    assignPurchaseItemIds(updated);
     purchasePlanRecords[index] = updated;
     return ok(toPurchasePlanVO(updated));
   }
@@ -941,6 +951,193 @@ function handlePurchaseRequest(method: string, path: string, data: unknown): Moc
       return fail(400, 400, "只有待采购状态的计划可以发送邮件");
     }
     return ok(null);
+  }
+
+  if (planPath.action === "settle" && method === "POST") {
+    if (plan.planStatus !== 1) {
+      return fail(400, 400, "只有待采购状态的计划可以入库结算");
+    }
+    const payload = asRecord(data);
+    const rawItems = payload.items;
+    if (!Array.isArray(rawItems) || rawItems.length === 0) {
+      return fail(400, 400, "核对列表不能为空");
+    }
+
+    const categories = createMockItemCategories();
+    const units = createMockItemUnits();
+    const existingItems = plan.items || [];
+    const existingMap = new Map<number, PurchasePlanItemVO>();
+    for (const item of existingItems) {
+      if (item.id !== undefined) {
+        existingMap.set(item.id, item);
+      }
+    }
+
+    const coveredIds = new Set<number>();
+    const settledItems: PurchasePlanItemVO[] = [];
+    let maxItemId = existingItems.reduce((max, item) => Math.max(max, item.id ?? 0), 0);
+    let settledCount = 0;
+    let notStoredCount = 0;
+    let skippedCount = 0;
+
+    for (const rawItem of rawItems) {
+      const entry = asRecord(rawItem);
+      const planItemId = asOptionalNumber(entry.planItemId);
+      const skip = entry.skip === true;
+      const itemName = typeof entry.itemName === "string" ? entry.itemName.trim() : "";
+      const categoryId = asOptionalNumber(entry.categoryId);
+      const itemUnitId = asOptionalNumber(entry.itemUnitId);
+      const actualNum = parsePositiveNumber(entry.actualNum);
+      const category = categories.find((item) => item.id === categoryId);
+      const unit = units.find((item) => item.id === itemUnitId);
+      const forceStore = asOptionalBoolean(entry.forceStoreInFridge);
+
+      if (planItemId !== undefined) {
+        const existing = existingMap.get(planItemId);
+        if (!existing) {
+          return fail(404, 404, "采购方案物品不存在");
+        }
+        coveredIds.add(planItemId);
+        if (!skip) {
+          if (actualNum === undefined) {
+            return fail(400, 400, "非跳过项的实际数量必须大于0");
+          }
+          if (categoryId !== undefined && !category) {
+            return fail(400, 400, "分类不存在");
+          }
+          if (itemUnitId !== undefined && !unit) {
+            return fail(400, 400, "单位不存在");
+          }
+        }
+        const shouldStore = forceStore !== undefined ? forceStore : existing.storeInFridge !== false;
+        settledItems.push({
+          ...existing,
+          itemName: itemName || existing.itemName,
+          categoryId: categoryId ?? existing.categoryId,
+          categoryName: category?.categoryName ?? existing.categoryName,
+          itemUnitId: itemUnitId ?? existing.itemUnitId,
+          itemUnitName: unit?.unitName ?? existing.itemUnitName,
+          unitTypeId: unit?.unitTypeId ?? existing.unitTypeId,
+          unitTypeName: unit?.unitTypeName ?? existing.unitTypeName,
+          actualNum: skip ? undefined : actualNum,
+          productionDate: asOptionalString(entry.productionDate),
+          shelfLifeDays: asOptionalNumber(entry.shelfLifeDays),
+          storageLocation: asOptionalString(entry.storageLocation),
+          remark: asOptionalString(entry.remark),
+          storeInFridge: shouldStore,
+          status: skip ? 3 : shouldStore ? 2 : 4,
+        });
+        if (skip) {
+          skippedCount += 1;
+        } else if (shouldStore) {
+          settledCount += 1;
+        } else {
+          notStoredCount += 1;
+        }
+        continue;
+      }
+
+      if (skip) {
+        return fail(400, 400, "新增物品不能跳过");
+      }
+      if (!itemName) {
+        return fail(400, 400, "新增物品名称不能为空");
+      }
+      if (categoryId === undefined || !category) {
+        return fail(400, 400, "新增物品分类不能为空");
+      }
+      if (itemUnitId === undefined || !unit) {
+        return fail(400, 400, "新增物品单位不能为空");
+      }
+      if (actualNum === undefined) {
+        return fail(400, 400, "新增物品实际数量必须大于0");
+      }
+      const shouldStore = forceStore !== undefined ? forceStore : true;
+      maxItemId += 1;
+      settledItems.push({
+        id: maxItemId,
+        planId: plan.id,
+        itemName,
+        categoryId,
+        categoryName: category.categoryName,
+        plannedNum: actualNum,
+        itemUnitId,
+        itemUnitName: unit.unitName,
+        unitTypeId: unit.unitTypeId,
+        unitTypeName: unit.unitTypeName,
+        actualNum,
+        productionDate: asOptionalString(entry.productionDate),
+        shelfLifeDays: asOptionalNumber(entry.shelfLifeDays),
+        storageLocation: asOptionalString(entry.storageLocation),
+        remark: asOptionalString(entry.remark),
+        storeInFridge: shouldStore,
+        status: shouldStore ? 2 : 4,
+      });
+      if (shouldStore) {
+        settledCount += 1;
+      } else {
+        notStoredCount += 1;
+      }
+    }
+
+    for (const item of existingItems) {
+      if (item.id !== undefined && !coveredIds.has(item.id)) {
+        return fail(400, 400, "请完成所有物品的核对");
+      }
+    }
+
+    const now = nowText();
+    const today = now.slice(0, 10);
+    let maxFridgeItemId = itemRecords.reduce((max, item) => Math.max(max, item.id ?? 0), 1000);
+    for (const item of settledItems) {
+      if (item.status !== 2) {
+        continue;
+      }
+      maxFridgeItemId += 1;
+      itemRecords.unshift({
+        id: maxFridgeItemId,
+        fridgeId: plan.fridgeId,
+        itemName: item.itemName,
+        categoryId: item.categoryId,
+        categoryName: item.categoryName,
+        itemUnitId: item.itemUnitId,
+        unitName: item.itemUnitName,
+        unitTypeId: item.unitTypeId,
+        unitTypeName: item.unitTypeName,
+        itemNum: item.actualNum,
+        storageLocation: item.storageLocation,
+        storedDate: today,
+        productionDate: item.productionDate,
+        shelfLifeDays: item.shelfLifeDays,
+        remark: item.remark,
+        createTime: now,
+        updateTime: now,
+      });
+      if (plan.fridgeId !== undefined) {
+        syncFridgeItemStats(plan.fridgeId, 1);
+      }
+    }
+
+    purchasePlanRecords[index] = {
+      ...plan,
+      planStatus: 2,
+      items: settledItems,
+      updateTime: now,
+    };
+
+    return ok({
+      planId: plan.id,
+      settledCount,
+      notStoredCount,
+      skippedCount,
+      expGained: 20,
+      badgeExpTotal: 0,
+      dailyExpToday: 20,
+      dailyExpLimit: 150,
+      leveledUp: false,
+      currentLevel: 1,
+      badgesUnlocked: [],
+    });
   }
 
   return null;

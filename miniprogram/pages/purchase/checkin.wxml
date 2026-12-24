@@ -1,0 +1,172 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="state-card">
+    <view class="state-title">正在加载采购方案…</view>
+  </view>
+
+  <view wx:elif="{{loadError}}" class="state-card error-card">
+    <view class="error-text">{{loadError}}</view>
+    <button class="retry-button" hover-class="tap-hover" bindtap="handleRetry">重新加载</button>
+  </view>
+
+  <view wx:elif="{{result}}" class="result-card">
+    <view class="result-mark"><text class="iconfont icon-check"></text></view>
+    <view class="result-title">结算完成</view>
+    <view class="result-stats">
+      <view class="stat-cell">
+        <view class="stat-num">{{result.settledCount}}</view>
+        <view class="stat-cap">入库</view>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-cell">
+        <view class="stat-num">{{result.notStoredCount}}</view>
+        <view class="stat-cap">不入库</view>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-cell">
+        <view class="stat-num">{{result.skippedCount}}</view>
+        <view class="stat-cap">跳过</view>
+      </view>
+    </view>
+    <view wx:if="{{result.expGained > 0}}" class="result-exp">经验 +{{result.expGained}}</view>
+    <button class="note-button note-button-primary" hover-class="note-button-hover" bindtap="handleFinish">完成</button>
+  </view>
+
+  <block wx:else>
+    <view class="plan-card">
+      <view class="plan-name">{{planName}}</view>
+      <view class="plan-meta">目标冰箱：{{fridgeName}} · 原方案 {{totalCount}} 件物品</view>
+      <view class="step-indicator">
+        <view class="step {{step === 1 ? 'step-active' : ''}}">1 核对采购物品</view>
+        <view class="step-arrow"><text class="iconfont icon-arrow-right"></text></view>
+        <view class="step {{step === 2 ? 'step-active' : ''}}">2 填写入库信息</view>
+      </view>
+    </view>
+
+    <view class="tips-note">
+      <text class="iconfont icon-info-box tips-icon"></text>
+      <text wx:if="{{step === 1}}">请确认每件物品是否采购，并可修改名称、分类、单位、数量。</text>
+      <text wx:else>请确认已采购物品的入库方式与存放信息；存放位置留空时将由 AI 自动补全。</text>
+    </view>
+
+    <block wx:if="{{step === 1}}">
+      <view class="toolbar">
+        <button class="mini-button" hover-class="tap-hover" bindtap="handleBuyAll">全部采购</button>
+        <button class="mini-button" hover-class="tap-hover" bindtap="handleSkipAll">全部不采购</button>
+      </view>
+
+      <view wx:for="{{items}}" wx:key="key" class="item-card {{item.bought ? '' : 'item-card-skipped'}}">
+        <view class="item-head">
+          <view class="item-index">物品 {{index + 1}}</view>
+          <view wx:if="{{item.isNew}}" class="tag tag-new">新增</view>
+          <view class="item-remove" hover-class="tap-hover" data-index="{{index}}" bindtap="handleRemoveItem"><text class="iconfont icon-close"></text></view>
+        </view>
+
+        <input class="field-input" placeholder="物品名称" placeholder-class="field-placeholder" maxlength="100" value="{{item.itemName}}" data-index="{{index}}" bindinput="handleNameInput" />
+        <view wx:if="{{item.nameError}}" class="field-error">{{item.nameError}}</view>
+
+        <view class="item-row">
+          <input class="field-input item-num" type="digit" placeholder="实际数量" placeholder-class="field-placeholder" maxlength="10" value="{{item.actualNum}}" data-index="{{index}}" bindinput="handleNumInput" />
+          <view class="item-picker-wrap">
+            <picker mode="selector" range="{{unitLabels}}" value="{{item.unitIndex}}" data-index="{{index}}" bindchange="handleUnitChange">
+              <view class="picker-value picker-value-compact" hover-class="tap-hover">
+                <text class="{{item.unitIndex > 0 ? '' : 'picker-placeholder'}}">{{item.unitLabel}}</text>
+                <text class="iconfont icon-chevron-down picker-arrow"></text>
+              </view>
+            </picker>
+          </view>
+        </view>
+        <view wx:if="{{item.numError || item.unitError}}" class="field-error">{{item.numError || item.unitError}}</view>
+
+        <view class="item-row">
+          <view class="item-picker-wrap">
+            <picker mode="selector" range="{{categoryLabels}}" value="{{item.categoryIndex}}" data-index="{{index}}" bindchange="handleCategoryChange">
+              <view class="picker-value picker-value-compact" hover-class="tap-hover">
+                <text class="{{item.categoryIndex > 0 ? '' : 'picker-placeholder'}}">{{item.categoryLabel}}</text>
+                <text class="iconfont icon-chevron-down picker-arrow"></text>
+              </view>
+            </picker>
+          </view>
+        </view>
+        <view wx:if="{{item.categoryError}}" class="field-error">{{item.categoryError}}</view>
+
+        <view class="switch-row">
+          <view class="switch-copy">
+            <view class="switch-title">已采购</view>
+            <view class="switch-desc">不采购的物品会在结算时跳过</view>
+          </view>
+          <switch checked="{{item.bought}}" color="#64B5F6" data-index="{{index}}" bindchange="handleBoughtChange" />
+        </view>
+      </view>
+
+      <button class="add-item-button" hover-class="add-item-button-hover" bindtap="handleAddItem"><text class="iconfont icon-add-box icon-gap-right"></text>新增物品</button>
+    </block>
+
+    <block wx:else>
+      <view wx:if="{{!purchasedCount}}" class="empty-tip">当前没有已采购物品，所有原有物品将被跳过。</view>
+
+      <block wx:for="{{items}}" wx:key="key">
+        <view wx:if="{{item.bought}}" class="item-card">
+          <view class="item-head">
+            <view class="item-index">{{item.itemName}}</view>
+            <view class="item-qty">{{item.actualNum}} {{item.unitLabel}}</view>
+          </view>
+
+          <view class="switch-row">
+            <view class="switch-copy">
+              <view class="switch-title">存入冰箱</view>
+              <view class="switch-desc">关闭则记为已采购不入库</view>
+            </view>
+            <switch checked="{{item.storeInFridge}}" color="#64B5F6" data-index="{{index}}" bindchange="handleStoreChange" />
+          </view>
+
+          <block wx:if="{{item.storeInFridge}}">
+            <view class="field">
+              <view class="field-label">生产日期</view>
+              <picker mode="date" value="{{item.productionDate}}" data-index="{{index}}" bindchange="handleProductionDateChange">
+                <view class="picker-value picker-value-compact" hover-class="tap-hover">
+                  <text class="{{item.productionDate ? '' : 'picker-placeholder'}}">{{item.productionDate || '可选，选择生产日期'}}</text>
+                  <text class="iconfont icon-chevron-right picker-arrow"></text>
+                </view>
+              </picker>
+            </view>
+            <view class="field">
+              <view class="field-label">保质期（天）</view>
+              <input class="field-input" type="number" placeholder="可选，例如 7" placeholder-class="field-placeholder" maxlength="4" value="{{item.shelfLifeDays}}" data-index="{{index}}" bindinput="handleShelfLifeInput" />
+            </view>
+            <view class="field">
+              <view class="field-label">存放位置</view>
+              <input class="field-input" placeholder="留空将由 AI 自动补全" placeholder-class="field-placeholder" maxlength="100" value="{{item.storageLocation}}" data-index="{{index}}" bindinput="handleLocationInput" />
+            </view>
+            <view class="field field-last">
+              <view class="field-label">备注</view>
+              <input class="field-input" placeholder="可选" placeholder-class="field-placeholder" maxlength="255" value="{{item.remark}}" data-index="{{index}}" bindinput="handleRemarkInput" />
+            </view>
+          </block>
+        </view>
+      </block>
+
+      <view class="progress-card">
+        <view class="progress-bar">
+          <view wx:if="{{storedPercent > 0}}" class="segment segment-stored" style="width: {{storedPercent}}%;"></view>
+          <view wx:if="{{notStoredPercent > 0}}" class="segment segment-not-stored" style="width: {{notStoredPercent}}%;"></view>
+          <view wx:if="{{skippedPercent > 0}}" class="segment segment-skipped" style="width: {{skippedPercent}}%;"></view>
+        </view>
+        <view class="progress-legend">
+          <view class="legend-item"><view class="legend-dot dot-stored"></view>入库 {{storedCount}}</view>
+          <view class="legend-item"><view class="legend-dot dot-not-stored"></view>不入库 {{notStoredCount}}</view>
+          <view class="legend-item"><view class="legend-dot dot-skipped"></view>跳过 {{skippedCount}}</view>
+        </view>
+      </view>
+    </block>
+
+    <view wx:if="{{formError}}" class="form-error">{{formError}}</view>
+  </block>
+
+  <view wx:if="{{!loading && !loadError && !result}}" class="bottom-bar">
+    <view class="bottom-actions">
+      <button wx:if="{{step === 2}}" class="note-button note-button-default" hover-class="note-button-hover" disabled="{{submitting}}" bindtap="handlePrevStep">上一步</button>
+      <button wx:if="{{step === 1}}" class="note-button note-button-primary" hover-class="note-button-hover" bindtap="handleNextStep">下一步</button>
+      <button wx:if="{{step === 2}}" class="note-button note-button-primary" hover-class="note-button-hover" loading="{{submitting}}" disabled="{{submitting}}" bindtap="handleSubmit">确认入库</button>
+    </view>
+  </view>
+</view>

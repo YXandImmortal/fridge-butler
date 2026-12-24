@@ -292,8 +292,18 @@ page {
   background: var(--color-primary-100);
 }
 
-.delete-row {
+.cancel-row {
   margin-top: 24rpx;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--warn-dark);
+  font-size: 28rpx;
+}
+
+.delete-row {
+  margin-top: 8rpx;
   height: 88rpx;
   display: flex;
   align-items: center;

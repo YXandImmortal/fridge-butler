@@ -67,6 +67,10 @@
       <text class="iconfont icon-mail icon-gap-right"></text>发送至邮箱
     </button>
 
+    <view wx:if="{{canEdit}}" class="cancel-row" hover-class="tap-hover" bindtap="handleCancel">
+      <text class="iconfont icon-close icon-gap-right"></text>取消方案
+    </view>
+
     <view wx:if="{{canDelete}}" class="delete-row" hover-class="tap-hover" bindtap="handleDelete">
       <text class="iconfont icon-trash icon-gap-right"></text>删除方案
     </view>
@@ -76,8 +80,8 @@
 
   <view wx:if="{{loaded && canEdit}}" class="bottom-bar">
     <view class="bottom-actions">
-      <button class="note-button note-button-default" hover-class="note-button-hover" disabled="{{submitting}}" bindtap="handleCancel">取消方案</button>
-      <button class="note-button note-button-primary" hover-class="note-button-hover" disabled="{{submitting}}" bindtap="handleEdit">修改方案</button>
+      <button class="note-button note-button-default" hover-class="note-button-hover" disabled="{{submitting}}" bindtap="handleEdit">修改方案</button>
+      <button class="note-button note-button-primary" hover-class="note-button-hover" disabled="{{submitting}}" bindtap="handleCheckIn">采购完成</button>
     </view>
   </view>
 </view>
