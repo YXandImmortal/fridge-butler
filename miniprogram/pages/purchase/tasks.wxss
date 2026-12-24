@@ -1,1 +1,348 @@
-/* 占位页样式复用 app.wxss 中的 placeholder-* 类 */
+/* =========================================================
+ * 采购任务
+ * 设计语言对齐 Web 端 PurchaseTaskView：顶部标题卡 + 状态切换 + 方案卡片。
+ * 触屏：状态切换 72rpx，新建按钮 80rpx，卡片整块可点。
+ * ========================================================= */
+
+page {
+  background-color: var(--main-content-bg);
+}
+
+.page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 24rpx 32rpx calc(48rpx + env(safe-area-inset-bottom));
+}
+
+/* ---------- 顶部标题卡 ---------- */
+.summary-card {
+  padding: 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.summary-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.summary-title {
+  color: var(--text-primary);
+  font-size: 36rpx;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.summary-meta {
+  margin-top: 10rpx;
+  color: var(--text-secondary);
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+
+.create-button {
+  flex-shrink: 0;
+  width: auto !important;
+  margin: 0;
+  padding: 0 28rpx;
+  height: 80rpx;
+  line-height: 80rpx;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--primary-color);
+  color: var(--text-inverse);
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.create-button::after {
+  border: none;
+}
+
+/* 图标墨迹比汉字矮，按基线对齐时中心偏高约 2rpx，这里下移对齐 */
+.create-button .iconfont {
+  position: relative;
+  top: 2rpx;
+}
+
+.create-button-hover {
+  background: var(--primary-dark);
+}
+
+/* ---------- 状态切换 ---------- */
+.status-tabs {
+  margin-top: 24rpx;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.status-tab {
+  flex: 1;
+  height: 72rpx;
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 26rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.status-tab-active {
+  background: var(--primary-light);
+  border-color: var(--primary-30);
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+
+/* ---------- 错误提示与骨架屏 ---------- */
+.error-card {
+  margin-top: 24rpx;
+  padding: 24rpx 28rpx;
+  border-radius: var(--radius-md);
+  background: var(--danger-light);
+  border: 2rpx solid var(--danger-40);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.error-text {
+  flex: 1;
+  color: var(--danger-dark);
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+
+.retry-button {
+  flex-shrink: 0;
+  width: auto !important;
+  margin: 0;
+  padding: 0 28rpx;
+  height: 76rpx;
+  line-height: 72rpx;
+  border: 2rpx solid var(--primary-color);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  color: var(--primary-dark);
+  font-size: 26rpx;
+  font-weight: 500;
+}
+
+.retry-button::after {
+  border: none;
+}
+
+.skeleton-list {
+  margin-top: 8rpx;
+}
+
+.skeleton-card {
+  height: 248rpx;
+  margin-top: 24rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---------- 空状态 ---------- */
+.empty-card {
+  margin-top: 24rpx;
+  padding: 72rpx 40rpx 64rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.empty-mark {
+  width: 104rpx;
+  height: 104rpx;
+  margin: 0 auto;
+  border-radius: var(--radius-md);
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 40rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-title {
+  margin-top: 28rpx;
+  color: var(--text-primary);
+  font-size: 32rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.empty-desc {
+  margin-top: 12rpx;
+  color: var(--text-secondary);
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+.empty-button {
+  width: 320rpx !important;
+  height: 88rpx;
+  line-height: 88rpx;
+  margin: 32rpx auto 0;
+  padding: 0 24rpx;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--primary-color);
+  color: var(--text-inverse);
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.empty-button::after {
+  border: none;
+}
+
+.ghost-button {
+  width: 260rpx !important;
+  height: 88rpx;
+  line-height: 84rpx;
+  margin: 28rpx auto 0;
+  padding: 0 24rpx;
+  border: 2rpx solid var(--gray-40);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 28rpx;
+}
+
+.ghost-button::after {
+  border: none;
+}
+
+/* ---------- 方案卡片 ---------- */
+.plan-card {
+  margin-top: 24rpx;
+  padding: 28rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.plan-card-hover {
+  background-color: var(--primary-10);
+}
+
+.plan-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.plan-name {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: 32rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.tag {
+  flex-shrink: 0;
+  padding: 4rpx 14rpx;
+  border-radius: var(--radius-sm);
+  font-size: 22rpx;
+  line-height: 1.4;
+}
+
+.tag-pending {
+  background: var(--warning-light);
+  color: var(--warn-dark);
+}
+
+.tag-done {
+  background: var(--success-light);
+  color: var(--color-emerald);
+}
+
+.tag-canceled {
+  background: var(--gray-20);
+  color: var(--text-tertiary);
+}
+
+.plan-meta {
+  margin-top: 12rpx;
+  color: var(--text-secondary);
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+
+.plan-scene {
+  margin-top: 8rpx;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-progress {
+  margin-top: 20rpx;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.progress-track {
+  flex: 1;
+  height: 12rpx;
+  border-radius: var(--radius-full);
+  background: var(--primary-10);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--gradient-btn);
+}
+
+.progress-text {
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+}
+
+.plan-foot {
+  margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 2rpx solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.plan-count {
+  color: var(--text-secondary);
+  font-size: 26rpx;
+}
+
+.row-arrow {
+  color: var(--text-tertiary);
+  font-size: 32rpx;
+  line-height: 1;
+}

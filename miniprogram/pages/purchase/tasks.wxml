@@ -1,5 +1,64 @@
-<view class="placeholder-page">
-  <view class="placeholder-mark">采</view>
-  <view class="placeholder-title">采购</view>
-  <view class="placeholder-desc">采购任务与采购方案将在后续阶段实现</view>
+<view class="page">
+  <view class="summary-card">
+    <view class="summary-copy">
+      <view class="summary-title">采购任务</view>
+      <view class="summary-meta">待采购 {{pendingCount}} 个方案 · 共 {{pendingItemCount}} 件物品</view>
+    </view>
+    <button class="create-button" hover-class="create-button-hover" bindtap="handleCreate"><text class="iconfont icon-add-box icon-gap-right"></text>新建</button>
+  </view>
+
+  <view class="status-tabs">
+    <view
+      wx:for="{{statusOptions}}"
+      wx:key="label"
+      class="status-tab {{index === statusIndex ? 'status-tab-active' : ''}}"
+      hover-class="tap-hover"
+      data-index="{{index}}"
+      bindtap="handleStatusChange"
+    >{{item.label}}</view>
+  </view>
+
+  <view wx:if="{{loadError}}" class="error-card">
+    <view class="error-text">{{loadError}}</view>
+    <button class="retry-button" hover-class="tap-hover" bindtap="handleRetry">重新加载</button>
+  </view>
+
+  <view wx:if="{{!loaded && loading}}" class="skeleton-list">
+    <view class="skeleton-card"></view>
+    <view class="skeleton-card"></view>
+  </view>
+
+  <block wx:if="{{loaded}}">
+    <view wx:if="{{!hasPlans}}" class="empty-card">
+      <view class="empty-mark">采</view>
+      <view class="empty-title">{{emptyTitle}}</view>
+      <view class="empty-desc">{{emptyDesc}}</view>
+      <button wx:if="{{statusIndex === 0}}" class="empty-button" hover-class="tap-hover" bindtap="handleCreate">创建采购方案</button>
+      <button wx:else class="ghost-button" hover-class="tap-hover" bindtap="handleShowAll">查看全部方案</button>
+    </view>
+
+    <view
+      wx:for="{{plans}}"
+      wx:key="id"
+      class="plan-card"
+      hover-class="plan-card-hover"
+      data-id="{{item.id}}"
+      bindtap="handleOpenPlan"
+    >
+      <view class="plan-head">
+        <view class="plan-name">{{item.planName}}</view>
+        <view class="tag tag-{{item.statusClass}}">{{item.statusText}}</view>
+      </view>
+      <view class="plan-meta">{{item.fridgeName}} · {{item.sourceDesc}} · {{item.createTimeText}}</view>
+      <view wx:if="{{item.sceneDesc}}" class="plan-scene">{{item.sceneDesc}}</view>
+      <view class="plan-progress">
+        <view class="progress-track"><view class="progress-fill" style="width: {{item.progressWidth}}%;"></view></view>
+        <view class="progress-text">已处理 {{item.completedItems}}/{{item.totalItems}}</view>
+      </view>
+      <view class="plan-foot">
+        <view class="plan-count">{{item.totalItems}} 件物品</view>
+        <view class="row-arrow"><text class="iconfont icon-chevron-right"></text></view>
+      </view>
+    </view>
+  </block>
 </view>

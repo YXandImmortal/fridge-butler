@@ -8,6 +8,8 @@
     "pages/fridge/detail",
     "pages/item/form",
     "pages/purchase/tasks",
+    "pages/purchase/detail",
+    "pages/purchase/form",
     "pages/notification/list",
     "pages/user/center",
     "pages/user/email",

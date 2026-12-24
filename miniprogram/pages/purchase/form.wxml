@@ -1,0 +1,141 @@
+<view class="page">
+  <view wx:if="{{isEdit && loading}}" class="state-card">
+    <view class="state-title">正在加载采购方案…</view>
+  </view>
+
+  <view wx:elif="{{isEdit && loadError}}" class="state-card error-card">
+    <view class="error-text">{{loadError}}</view>
+    <button class="retry-button" hover-class="tap-hover" bindtap="handleRetryLoad">重新加载</button>
+  </view>
+
+  <block wx:else>
+    <view class="form-card">
+      <view class="field">
+        <view class="field-label">目标冰箱<text class="required">*</text></view>
+        <picker wx:if="{{!isEdit}}" mode="selector" range="{{fridgeLabels}}" value="{{fridgeIndex}}" bindchange="handleFridgeChange">
+          <view class="picker-value" hover-class="tap-hover">
+            <text class="{{fridgeIndex > 0 ? '' : 'picker-placeholder'}}">{{fridgeLabel}}</text>
+            <text class="iconfont icon-chevron-right picker-arrow"></text>
+          </view>
+        </picker>
+        <view wx:else class="readonly-value">{{fridgeLabel}}</view>
+        <view wx:if="{{fridgeError}}" class="field-error">{{fridgeError}}</view>
+      </view>
+
+      <view class="field">
+        <view class="field-label">方案名称<text class="required">*</text></view>
+        <input class="field-input" placeholder="例如：周末补货" placeholder-class="field-placeholder" maxlength="100" value="{{planName}}" bindinput="handlePlanNameInput" />
+        <view wx:if="{{planNameError}}" class="field-error">{{planNameError}}</view>
+      </view>
+
+      <view class="field field-last">
+        <view class="field-label">场景描述</view>
+        <textarea class="field-textarea" placeholder="可选，记录这次采购的用途或备注" placeholder-class="field-placeholder" maxlength="255" auto-height value="{{sceneDesc}}" bindinput="handleSceneDescInput" />
+        <view class="field-counter">{{sceneDescLength}}/255</view>
+      </view>
+    </view>
+
+    <view wx:if="{{!isEdit}}" class="form-card">
+      <view class="section-head">
+        <view class="section-title">AI 采购推荐</view>
+        <view class="section-meta">生成后填入下方清单</view>
+      </view>
+
+      <view class="mode-tabs">
+        <view class="mode-tab {{recommendMode === 'daily' ? 'mode-tab-active' : ''}}" hover-class="tap-hover" data-mode="daily" bindtap="handleModeChange">日常推荐</view>
+        <view class="mode-tab {{recommendMode === 'special' ? 'mode-tab-active' : ''}}" hover-class="tap-hover" data-mode="special" bindtap="handleModeChange">特殊场景</view>
+      </view>
+
+      <block wx:if="{{recommendMode === 'special'}}">
+        <view class="field">
+          <view class="field-label">场景模板</view>
+          <picker mode="selector" range="{{sceneLabels}}" value="{{sceneIndex}}" bindchange="handleSceneTemplateChange">
+            <view class="picker-value" hover-class="tap-hover">
+              <text class="{{sceneIndex > 0 ? '' : 'picker-placeholder'}}">{{sceneLabel}}</text>
+              <text class="iconfont icon-chevron-right picker-arrow"></text>
+            </view>
+          </picker>
+        </view>
+        <view class="field field-last">
+          <view class="field-label">预计人数<text class="required">*</text></view>
+          <input class="field-input" type="number" placeholder="例如 4" placeholder-class="field-placeholder" maxlength="3" value="{{estimatedPeople}}" bindinput="handlePeopleInput" />
+          <view wx:if="{{peopleError}}" class="field-error">{{peopleError}}</view>
+        </view>
+      </block>
+
+      <view wx:if="{{recommendTips.length}}" class="tips-card">
+        <view wx:for="{{recommendTips}}" wx:key="*this" class="tip-row">· {{item}}</view>
+      </view>
+
+      <view wx:if="{{recommendError}}" class="field-error">{{recommendError}}</view>
+
+      <button class="recommend-button" hover-class="recommend-button-hover" loading="{{recommending}}" disabled="{{recommending || fridgeIndex === 0}}" bindtap="handleRecommend">
+        {{recommending ? '生成中…' : '生成推荐清单'}}
+      </button>
+    </view>
+
+    <view class="form-card">
+      <view class="section-head">
+        <view class="section-title">物品清单<text class="required">*</text></view>
+        <view class="section-meta">共 {{items.length}} 件</view>
+      </view>
+
+      <view wx:if="{{!items.length}}" class="section-empty">还没有物品，点下方按钮添加，或用 AI 推荐生成</view>
+
+      <view wx:for="{{items}}" wx:key="key" class="item-editor">
+        <view class="item-editor-head">
+          <view class="item-index">物品 {{index + 1}}</view>
+          <view wx:if="{{item.essential}}" class="tag tag-essential">必备</view>
+          <view class="item-remove" hover-class="tap-hover" data-index="{{index}}" bindtap="handleRemoveItem"><text class="iconfont icon-close"></text></view>
+        </view>
+
+        <view wx:if="{{item.reason}}" class="item-reason">{{item.reason}}</view>
+
+        <input class="field-input" placeholder="物品名称" placeholder-class="field-placeholder" maxlength="100" value="{{item.itemName}}" data-index="{{index}}" bindinput="handleItemNameInput" />
+        <view wx:if="{{item.nameError}}" class="field-error">{{item.nameError}}</view>
+
+        <view class="item-row">
+          <input class="field-input item-num" type="digit" placeholder="数量" placeholder-class="field-placeholder" maxlength="10" value="{{item.plannedNum}}" data-index="{{index}}" bindinput="handleItemNumInput" />
+          <view class="item-picker-wrap">
+            <picker mode="selector" range="{{unitLabels}}" value="{{item.unitIndex}}" data-index="{{index}}" bindchange="handleItemUnitChange">
+              <view class="picker-value picker-value-compact" hover-class="tap-hover">
+                <text class="{{item.unitIndex > 0 ? '' : 'picker-placeholder'}}">{{item.unitLabel}}</text>
+                <text class="iconfont icon-chevron-down picker-arrow"></text>
+              </view>
+            </picker>
+          </view>
+        </view>
+        <view wx:if="{{item.numError || item.unitError}}" class="field-error">{{item.numError || item.unitError}}</view>
+
+        <view class="item-row">
+          <view class="item-picker-wrap">
+            <picker mode="selector" range="{{categoryLabels}}" value="{{item.categoryIndex}}" data-index="{{index}}" bindchange="handleItemCategoryChange">
+              <view class="picker-value picker-value-compact" hover-class="tap-hover">
+                <text class="{{item.categoryIndex > 0 ? '' : 'picker-placeholder'}}">{{item.categoryLabel}}</text>
+                <text class="iconfont icon-chevron-down picker-arrow"></text>
+              </view>
+            </picker>
+          </view>
+        </view>
+
+        <view class="switch-row">
+          <view class="switch-copy">
+            <view class="switch-title">采购后入库</view>
+            <view class="switch-desc">核对入库时默认放进目标冰箱</view>
+          </view>
+          <switch checked="{{item.storeInFridge}}" color="#64B5F6" data-index="{{index}}" bindchange="handleItemStoreChange" />
+        </view>
+      </view>
+
+      <button class="add-item-button" hover-class="add-item-button-hover" bindtap="handleAddItem"><text class="iconfont icon-add-box icon-gap-right"></text>添加物品</button>
+    </view>
+
+    <view wx:if="{{formError}}" class="form-error">{{formError}}</view>
+  </block>
+
+  <view class="bottom-bar">
+    <button class="submit-button" hover-class="submit-button-hover" loading="{{submitting}}" disabled="{{submitting || loading || loadFailed}}" bindtap="handleSubmit">
+      {{submitting ? '保存中…' : (isEdit ? '保存修改' : '创建采购方案')}}
+    </button>
+  </view>
+</view>

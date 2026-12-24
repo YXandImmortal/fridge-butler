@@ -2,15 +2,22 @@ import {
   createInitialFridgeRecords,
   createInitialItemRecords,
   createInitialNotificationRecords,
+  createInitialPurchasePlanRecords,
   createMockExpiringSummary,
   createMockItemCategories,
   createMockItemUnits,
   createMockLoginVO,
+  createMockSceneTemplates,
   createMockUserInfo,
 } from "./data";
 import type { MockFridgeRecord } from "./data";
-import type { ItemVO } from "../services/item";
+import type { ItemCategoryVO, ItemUnitVO, ItemVO } from "../services/item";
 import type { NotificationVO } from "../services/notification";
+import type {
+  PurchasePlanItemVO,
+  PurchasePlanVO,
+  PurchaseRecommendItemVO,
+} from "../services/purchase";
 import { getFridgeTypeName } from "../utils/fridgeTypes";
 
 /** Mock 请求参数 */
@@ -29,15 +36,17 @@ export interface MockResponse {
 let fridgeRecords: MockFridgeRecord[] = createInitialFridgeRecords();
 let itemRecords: ItemVO[] = createInitialItemRecords();
 let notificationRecords: NotificationVO[] = createInitialNotificationRecords();
+let purchasePlanRecords: PurchasePlanVO[] = createInitialPurchasePlanRecords();
 let mockUserInfo = createMockUserInfo();
 
 /**
- * 重置 Mock 冰箱、物品、消息与用户数据为初始状态。
+ * 重置 Mock 冰箱、物品、消息、用户与采购方案数据为初始状态。
  */
 export function resetMockData(): void {
   fridgeRecords = createInitialFridgeRecords();
   itemRecords = createInitialItemRecords();
   notificationRecords = createInitialNotificationRecords();
+  purchasePlanRecords = createInitialPurchasePlanRecords();
   mockUserInfo = createMockUserInfo();
 }
 
@@ -647,6 +656,296 @@ function handleUserRequest(method: string, path: string, data: unknown): MockRes
   return null;
 }
 
+const PURCHASE_ITEM_STATUS_DESC: Record<number, string> = {
+  1: "待采购",
+  2: "已入库",
+  3: "跳过",
+  4: "已采购不入库",
+};
+
+function toPurchasePlanVO(plan: PurchasePlanVO): PurchasePlanVO {
+  const items = (plan.items || []).map((item) => ({
+    ...item,
+    statusDesc: PURCHASE_ITEM_STATUS_DESC[item.status ?? 1] || "待采购",
+  }));
+  const fridge = fridgeRecords.find((record) => record.fridge.id === plan.fridgeId);
+  return {
+    ...plan,
+    fridgeName: fridge?.fridge.fridgeName,
+    items,
+    totalItems: items.length,
+    completedItems: items.filter((item) => item.status !== 1).length,
+    storedCount: items.filter((item) => item.status === 2).length,
+    notStoredCount: items.filter((item) => item.status === 4).length,
+    skippedCount: items.filter((item) => item.status === 3).length,
+    expGained: 0,
+    leveledUp: false,
+    currentLevel: 1,
+    badgesUnlocked: [],
+  };
+}
+
+function sortedPurchasePlanRecords(): PurchasePlanVO[] {
+  return [...purchasePlanRecords].sort((left, right) => {
+    const timeCompare = (right.createTime || "").localeCompare(left.createTime || "");
+    return timeCompare !== 0 ? timeCompare : (right.id ?? 0) - (left.id ?? 0);
+  });
+}
+
+function validatePurchasePlanName(value: unknown): { planName?: string; error?: string } {
+  const planName = typeof value === "string" ? value.trim() : "";
+  if (!planName) {
+    return { error: "方案名称不能为空" };
+  }
+  if (planName.length > 100) {
+    return { error: "方案名称长度不能超过100" };
+  }
+  return { planName };
+}
+
+function buildPurchasePlanItems(rawItems: unknown): { items?: PurchasePlanItemVO[]; error?: string } {
+  if (!Array.isArray(rawItems) || rawItems.length === 0) {
+    return { error: "物品清单不能为空" };
+  }
+  const categories = createMockItemCategories();
+  const units = createMockItemUnits();
+  const items: PurchasePlanItemVO[] = [];
+  for (const rawItem of rawItems) {
+    const item = asRecord(rawItem);
+    const itemName = typeof item.itemName === "string" ? item.itemName.trim() : "";
+    if (!itemName) {
+      return { error: "物品名称不能为空" };
+    }
+    const plannedNum = parsePositiveNumber(item.plannedNum);
+    if (plannedNum === undefined) {
+      return { error: "计划数量必须大于0" };
+    }
+    const itemUnitId = asOptionalNumber(item.itemUnitId);
+    if (itemUnitId === undefined) {
+      return { error: "单位ID不能为空" };
+    }
+    const categoryId = asOptionalNumber(item.categoryId);
+    const category = categories.find((entry) => entry.id === categoryId);
+    const unit = units.find((entry) => entry.id === itemUnitId);
+    items.push({
+      itemName,
+      categoryId,
+      categoryName: category?.categoryName,
+      plannedNum,
+      itemUnitId,
+      itemUnitName: unit?.unitName,
+      unitTypeId: unit?.unitTypeId,
+      unitTypeName: unit?.unitTypeName,
+      storeInFridge: asOptionalBoolean(item.storeInFridge) ?? true,
+      status: 1,
+    });
+  }
+  return { items };
+}
+
+function parsePurchasePlanPath(path: string): { id: number; action?: string } | null {
+  const match = /^\/purchase\/plan\/(\d+)(?:\/(cancel|send-email))?$/.exec(path);
+  if (!match) {
+    return null;
+  }
+  return { id: Number(match[1]), action: match[2] };
+}
+
+function buildRecommendItem(
+  categories: ItemCategoryVO[],
+  units: ItemUnitVO[],
+  itemName: string,
+  plannedNum: number,
+  unitId: number,
+  categoryId: number,
+  reason: string,
+  essential: boolean,
+  storeInFridge: boolean,
+): PurchaseRecommendItemVO {
+  const category = categories.find((entry) => entry.id === categoryId);
+  const unit = units.find((entry) => entry.id === unitId);
+  return {
+    itemName,
+    plannedNum,
+    unitId,
+    unitName: unit?.unitName,
+    unitTypeId: unit?.unitTypeId,
+    unitTypeName: unit?.unitTypeName,
+    categoryId,
+    categoryName: category?.categoryName,
+    reason,
+    essential,
+    storeInFridge,
+  };
+}
+
+function handlePurchaseRecommend(data: unknown): MockResponse {
+  const payload = asRecord(data);
+  const rawMode = payload.mode === undefined || payload.mode === null
+    ? ""
+    : String(payload.mode).trim();
+  const mode = rawMode.toLowerCase();
+  if (mode !== "daily" && mode !== "special") {
+    return fail(400, 400, `不支持的推荐模式：${rawMode}`);
+  }
+  const categories = createMockItemCategories();
+  const units = createMockItemUnits();
+  if (mode === "daily") {
+    return ok({
+      sufficientData: true,
+      tips: [
+        "根据当前冰箱库存，建议优先补充保质期短、消耗快的生鲜食材。",
+        "按 3~5 天的消耗量采购即可，避免囤积导致过期浪费。",
+        "入库时补充生产日期和保质期，方便后续接收临期提醒。",
+      ],
+      items: [
+        buildRecommendItem(categories, units, "牛奶", 2, 2, 4, "早餐常用饮品，当前库存消耗较快", true, true),
+        buildRecommendItem(categories, units, "鸡蛋", 10, 1, 3, "日常烹饪基础食材，建议保持库存", true, true),
+        buildRecommendItem(categories, units, "西红柿", 3, 1, 1, "百搭蔬菜，适合家常菜与汤品", false, true),
+        buildRecommendItem(categories, units, "苹果", 4, 1, 2, "补充维生素，适合作为日常水果", false, true),
+      ],
+    });
+  }
+  const sceneTemplate = asOptionalString(payload.sceneTemplate);
+  const sceneDesc = asOptionalString(payload.sceneDesc);
+  if (!sceneTemplate && !sceneDesc) {
+    return fail(400, 400, "请选择场景模板或输入场景描述");
+  }
+  const estimatedPeople = asOptionalNumber(payload.estimatedPeople);
+  if (estimatedPeople === undefined || estimatedPeople <= 0) {
+    return fail(400, 400, "特殊场景模式下 estimatedPeople 必须大于0");
+  }
+  return ok({
+    sufficientData: true,
+    tips: [
+      `已按 ${estimatedPeople} 人份的生鲜需求生成本次特殊场景采购清单。`,
+      "建议提前采购肉类并冷藏腌制，保证聚餐当天的口感。",
+      "可按实际到餐人数适当调整食材数量，避免剩余浪费。",
+    ],
+    items: [
+      buildRecommendItem(categories, units, "肥牛卷", 2, 2, 3, "火锅与烧烤的经典肉类食材", true, true),
+      buildRecommendItem(categories, units, "鸡翅", 2, 5, 3, "聚餐烤制主菜，按人数适量准备", true, true),
+      buildRecommendItem(categories, units, "金针菇", 2, 4, 1, "吸汁入味的菌菇配菜，适合多人分享", false, true),
+      buildRecommendItem(categories, units, "可乐", 4, 3, 5, "聚餐解腻饮品，可按人数准备", false, false),
+    ],
+  });
+}
+
+function handlePurchaseRequest(method: string, path: string, data: unknown): MockResponse | null {
+  if (method === "GET" && path === "/purchase/scene-templates") {
+    return ok(createMockSceneTemplates());
+  }
+
+  if (method === "POST" && path === "/purchase/recommend") {
+    return handlePurchaseRecommend(data);
+  }
+
+  if (method === "GET" && path === "/purchase/plan") {
+    const payload = asRecord(data);
+    const planStatus = asOptionalNumber(payload.planStatus);
+    const list = sortedPurchasePlanRecords().filter((plan) => (
+      planStatus === undefined || plan.planStatus === planStatus
+    ));
+    return ok(list.map(toPurchasePlanVO));
+  }
+
+  if (method === "POST" && path === "/purchase/plan") {
+    const payload = asRecord(data);
+    const fridgeId = asOptionalNumber(payload.fridgeId);
+    if (fridgeId === undefined) {
+      return fail(400, 400, "冰箱ID不能为空");
+    }
+    const nameResult = validatePurchasePlanName(payload.planName);
+    if (nameResult.error) {
+      return fail(400, 400, nameResult.error);
+    }
+    const itemsResult = buildPurchasePlanItems(payload.items);
+    if (itemsResult.error) {
+      return fail(400, 400, itemsResult.error);
+    }
+    const maxId = purchasePlanRecords.reduce((max, plan) => Math.max(max, plan.id ?? 0), 100);
+    const now = nowText();
+    const plan: PurchasePlanVO = {
+      id: maxId + 1,
+      fridgeId,
+      planName: nameResult.planName,
+      source: "MANUAL_CREATE",
+      sourceDesc: "手动创建",
+      planStatus: 1,
+      sceneDesc: asOptionalString(payload.sceneDesc),
+      createTime: now,
+      updateTime: now,
+      items: itemsResult.items,
+    };
+    purchasePlanRecords.unshift(plan);
+    return ok(toPurchasePlanVO(plan));
+  }
+
+  const planPath = parsePurchasePlanPath(path);
+  if (!planPath) {
+    return null;
+  }
+
+  const index = purchasePlanRecords.findIndex((plan) => plan.id === planPath.id);
+  if (index < 0) {
+    return fail(404, 404, "采购方案不存在");
+  }
+  const plan = purchasePlanRecords[index];
+
+  if (!planPath.action && method === "GET") {
+    return ok(toPurchasePlanVO(plan));
+  }
+
+  if (!planPath.action && method === "PUT") {
+    if (plan.planStatus !== 1) {
+      return fail(400, 400, "只有待采购状态的计划可以修改");
+    }
+    const payload = asRecord(data);
+    const nameResult = validatePurchasePlanName(payload.planName);
+    if (nameResult.error) {
+      return fail(400, 400, nameResult.error);
+    }
+    const itemsResult = buildPurchasePlanItems(payload.items);
+    if (itemsResult.error) {
+      return fail(400, 400, itemsResult.error);
+    }
+    const updated: PurchasePlanVO = {
+      ...plan,
+      planName: nameResult.planName,
+      sceneDesc: asOptionalString(payload.sceneDesc),
+      items: itemsResult.items,
+      updateTime: nowText(),
+    };
+    purchasePlanRecords[index] = updated;
+    return ok(toPurchasePlanVO(updated));
+  }
+
+  if (!planPath.action && method === "DELETE") {
+    if (plan.planStatus !== 1 && plan.planStatus !== 3) {
+      return fail(400, 400, "只有待采购或已取消状态的计划可以删除");
+    }
+    purchasePlanRecords.splice(index, 1);
+    return ok(null);
+  }
+
+  if (planPath.action === "cancel" && method === "POST") {
+    if (plan.planStatus !== 1) {
+      return fail(400, 400, "只有待采购状态的计划可以取消");
+    }
+    purchasePlanRecords[index] = { ...plan, planStatus: 3, updateTime: nowText() };
+    return ok(null);
+  }
+
+  if (planPath.action === "send-email" && method === "POST") {
+    if (plan.planStatus !== 1) {
+      return fail(400, 400, "只有待采购状态的计划可以发送邮件");
+    }
+    return ok(null);
+  }
+
+  return null;
+}
+
 function buildMockResponse(method: string, rawUrl: string, data: unknown): MockResponse {
   const path = normalizePath(rawUrl);
 
@@ -668,6 +967,11 @@ function buildMockResponse(method: string, rawUrl: string, data: unknown): MockR
   const userResponse = handleUserRequest(method, path, data);
   if (userResponse) {
     return userResponse;
+  }
+
+  const purchaseResponse = handlePurchaseRequest(method, path, data);
+  if (purchaseResponse) {
+    return purchaseResponse;
   }
 
   if (method === "GET" && path === "/item/expiring/summary") {

@@ -3,6 +3,7 @@ import type { ExpiringSummaryVO } from "../services/item";
 import type { LoginVO } from "../services/auth";
 import type { NotificationPollVO, NotificationVO } from "../services/notification";
 import type { ItemCategoryVO, ItemUnitVO, ItemVO } from "../services/item";
+import type { PurchasePlanItemVO, PurchasePlanVO, SceneTemplateVO } from "../services/purchase";
 
 /** Mock 冰箱记录（包含单独维护的容量利用率） */
 export interface MockFridgeRecord {
@@ -379,6 +380,102 @@ export function createInitialItemRecords(): ItemVO[] {
     mockItem(1020, 103, "饺子", 6, 4, 2, "冷冻层", "2026-12-12", "2026-12-12", 60, ""),
     mockItem(1021, 103, "牛肉", 3, 4, 2, "冷冻层", "2026-12-08", "2026-12-08", 120, ""),
     mockItem(1022, 103, "冰淇淋", 6, 2, 1, "冷冻层", "2026-12-01", "2026-12-01", 180, ""),
+  ];
+}
+
+function mockPurchaseItem(
+  categories: ItemCategoryVO[],
+  units: ItemUnitVO[],
+  itemName: string,
+  categoryId: number,
+  plannedNum: number,
+  itemUnitId: number,
+  status: number,
+  storeInFridge: boolean,
+  remark?: string,
+): PurchasePlanItemVO {
+  const category = categories.find((item) => item.id === categoryId);
+  const unit = units.find((item) => item.id === itemUnitId);
+  return {
+    itemName,
+    categoryId,
+    categoryName: category?.categoryName || "未分类",
+    plannedNum,
+    itemUnitId,
+    itemUnitName: unit?.unitName || "",
+    unitTypeId: unit?.unitTypeId,
+    unitTypeName: unit?.unitTypeName,
+    storeInFridge,
+    status,
+    remark,
+  };
+}
+
+/** 创建初始 Mock 采购方案数据（待采购 / 已完成 / 已取消各一个） */
+export function createInitialPurchasePlanRecords(): PurchasePlanVO[] {
+  const categories = createMockItemCategories();
+  const units = createMockItemUnits();
+  const fridgeRecords = createInitialFridgeRecords();
+  const mainFridgeId = fridgeRecords[0].fridge.id ?? 101;
+  const livingFridgeId = fridgeRecords[1].fridge.id ?? 102;
+  const spareFridgeId = fridgeRecords[2].fridge.id ?? 103;
+  return [
+    {
+      id: 101,
+      fridgeId: mainFridgeId,
+      planName: "日常补货采购",
+      source: "DAILY_RECOMMEND",
+      sourceDesc: "日常 AI 推荐",
+      planStatus: 1,
+      createTime: "2026-12-23 09:30:00",
+      updateTime: "2026-12-23 09:30:00",
+      items: [
+        mockPurchaseItem(categories, units, "牛奶", 4, 2, 2, 1, true),
+        mockPurchaseItem(categories, units, "鸡蛋", 3, 10, 1, 1, true),
+        mockPurchaseItem(categories, units, "西兰花", 1, 2, 1, 1, true),
+        mockPurchaseItem(categories, units, "全麦面包", 6, 1, 4, 1, true),
+      ],
+    },
+    {
+      id: 102,
+      fridgeId: livingFridgeId,
+      planName: "家庭周末采购",
+      source: "MANUAL_CREATE",
+      sourceDesc: "手动创建",
+      planStatus: 2,
+      createTime: "2026-12-19 16:00:00",
+      updateTime: "2026-12-20 10:30:00",
+      items: [
+        mockPurchaseItem(categories, units, "可乐", 5, 4, 3, 2, true),
+        mockPurchaseItem(categories, units, "葡萄", 2, 1, 2, 4, false),
+        mockPurchaseItem(categories, units, "冰淇淋", 6, 2, 2, 3, false, "家里还有，暂时跳过"),
+      ],
+    },
+    {
+      id: 103,
+      fridgeId: spareFridgeId,
+      planName: "周末烧烤采购",
+      source: "SPECIAL_GENERATE",
+      sourceDesc: "特殊场景 AI 生成",
+      planStatus: 3,
+      sceneDesc: "周末和朋友在家烧烤，4 人份食材采购",
+      createTime: "2026-12-22 18:45:00",
+      updateTime: "2026-12-22 19:10:00",
+      items: [
+        mockPurchaseItem(categories, units, "鸡翅", 3, 2, 5, 1, true),
+        mockPurchaseItem(categories, units, "烧烤酱", 7, 1, 3, 1, true),
+      ],
+    },
+  ];
+}
+
+/** 创建 Mock 特殊场景模板列表 */
+export function createMockSceneTemplates(): SceneTemplateVO[] {
+  return [
+    { code: "hotpot", name: "火锅" },
+    { code: "bbq", name: "烧烤" },
+    { code: "family", name: "家庭聚餐" },
+    { code: "baby", name: "宝宝辅食" },
   ];
 }
 
