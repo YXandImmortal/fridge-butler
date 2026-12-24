@@ -102,4 +102,5 @@ npm run type-check
 - 微信 `button` 组件自带宽度规则且优先级高于单类选择器：按钮需要撑满时写 `width: 100% !important`，固定宽度写具体数值加 `!important`，按内容收缩写 `width: auto !important`。
 - 按钮里只有图标时用 flex 居中（`display: flex` + `align-items: center` + `justify-content: center` + `line-height: 1`），并让 `.iconfont` 继承按钮字号（`font-size: inherit`）；用 `line-height` 做基线居中时，字号不同的图标会整体偏下。图标与文字并排的按钮保持基线对齐，但图标墨迹比汉字矮，中心会偏高约 2rpx，用 `position: relative; top` 按实测微调。
 - Tab 图标由 iconfont 字形渲染为 81×81 PNG（`home` / `fridge-line` / `cart` / `notification` / `user`，未选中 `#718096`、选中 `#42A5F5`）；这套图标是 12×12 像素网格风格，重绘时需按整数倍栅格（每格 6px）渲染并关闭抗锯齿，否则边缘发虚。
+- 采购模块采用 Web 端 `PurchaseTaskView` 的信笺纸 + 书签 + 便利贴风格：列表页方案卡片为信笺纸便签、状态筛选为书签、操作为便利贴按钮，详情页为完整信笺纸卡片；相关令牌集中在 `app.wxss` 的「便签 / 信笺纸」分组，取值与 Web 端一致。
 - 小程序目前只提供浅色主题。

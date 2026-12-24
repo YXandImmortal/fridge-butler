@@ -16,6 +16,7 @@ interface PlanCard {
   completedItems: number;
   progressWidth: number;
   createTimeText: string;
+  rotate: number;
 }
 
 interface StatusOption {
@@ -74,6 +75,7 @@ function toCard(plan: PurchasePlanVO): PlanCard {
     completedItems,
     progressWidth,
     createTimeText: formatDateTime(plan.createTime),
+    rotate: 0,
   };
 }
 
@@ -121,7 +123,10 @@ Page({
 
     try {
       const list = await listPurchasePlans();
-      const cards = (Array.isArray(list) ? list : []).map(toCard).filter((card) => card.id > 0);
+      const cards = (Array.isArray(list) ? list : [])
+        .map(toCard)
+        .filter((card) => card.id > 0)
+        .map((card, index) => ({ ...card, rotate: index % 2 === 0 ? -0.6 : 0.6 }));
       this.setData({ loading: false, loaded: true, loadError: "", allPlans: cards });
       this.applyStatus(this.data.statusIndex);
     } catch (error) {

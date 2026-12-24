@@ -99,6 +99,25 @@ page {
   --gradient-btn: linear-gradient(90deg, #64B5F6 0%, #81D4FA 100%);
   --auth-dot-color: rgba(100, 181, 246, 0.16);
 
+  /* ---------- 便签 / 信笺纸（采购模块，对齐 Web 端 PurchaseTaskView） ---------- */
+  --paper-bg: #FDFBF5;
+  --paper-line: rgba(0, 0, 0, 0.05);
+  --paper-margin-line: rgba(255, 107, 107, 0.08);
+  --paper-divider: rgba(0, 0, 0, 0.08);
+  --paper-shadow: rgba(0, 0, 0, 0.12);
+  --paper-tape: rgba(255, 255, 255, 0.55);
+  --note-btn-default-bg: #E8E8E8;
+  --note-btn-default-text: #5D4037;
+  --note-btn-primary-bg: #FFF3CD;
+  --note-btn-primary-text: #856404;
+  --note-btn-success-bg: #D4EDDA;
+  --note-btn-success-text: #155724;
+  --bookmark-bg: #E3F2FD;
+  --bookmark-hover-bg: #BBDEFB;
+  --bookmark-active-bg: #1565C0;
+  --bookmark-active-text: #FFFFFF;
+  --bookmark-text: #1565C0;
+
   background-color: var(--main-content-bg);
   color: var(--text-primary);
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", Arial, sans-serif;

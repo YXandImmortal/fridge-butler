@@ -15,6 +15,7 @@ interface DetailItem {
   plannedNumText: string;
   unitName: string;
   storeInFridge: boolean;
+  status: number;
   statusText: string;
   statusClass: string;
 }
@@ -68,6 +69,7 @@ function toItem(item: PurchasePlanItemVO, index: number): DetailItem {
     plannedNumText: formatNumber(item.plannedNum),
     unitName: item.itemUnitName || "",
     storeInFridge: item.storeInFridge === true,
+    status,
     statusText: item.statusDesc || ITEM_STATUS_TEXT[status] || "待采购",
     statusClass: ITEM_STATUS_CLASS[status] || "pending",
   };

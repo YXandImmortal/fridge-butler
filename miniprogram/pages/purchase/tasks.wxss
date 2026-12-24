@@ -1,7 +1,7 @@
 /* =========================================================
  * 采购任务
- * 设计语言对齐 Web 端 PurchaseTaskView：顶部标题卡 + 状态切换 + 方案卡片。
- * 触屏：状态切换 72rpx，新建按钮 80rpx，卡片整块可点。
+ * 设计语言对齐 Web 端 PurchaseTaskView：信笺纸便签 + 书签筛选 + 便利贴按钮。
+ * 触屏：书签 88rpx，便利贴按钮 88rpx，便签整块可点。
  * ========================================================= */
 
 page {
@@ -46,61 +46,80 @@ page {
   line-height: 1.5;
 }
 
-.create-button {
-  flex-shrink: 0;
+/* ---------- 便利贴按钮 ---------- */
+.note-button {
   width: auto !important;
+  min-width: 240rpx;
+  height: 88rpx;
+  line-height: 88rpx;
   margin: 0;
-  padding: 0 28rpx;
-  height: 80rpx;
-  line-height: 80rpx;
+  padding: 0 32rpx;
   border: none;
-  border-radius: var(--radius-md);
-  background: var(--primary-color);
-  color: var(--text-inverse);
-  font-size: 28rpx;
-  font-weight: 500;
+  border-radius: 4rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  box-shadow: 4rpx 6rpx 16rpx rgba(0, 0, 0, 0.15);
+  transform: rotate(var(--note-rotate, 0deg));
 }
 
-.create-button::after {
+.note-button::after {
   border: none;
 }
 
-/* 图标墨迹比汉字矮，按基线对齐时中心偏高约 2rpx，这里下移对齐 */
-.create-button .iconfont {
+.note-button-compact {
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.note-button-default {
+  --note-rotate: -1deg;
+  background: var(--note-btn-default-bg);
+  color: var(--note-btn-default-text);
+}
+
+.note-button-primary {
+  --note-rotate: 1deg;
+  background: var(--note-btn-primary-bg);
+  color: var(--note-btn-primary-text);
+}
+
+.note-button-hover {
+  transform: rotate(0deg) translateY(-4rpx);
+  box-shadow: 6rpx 12rpx 28rpx rgba(0, 0, 0, 0.2);
+}
+
+.note-button .iconfont {
   position: relative;
   top: 2rpx;
 }
 
-.create-button-hover {
-  background: var(--primary-dark);
-}
-
-/* ---------- 状态切换 ---------- */
-.status-tabs {
-  margin-top: 24rpx;
+/* ---------- 书签筛选 ---------- */
+.bookmark-tabs {
+  margin-top: 28rpx;
   display: flex;
-  align-items: center;
-  gap: 16rpx;
+  align-items: flex-end;
+  gap: 12rpx;
 }
 
-.status-tab {
+.bookmark-tab {
   flex: 1;
-  height: 72rpx;
-  border-radius: var(--radius-md);
-  background: var(--card-bg);
-  border: 2rpx solid var(--border-color);
-  color: var(--text-secondary);
+  height: 88rpx;
+  border-radius: 8rpx 8rpx 0 0;
+  background: var(--bookmark-bg);
+  color: var(--bookmark-text);
   font-size: 26rpx;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 2rpx 2rpx 8rpx rgba(0, 0, 0, 0.08);
 }
 
-.status-tab-active {
-  background: var(--primary-light);
-  border-color: var(--primary-30);
-  color: var(--primary-dark);
+.bookmark-tab-active {
+  background: var(--bookmark-active-bg);
+  color: var(--bookmark-active-text);
   font-weight: 600;
+  transform: translateY(-8rpx);
+  box-shadow: 4rpx 6rpx 16rpx rgba(0, 0, 0, 0.16);
 }
 
 /* ---------- 错误提示与骨架屏 ---------- */
@@ -148,100 +167,46 @@ page {
 
 .skeleton-card {
   height: 248rpx;
-  margin-top: 24rpx;
-  border-radius: var(--radius-lg);
-  background: var(--card-bg);
-  border: 2rpx solid var(--border-color);
-  box-shadow: var(--shadow-sm);
+  margin-top: 32rpx;
+  border-radius: 4rpx;
+  background: var(--paper-bg);
+  box-shadow: 0 2rpx 2rpx rgba(0, 0, 0, 0.08), 0 8rpx 24rpx var(--paper-shadow);
 }
 
-/* ---------- 空状态 ---------- */
-.empty-card {
-  margin-top: 24rpx;
-  padding: 72rpx 40rpx 64rpx;
-  border-radius: var(--radius-lg);
-  background: var(--card-bg);
-  border: 2rpx solid var(--border-color);
-  box-shadow: var(--shadow-sm);
-  text-align: center;
+/* ---------- 信笺纸便签 ---------- */
+.paper-note {
+  position: relative;
+  margin-top: 40rpx;
+  padding: 44rpx 32rpx 28rpx 96rpx;
+  border-radius: 4rpx;
+  background:
+    linear-gradient(90deg, var(--paper-margin-line) 0, var(--paper-margin-line) 64rpx, transparent 64rpx),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0,
+      transparent 62rpx,
+      var(--paper-line) 62rpx,
+      var(--paper-line) 64rpx
+    ),
+    var(--paper-bg);
+  box-shadow: 0 2rpx 2rpx rgba(0, 0, 0, 0.08), 0 8rpx 24rpx var(--paper-shadow);
 }
 
-.empty-mark {
-  width: 104rpx;
-  height: 104rpx;
-  margin: 0 auto;
-  border-radius: var(--radius-md);
-  background: var(--primary-light);
-  color: var(--primary-dark);
-  font-size: 40rpx;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.paper-note-hover {
+  opacity: 0.92;
 }
 
-.empty-title {
-  margin-top: 28rpx;
-  color: var(--text-primary);
-  font-size: 32rpx;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.empty-desc {
-  margin-top: 12rpx;
-  color: var(--text-secondary);
-  font-size: 26rpx;
-  line-height: 1.6;
-}
-
-.empty-button {
-  width: 320rpx !important;
-  height: 88rpx;
-  line-height: 88rpx;
-  margin: 32rpx auto 0;
-  padding: 0 24rpx;
-  border: none;
-  border-radius: var(--radius-md);
-  background: var(--primary-color);
-  color: var(--text-inverse);
-  font-size: 28rpx;
-  font-weight: 500;
-}
-
-.empty-button::after {
-  border: none;
-}
-
-.ghost-button {
-  width: 260rpx !important;
-  height: 88rpx;
-  line-height: 84rpx;
-  margin: 28rpx auto 0;
-  padding: 0 24rpx;
-  border: 2rpx solid var(--gray-40);
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--text-primary);
-  font-size: 28rpx;
-}
-
-.ghost-button::after {
-  border: none;
-}
-
-/* ---------- 方案卡片 ---------- */
-.plan-card {
-  margin-top: 24rpx;
-  padding: 28rpx;
-  border-radius: var(--radius-lg);
-  background: var(--card-bg);
-  border: 2rpx solid var(--border-color);
-  box-shadow: var(--shadow-sm);
-}
-
-.plan-card-hover {
-  background-color: var(--primary-10);
+.paper-tape {
+  position: absolute;
+  top: -22rpx;
+  left: 50%;
+  width: 240rpx;
+  height: 52rpx;
+  margin-left: -120rpx;
+  background: var(--paper-tape);
+  border: 2rpx solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.08);
+  transform: rotate(1deg);
 }
 
 .plan-head {
@@ -255,32 +220,33 @@ page {
   flex: 1;
   min-width: 0;
   color: var(--text-primary);
-  font-size: 32rpx;
-  font-weight: 600;
+  font-size: 34rpx;
+  font-weight: 700;
   line-height: 1.4;
 }
 
-.tag {
+.status-tag {
   flex-shrink: 0;
-  padding: 4rpx 14rpx;
-  border-radius: var(--radius-sm);
+  padding: 4rpx 18rpx;
+  border-radius: var(--radius-full);
   font-size: 22rpx;
-  line-height: 1.4;
+  font-weight: 600;
+  line-height: 1.5;
 }
 
-.tag-pending {
+.status-pending {
   background: var(--warning-light);
   color: var(--warn-dark);
 }
 
-.tag-done {
-  background: var(--success-light);
-  color: var(--color-emerald);
+.status-done {
+  background: var(--note-btn-success-bg);
+  color: var(--note-btn-success-text);
 }
 
-.tag-canceled {
-  background: var(--gray-20);
-  color: var(--text-tertiary);
+.status-canceled {
+  background: var(--note-btn-default-bg);
+  color: var(--note-btn-default-text);
 }
 
 .plan-meta {
@@ -290,14 +256,19 @@ page {
   line-height: 1.5;
 }
 
-.plan-scene {
-  margin-top: 8rpx;
-  color: var(--text-tertiary);
-  font-size: 24rpx;
+.scene-desc {
+  margin-top: 16rpx;
+  padding: 16rpx 20rpx;
+  border-radius: var(--radius-md);
+  background: rgba(0, 0, 0, 0.03);
+  color: var(--text-secondary);
+  font-size: 26rpx;
   line-height: 1.5;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+}
+
+.scene-icon {
+  margin-right: 8rpx;
+  color: var(--primary-dark);
 }
 
 .plan-progress {
@@ -309,16 +280,14 @@ page {
 
 .progress-track {
   flex: 1;
-  height: 12rpx;
-  border-radius: var(--radius-full);
-  background: var(--primary-10);
+  height: 8rpx;
+  background: var(--paper-divider);
   overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
-  border-radius: var(--radius-full);
-  background: var(--gradient-btn);
+  background: var(--primary-color);
 }
 
 .progress-text {
@@ -328,9 +297,9 @@ page {
 }
 
 .plan-foot {
-  margin-top: 20rpx;
-  padding-top: 20rpx;
-  border-top: 2rpx solid var(--border-color);
+  margin-top: 16rpx;
+  padding-top: 16rpx;
+  border-top: 2rpx dashed var(--paper-divider);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -345,4 +314,25 @@ page {
   color: var(--text-tertiary);
   font-size: 32rpx;
   line-height: 1;
+}
+
+/* ---------- 空状态（信笺纸） ---------- */
+.empty-paper {
+  padding-top: 72rpx;
+  padding-bottom: 64rpx;
+  text-align: center;
+}
+
+.empty-title {
+  color: var(--text-primary);
+  font-size: 34rpx;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.empty-desc {
+  margin: 12rpx 0 32rpx;
+  color: var(--text-secondary);
+  font-size: 26rpx;
+  line-height: 1.6;
 }
