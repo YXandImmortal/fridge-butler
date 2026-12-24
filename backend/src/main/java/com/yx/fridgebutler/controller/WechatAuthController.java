@@ -6,6 +6,7 @@ import com.yx.fridgebutler.dto.auth.WechatLoginRequest;
 import com.yx.fridgebutler.dto.auth.WechatRegisterRequest;
 import com.yx.fridgebutler.enums.ResultCode;
 import com.yx.fridgebutler.service.WechatAuthService;
+import com.yx.fridgebutler.util.ClientIpResolver;
 import com.yx.fridgebutler.vo.Result;
 import com.yx.fridgebutler.vo.auth.LoginVO;
 import com.yx.fridgebutler.vo.auth.WechatLoginVO;
@@ -45,7 +46,14 @@ public class WechatAuthController {
     @Operation(operationId = "wechatLogin", summary = "微信小程序一键登录")
     public Result<WechatLoginVO> login(@Valid @RequestBody WechatLoginRequest request,
                                        HttpServletRequest httpRequest) {
+        log.info("微信小程序一键登录请求，客户端IP：{}", ClientIpResolver.resolve(httpRequest));
         WechatLoginVO response = wechatAuthService.login(request, httpRequest);
+        if (Boolean.TRUE.equals(response.getNeedBindAccount())) {
+            log.info("微信小程序一键登录成功，需继续绑定账号");
+        } else {
+            log.info("微信小程序一键登录成功，用户ID：{}",
+                    response.getLogin() != null ? response.getLogin().getUserId() : null);
+        }
         return Result.success(ResultCode.LOGIN_SUCCESS, response);
     }
 
@@ -60,7 +68,10 @@ public class WechatAuthController {
     @Operation(operationId = "wechatBindEmailCaptcha", summary = "发送微信绑定邮箱验证码")
     public Result<Void> sendBindEmailCaptcha(@Valid @RequestBody WechatBindEmailCaptchaRequest request,
                                              HttpServletRequest httpRequest) {
+        log.info("发送微信绑定邮箱验证码请求，邮箱：{}，客户端IP：{}",
+                maskEmail(request.getEmail()), ClientIpResolver.resolve(httpRequest));
         wechatAuthService.sendBindEmailCaptcha(request, httpRequest);
+        log.info("微信绑定邮箱验证码发送请求处理完成，邮箱：{}", maskEmail(request.getEmail()));
         return Result.success("验证码已发送，请查收邮件", null);
     }
 
@@ -75,7 +86,10 @@ public class WechatAuthController {
     @Operation(operationId = "wechatBindEmail", summary = "微信绑定邮箱账号并登录")
     public Result<LoginVO> bindEmail(@Valid @RequestBody WechatBindEmailRequest request,
                                      HttpServletRequest httpRequest) {
+        log.info("微信绑定邮箱登录请求，邮箱：{}，客户端IP：{}",
+                maskEmail(request.getEmail()), ClientIpResolver.resolve(httpRequest));
         LoginVO response = wechatAuthService.bindEmail(request, httpRequest);
+        log.info("微信绑定邮箱登录成功，用户ID：{}", response.getUserId());
         return Result.success(ResultCode.LOGIN_SUCCESS, response);
     }
 
@@ -90,7 +104,31 @@ public class WechatAuthController {
     @Operation(operationId = "wechatRegister", summary = "微信新建账号并登录")
     public Result<LoginVO> register(@Valid @RequestBody WechatRegisterRequest request,
                                     HttpServletRequest httpRequest) {
+        log.info("微信新建账号登录请求，用户名：{}，客户端IP：{}",
+                request.getUsername(), ClientIpResolver.resolve(httpRequest));
         LoginVO response = wechatAuthService.register(request, httpRequest);
+        log.info("微信新建账号登录成功，用户ID：{}，用户名：{}", response.getUserId(), response.getUsername());
         return Result.success(ResultCode.LOGIN_SUCCESS, response);
+    }
+
+    /**
+     * 日志脱敏邮箱：仅保留前两位字符与域名。
+     *
+     * @param email 原始邮箱
+     * @return 脱敏后的邮箱
+     */
+    private static String maskEmail(String email) {
+        if (email == null || email.isBlank()) {
+            return "****";
+        }
+        int atIndex = email.indexOf('@');
+        if (atIndex <= 0) {
+            return "****";
+        }
+        String localPart = email.substring(0, atIndex);
+        String maskedLocal = localPart.length() <= 2
+                ? localPart.charAt(0) + "***"
+                : localPart.substring(0, 2) + "***";
+        return maskedLocal + email.substring(atIndex);
     }
 }

@@ -102,13 +102,15 @@ public class WechatMiniProgramClientImpl implements WechatMiniProgramClient {
 
     @Override
     public String getPhoneNumber(String phoneCode) {
-        for (int attempt = 0; attempt < 2; attempt++) {
-            String accessToken = getAccessToken();
+        String accessToken = getAccessToken();
+        boolean tokenRetried = false;
+        while (true) {
+            String requestToken = accessToken;
             try {
                 byte[] responseBody = restClient.post()
                         .uri(uriBuilder -> uriBuilder
                                 .path("/wxa/business/getuserphonenumber")
-                                .queryParam("access_token", accessToken)
+                                .queryParam("access_token", requestToken)
                                 .build())
                         .body(Map.of("code", phoneCode))
                         .retrieve()
@@ -118,8 +120,10 @@ public class WechatMiniProgramClientImpl implements WechatMiniProgramClient {
                     throw BusinessException.wechatPhoneFailed();
                 }
                 int errcode = toInt(body.get("errcode"), -1);
-                if ((errcode == INVALID_TOKEN_ERRCODE || errcode == EXPIRED_TOKEN_ERRCODE) && attempt == 0) {
+                if ((errcode == INVALID_TOKEN_ERRCODE || errcode == EXPIRED_TOKEN_ERRCODE) && !tokenRetried) {
                     invalidateAccessToken(accessToken);
+                    accessToken = getAccessToken();
+                    tokenRetried = true;
                     continue;
                 }
                 if (errcode != 0) {
@@ -144,7 +148,6 @@ public class WechatMiniProgramClientImpl implements WechatMiniProgramClient {
                 throw BusinessException.wechatPhoneFailed();
             }
         }
-        throw BusinessException.wechatPhoneFailed();
     }
 
     private String getAccessToken() {
@@ -184,7 +187,8 @@ public class WechatMiniProgramClientImpl implements WechatMiniProgramClient {
                     log.warn("获取微信 access_token 响应缺少 access_token");
                     throw BusinessException.wechatPhoneFailed();
                 }
-                long expiresIn = toLong(body.get("expires_in"), 7200L);
+                long expiresIn = body.get("expires_in") instanceof Number expiresInNumber
+                        ? expiresInNumber.longValue() : 7200L;
                 long validSeconds = Math.max(0L, expiresIn - TOKEN_REFRESH_MARGIN_SECONDS);
                 cachedAccessToken = accessToken;
                 accessTokenExpiresAtMillis = now + validSeconds * 1000L;
@@ -223,10 +227,6 @@ public class WechatMiniProgramClientImpl implements WechatMiniProgramClient {
         return value instanceof Number number ? number.intValue() : defaultValue;
     }
 
-    private static long toLong(Object value, long defaultValue) {
-        return value instanceof Number number ? number.longValue() : defaultValue;
-    }
-
     private static String asString(Object value) {
         return value == null ? "" : String.valueOf(value);
     }
@@ -237,4 +237,5 @@ public class WechatMiniProgramClientImpl implements WechatMiniProgramClient {
         }
         return value.length() <= 100 ? value : value.substring(0, 100);
     }
+
 }

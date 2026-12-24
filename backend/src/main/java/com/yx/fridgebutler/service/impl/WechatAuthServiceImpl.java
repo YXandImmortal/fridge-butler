@@ -6,7 +6,6 @@ import com.yx.fridgebutler.dto.auth.WechatBindEmailRequest;
 import com.yx.fridgebutler.dto.auth.WechatLoginRequest;
 import com.yx.fridgebutler.dto.auth.WechatRegisterRequest;
 import com.yx.fridgebutler.dto.wechat.WechatSession;
-import com.yx.fridgebutler.entity.SysRole;
 import com.yx.fridgebutler.entity.SysUser;
 import com.yx.fridgebutler.enums.EmailTemplate;
 import com.yx.fridgebutler.exception.BusinessException;
