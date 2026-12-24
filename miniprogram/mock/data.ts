@@ -175,7 +175,7 @@ export function createInitialNotificationRecords(): NotificationVO[] {
       typeLabel: "绑定邮箱提醒",
       priority: 1,
       status: "READ",
-      actionType: "NONE",
+      actionType: "BIND_EMAIL",
       actionPayload: {},
       createTime: "2026-12-21 09:00:00",
       readTime: "2026-12-21 10:00:00",

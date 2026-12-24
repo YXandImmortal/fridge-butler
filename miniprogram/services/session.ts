@@ -109,6 +109,17 @@ export function getLoginSession(): LoginSession | null {
 }
 
 /**
+ * 合并更新本地登录用户快照（用于资料、邮箱、头像变更后保持页面同步）。
+ */
+export function updateSessionUser(patch: Partial<LoginUserSnapshot>): void {
+  const existing = readUserSnapshot();
+  if (!existing) {
+    return;
+  }
+  wx.setStorageSync(LOGIN_USER_STORAGE_KEY, { ...existing, ...patch });
+}
+
+/**
  * 清理本地登录令牌与用户快照。
  */
 export function clearLoginSession(): void {

@@ -1,0 +1,67 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="state-card">
+    <view class="state-title">正在加载个人资料…</view>
+  </view>
+
+  <view wx:elif="{{loadError}}" class="state-card error-card">
+    <view class="error-text">{{loadError}}</view>
+    <button class="retry-button" bindtap="handleRetryLoad">重新加载</button>
+  </view>
+
+  <block wx:elif="{{loaded}}">
+    <view class="preview-card">
+      <view class="preview-avatar">{{selectedEmoji}}</view>
+      <view class="preview-copy">
+        <view class="preview-label">当前账号</view>
+        <view class="preview-name">{{currentUsername || "未设置用户名"}}</view>
+        <view class="preview-hint">选择喜欢的头像，或修改用户名</view>
+      </view>
+    </view>
+
+    <view class="form-card">
+      <view class="card-title">更换头像</view>
+      <view class="avatar-grid">
+        <view
+          wx:for="{{avatarOptions}}"
+          wx:key="id"
+          class="avatar-item {{item.id === selectedAvatar ? 'avatar-item-active' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="handleSelectAvatar"
+        >
+          <view class="avatar-emoji">{{item.emoji}}</view>
+          <view class="avatar-label">{{item.label}}</view>
+        </view>
+      </view>
+      <button
+        class="primary-button {{avatarSaving || usernameSaving || selectedAvatar === currentAvatar ? 'button-disabled' : ''}}"
+        hover-class="primary-button-hover"
+        loading="{{avatarSaving}}"
+        disabled="{{avatarSaving || usernameSaving || selectedAvatar === currentAvatar}}"
+        bindtap="handleSaveAvatar"
+      >{{avatarSaving ? "保存中…" : "保存头像"}}</button>
+    </view>
+
+    <view class="form-card">
+      <view class="card-title">用户名</view>
+      <view class="field-label">用户名<text class="required">*</text></view>
+      <input
+        class="field-input"
+        placeholder="请输入用户名"
+        placeholder-class="field-placeholder"
+        type="text"
+        maxlength="50"
+        value="{{username}}"
+        bindinput="handleUsernameInput"
+      />
+      <view class="field-hint">修改用户名后需要使用新用户名重新登录，账号数据不会丢失。</view>
+      <view wx:if="{{formError}}" class="form-error">{{formError}}</view>
+      <button
+        class="primary-button {{usernameSaving || avatarSaving || !username ? 'button-disabled' : ''}}"
+        hover-class="primary-button-hover"
+        loading="{{usernameSaving}}"
+        disabled="{{usernameSaving || avatarSaving || !username}}"
+        bindtap="handleSaveUsername"
+      >{{usernameSaving ? "保存中…" : "保存用户名"}}</button>
+    </view>
+  </block>
+</view>

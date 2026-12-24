@@ -93,6 +93,8 @@ function formatUnreadText(unreadCount: number): string {
 
 function resolveActionText(actionType: string): string {
   switch (actionType) {
+    case "BIND_EMAIL":
+      return "绑定邮箱";
     case "VIEW_FRIDGE":
       return "查看冰箱";
     case "VIEW_ITEM":
@@ -374,6 +376,13 @@ Page({
       } else {
         wx.switchTab({ url: "/pages/fridge/list" });
       }
+      return;
+    }
+    if (card.actionType === "BIND_EMAIL") {
+      wx.navigateTo({
+        url: "/pages/user/email",
+        fail: () => wx.switchTab({ url: "/pages/user/center" }),
+      });
       return;
     }
     if (card.actionType === "VIEW_GUIDE") {

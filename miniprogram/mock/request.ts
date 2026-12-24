@@ -29,14 +29,16 @@ export interface MockResponse {
 let fridgeRecords: MockFridgeRecord[] = createInitialFridgeRecords();
 let itemRecords: ItemVO[] = createInitialItemRecords();
 let notificationRecords: NotificationVO[] = createInitialNotificationRecords();
+let mockUserInfo = createMockUserInfo();
 
 /**
- * 重置 Mock 冰箱、物品与消息数据为初始状态。
+ * 重置 Mock 冰箱、物品、消息与用户数据为初始状态。
  */
 export function resetMockData(): void {
   fridgeRecords = createInitialFridgeRecords();
   itemRecords = createInitialItemRecords();
   notificationRecords = createInitialNotificationRecords();
+  mockUserInfo = createMockUserInfo();
 }
 
 function ok(data: unknown): MockResponse {
@@ -573,6 +575,78 @@ function handleNotificationRequest(method: string, path: string, data: unknown):
   return null;
 }
 
+const MOCK_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+function handleUserRequest(method: string, path: string, data: unknown): MockResponse | null {
+  if (method === "GET" && path === "/user/info") {
+    return ok({ ...mockUserInfo });
+  }
+
+  if (method === "GET" && path === "/user/email/bound") {
+    return ok(Boolean(mockUserInfo.email && MOCK_EMAIL_PATTERN.test(mockUserInfo.email)));
+  }
+
+  if (method === "POST" && path === "/user/email/captcha") {
+    const payload = asRecord(data);
+    const email = typeof payload.email === "string" ? normalizeEmail(payload.email) : "";
+    if (!email || !MOCK_EMAIL_PATTERN.test(email)) {
+      return fail(400, 400, "邮箱格式不正确");
+    }
+    return ok(null);
+  }
+
+  if (method === "POST" && path === "/user/email") {
+    const payload = asRecord(data);
+    const email = typeof payload.email === "string" ? normalizeEmail(payload.email) : "";
+    const captcha = typeof payload.captcha === "string" ? payload.captcha.trim() : "";
+    if (!email || !MOCK_EMAIL_PATTERN.test(email)) {
+      return fail(400, 400, "邮箱格式不正确");
+    }
+    if (!/^\d{6}$/.test(captcha)) {
+      return fail(400, 400, "验证码错误或已过期");
+    }
+    const previousEmail = mockUserInfo.email;
+    mockUserInfo = { ...mockUserInfo, email };
+    if (previousEmail !== email) {
+      const now = nowText();
+      notificationRecords = notificationRecords.map((item) => (
+        item.type === "BIND_EMAIL_REMINDER" && item.status === "UNREAD"
+          ? { ...item, status: "READ", readTime: now } : item
+      ));
+    }
+    return ok({ expGained: 20, leveledUp: false, currentLevel: 1 });
+  }
+
+  if (method === "PATCH" && path === "/user/update-info") {
+    const payload = asRecord(data);
+    const username = typeof payload.username === "string" ? payload.username.trim() : "";
+    if (!username) {
+      return fail(400, 400, "用户名不能为空");
+    }
+    if (username.length > 50) {
+      return fail(400, 400, "用户名长度不能超过50");
+    }
+    mockUserInfo = { ...mockUserInfo, username };
+    return ok(null);
+  }
+
+  if (method === "PATCH" && path === "/user/update-avatar") {
+    const payload = asRecord(data);
+    const avatar = typeof payload.avatar === "string" ? payload.avatar.trim() : "";
+    if (!avatar) {
+      return fail(400, 400, "头像不能为空");
+    }
+    mockUserInfo = { ...mockUserInfo, avatar };
+    return ok(null);
+  }
+
+  return null;
+}
+
 function buildMockResponse(method: string, rawUrl: string, data: unknown): MockResponse {
   const path = normalizePath(rawUrl);
 
@@ -591,12 +665,13 @@ function buildMockResponse(method: string, rawUrl: string, data: unknown): MockR
     return notificationResponse;
   }
 
-  if (method === "GET" && path === "/item/expiring/summary") {
-    return ok(createMockExpiringSummary());
+  const userResponse = handleUserRequest(method, path, data);
+  if (userResponse) {
+    return userResponse;
   }
 
-  if (method === "GET" && path === "/user/info") {
-    return ok(createMockUserInfo());
+  if (method === "GET" && path === "/item/expiring/summary") {
+    return ok(createMockExpiringSummary());
   }
 
   if (method === "POST" && path === "/auth/wechat/login") {

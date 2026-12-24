@@ -1,0 +1,70 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="state-card">
+    <view class="state-title">正在加载邮箱信息…</view>
+  </view>
+
+  <view wx:elif="{{loadError}}" class="state-card error-card">
+    <view class="error-text">{{loadError}}</view>
+    <button class="retry-button" bindtap="handleRetryLoad">重新加载</button>
+  </view>
+
+  <block wx:elif="{{loaded}}">
+    <view class="context-card">
+      <view class="context-copy">
+        <view class="context-label">当前邮箱</view>
+        <view class="context-value">{{emailBound ? currentEmail : "尚未绑定邮箱"}}</view>
+      </view>
+      <view class="context-tag">{{emailBound ? "已绑定" : "未绑定"}}</view>
+    </view>
+
+    <view class="form-card">
+      <view class="field">
+        <view class="field-label">{{emailBound ? "新邮箱" : "绑定邮箱"}}<text class="required">*</text></view>
+        <input
+          class="field-input"
+          placeholder="请输入邮箱地址"
+          placeholder-class="field-placeholder"
+          type="text"
+          maxlength="100"
+          value="{{email}}"
+          bindinput="handleEmailInput"
+        />
+      </view>
+
+      <view class="field field-last">
+        <view class="field-label">邮箱验证码<text class="required">*</text></view>
+        <view class="code-row">
+          <input
+            class="field-input code-input"
+            placeholder="请输入6位验证码"
+            placeholder-class="field-placeholder"
+            type="number"
+            maxlength="6"
+            value="{{emailCaptcha}}"
+            bindinput="handleCaptchaInput"
+          />
+          <button
+            class="code-button {{sending || submitting || emailCountdown > 0 ? 'code-button-disabled' : ''}}"
+            hover-class="code-button-hover"
+            loading="{{sending}}"
+            disabled="{{sending || submitting || emailCountdown > 0}}"
+            bindtap="handleSendCode"
+          >{{emailCodeText}}</button>
+        </view>
+      </view>
+    </view>
+
+    <view class="form-hint">验证码将发送至新邮箱，有效期 5 分钟；绑定后可用于密码找回和接收账号安全通知。</view>
+    <view wx:if="{{formError}}" class="form-error">{{formError}}</view>
+  </block>
+
+  <view class="bottom-bar">
+    <button
+      class="submit-button {{submitting || sending || loading || !loaded ? 'button-disabled' : ''}}"
+      hover-class="submit-button-hover"
+      loading="{{submitting}}"
+      disabled="{{submitting || sending || loading || !loaded}}"
+      bindtap="handleSubmit"
+    >{{submitting ? "绑定中…" : (emailBound ? "保存修改" : "确认绑定")}}</button>
+  </view>
+</view>

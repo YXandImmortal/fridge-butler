@@ -9,7 +9,9 @@
     "pages/item/form",
     "pages/purchase/tasks",
     "pages/notification/list",
-    "pages/user/center"
+    "pages/user/center",
+    "pages/user/email",
+    "pages/user/profile"
   ],
   "window": {
     "backgroundTextStyle": "light",

@@ -1,5 +1,59 @@
-<view class="placeholder-page">
-  <view class="placeholder-mark">我</view>
-  <view class="placeholder-title">我的</view>
-  <view class="placeholder-desc">个人中心与成就将在后续阶段实现</view>
+<view class="page">
+  <view wx:if="{{loadError}}" class="error-card">
+    <view class="error-text">{{loadError}}</view>
+    <button class="retry-button" bindtap="handleRetry">重新加载</button>
+  </view>
+
+  <view wx:if="{{!loaded && loading}}" class="skeleton-card"></view>
+
+  <block wx:if="{{loaded}}">
+    <view class="profile-card">
+      <view class="avatar-circle">{{avatarEmoji}}</view>
+      <view class="profile-main">
+        <view class="name-row">
+          <text class="profile-name">{{username}}</text>
+          <text class="role-tag">{{roleName}}</text>
+        </view>
+        <view wx:if="{{createTime}}" class="profile-meta">注册于 {{createTime}}</view>
+        <view class="profile-tags">
+          <text class="status-tag {{isActivated ? 'status-on' : 'status-off'}}">{{isActivated ? "账号已激活" : "待激活"}}</text>
+          <text wx:if="{{mockMode}}" class="mock-tag">MOCK</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="email-card">
+      <view class="email-head">
+        <view class="email-copy">
+          <view class="card-label">账号邮箱</view>
+          <view class="email-value {{emailBound ? '' : 'email-unbound'}}">{{emailText}}</view>
+        </view>
+        <button class="small-button" hover-class="small-button-hover" bindtap="handleOpenEmail">
+          {{emailBound ? "修改" : "绑定"}}
+        </button>
+      </view>
+      <view class="email-hint">{{emailBound ? "可用于密码找回和接收账号安全通知" : "绑定邮箱后可用于密码找回和接收账号安全通知"}}</view>
+    </view>
+
+    <view class="menu-card">
+      <view class="menu-row" hover-class="menu-row-hover" bindtap="handleOpenProfile">
+        <view class="menu-icon">👤</view>
+        <view class="menu-main">
+          <view class="menu-title">个人资料</view>
+          <view class="menu-desc">修改用户名与头像</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+      <view class="menu-row" hover-class="menu-row-hover" bindtap="handleOpenEmail">
+        <view class="menu-icon">✉️</view>
+        <view class="menu-main">
+          <view class="menu-title">账号邮箱</view>
+          <view class="menu-desc">{{emailBound ? "更换绑定邮箱" : "绑定邮箱，保障账号安全"}}</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+    </view>
+
+    <button class="logout-button" hover-class="logout-button-hover" bindtap="handleLogout">退出登录</button>
+  </block>
 </view>
