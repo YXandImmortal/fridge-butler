@@ -1,0 +1,95 @@
+<view class="page">
+  <view wx:if="{{loadError && !loaded}}" class="state-card error-card">
+    <view class="error-text">{{loadError}}</view>
+    <button class="retry-button" hover-class="tap-hover" bindtap="handleRetry">重新加载</button>
+  </view>
+
+  <view wx:if="{{!loaded && loading}}" class="skeleton-stack">
+    <view class="skeleton-card"></view>
+    <view class="skeleton-card"></view>
+    <view class="skeleton-card"></view>
+  </view>
+
+  <block wx:if="{{loaded}}">
+    <view class="card">
+      <view class="level-row">
+        <view class="level-icons">
+          <block wx:for="{{levelIcons}}" wx:key="key">
+            <text wx:for="{{item.countArray}}" wx:for-item="slot" wx:key="*this" class="iconfont {{item.iconClass}} level-icon"></text>
+          </block>
+        </view>
+        <view class="level-info">
+          <view class="level-text">Lv.{{level.currentLevel}}</view>
+          <view class="level-title">{{level.title}}</view>
+        </view>
+      </view>
+
+      <view class="exp-header">
+        <text class="exp-label">EXP</text>
+        <text class="exp-value">{{level.currentExp}} / {{level.requiredExp}}</text>
+      </view>
+      <view class="exp-track"><view class="exp-fill" style="width: {{expPercent}}%;"></view></view>
+      <view class="exp-footer">
+        <text class="exp-today">今日 +{{todayExp}} / {{todayExpLimit}} EXP</text>
+        <text wx:if="{{todayFull}}" class="exp-full">已达上限</text>
+      </view>
+      <view wx:if="{{nextLevelText}}" class="next-level">{{nextLevelText}}</view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">冰鲜连续</view>
+      <view class="streak-main">
+        <text class="iconfont icon-level-ice streak-icon"></text>
+        <text class="streak-count">× {{streak.currentStreak}}</text>
+        <text class="streak-unit">天</text>
+      </view>
+      <view class="streak-meta">
+        <view class="meta-item">
+          <view class="meta-value">{{streak.maxStreak}}</view>
+          <view class="meta-label">历史最高</view>
+        </view>
+        <view class="meta-item">
+          <view class="meta-value">{{streak.protectRemaining}}/{{streak.protectTotal}}</view>
+          <view class="meta-label">本月保护</view>
+        </view>
+        <view class="meta-item">
+          <view class="meta-value">{{streak.protectAutoEnabled ? "自动" : "手动"}}</view>
+          <view class="meta-label">保护开关</view>
+        </view>
+      </view>
+      <view wx:if="{{streak.meltWarning}}" class="melt-warning">
+        <text class="iconfont icon-alert"></text>今日有过期食材，冰鲜即将融化
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">保鲜评分</view>
+      <view class="score-main">
+        <view class="score-ring grade-{{scoreGradeClass}}">
+          <view class="score-value">{{scoreDisplay}}</view>
+          <view wx:if="{{!scoreNoData}}" class="score-grade">{{scoreGrade}}</view>
+        </view>
+        <view class="score-desc">{{scoreDesc}}</view>
+      </view>
+      <view wx:if="{{!scoreNoData && dimensions.length}}" class="dimensions">
+        <view wx:for="{{dimensions}}" wx:key="label" class="dimension">
+          <view class="dimension-head">
+            <text class="dimension-label">{{item.label}}</text>
+            <text class="dimension-value">{{item.score}}</text>
+          </view>
+          <view class="dimension-track"><view class="dimension-fill" style="width: {{item.width}}%;"></view></view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{recentBadges.length}}" class="card">
+      <view class="card-title">最近徽章</view>
+      <view class="badge-row">
+        <view wx:for="{{recentBadges}}" wx:key="code" class="badge-item">
+          <view class="badge-icon"><text class="iconfont {{item.iconClass}}"></text></view>
+          <view class="badge-name">{{item.name}}</view>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

@@ -7,6 +7,7 @@ import {
 } from "../../services/item";
 import type { ItemCategoryVO, ItemVO } from "../../services/item";
 import { getFridgeTypeName } from "../../utils/fridgeTypes";
+import { showActionResult } from "../../utils/expFeedback";
 
 interface ItemCard {
   id: number;
@@ -395,9 +396,9 @@ Page({
 
     this.setData({ takingOut: true, takeOutError: "" });
     try {
-      await takeOutItem(this.data.takeOutItemId, takeOutNum);
+      const result = await takeOutItem(this.data.takeOutItemId, takeOutNum);
       this.setData({ takingOut: false, takeOutVisible: false, takeOutNum: "" });
-      wx.showToast({ title: "已取出", icon: "success", duration: 1200 });
+      showActionResult(result, "已取出");
       void this.loadDetail(true);
     } catch (error) {
       if (handleAuthError(error)) {

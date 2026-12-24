@@ -9,6 +9,7 @@ import {
   updateItem,
 } from "../../services/item";
 import type { ItemCategoryVO, ItemCreateRequest, ItemUnitVO, ItemUpdateRequest } from "../../services/item";
+import { showActionResult } from "../../utils/expFeedback";
 
 const CATEGORY_PLACEHOLDER = "未选择分类";
 const UNIT_PLACEHOLDER = "未选择单位";
@@ -388,18 +389,15 @@ Page({
 
     this.setData({ submitting: true, formError: "" });
     try {
+      let result: Awaited<ReturnType<typeof createItem>> | null = null;
       if (this.data.isEdit) {
         const payload: ItemUpdateRequest = { id: this.data.itemId, ...basePayload };
         await updateItem(payload);
       } else {
         const payload: ItemCreateRequest = { fridgeId: this.data.fridgeId, ...basePayload };
-        await createItem(payload);
+        result = await createItem(payload);
       }
-      wx.showToast({
-        title: this.data.isEdit ? "已保存" : "已存放",
-        icon: "success",
-        duration: 1200,
-      });
+      showActionResult(result, this.data.isEdit ? "已保存" : "已存放");
       setTimeout(() => {
         wx.navigateBack({
           fail: () => {

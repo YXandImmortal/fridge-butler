@@ -516,6 +516,13 @@ page {
   font-weight: 600;
 }
 
+.result-badges {
+  margin-top: 12rpx;
+  color: var(--text-secondary);
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+
 /* ---------- 底部便利贴按钮 ---------- */
 .bottom-bar {
   position: fixed;

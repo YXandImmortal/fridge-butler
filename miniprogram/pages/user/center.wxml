@@ -24,6 +24,21 @@
       </view>
     </view>
 
+    <view wx:if="{{achievementLoaded}}" class="level-card" hover-class="level-card-hover" bindtap="handleOpenAchievement">
+      <view class="level-head">
+        <view class="level-main">
+          <text class="level-text">Lv.{{levelNumber}}</text>
+          <text class="level-title">{{levelTitle}}</text>
+        </view>
+        <view class="level-arrow"><text class="iconfont icon-chevron-right"></text></view>
+      </view>
+      <view class="level-track"><view class="level-fill" style="width: {{expPercent}}%;"></view></view>
+      <view class="level-foot">
+        <text class="level-exp">{{levelCurrentExp}} / {{levelRequiredExp}} EXP</text>
+        <text class="level-today">今日 +{{todayExp}} / {{todayExpLimit}}</text>
+      </view>
+    </view>
+
     <view class="email-card">
       <view class="email-head">
         <view class="email-copy">

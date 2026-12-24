@@ -1,0 +1,399 @@
+/* =========================================================
+ * 成就总览
+ * 设计语言对齐 Web 端 AchievementPanel：等级与经验、冰鲜连续、保鲜评分、最近徽章。
+ * ========================================================= */
+
+page {
+  background-color: var(--main-content-bg);
+}
+
+.page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 24rpx 32rpx calc(56rpx + env(safe-area-inset-bottom));
+}
+
+/* ---------- 加载与错误状态 ---------- */
+.state-card {
+  margin-top: 40rpx;
+  padding: 64rpx 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.error-card {
+  background: var(--danger-light);
+  border-color: var(--danger-40);
+}
+
+.error-text {
+  color: var(--danger-dark);
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+.retry-button {
+  width: 260rpx !important;
+  height: 88rpx;
+  line-height: 84rpx;
+  margin: 28rpx auto 0;
+  padding: 0 24rpx;
+  border: 2rpx solid var(--primary-color);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  color: var(--primary-dark);
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.retry-button::after {
+  border: none;
+}
+
+.skeleton-stack {
+  padding-top: 4rpx;
+}
+
+.skeleton-card {
+  height: 240rpx;
+  margin-top: 24rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% { opacity: 0.55; }
+  50% { opacity: 1; }
+  100% { opacity: 0.55; }
+}
+
+/* ---------- 卡片 ---------- */
+.card {
+  margin-top: 24rpx;
+  padding: 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.card-title {
+  color: var(--text-primary);
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* ---------- 等级与经验 ---------- */
+.level-row {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.level-icons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8rpx;
+}
+
+.level-icon {
+  color: var(--primary-dark);
+  font-size: 48rpx;
+  line-height: 1;
+}
+
+.level-info {
+  min-width: 0;
+}
+
+.level-text {
+  color: var(--text-primary);
+  font-size: 40rpx;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.level-title {
+  margin-top: 4rpx;
+  color: var(--text-secondary);
+  font-size: 24rpx;
+  line-height: 1.4;
+}
+
+.exp-header {
+  margin-top: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.exp-label {
+  color: var(--text-secondary);
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.exp-value {
+  color: var(--text-primary);
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.exp-track {
+  height: 20rpx;
+  margin-top: 12rpx;
+  border-radius: var(--radius-full);
+  background: var(--input-bg);
+  overflow: hidden;
+}
+
+.exp-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--gradient-btn);
+}
+
+.exp-footer {
+  margin-top: 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.exp-today {
+  color: var(--text-secondary);
+  font-size: 24rpx;
+}
+
+.exp-full {
+  padding: 4rpx 16rpx;
+  border-radius: var(--radius-full);
+  background: var(--success-light);
+  color: var(--color-emerald);
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.next-level {
+  margin-top: 16rpx;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+/* ---------- 冰鲜连续 ---------- */
+.streak-main {
+  margin-top: 20rpx;
+  display: flex;
+  align-items: baseline;
+  gap: 12rpx;
+}
+
+.streak-icon {
+  color: var(--primary-dark);
+  font-size: 48rpx;
+  line-height: 1;
+  align-self: center;
+}
+
+.streak-count {
+  color: var(--text-primary);
+  font-size: 48rpx;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.streak-unit {
+  color: var(--text-secondary);
+  font-size: 26rpx;
+}
+
+.streak-meta {
+  margin-top: 24rpx;
+  padding-top: 22rpx;
+  border-top: 2rpx solid var(--border-color);
+  display: flex;
+  align-items: center;
+}
+
+.meta-item {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.meta-value {
+  color: var(--text-primary);
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.meta-label {
+  margin-top: 6rpx;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+}
+
+.melt-warning {
+  margin-top: 20rpx;
+  padding: 16rpx 20rpx;
+  border-radius: var(--radius-md);
+  background: var(--warning-light);
+  color: var(--warn-dark);
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+.melt-warning .iconfont {
+  margin-right: 8rpx;
+}
+
+/* ---------- 保鲜评分 ---------- */
+.score-main {
+  margin-top: 20rpx;
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.score-ring {
+  flex-shrink: 0;
+  width: 144rpx;
+  height: 144rpx;
+  border-radius: 50%;
+  border: 8rpx solid var(--primary-30);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.grade-s {
+  border-color: var(--color-emerald);
+}
+
+.grade-a {
+  border-color: var(--primary-color);
+}
+
+.grade-b {
+  border-color: var(--warn-color);
+}
+
+.grade-c,
+.grade-d {
+  border-color: var(--danger-color);
+}
+
+.grade-none {
+  border-color: var(--gray-30);
+}
+
+.score-value {
+  color: var(--text-primary);
+  font-size: 44rpx;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.score-grade {
+  margin-top: 4rpx;
+  color: var(--text-secondary);
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.score-desc {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+
+.dimensions {
+  margin-top: 24rpx;
+  padding-top: 22rpx;
+  border-top: 2rpx solid var(--border-color);
+}
+
+.dimension {
+  margin-top: 16rpx;
+}
+
+.dimension:first-child {
+  margin-top: 0;
+}
+
+.dimension-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dimension-label {
+  color: var(--text-secondary);
+  font-size: 24rpx;
+}
+
+.dimension-value {
+  color: var(--text-primary);
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.dimension-track {
+  height: 12rpx;
+  margin-top: 8rpx;
+  border-radius: var(--radius-full);
+  background: var(--input-bg);
+  overflow: hidden;
+}
+
+.dimension-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--gradient-btn);
+}
+
+/* ---------- 最近徽章 ---------- */
+.badge-row {
+  margin-top: 20rpx;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24rpx;
+}
+
+.badge-item {
+  width: 128rpx;
+  text-align: center;
+}
+
+.badge-icon {
+  width: 96rpx;
+  height: 96rpx;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.badge-name {
+  margin-top: 10rpx;
+  color: var(--text-secondary);
+  font-size: 22rpx;
+  line-height: 1.4;
+}

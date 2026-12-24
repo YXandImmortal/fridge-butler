@@ -28,6 +28,7 @@
       </view>
     </view>
     <view wx:if="{{result.expGained > 0}}" class="result-exp">经验 +{{result.expGained}}</view>
+    <view wx:if="{{resultBadgeText}}" class="result-badges">解锁徽章：{{resultBadgeText}}</view>
     <button class="note-button note-button-primary" hover-class="note-button-hover" bindtap="handleFinish">完成</button>
   </view>
 

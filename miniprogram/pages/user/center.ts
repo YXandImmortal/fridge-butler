@@ -5,6 +5,8 @@ import type { LoginUserSnapshot } from "../../services/session";
 import { isMockEnabled } from "../../mock/mode";
 import { exitMockMode } from "../../mock/session";
 import { getAvatarSrc } from "../../utils/avatars";
+import { getAchievementOverview } from "../../services/gamification";
+import type { UserAchievementOverviewVO } from "../../services/gamification";
 
 interface UserCenterData {
   loading: boolean;
@@ -21,6 +23,14 @@ interface UserCenterData {
   isActivated: boolean;
   guideCompleted: boolean;
   mockMode: boolean;
+  achievementLoaded: boolean;
+  levelNumber: number;
+  levelTitle: string;
+  levelCurrentExp: number;
+  levelRequiredExp: number;
+  expPercent: number;
+  todayExp: number;
+  todayExpLimit: number;
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -41,6 +51,14 @@ Page({
     isActivated: true,
     guideCompleted: false,
     mockMode: false,
+    achievementLoaded: false,
+    levelNumber: 1,
+    levelTitle: "",
+    levelCurrentExp: 0,
+    levelRequiredExp: 0,
+    expPercent: 0,
+    todayExp: 0,
+    todayExpLimit: 0,
   } as UserCenterData,
 
   onShow() {
@@ -70,7 +88,14 @@ Page({
     }
     this.setData({ loading: true, loadError: "" });
     try {
-      const info = await getUserInfo();
+      const [infoResult, overviewResult] = await Promise.allSettled([
+        getUserInfo(),
+        getAchievementOverview(),
+      ]);
+      if (infoResult.status === "rejected") {
+        throw infoResult.reason;
+      }
+      const info = infoResult.value;
       const email = (info.email || "").trim();
       const emailBound = Boolean(email && EMAIL_PATTERN.test(email));
       const patch: Partial<LoginUserSnapshot> = {};
@@ -98,6 +123,7 @@ Page({
         isActivated: info.isActivated !== false,
         guideCompleted: info.guideCompleted === true,
       });
+      this.applyAchievement(overviewResult.status === "fulfilled" ? overviewResult.value : null);
     } catch (error) {
       if (handleAuthError(error)) {
         this.setData({ loading: false });
@@ -108,6 +134,32 @@ Page({
         loadError: this.resolveErrorMessage(error, "用户信息加载失败，请重试"),
       });
     }
+  },
+
+  applyAchievement(overview: UserAchievementOverviewVO | null) {
+    if (!overview || !overview.level) {
+      this.setData({ achievementLoaded: false });
+      return;
+    }
+    const level = overview.level;
+    const currentExp = Number(level.currentExp) || 0;
+    const requiredExp = Number(level.requiredExp) || 0;
+    this.setData({
+      achievementLoaded: true,
+      levelNumber: Number(level.currentLevel) || 1,
+      levelTitle: level.title || "",
+      levelCurrentExp: currentExp,
+      levelRequiredExp: requiredExp,
+      expPercent: requiredExp > 0
+        ? Math.max(0, Math.min(100, Math.round((currentExp / requiredExp) * 100)))
+        : 0,
+      todayExp: Number(overview.todayExp) || 0,
+      todayExpLimit: Number(overview.todayExpLimit) || 0,
+    });
+  },
+
+  handleOpenAchievement() {
+    wx.navigateTo({ url: "/pages/user/achievement" });
   },
 
   handleOpenEmail() {

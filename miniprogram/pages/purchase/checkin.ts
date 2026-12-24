@@ -1,4 +1,5 @@
 import { ensureActiveSession, handleAuthError } from "../../services/auth-guard";
+import { showLevelUpModal } from "../../utils/expFeedback";
 import { listItemCategories, listItemUnits } from "../../services/item";
 import type { ItemCategoryVO, ItemUnitVO } from "../../services/item";
 import { getPurchasePlan, settlePurchasePlan } from "../../services/purchase";
@@ -54,6 +55,7 @@ interface CheckInData {
   skippedPercent: number;
   formError: string;
   result: PurchasePlanSettleResultVO | null;
+  resultBadgeText: string;
 }
 
 let draftSeed = 0;
@@ -96,6 +98,7 @@ Page({
     skippedPercent: 0,
     formError: "",
     result: null,
+    resultBadgeText: "",
   } as CheckInData,
 
   onLoad(options: Record<string, string | undefined>) {
@@ -465,7 +468,12 @@ Page({
     this.setData({ submitting: true, formError: "" });
     try {
       const result = await settlePurchasePlan(this.data.planId, { items: this.buildPayload() });
-      this.setData({ submitting: false, result });
+      const badges = (result.badgesUnlocked || []) as Array<{ name?: string }>;
+      const badgeNames = badges
+        .map((badge) => (badge.name || "").trim())
+        .filter((name) => name.length > 0);
+      this.setData({ submitting: false, result, resultBadgeText: badgeNames.join("、") });
+      showLevelUpModal({ ...result, badgesUnlocked: badges });
     } catch (error) {
       if (handleAuthError(error)) {
         this.setData({ submitting: false });

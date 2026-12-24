@@ -14,7 +14,8 @@
     "pages/notification/list",
     "pages/user/center",
     "pages/user/email",
-    "pages/user/profile"
+    "pages/user/profile",
+    "pages/user/achievement"
   ],
   "window": {
     "backgroundTextStyle": "light",

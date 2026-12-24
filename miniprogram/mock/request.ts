@@ -1192,6 +1192,49 @@ function buildMockResponse(method: string, rawUrl: string, data: unknown): MockR
     return ok(createMockLoginVO());
   }
 
+  if (method === "GET" && path === "/gamification/overview") {
+    return ok({
+      level: {
+        currentLevel: 3,
+        title: "冰鲜达人",
+        currentExp: 120,
+        requiredExp: 200,
+        totalExp: 620,
+        icons: { snowman: 0, iceCream: 0, ice: 1, snowflake: 2 },
+        progressPercent: 60,
+        nextLevel: { level: 4, title: "保鲜高手", requiredExp: 300, icons: { snowman: 0, iceCream: 1, ice: 0, snowflake: 3 } },
+      },
+      streak: {
+        currentStreak: 6,
+        maxStreak: 12,
+        protectRemaining: 2,
+        protectTotal: 3,
+        protectAutoEnabled: true,
+        meltWarning: false,
+      },
+      badges: [
+        { code: "first_item", name: "初出茅庐", iconClass: "icon-a-Number1Badge", description: "首次添加食材", unlocked: true, unlockedAt: "2026-12-01 10:00:00", expReward: 50, unlockConditionDesc: "添加第一个食材" },
+        { code: "fridge_master", name: "冰箱达人", iconClass: "icon-a-AcademyAward", description: "管理冰箱数达到3个", unlocked: true, unlockedAt: "2026-12-10 09:20:00", expReward: 50, unlockConditionDesc: "管理3个冰箱" },
+        { code: "first_purchase_plan", name: "采购新手", iconClass: "icon-a-MedallionAward1", description: "首次创建采购方案", unlocked: true, unlockedAt: "2026-12-20 18:40:00", expReward: 50, unlockConditionDesc: "首次创建采购方案" },
+        { code: "security_expert", name: "安全达人", iconClass: "icon-a-AwardShield", description: "完成邮箱绑定", unlocked: false, expReward: 50, unlockConditionDesc: "绑定邮箱" },
+      ],
+      todayExp: 35,
+      todayExpLimit: 150,
+      freshnessScore: 82,
+      scoreGrade: "A",
+      freshnessDimensions: [
+        { label: "新鲜度", score: 86 },
+        { label: "过期控制", score: 78 },
+        { label: "周转效率", score: 80 },
+        { label: "空间利用", score: 84 },
+      ],
+      settings: { panelHidden: false },
+      expGained: 0,
+      leveledUp: false,
+      badgesUnlocked: [],
+    });
+  }
+
   return fail(404, 404, `Mock 模式暂未覆盖接口：${method} ${path}`);
 }
 
