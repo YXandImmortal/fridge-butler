@@ -1194,6 +1194,74 @@ function buildMockResponse(method: string, rawUrl: string, data: unknown): MockR
     return ok(createMockLoginVO());
   }
 
+  if (method === "GET" && path === "/daily-tip/today") {
+    return ok({
+      id: 1,
+      type: "RIDDLE",
+      typeLabel: "冰箱谜语",
+      emoji: "🧊",
+      title: "今日小贴士",
+      content: "什么东西越冷越爱出来，越热越爱躲起来？",
+      date: "2026-12-24",
+      answer: "冰箱里的冰块",
+    });
+  }
+
+  if (method === "GET" && path === "/system/build-time") {
+    return ok("2026-12-18 10:00:00");
+  }
+
+  if (method === "GET" && path === "/system/public-config") {
+    return ok({
+      announcement: "<p>欢迎体验智鲜·引擎小程序，采购与成就模块已上线。</p>",
+      adminEmail: "admin@example.com",
+    });
+  }
+
+  if (method === "GET" && path === "/system/info") {
+    return ok({
+      systemName: "智鲜·引擎",
+      systemVersion: "release 1.0.0",
+      slogan: "智能管理冰箱食材，让新鲜触手可及",
+      features: [
+        { title: "冰箱管理", description: "轻松管理多台冰箱，实时掌握冰箱状态，让食材存储井然有序", icon: "icon-fridge-line" },
+        { title: "物品分类", description: "自定义物品分类体系，支持多级分类，让食材归类更清晰", icon: "icon-label" },
+        { title: "过期提醒", description: "智能识别食材保质期，及时提醒即将过期的食材，有效减少浪费", icon: "icon-notification" },
+        { title: "数据统计", description: "可视化数据报表，直观了解食材消耗情况，助您科学管理家庭饮食", icon: "icon-chart-bar" },
+      ],
+      updates: [
+        {
+          version: "release 1.0.0",
+          date: "2026-12-18",
+          summary: "正式版本：架构重构完成，新增系统健康度与多项体验升级",
+          changes: [
+            "系统健康度页面上线：展示整体状态、健康评分与各组件状态",
+            "项目完成前端 TypeScript 化、SpringDoc + Orval 接口契约化与整体架构重构",
+            "采购助手体验升级：采购模板支持整页编辑与从方案另存为模板",
+          ],
+          isMajor: true,
+        },
+        {
+          version: "release 0.5.0",
+          date: "2026-6-24",
+          summary: "重要更新：游戏化系统、采购助手与 AI 智能推荐全新上线",
+          changes: [
+            "游戏化系统正式上线：等级经验、徽章成就、连续冰鲜、新鲜度评分、月度报告",
+            "采购助手全新上线：制定采购方案、管理采购任务、核对入库结算",
+            "物品智能推荐：输入物品名称即可 AI 推荐分类、单位、存储位置与存放日期",
+          ],
+          isMajor: true,
+        },
+      ],
+      about: [
+        { label: "问题反馈", value: "https://github.com/YXandImmortal/fridge-butler/issues/", type: "url", icon: "icon-debug" },
+        { label: "Github", value: "https://github.com/YXandImmortal/fridge-butler/", type: "url", icon: "icon-github" },
+        { label: "版权所有", value: "© 2026 智鲜引擎团队 版权所有", type: "text", icon: "icon-attachment" },
+        { label: "开源协议", value: "AGPL-3.0", type: "text", icon: "icon-script-text" },
+      ],
+    });
+  }
+
   if (method === "GET" && path === "/gamification/badges") {
     return ok(createMockBadges());
   }

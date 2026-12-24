@@ -69,6 +69,14 @@
         </view>
         <view class="menu-arrow"><text class="iconfont icon-chevron-right"></text></view>
       </view>
+      <view class="menu-row" hover-class="menu-row-hover" bindtap="handleOpenAbout">
+        <view class="menu-icon"><text class="iconfont icon-info-box"></text></view>
+        <view class="menu-main">
+          <view class="menu-title">关于系统</view>
+          <view class="menu-desc">版本、功能与更新日志</view>
+        </view>
+        <view class="menu-arrow"><text class="iconfont icon-chevron-right"></text></view>
+      </view>
     </view>
 
     <button class="logout-button" hover-class="logout-button-hover" bindtap="handleLogout">退出登录</button>

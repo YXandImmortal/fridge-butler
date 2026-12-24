@@ -17,7 +17,8 @@
     "pages/user/profile",
     "pages/user/achievement",
     "pages/user/badges",
-    "pages/user/exp-log"
+    "pages/user/exp-log",
+    "pages/user/about"
   ],
   "window": {
     "backgroundTextStyle": "light",

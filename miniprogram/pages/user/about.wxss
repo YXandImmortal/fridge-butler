@@ -1,0 +1,267 @@
+/* =========================================================
+ * 关于系统
+ * 设计语言对齐 Web 端 AboutView：系统信息卡 + 核心功能 + 更新日志 + 关于我们。
+ * ========================================================= */
+
+page {
+  background-color: var(--main-content-bg);
+}
+
+.page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 24rpx 32rpx calc(56rpx + env(safe-area-inset-bottom));
+}
+
+.state-card {
+  margin-top: 40rpx;
+  padding: 64rpx 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.error-card {
+  background: var(--danger-light);
+  border-color: var(--danger-40);
+}
+
+.error-text {
+  color: var(--danger-dark);
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+.retry-button {
+  width: 260rpx !important;
+  height: 88rpx;
+  line-height: 84rpx;
+  margin: 28rpx auto 0;
+  padding: 0 24rpx;
+  border: 2rpx solid var(--primary-color);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  color: var(--primary-dark);
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.retry-button::after {
+  border: none;
+}
+
+.skeleton-stack {
+  padding-top: 4rpx;
+}
+
+.skeleton-card {
+  height: 280rpx;
+  margin-top: 24rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% { opacity: 0.55; }
+  50% { opacity: 1; }
+  100% { opacity: 0.55; }
+}
+
+/* ---------- 系统信息 ---------- */
+.hero-card {
+  padding: 48rpx 32rpx 40rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.hero-logo {
+  display: block;
+  width: 144rpx;
+  height: 144rpx;
+  margin: 0 auto;
+}
+
+.hero-name {
+  margin-top: 24rpx;
+  color: var(--text-primary);
+  font-size: 40rpx;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.hero-version {
+  margin-top: 10rpx;
+  color: var(--text-secondary);
+  font-size: 26rpx;
+}
+
+.hero-slogan {
+  margin-top: 16rpx;
+  color: var(--text-tertiary);
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+.hero-build {
+  margin-top: 12rpx;
+  color: var(--text-tertiary);
+  font-size: 22rpx;
+}
+
+/* ---------- 卡片 ---------- */
+.card {
+  margin-top: 24rpx;
+  padding: 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.card-title {
+  color: var(--text-primary);
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.announcement {
+  margin-top: 16rpx;
+  color: var(--text-secondary);
+  font-size: 26rpx;
+  line-height: 1.7;
+}
+
+/* ---------- 核心功能 ---------- */
+.feature-row {
+  margin-top: 24rpx;
+  display: flex;
+  align-items: flex-start;
+  gap: 20rpx;
+}
+
+.feature-icon {
+  flex-shrink: 0;
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: var(--radius-md);
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 36rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.feature-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.feature-title {
+  color: var(--text-primary);
+  font-size: 28rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.feature-desc {
+  margin-top: 4rpx;
+  color: var(--text-secondary);
+  font-size: 24rpx;
+  line-height: 1.6;
+}
+
+/* ---------- 更新日志 ---------- */
+.update-item {
+  margin-top: 28rpx;
+  padding-top: 24rpx;
+  border-top: 2rpx solid var(--border-color);
+}
+
+.update-item:first-of-type {
+  margin-top: 16rpx;
+  padding-top: 0;
+  border-top: none;
+}
+
+.update-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.update-version {
+  color: var(--text-primary);
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.update-major {
+  padding: 2rpx 14rpx;
+  border-radius: var(--radius-full);
+  background: var(--warning-light);
+  color: var(--warn-dark);
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.update-date {
+  margin-left: auto;
+  color: var(--text-tertiary);
+  font-size: 22rpx;
+}
+
+.update-summary {
+  margin-top: 10rpx;
+  color: var(--text-secondary);
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+.update-change {
+  margin-top: 6rpx;
+  color: var(--text-secondary);
+  font-size: 24rpx;
+  line-height: 1.6;
+}
+
+/* ---------- 关于我们 ---------- */
+.about-row {
+  margin-top: 24rpx;
+}
+
+.about-row:first-of-type {
+  margin-top: 16rpx;
+}
+
+.about-label {
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+  line-height: 1.4;
+}
+
+.about-label .iconfont {
+  margin-right: 8rpx;
+}
+
+.about-value {
+  margin-top: 6rpx;
+  color: var(--text-primary);
+  font-size: 26rpx;
+  line-height: 1.5;
+  word-break: break-all;
+}
+
+.about-link {
+  color: var(--primary-dark);
+}

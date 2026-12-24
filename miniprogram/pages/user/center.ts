@@ -170,6 +170,10 @@ Page({
     wx.navigateTo({ url: "/pages/user/profile" });
   },
 
+  handleOpenAbout() {
+    wx.navigateTo({ url: "/pages/user/about" });
+  },
+
   handleLogout() {
     wx.showModal({
       title: "退出登录",

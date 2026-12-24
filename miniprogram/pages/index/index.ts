@@ -3,6 +3,8 @@ import { listMyFridges } from "../../services/fridge";
 import type { FridgeVO } from "../../services/fridge";
 import { getExpiringSummary } from "../../services/item";
 import { getNotificationPoll } from "../../services/notification";
+import { getTodayTip } from "../../services/dailyTip";
+import type { DailyTipVO } from "../../services/dailyTip";
 import { isMockEnabled } from "../../mock/mode";
 import { getAvatarSrc } from "../../utils/avatars";
 import { exitMockMode } from "../../mock/session";
@@ -36,9 +38,43 @@ interface HomePageData {
   showNotice: boolean;
   noticeTitle: string;
   mockMode: boolean;
+  tip: DailyTipVO | null;
+  tipLoading: boolean;
+  tipLoaded: boolean;
+  tipExpanded: boolean;
+  tipShowAnswer: boolean;
+  tipEmoji: string;
+  tipTitle: string;
 }
 
 const NOTIFICATION_TAB_INDEX = 3;
+const DAILY_TIP_CACHE_KEY = "daily-tip-cache";
+
+function todayText(): string {
+  const now = new Date();
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+function readTipCache(): DailyTipVO | null {
+  try {
+    const cached = wx.getStorageSync(DAILY_TIP_CACHE_KEY) as { date?: string; tip?: DailyTipVO } | "";
+    if (cached && cached.date === todayText() && cached.tip) {
+      return cached.tip;
+    }
+  } catch {
+    // 缓存读取失败时按未缓存处理
+  }
+  return null;
+}
+
+function writeTipCache(tip: DailyTipVO): void {
+  try {
+    wx.setStorageSync(DAILY_TIP_CACHE_KEY, { date: todayText(), tip });
+  } catch {
+    // 缓存写入失败不影响展示
+  }
+}
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -97,6 +133,13 @@ Page({
     showNotice: false,
     noticeTitle: "",
     mockMode: false,
+    tip: null,
+    tipLoading: false,
+    tipLoaded: false,
+    tipExpanded: false,
+    tipShowAnswer: false,
+    tipEmoji: "💡",
+    tipTitle: "今日小贴士",
   } as HomePageData,
 
   onShow() {
@@ -112,6 +155,7 @@ Page({
       mockMode: isMockEnabled(),
     });
     void this.loadHomeData(false);
+    void this.loadDailyTip();
   },
 
   async onPullDownRefresh() {
@@ -216,6 +260,41 @@ Page({
       showNotice: Boolean(noticeTitle),
       noticeTitle,
     });
+  },
+
+  async loadDailyTip() {
+    const cached = readTipCache();
+    if (cached) {
+      this.applyTip(cached);
+      return;
+    }
+    this.setData({ tipLoading: true });
+    try {
+      const tip = await getTodayTip();
+      writeTipCache(tip);
+      this.applyTip(tip);
+    } catch {
+      this.setData({ tipLoading: false, tipLoaded: false, tipEmoji: "💡", tipTitle: "今日小贴士" });
+    }
+  },
+
+  applyTip(tip: DailyTipVO) {
+    this.setData({
+      tip,
+      tipLoading: false,
+      tipLoaded: true,
+      tipShowAnswer: false,
+      tipEmoji: tip.emoji || "💡",
+      tipTitle: tip.title || "今日小贴士",
+    });
+  },
+
+  handleToggleTip() {
+    this.setData({ tipExpanded: !this.data.tipExpanded });
+  },
+
+  handleShowAnswer() {
+    this.setData({ tipShowAnswer: true });
   },
 
   handleViewFridges() {

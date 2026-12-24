@@ -1,0 +1,68 @@
+<view class="page">
+  <view wx:if="{{loadError && !loaded}}" class="state-card error-card">
+    <view class="error-text">{{loadError}}</view>
+    <button class="retry-button" hover-class="tap-hover" bindtap="handleRetry">重新加载</button>
+  </view>
+
+  <view wx:if="{{!loaded && loading}}" class="skeleton-stack">
+    <view class="skeleton-card"></view>
+    <view class="skeleton-card"></view>
+  </view>
+
+  <block wx:if="{{loaded}}">
+    <view class="hero-card">
+      <image class="hero-logo" src="/assets/logo.svg" mode="aspectFit" />
+      <view class="hero-name">{{info.systemName}}</view>
+      <view class="hero-version">当前版本：{{info.systemVersion}}</view>
+      <view wx:if="{{info.slogan}}" class="hero-slogan">{{info.slogan}}</view>
+      <view wx:if="{{buildTime}}" class="hero-build">构建时间 {{buildTime}}</view>
+    </view>
+
+    <view wx:if="{{announcement}}" class="card">
+      <view class="card-title">公告</view>
+      <rich-text class="announcement" nodes="{{announcement}}"></rich-text>
+    </view>
+
+    <view wx:if="{{features.length}}" class="card">
+      <view class="card-title">核心功能</view>
+      <view wx:for="{{features}}" wx:key="title" class="feature-row">
+        <view class="feature-icon"><text class="iconfont {{item.icon}}"></text></view>
+        <view class="feature-main">
+          <view class="feature-title">{{item.title}}</view>
+          <view class="feature-desc">{{item.description}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{updates.length}}" class="card">
+      <view class="card-title">最近更新</view>
+      <view wx:for="{{updates}}" wx:key="version" class="update-item">
+        <view class="update-head">
+          <text class="update-version">{{item.version}}</text>
+          <text wx:if="{{item.isMajor}}" class="update-major">重大更新</text>
+          <text class="update-date">{{item.date}}</text>
+        </view>
+        <view wx:if="{{item.summary}}" class="update-summary">{{item.summary}}</view>
+        <view wx:for="{{item.changes}}" wx:for-item="change" wx:key="*this" class="update-change">· {{change}}</view>
+      </view>
+    </view>
+
+    <view wx:if="{{aboutItems.length || adminEmail}}" class="card">
+      <view class="card-title">关于我们</view>
+      <view wx:for="{{aboutItems}}" wx:key="label" class="about-row">
+        <view class="about-label"><text class="iconfont {{item.icon}}"></text>{{item.label}}</view>
+        <view
+          class="about-value {{item.type === 'url' || item.type === 'email' ? 'about-link' : ''}}"
+          hover-class="tap-hover"
+          data-value="{{item.value}}"
+          data-type="{{item.type}}"
+          bindtap="handleAboutTap"
+        >{{item.value}}</view>
+      </view>
+      <view wx:if="{{adminEmail}}" class="about-row">
+        <view class="about-label"><text class="iconfont icon-mail"></text>管理员邮箱</view>
+        <view class="about-value about-link" hover-class="tap-hover" data-value="{{adminEmail}}" data-type="email" bindtap="handleAboutTap">{{adminEmail}}</view>
+      </view>
+    </view>
+  </block>
+</view>

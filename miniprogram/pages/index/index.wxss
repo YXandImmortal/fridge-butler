@@ -412,3 +412,109 @@ page {
   font-size: 24rpx;
   line-height: 1.5;
 }
+
+/* ---------- 每日小贴士 ---------- */
+.tip-card {
+  margin-top: 24rpx;
+  padding: 8rpx 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.tip-toggle {
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.tip-emoji {
+  flex-shrink: 0;
+  font-size: 36rpx;
+  line-height: 1;
+}
+
+.tip-title {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: 28rpx;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tip-arrow {
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+  font-size: 32rpx;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+
+.tip-arrow-open {
+  transform: rotate(180deg);
+}
+
+.tip-body {
+  padding: 4rpx 0 28rpx;
+  border-top: 2rpx solid var(--border-color);
+}
+
+.tip-loading,
+.tip-empty {
+  padding-top: 20rpx;
+  color: var(--text-tertiary);
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+.tip-type {
+  display: inline-block;
+  margin-top: 20rpx;
+  padding: 4rpx 16rpx;
+  border-radius: var(--radius-full);
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.tip-content {
+  margin-top: 16rpx;
+  color: var(--text-primary);
+  font-size: 28rpx;
+  line-height: 1.7;
+}
+
+.tip-answer {
+  margin-top: 16rpx;
+}
+
+.tip-answer-button {
+  display: inline-block;
+  padding: 10rpx 28rpx;
+  border-radius: var(--radius-full);
+  border: 2rpx solid var(--primary-30);
+  color: var(--primary-dark);
+  font-size: 26rpx;
+}
+
+.tip-answer-text {
+  padding: 16rpx 20rpx;
+  border-radius: var(--radius-md);
+  background: var(--primary-10);
+  color: var(--text-secondary);
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+.tip-date {
+  margin-top: 16rpx;
+  color: var(--text-tertiary);
+  font-size: 22rpx;
+}
