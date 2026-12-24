@@ -1,15 +1,16 @@
 import {
   createInitialFridgeRecords,
   createInitialItemRecords,
+  createInitialNotificationRecords,
   createMockExpiringSummary,
   createMockItemCategories,
   createMockItemUnits,
   createMockLoginVO,
-  createMockNotificationPoll,
   createMockUserInfo,
 } from "./data";
 import type { MockFridgeRecord } from "./data";
 import type { ItemVO } from "../services/item";
+import type { NotificationVO } from "../services/notification";
 import { getFridgeTypeName } from "../utils/fridgeTypes";
 
 /** Mock 请求参数 */
@@ -27,13 +28,15 @@ export interface MockResponse {
 
 let fridgeRecords: MockFridgeRecord[] = createInitialFridgeRecords();
 let itemRecords: ItemVO[] = createInitialItemRecords();
+let notificationRecords: NotificationVO[] = createInitialNotificationRecords();
 
 /**
- * 重置 Mock 冰箱与物品数据为初始状态。
+ * 重置 Mock 冰箱、物品与消息数据为初始状态。
  */
 export function resetMockData(): void {
   fridgeRecords = createInitialFridgeRecords();
   itemRecords = createInitialItemRecords();
+  notificationRecords = createInitialNotificationRecords();
 }
 
 function ok(data: unknown): MockResponse {
@@ -451,6 +454,125 @@ function handleItemRequest(method: string, path: string, data: unknown): MockRes
   return null;
 }
 
+function countUnreadByType(type: string): number {
+  return notificationRecords.filter((item) => item.status === "UNREAD" && item.type === type).length;
+}
+
+function buildNotificationSummary() {
+  return {
+    totalUnread: notificationRecords.filter((item) => item.status === "UNREAD").length,
+    expiredCount: countUnreadByType("EXPIRED"),
+    expiringCriticalCount: countUnreadByType("EXPIRING_CRITICAL"),
+    expiringWarningCount: countUnreadByType("EXPIRING_WARNING"),
+    expiringNoticeCount: countUnreadByType("EXPIRING_NOTICE"),
+    capacityWarningCount: countUnreadByType("CAPACITY_WARNING"),
+    importantNoticeCount: countUnreadByType("IMPORTANT_NOTICE"),
+    bindEmailReminderCount: countUnreadByType("BIND_EMAIL_REMINDER"),
+    systemNotificationCount: countUnreadByType("SYSTEM"),
+  };
+}
+
+function cloneNotification(item: NotificationVO): NotificationVO {
+  return {
+    ...item,
+    actionPayload: item.actionPayload ? { ...item.actionPayload } : undefined,
+  };
+}
+
+function sortedNotificationRecords(): NotificationVO[] {
+  return [...notificationRecords].sort((left, right) => {
+    const timeCompare = (right.createTime || "").localeCompare(left.createTime || "");
+    return timeCompare !== 0 ? timeCompare : (right.id ?? 0) - (left.id ?? 0);
+  });
+}
+
+function handleNotificationRequest(method: string, path: string, data: unknown): MockResponse | null {
+  if (method === "GET" && path === "/notification/list") {
+    const payload = asRecord(data);
+    const type = asOptionalString(payload.type);
+    const status = asOptionalNumber(payload.status);
+    const page = Math.max(1, Math.floor(asOptionalNumber(payload.page) ?? 1));
+    const size = Math.min(100, Math.max(1, Math.floor(asOptionalNumber(payload.size) ?? 20)));
+    const filtered = sortedNotificationRecords().filter((item) => {
+      if (type && item.type !== type) {
+        return false;
+      }
+      if (status === 0 && item.status !== "UNREAD") {
+        return false;
+      }
+      if (status === 1 && item.status !== "READ") {
+        return false;
+      }
+      return true;
+    });
+    const start = (page - 1) * size;
+    return ok(filtered.slice(start, start + size).map(cloneNotification));
+  }
+
+  if (method === "GET" && path === "/notification/unread-count") {
+    return ok(notificationRecords.filter((item) => item.status === "UNREAD").length);
+  }
+
+  if (method === "GET" && path === "/notification/summary") {
+    return ok(buildNotificationSummary());
+  }
+
+  if (method === "GET" && path === "/notification/poll") {
+    const summary = buildNotificationSummary();
+    const latestImportant = sortedNotificationRecords().find(
+      (item) => item.status === "UNREAD" && item.type === "IMPORTANT_NOTICE",
+    );
+    return ok({
+      unreadCount: summary.totalUnread,
+      summary,
+      latestImportantNotice: latestImportant ? cloneNotification(latestImportant) : null,
+    });
+  }
+
+  if (method === "GET" && path === "/notification/latest-important") {
+    const latest = sortedNotificationRecords().find(
+      (item) => item.status === "UNREAD" && item.type === "IMPORTANT_NOTICE",
+    );
+    return ok(latest ? cloneNotification(latest) : null);
+  }
+
+  if (method === "PATCH" && path === "/notification/read-all") {
+    const now = nowText();
+    notificationRecords = notificationRecords.map((item) => (
+      item.status === "UNREAD" ? { ...item, status: "READ", readTime: now } : item
+    ));
+    return ok(null);
+  }
+
+  if (method === "PATCH" && path.startsWith("/notification/read/")) {
+    const id = Number(path.split("/").pop());
+    const index = notificationRecords.findIndex((item) => item.id === id);
+    if (index < 0) {
+      return fail(404, 404, "消息不存在");
+    }
+    if (notificationRecords[index].status === "UNREAD") {
+      notificationRecords[index] = {
+        ...notificationRecords[index],
+        status: "READ",
+        readTime: nowText(),
+      };
+    }
+    return ok(null);
+  }
+
+  if (method === "DELETE" && path.startsWith("/notification/")) {
+    const id = Number(path.split("/").pop());
+    const index = notificationRecords.findIndex((item) => item.id === id);
+    if (index < 0) {
+      return fail(404, 404, "消息不存在");
+    }
+    notificationRecords.splice(index, 1);
+    return ok(null);
+  }
+
+  return null;
+}
+
 function buildMockResponse(method: string, rawUrl: string, data: unknown): MockResponse {
   const path = normalizePath(rawUrl);
 
@@ -464,12 +586,13 @@ function buildMockResponse(method: string, rawUrl: string, data: unknown): MockR
     return itemResponse;
   }
 
-  if (method === "GET" && path === "/item/expiring/summary") {
-    return ok(createMockExpiringSummary());
+  const notificationResponse = handleNotificationRequest(method, path, data);
+  if (notificationResponse) {
+    return notificationResponse;
   }
 
-  if (method === "GET" && path === "/notification/poll") {
-    return ok(createMockNotificationPoll());
+  if (method === "GET" && path === "/item/expiring/summary") {
+    return ok(createMockExpiringSummary());
   }
 
   if (method === "GET" && path === "/user/info") {

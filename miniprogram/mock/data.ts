@@ -1,7 +1,7 @@
 import type { FridgeVO } from "../services/fridge";
 import type { ExpiringSummaryVO } from "../services/item";
 import type { LoginVO } from "../services/auth";
-import type { NotificationPollVO } from "../services/notification";
+import type { NotificationPollVO, NotificationVO } from "../services/notification";
 import type { ItemCategoryVO, ItemUnitVO, ItemVO } from "../services/item";
 
 /** Mock 冰箱记录（包含单独维护的容量利用率） */
@@ -116,22 +116,177 @@ export function createMockExpiringSummary(): ExpiringSummaryVO {
   };
 }
 
-/** Mock 消息轮询数据 */
-export function createMockNotificationPoll(): NotificationPollVO {
-  return {
-    unreadCount: 4,
-    summary: {},
-    latestImportantNotice: {
+/** 创建初始 Mock 消息通知数据（4 条未读 + 4 条已读） */
+export function createInitialNotificationRecords(): NotificationVO[] {
+  return [
+    {
       id: 9001,
       title: "关于冰箱模块上线体验的通知",
       content: "冰箱管理模块已开放体验，欢迎反馈使用建议。",
-      type: "SYSTEM",
-      typeLabel: "系统通知",
+      type: "IMPORTANT_NOTICE",
+      typeLabel: "重要通知",
       priority: 2,
       status: "UNREAD",
       actionType: "NONE",
+      actionPayload: {},
       createTime: "2026-12-18 09:00:00",
     },
+    {
+      id: 9002,
+      title: "「牛奶」已过期",
+      content: "主冰箱中的牛奶已过期，请及时处理。",
+      type: "EXPIRED",
+      typeLabel: "已过期",
+      priority: 2,
+      status: "UNREAD",
+      actionType: "VIEW_ITEM",
+      actionPayload: { fridgeId: 101, itemId: 1001 },
+      createTime: "2026-12-23 08:30:00",
+    },
+    {
+      id: 9003,
+      title: "「生菜」将在1天内过期",
+      content: "主冰箱中的生菜将在1天内过期，建议尽快食用。",
+      type: "EXPIRING_CRITICAL",
+      typeLabel: "1天内过期",
+      priority: 2,
+      status: "UNREAD",
+      actionType: "VIEW_ITEM",
+      actionPayload: { fridgeId: 101, itemId: 1012 },
+      createTime: "2026-12-23 08:00:00",
+    },
+    {
+      id: 9004,
+      title: "冰箱容量预警",
+      content: "「主冰箱」空间利用率已达 72%，建议整理或清理。",
+      type: "CAPACITY_WARNING",
+      typeLabel: "容量预警",
+      priority: 1,
+      status: "UNREAD",
+      actionType: "VIEW_FRIDGE",
+      actionPayload: { fridgeId: 101 },
+      createTime: "2026-12-22 20:00:00",
+    },
+    {
+      id: 9005,
+      title: "绑定邮箱提醒",
+      content: "绑定邮箱后可接收采购清单与账号安全通知。",
+      type: "BIND_EMAIL_REMINDER",
+      typeLabel: "绑定邮箱提醒",
+      priority: 1,
+      status: "READ",
+      actionType: "NONE",
+      actionPayload: {},
+      createTime: "2026-12-21 09:00:00",
+      readTime: "2026-12-21 10:00:00",
+    },
+    {
+      id: 9006,
+      title: "「酸奶」将在3天内过期",
+      content: "主冰箱中的酸奶将在3天内过期，建议尽快食用。",
+      type: "EXPIRING_WARNING",
+      typeLabel: "3天内过期",
+      priority: 1,
+      status: "READ",
+      actionType: "VIEW_ITEM",
+      actionPayload: { fridgeId: 101, itemId: 1006 },
+      createTime: "2026-12-21 08:00:00",
+      readTime: "2026-12-21 10:00:00",
+    },
+    {
+      id: 9007,
+      title: "欢迎来到冰箱管家！",
+      content: "感谢您注册使用冰箱管家，建议先完成新手指引，体验智能冰箱管理功能。",
+      type: "SYSTEM",
+      typeLabel: "系统通知",
+      priority: 0,
+      status: "READ",
+      actionType: "VIEW_GUIDE",
+      actionPayload: {},
+      createTime: "2026-12-20 10:00:00",
+      readTime: "2026-12-20 12:00:00",
+    },
+    {
+      id: 9008,
+      title: "「黄油」将在7天内过期",
+      content: "主冰箱中的黄油将在7天内过期，建议尽快食用。",
+      type: "EXPIRING_NOTICE",
+      typeLabel: "7天内过期",
+      priority: 0,
+      status: "READ",
+      actionType: "VIEW_ITEM",
+      actionPayload: { fridgeId: 101, itemId: 1011 },
+      createTime: "2026-12-19 08:00:00",
+      readTime: "2026-12-19 09:00:00",
+    },
+    ...createMockHistoryNotifications(),
+  ];
+}
+
+/** 创建 16 条已读历史 Mock 消息，用于覆盖消息分页加载 */
+function createMockHistoryNotifications(): NotificationVO[] {
+  const samples = [
+    {
+      type: "SYSTEM",
+      typeLabel: "系统通知",
+      priority: 0,
+      title: "系统安全提醒",
+      content: "您的账号已完成登录安全校验。",
+    },
+    {
+      type: "EXPIRING_NOTICE",
+      typeLabel: "7天内过期",
+      priority: 0,
+      title: "「橙汁」将在7天内过期",
+      content: "主冰箱中的橙汁将在7天内过期，建议尽快饮用。",
+    },
+    {
+      type: "EXPIRING_WARNING",
+      typeLabel: "3天内过期",
+      priority: 1,
+      title: "「鸡胸肉」将在3天内过期",
+      content: "主冰箱中的鸡胸肉将在3天内过期，建议尽快食用。",
+    },
+    {
+      type: "CAPACITY_WARNING",
+      typeLabel: "容量预警",
+      priority: 1,
+      title: "冰箱容量预警",
+      content: "「主冰箱」空间利用率较高，建议整理或清理。",
+    },
+  ];
+  const records: NotificationVO[] = [];
+  for (let index = 0; index < 16; index++) {
+    const sample = samples[index % samples.length];
+    const day = String(18 - Math.floor(index / 2)).padStart(2, "0");
+    const hour = String(8 + (index % 2) * 6).padStart(2, "0");
+    const createTime = `2026-12-${day} ${hour}:00:00`;
+    records.push({
+      id: 8900 - index,
+      title: sample.title,
+      content: sample.content,
+      type: sample.type,
+      typeLabel: sample.typeLabel,
+      priority: sample.priority,
+      status: "READ",
+      actionType: "NONE",
+      actionPayload: {},
+      createTime,
+      readTime: createTime,
+    });
+  }
+  return records;
+}
+
+/** Mock 消息轮询数据 */
+export function createMockNotificationPoll(): NotificationPollVO {
+  const records = createInitialNotificationRecords();
+  const unread = records.filter((item) => item.status === "UNREAD");
+  const latestImportant = unread.find((item) => item.type === "IMPORTANT_NOTICE") || null;
+  return {
+    unreadCount: unread.length,
+    summary: {},
+    latestImportantNotice: latestImportant,
   };
 }
 
