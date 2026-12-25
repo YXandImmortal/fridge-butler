@@ -16,7 +16,7 @@ import {
   createMockSceneTemplates,
   createMockUserInfo,
 } from "./data";
-import type { MockFridgeRecord } from "./data";
+import type { MockAiMessage, MockAiSession, MockFridgeRecord } from "./data";
 import type { ItemCategoryVO, ItemUnitVO, ItemVO, UnitTypeVO } from "../services/item";
 import type { NotificationVO } from "../services/notification";
 import type { AchievementSettingsVO, MonthlyReportVO } from "../services/gamification";
@@ -58,6 +58,9 @@ let achievementSettings: AchievementSettingsVO = {
 let monthlyReportRecords: MonthlyReportVO[] = createMockMonthlyReports();
 /** 数据中心当日是否已结算过经验 */
 let dataCenterEnteredDate = "";
+let aiSessionRecords: MockAiSession[] = [];
+let aiMessageRecords: Record<string, MockAiMessage[]> = {};
+resetAiRecords();
 let mockUserInfo = createMockUserInfo();
 
 /**
@@ -79,6 +82,7 @@ export function resetMockData(): void {
   };
   monthlyReportRecords = createMockMonthlyReports();
   dataCenterEnteredDate = "";
+  resetAiRecords();
   mockUserInfo = createMockUserInfo();
 }
 
@@ -1730,6 +1734,341 @@ function handlePurchaseRequest(method: string, path: string, data: unknown): Moc
   return null;
 }
 
+// ======================== AI 对话 ========================
+
+function mockAiFreshness(item: ItemVO): { label: string; type: string; remainingDays: number | null } {
+  const shelfLifeDays = typeof item.shelfLifeDays === "number" ? item.shelfLifeDays : 0;
+  if (shelfLifeDays > 30) {
+    return { label: "长保质期", type: "info", remainingDays: null };
+  }
+  if (!item.productionDate || !shelfLifeDays) {
+    return { label: "-", type: "info", remainingDays: null };
+  }
+  const productionDate = new Date(item.productionDate.replace(/-/g, "/"));
+  const diffDays = Math.floor((Date.now() - productionDate.getTime()) / 86400000);
+  const remainingDays = shelfLifeDays - diffDays;
+  const ratio = (remainingDays / shelfLifeDays) * 100;
+  if (ratio <= 0) {
+    return { label: "已过期", type: "danger", remainingDays };
+  }
+  if (ratio < 20) {
+    return { label: "临期", type: "warning", remainingDays };
+  }
+  if (ratio < 50) {
+    return { label: "一般", type: "primary", remainingDays };
+  }
+  return { label: "新鲜", type: "success", remainingDays };
+}
+
+function mockAiFridgeName(fridgeId?: number): string {
+  const record = fridgeRecords.find((item) => item.fridge.id === fridgeId);
+  return record?.fridge.fridgeName || "未知冰箱";
+}
+
+function mockAiFridgeListReply(): { messageType: string; text: string; data: unknown } {
+  const fridges = fridgeRecords.map((record) => ({
+    id: record.fridge.id,
+    name: record.fridge.fridgeName,
+    itemCount: record.fridge.itemCount ?? 0,
+    isDefault: record.fridge.isDefault === true,
+  }));
+  return {
+    messageType: "fridge_list",
+    text: fridges.length ? "你目前有 " + fridges.length + " 个冰箱：" : "你目前还没有创建冰箱，快去添加一个吧！",
+    data: { fridges },
+  };
+}
+
+function mockAiItemListReply(): { messageType: string; text: string; data: unknown } {
+  const items = itemRecords.slice(0, 8).map((item) => {
+    const freshness = mockAiFreshness(item);
+    return {
+      id: item.id,
+      name: item.itemName,
+      num: item.itemNum,
+      unit: item.unitName || "",
+      fridgeName: mockAiFridgeName(item.fridgeId),
+      freshnessLabel: freshness.label,
+      freshnessType: freshness.type,
+    };
+  });
+  return {
+    messageType: "item_list",
+    text: items.length ? "找到 " + items.length + " 个物品：" : "你的冰箱里暂时没有物品。",
+    data: { items },
+  };
+}
+
+function mockAiExpiringReply(): { messageType: string; text: string; data: unknown } {
+  const candidates = itemRecords
+    .map((item) => ({ item, freshness: mockAiFreshness(item) }))
+    .filter((entry) => entry.freshness.label === "临期" || entry.freshness.label === "已过期");
+  const expiringCount = candidates.filter((entry) => entry.freshness.label === "临期").length;
+  const expiredCount = candidates.length - expiringCount;
+  const items = candidates.map((entry) => ({
+    id: entry.item.id,
+    name: entry.item.itemName,
+    num: entry.item.itemNum,
+    unit: entry.item.unitName || "",
+    fridgeName: mockAiFridgeName(entry.item.fridgeId),
+    remainingDays: entry.freshness.remainingDays ?? 0,
+    freshnessType: entry.freshness.type,
+  }));
+  return {
+    messageType: "expiring_alert",
+    text: items.length
+      ? "⚠️ 发现 " + items.length + " 件需要关注的物品（" + expiringCount + " 件临期，" + expiredCount + " 件已过期）："
+      : "🎉 没有发现临期或过期的物品，继续保持！",
+    data: { expiringCount, expiredCount, total: items.length, items },
+  };
+}
+
+function mockAiRecipeReply(itemNames: string[]): { messageType: string; text: string; data: unknown } {
+  const matched = itemNames.length ? itemNames : ["西红柿", "鸡蛋"];
+  return {
+    messageType: "recipe_recommend",
+    text: itemNames.length
+      ? "根据你引用的「" + itemNames.join("、") + "」推荐这几道菜："
+      : "根据你冰箱里的食材，推荐这几道菜：",
+    data: {
+      recipes: [
+        {
+          name: "番茄炒蛋",
+          description: "酸甜开胃，10 分钟出锅",
+          difficulty: "简单",
+          cookTime: "10 分钟",
+          matchedItems: matched,
+          missingItems: ["小葱"],
+        },
+        {
+          name: "西兰花炒虾仁",
+          description: "高蛋白低脂，适合晚餐",
+          difficulty: "中等",
+          cookTime: "15 分钟",
+          matchedItems: itemNames.length ? itemNames.slice(0, 1) : ["西兰花"],
+          missingItems: ["虾仁", "蒜"],
+        },
+      ],
+    },
+  };
+}
+
+function mockAiCalorieReply(itemNames: string[]): { messageType: string; text: string; data: unknown } {
+  const table: Record<string, number> = {
+    鸡蛋: 143,
+    牛奶: 124,
+    西红柿: 38,
+    全麦面包: 160,
+    苹果: 95,
+    鸡胸肉: 165,
+    黄瓜: 16,
+    西兰花: 34,
+  };
+  const names = itemNames.length ? itemNames : ["鸡蛋", "西红柿", "全麦面包", "牛奶"];
+  const items = names.map((name) => ({
+    name,
+    amount: "1 份",
+    calories: table[name] ?? 120,
+    icon: "🥗",
+  }));
+  const total = items.reduce((sum, item) => sum + item.calories, 0);
+  return {
+    messageType: "calorie_calculation",
+    text: itemNames.length
+      ? "按你引用的食材估算，总热量约 " + total + " 千卡"
+      : "这顿饭的总热量约 " + total + " 千卡",
+    data: {
+      totalCalories: total,
+      unit: "千卡",
+      serving: "1 人份",
+      items,
+      nutrition: { protein: "24g", fat: "18g", carbs: "48g" },
+      summary: itemNames.length
+        ? "以上按引用食材的常见份量估算，实际数值会随做法波动。"
+        : "蛋白质充足，主食略多，可以再配一份绿叶菜。",
+    },
+  };
+}
+
+function mockAiTrendReply(): { messageType: string; text: string; data: unknown } {
+  const dates: string[] = [];
+  const takeOut: number[] = [];
+  const add: number[] = [];
+  const now = new Date();
+  for (let offset = 6; offset >= 0; offset--) {
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+    const seed = date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate();
+    dates.push(String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0"));
+    takeOut.push(seed % 4);
+    add.push(seed % 3);
+  }
+  return {
+    messageType: "trend_chart",
+    text: "这是你近 7 天的取出/入库趋势：",
+    data: {
+      chartType: "line",
+      title: "近7天趋势",
+      dates,
+      series: [
+        { name: "取出", color: "#64B5F6", counts: takeOut },
+        { name: "入库", color: "#81C784", counts: add },
+      ],
+    },
+  };
+}
+
+function buildMockAiReply(
+  message: string,
+  attachments: Array<{ type: string; id: number; name: string }>,
+): { messageType: string; text: string; data: unknown } {
+  const text = message.trim();
+  const itemNames = attachments.filter((item) => item.type === "item").map((item) => item.name);
+  if (/临期|过期/.test(text)) {
+    return mockAiExpiringReply();
+  }
+  if (/菜谱|做法|吃什么|推荐一道/.test(text)) {
+    return mockAiRecipeReply(itemNames);
+  }
+  if (/热量|卡路里/.test(text)) {
+    return mockAiCalorieReply(itemNames);
+  }
+  if (/趋势/.test(text)) {
+    return mockAiTrendReply();
+  }
+  if (/物品|有什么/.test(text)) {
+    return mockAiItemListReply();
+  }
+  if (/冰箱/.test(text)) {
+    return mockAiFridgeListReply();
+  }
+  if (attachments.length) {
+    return {
+      messageType: "text",
+      text: "我已收到你引用的 " + attachments.length + " 项（" + attachments.map((item) => item.name).join("、") + "），可以让我推荐菜谱或估算热量。",
+      data: null,
+    };
+  }
+  return {
+    messageType: "text",
+    text: "我可以帮你查看冰箱和物品、提醒临期食材、推荐菜谱、估算热量，还能看近几天的出入库趋势。",
+    data: null,
+  };
+}
+
+function mockAiSuggestions(messageType: string): string[] {
+  switch (messageType) {
+    case "fridge_list":
+      return ["查看物品", "临期提醒", "推荐菜谱"];
+    case "item_list":
+      return ["查看冰箱", "临期提醒", "推荐菜谱"];
+    case "expiring_alert":
+      return ["查看冰箱", "推荐菜谱处理临期食材"];
+    case "recipe_recommend":
+      return ["查看冰箱", "还有什么菜谱"];
+    case "calorie_calculation":
+      return ["查看冰箱", "推荐菜谱", "临期提醒"];
+    case "trend_chart":
+      return ["查看冰箱", "临期提醒"];
+    default:
+      return ["我的冰箱里有什么", "临期提醒", "推荐一道菜"];
+  }
+}
+
+function resetAiRecords(): void {
+  const fridgeReply = mockAiFridgeListReply();
+  const expiringReply = mockAiExpiringReply();
+  const recipeReply = mockAiRecipeReply([]);
+  aiSessionRecords = [
+    { sessionId: "mock-session-1", title: "我的冰箱里有什么", lastActiveTime: "2026-12-24 20:15:00" },
+    { sessionId: "mock-session-2", title: "推荐一道菜", lastActiveTime: "2026-12-23 18:40:00" },
+  ];
+  aiMessageRecords = {
+    "mock-session-1": [
+      { role: "user", content: "我的冰箱里有什么", createTime: "2026-12-24 20:14:20" },
+      { role: "assistant", content: fridgeReply.text, messageType: fridgeReply.messageType, data: fridgeReply.data, createTime: "2026-12-24 20:14:22" },
+      { role: "user", content: "临期提醒", createTime: "2026-12-24 20:15:00" },
+      { role: "assistant", content: expiringReply.text, messageType: expiringReply.messageType, data: expiringReply.data, createTime: "2026-12-24 20:15:02" },
+    ],
+    "mock-session-2": [
+      { role: "user", content: "推荐一道菜", createTime: "2026-12-23 18:39:10" },
+      { role: "assistant", content: recipeReply.text, messageType: recipeReply.messageType, data: recipeReply.data, createTime: "2026-12-23 18:39:12" },
+    ],
+  };
+}
+
+function handleAiRequest(method: string, path: string, data: unknown): MockResponse | null {
+  if (method === "POST" && path === "/ai/chat") {
+    const payload = asRecord(data);
+    const message = typeof payload.message === "string" ? payload.message.trim() : "";
+    if (message.length > 2000) {
+      return fail(400, 400, "消息内容长度不能超过2000个字符");
+    }
+    const rawAttachments = Array.isArray(payload.attachments) ? payload.attachments : [];
+    const attachments = rawAttachments
+      .map((entry) => asRecord(entry))
+      .filter((entry) => typeof entry.type === "string" && typeof entry.id === "number")
+      .slice(0, 10)
+      .map((entry) => ({
+        type: entry.type as string,
+        id: entry.id as number,
+        name: typeof entry.name === "string" ? entry.name : "",
+      }));
+    let sessionId = typeof payload.sessionId === "string" ? payload.sessionId.trim() : "";
+    let session = aiSessionRecords.find((item) => item.sessionId === sessionId);
+    if (!session) {
+      sessionId = "mock-session-" + (aiSessionRecords.length + 1);
+      session = { sessionId, title: (message || "新对话").slice(0, 20), lastActiveTime: nowText() };
+      aiSessionRecords.unshift(session);
+      aiMessageRecords[sessionId] = [];
+    }
+    const list = aiMessageRecords[sessionId] || [];
+    list.push({
+      role: "user",
+      content: message,
+      attachments: attachments.length ? attachments : undefined,
+      createTime: nowText(),
+    });
+    const reply = buildMockAiReply(message, attachments);
+    list.push({ role: "assistant", content: reply.text, messageType: reply.messageType, data: reply.data, createTime: nowText() });
+    aiMessageRecords[sessionId] = list;
+    session.lastActiveTime = nowText();
+    return ok({
+      sessionId,
+      reply,
+      suggestions: mockAiSuggestions(reply.messageType),
+      expGained: 5,
+      dailyExpToday: 40,
+      dailyExpLimit: 150,
+      leveledUp: false,
+      currentLevel: 3,
+      badgesUnlocked: [],
+    });
+  }
+
+  if (method === "GET" && path === "/ai/chat/sessions") {
+    return ok(aiSessionRecords.map((item) => ({ ...item })));
+  }
+
+  const sessionMatch = /^\/ai\/chat\/session\/([^/]+)(\/messages)?$/.exec(path);
+  if (sessionMatch) {
+    const sessionId = decodeURIComponent(sessionMatch[1]);
+    const session = aiSessionRecords.find((item) => item.sessionId === sessionId);
+    if (!session) {
+      return fail(404, 404, "会话不存在");
+    }
+    if (sessionMatch[2] && method === "GET") {
+      return ok((aiMessageRecords[sessionId] || []).map((item) => ({ ...item })));
+    }
+    if (!sessionMatch[2] && method === "DELETE") {
+      aiSessionRecords = aiSessionRecords.filter((item) => item.sessionId !== sessionId);
+      delete aiMessageRecords[sessionId];
+      return ok(null);
+    }
+  }
+
+  return null;
+}
+
 function buildMockResponse(method: string, rawUrl: string, data: unknown): MockResponse {
   const path = normalizePath(rawUrl);
 
@@ -1756,6 +2095,11 @@ function buildMockResponse(method: string, rawUrl: string, data: unknown): MockR
   const purchaseResponse = handlePurchaseRequest(method, path, data);
   if (purchaseResponse) {
     return purchaseResponse;
+  }
+
+  const aiResponse = handleAiRequest(method, path, data);
+  if (aiResponse) {
+    return aiResponse;
   }
 
   if (method === "GET" && path === "/item/expiring/summary") {

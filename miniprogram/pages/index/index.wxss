@@ -223,6 +223,92 @@ page {
   text-align: center;
 }
 
+/* ---------- AI 冰箱管家入口 ---------- */
+.ai-card {
+  margin-top: 24rpx;
+  padding: 28rpx 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.ai-card-hover {
+  opacity: 0.92;
+}
+
+.ai-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.ai-card-title {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.ai-card-icon {
+  color: var(--primary-dark);
+  font-size: 36rpx;
+  line-height: 1;
+}
+
+.ai-card-name {
+  color: var(--text-primary);
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+/* 在线状态标签：形状与冰箱列表「默认」一致，配色用绿色（与对话页 .tone-success 同一组） */
+.ai-status {
+  flex-shrink: 0;
+  padding: 4rpx 14rpx;
+  border-radius: var(--radius-sm);
+  background: rgba(34, 197, 94, 0.12);
+  color: #16A34A;
+  font-size: 22rpx;
+  line-height: 1.4;
+}
+
+.ai-card-arrow {
+  color: var(--text-tertiary);
+  font-size: 32rpx;
+  line-height: 1;
+}
+
+.ai-card-preview {
+  margin-top: 16rpx;
+  color: var(--text-secondary);
+  font-size: 26rpx;
+  line-height: 1.6;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.ai-card-quick {
+  margin-top: 20rpx;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.ai-chip {
+  height: 64rpx;
+  padding: 0 24rpx;
+  border-radius: var(--radius-full);
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 26rpx;
+  display: flex;
+  align-items: center;
+}
+
 /* ---------- 重要通知条（对齐 Web 公告条） ---------- */
 .notice-bar {
   margin-top: 24rpx;

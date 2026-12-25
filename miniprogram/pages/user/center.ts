@@ -201,6 +201,10 @@ Page({
     wx.navigateTo({ url: "/pages/user/data-center" });
   },
 
+  handleOpenChat() {
+    wx.navigateTo({ url: "/pages/ai/chat" });
+  },
+
   handleOpenAbout() {
     wx.navigateTo({ url: "/pages/user/about" });
   },

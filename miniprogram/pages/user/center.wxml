@@ -81,6 +81,14 @@
         </view>
         <view class="menu-arrow"><text class="iconfont icon-chevron-right"></text></view>
       </view>
+      <view class="menu-row" hover-class="menu-row-hover" bindtap="handleOpenChat">
+        <view class="menu-icon"><text class="iconfont icon-chat"></text></view>
+        <view class="menu-main">
+          <view class="menu-title">AI 管家</view>
+          <view class="menu-desc">问问冰箱里有什么、哪些快过期</view>
+        </view>
+        <view class="menu-arrow"><text class="iconfont icon-chevron-right"></text></view>
+      </view>
       <view class="menu-row" hover-class="menu-row-hover" bindtap="handleOpenDataCenter">
         <view class="menu-icon"><text class="iconfont icon-chart-bar"></text></view>
         <view class="menu-main">

@@ -26,6 +26,8 @@
     "pages/user/freshness-score",
     "pages/user/heatmap",
     "pages/user/data-center",
+    "pages/ai/chat",
+    "pages/ai/sessions",
     "pages/user/about"
   ],
   "window": {

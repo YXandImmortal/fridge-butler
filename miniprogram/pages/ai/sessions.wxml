@@ -1,0 +1,43 @@
+<view class="page">
+  <view wx:if="{{loadError && !loaded}}" class="state-card error-card">
+    <view class="error-text">{{loadError}}</view>
+    <button class="retry-button" hover-class="tap-hover" bindtap="handleRetry">重新加载</button>
+  </view>
+
+  <view wx:if="{{!loaded && loading}}" class="skeleton-stack">
+    <view class="skeleton-card"></view>
+    <view class="skeleton-card"></view>
+  </view>
+
+  <block wx:if="{{loaded}}">
+    <view wx:if="{{!hasSessions}}" class="empty-card">
+      <text class="iconfont icon-chat empty-icon"></text>
+      <view class="empty-title">还没有会话</view>
+      <view class="empty-desc">和冰箱管家聊聊，会话会出现在这里</view>
+      <button class="primary-button" hover-class="tap-hover" bindtap="handleCreate">开始新对话</button>
+    </view>
+
+    <view wx:else class="session-list">
+      <view
+        wx:for="{{sessions}}"
+        wx:key="sessionId"
+        class="session-row"
+        hover-class="session-row-hover"
+        data-id="{{item.sessionId}}"
+        bindtap="handleSelect"
+      >
+        <view class="session-main">
+          <view class="session-title">{{item.title}}</view>
+          <view class="session-time">{{item.timeText}}</view>
+        </view>
+        <view
+          class="session-delete"
+          hover-class="tap-hover"
+          data-id="{{item.sessionId}}"
+          data-title="{{item.title}}"
+          catchtap="handleDelete"
+        ><text class="iconfont icon-trash"></text></view>
+      </view>
+    </view>
+  </block>
+</view>

@@ -54,6 +54,28 @@
       </view>
     </view>
 
+    <view class="ai-card" hover-class="ai-card-hover" bindtap="handleOpenChat">
+      <view class="ai-card-head">
+        <view class="ai-card-title">
+          <text class="iconfont icon-chat ai-card-icon"></text>
+          <text class="ai-card-name">AI 冰箱管家</text>
+          <text class="ai-status">在线</text>
+        </view>
+        <text class="iconfont icon-chevron-right ai-card-arrow"></text>
+      </view>
+      <view class="ai-card-preview">{{aiPreview}}</view>
+      <view class="ai-card-quick">
+        <view
+          wx:for="{{aiQuickQuestions}}"
+          wx:key="*this"
+          class="ai-chip"
+          hover-class="tap-hover"
+          data-text="{{item}}"
+          catchtap="handleQuickQuestion"
+        >{{item}}</view>
+      </view>
+    </view>
+
     <view wx:if="{{partialError}}" class="load-hint">部分数据加载失败，下拉可刷新</view>
 
     <view wx:if="{{showNotice}}" class="notice-bar" hover-class="notice-bar-hover" bindtap="handleNoticeTap">

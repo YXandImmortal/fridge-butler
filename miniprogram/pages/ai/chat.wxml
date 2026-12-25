@@ -1,0 +1,240 @@
+<view class="page">
+  <view class="chat-head">
+    <view class="head-action" hover-class="tap-hover" bindtap="handleOpenSessions">
+      <text class="iconfont icon-list"></text>会话记录
+    </view>
+    <view class="head-action" hover-class="tap-hover" bindtap="handleNewSession">
+      <text class="iconfont icon-add-box"></text>新对话
+    </view>
+  </view>
+
+  <scroll-view class="message-list" scroll-y scroll-into-view="{{scrollTarget}}" scroll-with-animation>
+    <view class="message-list-inner">
+      <view wx:if="{{loadingHistory}}" class="loading-hint">正在加载会话记录…</view>
+
+      <view wx:if="{{!hasMessages && !loadingHistory}}" class="empty-state">
+        <text class="iconfont icon-chat empty-icon"></text>
+        <view class="empty-title">冰箱管家</view>
+        <view class="empty-desc">问我冰箱里有什么、哪些快过期，或者让我推荐一道菜</view>
+      </view>
+
+      <view wx:for="{{messages}}" wx:key="id" id="msg-{{item.id}}" class="message-row message-{{item.role}}">
+        <view wx:if="{{item.role === 'assistant'}}" class="avatar"><image class="avatar-logo" src="/assets/logo.svg" mode="aspectFit" /></view>
+
+        <view class="bubble {{item.failed ? 'bubble-failed' : ''}}">
+          <view wx:if="{{item.role === 'assistant' && !item.content && !item.failed}}" class="typing">
+            <view class="dot"></view><view class="dot"></view><view class="dot"></view>
+          </view>
+          <view wx:if="{{item.failed}}" class="failed-text">发送失败，请重试</view>
+
+          <view wx:if="{{item.attachments.length}}" class="bubble-attachments">
+            <view wx:for="{{item.attachments}}" wx:for-item="att" wx:key="key" class="bubble-attachment">
+              <text class="iconfont {{att.type === 'fridge' ? 'icon-fridge-line' : 'icon-item'}}"></text>{{att.name}}
+            </view>
+          </view>
+
+          <rich-text wx:if="{{item.role === 'assistant' && item.html}}" class="message-html" nodes="{{item.html}}"></rich-text>
+          <view wx:elif="{{item.role === 'user' && item.content}}" class="message-text">{{item.content}}</view>
+
+          <view wx:if="{{item.messageType === 'fridge_list' && item.data}}" class="card-block">
+            <view
+              wx:for="{{item.data.fridges}}"
+              wx:for-item="fridge"
+              wx:key="id"
+              class="mini-card mini-card-tappable"
+              hover-class="tap-hover"
+              data-id="{{fridge.id}}"
+              bindtap="handleOpenFridge"
+            >
+              <text class="iconfont icon-fridge-line mini-icon"></text>
+              <view class="mini-main">
+                <view class="mini-name">{{fridge.name}}</view>
+                <view class="mini-meta">{{fridge.itemCount}} 件物品</view>
+              </view>
+              <text wx:if="{{fridge.isDefault}}" class="tag tag-default">默认</text>
+              <text class="iconfont icon-chevron-right mini-arrow"></text>
+            </view>
+          </view>
+
+          <view wx:elif="{{item.messageType === 'item_list' && item.data}}" class="card-block">
+            <view wx:for="{{item.data.items}}" wx:for-item="entry" wx:key="id" class="mini-card">
+              <view class="mini-main">
+                <view class="mini-name">{{entry.name}}</view>
+                <view class="mini-meta">{{entry.num}}{{entry.unit}} · {{entry.fridgeName}}</view>
+              </view>
+              <text class="tag tone-{{entry.freshnessType}}">{{entry.freshnessLabel}}</text>
+            </view>
+          </view>
+
+          <view wx:elif="{{item.messageType === 'expiring_alert' && item.data}}" class="card-block">
+            <view wx:for="{{item.data.items}}" wx:for-item="entry" wx:key="id" class="mini-card">
+              <view class="mini-main">
+                <view class="mini-name">{{entry.name}}</view>
+                <view class="mini-meta">{{entry.num}}{{entry.unit}} · {{entry.fridgeName}}</view>
+              </view>
+              <text class="tag tone-{{entry.freshnessType}}">{{entry.remainingText}}</text>
+            </view>
+          </view>
+
+          <view wx:elif="{{item.messageType === 'recipe_recommend' && item.data}}" class="card-block">
+            <view wx:for="{{item.data.recipes}}" wx:for-item="recipe" wx:key="name" class="recipe-card">
+              <view class="recipe-name">{{recipe.name}}</view>
+              <view class="recipe-desc">{{recipe.description}}</view>
+              <view class="recipe-meta">{{recipe.difficulty}} · {{recipe.cookTime}}</view>
+              <view class="recipe-tags">
+                <text wx:for="{{recipe.matchedItems}}" wx:for-item="tag" wx:key="*this" class="chip chip-match">{{tag}}</text>
+                <text wx:for="{{recipe.missingItems}}" wx:for-item="tag" wx:key="*this" class="chip chip-missing">缺 {{tag}}</text>
+              </view>
+            </view>
+          </view>
+
+          <view wx:elif="{{item.messageType === 'calorie_calculation' && item.data}}" class="card-block">
+            <view class="calorie-head">
+              <text class="calorie-total">{{item.data.totalCalories}}</text>
+              <text class="calorie-unit">{{item.data.unit || '千卡'}}</text>
+              <text wx:if="{{item.data.serving}}" class="calorie-serving">{{item.data.serving}}</text>
+            </view>
+            <view wx:for="{{item.data.items}}" wx:for-item="entry" wx:key="name" class="calorie-row">
+              <text class="calorie-icon">{{entry.icon || '🥗'}}</text>
+              <view class="mini-main">
+                <view class="mini-name">{{entry.name}}</view>
+                <view wx:if="{{entry.amount}}" class="mini-meta">{{entry.amount}}</view>
+              </view>
+              <text class="calorie-value">{{entry.calories}}{{item.data.unit || '千卡'}}</text>
+            </view>
+            <view wx:if="{{item.data.nutrition}}" class="nutrition-row">
+              <text wx:if="{{item.data.nutrition.protein}}" class="chip chip-match">蛋白质 {{item.data.nutrition.protein}}</text>
+              <text wx:if="{{item.data.nutrition.fat}}" class="chip chip-match">脂肪 {{item.data.nutrition.fat}}</text>
+              <text wx:if="{{item.data.nutrition.carbs}}" class="chip chip-match">碳水 {{item.data.nutrition.carbs}}</text>
+            </view>
+            <view wx:if="{{item.data.summary}}" class="calorie-summary">{{item.data.summary}}</view>
+          </view>
+
+          <view wx:elif="{{item.messageType === 'trend_chart' && item.data}}" class="card-block">
+            <view wx:if="{{item.data.title}}" class="chart-title">{{item.data.title}}</view>
+            <view class="trend-bars">
+              <view wx:for="{{item.data.bars}}" wx:for-item="bar" wx:key="date" class="trend-day">
+                <view class="trend-day-bars">
+                  <view
+                    wx:for="{{bar.columns}}"
+                    wx:for-item="column"
+                    wx:key="name"
+                    class="trend-bar"
+                    style="height: {{column.height}}%; background: {{column.color}};"
+                  ></view>
+                </view>
+                <view class="trend-day-label">{{bar.label}}</view>
+              </view>
+            </view>
+            <view class="legend">
+              <view wx:for="{{item.data.legend}}" wx:for-item="serie" wx:key="name" class="legend-item">
+                <view class="legend-dot" style="background: {{serie.color}};"></view>
+                <text>{{serie.name}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view id="msg-bottom" class="list-bottom"></view>
+      <view id="msg-bottom-alt" class="list-bottom"></view>
+    </view>
+  </scroll-view>
+
+  <view wx:if="{{errorText}}" class="error-bar">{{errorText}}</view>
+
+  <view wx:if="{{suggestions.length}}" class="suggestions">
+    <view
+      wx:for="{{suggestions}}"
+      wx:key="*this"
+      class="suggestion-chip"
+      hover-class="tap-hover"
+      data-text="{{item}}"
+      bindtap="handleSuggestion"
+    >{{item}}</view>
+  </view>
+
+  <view wx:if="{{attachments.length}}" class="attachment-bar">
+    <view wx:for="{{attachments}}" wx:key="key" class="attachment-chip">
+      <text class="iconfont {{item.type === 'fridge' ? 'icon-fridge-line' : 'icon-item'}} attachment-icon"></text>
+      <text class="attachment-name">{{item.name}}</text>
+      <text class="iconfont icon-close attachment-remove" data-key="{{item.key}}" catchtap="handleRemoveAttachment"></text>
+    </view>
+  </view>
+
+  <view class="input-bar">
+    <view class="attach-button" hover-class="tap-hover" bindtap="handleOpenPicker"><text class="iconfont icon-add-box"></text></view>
+    <textarea
+      class="input"
+      auto-height
+      maxlength="2000"
+      placeholder="说点什么…"
+      placeholder-class="input-placeholder"
+      value="{{input}}"
+      disabled="{{sending}}"
+      confirm-type="send"
+      bindinput="handleInput"
+      bindconfirm="handleSend"
+    ></textarea>
+    <button class="send-button" hover-class="send-button-hover" loading="{{sending}}" disabled="{{sending || (!input && !attachments.length)}}" bindtap="handleSend">发送</button>
+  </view>
+
+  <view wx:if="{{pickerVisible}}" class="picker-mask" bindtap="handleClosePicker">
+    <view class="picker-sheet" catchtap="noop">
+      <view class="picker-head">
+        <view class="picker-title">引用冰箱或物品</view>
+        <view class="picker-close" hover-class="tap-hover" bindtap="handleClosePicker"><text class="iconfont icon-close"></text></view>
+      </view>
+
+      <view class="picker-tabs">
+        <view class="picker-tab {{pickerTab === 'fridge' ? 'picker-tab-active' : ''}}" hover-class="tap-hover" data-tab="fridge" bindtap="handlePickerTab">冰箱</view>
+        <view class="picker-tab {{pickerTab === 'item' ? 'picker-tab-active' : ''}}" hover-class="tap-hover" data-tab="item" bindtap="handlePickerTab">物品</view>
+      </view>
+
+      <view wx:if="{{pickerLoading}}" class="picker-loading">正在加载…</view>
+      <scroll-view wx:else class="picker-list" scroll-y>
+        <view class="picker-list-inner">
+          <block wx:if="{{pickerTab === 'fridge'}}">
+            <view wx:if="{{!pickerFridges.length}}" class="picker-empty">还没有冰箱</view>
+            <view
+              wx:for="{{pickerFridges}}"
+              wx:key="key"
+              class="picker-row {{item.selected ? 'picker-row-selected' : ''}}"
+              hover-class="tap-hover"
+              data-key="{{item.key}}"
+              bindtap="handleTogglePicker"
+            >
+              <view class="picker-main">
+                <view class="picker-name">{{item.name}}</view>
+                <view class="picker-meta">{{item.meta}}</view>
+              </view>
+              <view class="picker-check {{item.selected ? 'picker-check-on' : ''}}"><text wx:if="{{item.selected}}" class="iconfont icon-check"></text></view>
+            </view>
+          </block>
+          <block wx:else>
+            <view wx:if="{{!pickerItems.length}}" class="picker-empty">还没有物品</view>
+            <view
+              wx:for="{{pickerItems}}"
+              wx:key="key"
+              class="picker-row {{item.selected ? 'picker-row-selected' : ''}}"
+              hover-class="tap-hover"
+              data-key="{{item.key}}"
+              bindtap="handleTogglePicker"
+            >
+              <view class="picker-main">
+                <view class="picker-name">{{item.name}}</view>
+                <view class="picker-meta">{{item.meta}}</view>
+              </view>
+              <view class="picker-check {{item.selected ? 'picker-check-on' : ''}}"><text wx:if="{{item.selected}}" class="iconfont icon-check"></text></view>
+            </view>
+          </block>
+        </view>
+      </scroll-view>
+
+      <view class="picker-foot">
+        <view class="picker-count">已选 {{attachments.length}}/10</view>
+        <button class="picker-confirm" hover-class="tap-hover" bindtap="handleClosePicker">完成</button>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,767 @@
+/* =========================================================
+ * AI 管家对话页
+ * 消息气泡 + 结构化卡片（冰箱/物品/临期/菜谱/热量/趋势），非流式接口。
+ * ========================================================= */
+
+page {
+  background-color: var(--main-content-bg);
+  height: 100%;
+}
+
+.page {
+  box-sizing: border-box;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- 顶部操作 ---------- */
+.chat-head {
+  flex-shrink: 0;
+  padding: 16rpx 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 24rpx;
+}
+
+.head-action {
+  height: 64rpx;
+  padding: 0 20rpx;
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 24rpx;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.head-action .iconfont {
+  font-size: 28rpx;
+  line-height: 1;
+}
+
+/* ---------- 消息列表 ---------- */
+.message-list {
+  flex: 1;
+  min-height: 0;
+}
+
+/* scroll-view 自身的横向内边距不约束内容宽度，右对齐的气泡会被推出屏幕，
+   因此横向内边距放在内层容器上 */
+.message-list-inner {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8rpx 32rpx 24rpx;
+}
+
+.loading-hint {
+  padding: 32rpx 0;
+  text-align: center;
+  color: var(--text-tertiary);
+  font-size: 26rpx;
+}
+
+.empty-state {
+  padding: 120rpx 32rpx;
+  text-align: center;
+}
+
+.empty-icon {
+  color: var(--primary-dark);
+  font-size: 96rpx;
+  line-height: 1;
+}
+
+.empty-title {
+  margin-top: 24rpx;
+  color: var(--text-primary);
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.empty-desc {
+  margin-top: 12rpx;
+  color: var(--text-tertiary);
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+.message-row {
+  margin-top: 24rpx;
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+}
+
+.message-user {
+  justify-content: flex-end;
+}
+
+.avatar {
+  flex-shrink: 0;
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.avatar-logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.bubble {
+  max-width: 540rpx;
+  padding: 20rpx 24rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-primary);
+  font-size: 28rpx;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.message-user .bubble {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: var(--text-inverse);
+}
+
+.bubble-failed {
+  border-color: var(--danger-40);
+  background: var(--danger-light);
+}
+
+.failed-text {
+  color: var(--danger-dark);
+  font-size: 26rpx;
+}
+
+.message-html {
+  font-size: 28rpx;
+  line-height: 1.6;
+}
+
+.typing {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  height: 40rpx;
+}
+
+.dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: var(--text-tertiary);
+  animation: blink 1.2s ease-in-out infinite;
+}
+
+.dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes blink {
+  0%, 80%, 100% { opacity: 0.3; }
+  40% { opacity: 1; }
+}
+
+.list-bottom {
+  height: 24rpx;
+}
+
+/* ---------- 卡片 ---------- */
+.card-block {
+  margin-top: 16rpx;
+}
+
+.mini-card {
+  margin-top: 12rpx;
+  padding: 16rpx 20rpx;
+  border-radius: var(--radius-md);
+  background: var(--main-content-bg);
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.mini-card:first-child {
+  margin-top: 0;
+}
+
+.mini-icon {
+  flex-shrink: 0;
+  color: var(--primary-dark);
+  font-size: 36rpx;
+  line-height: 1;
+}
+
+.mini-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.mini-name {
+  color: var(--text-primary);
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.mini-meta {
+  margin-top: 4rpx;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+}
+
+.tag {
+  flex-shrink: 0;
+  padding: 4rpx 14rpx;
+  border-radius: var(--radius-full);
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.tag-default {
+  background: var(--primary-10);
+  color: var(--primary-dark);
+}
+
+.tone-success {
+  background: rgba(34, 197, 94, 0.12);
+  color: #16A34A;
+}
+
+.tone-primary {
+  background: var(--primary-10);
+  color: var(--primary-dark);
+}
+
+.tone-warning {
+  background: rgba(234, 179, 8, 0.14);
+  color: #B45309;
+}
+
+.tone-danger {
+  background: var(--danger-light);
+  color: var(--danger-dark);
+}
+
+.tone-info {
+  background: var(--input-bg);
+  color: var(--text-tertiary);
+}
+
+.recipe-card {
+  margin-top: 12rpx;
+  padding: 20rpx;
+  border-radius: var(--radius-md);
+  background: var(--main-content-bg);
+}
+
+.recipe-card:first-child {
+  margin-top: 0;
+}
+
+.recipe-name {
+  color: var(--text-primary);
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.recipe-desc {
+  margin-top: 6rpx;
+  color: var(--text-secondary);
+  font-size: 26rpx;
+}
+
+.recipe-meta {
+  margin-top: 8rpx;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+}
+
+.recipe-tags,
+.nutrition-row {
+  margin-top: 12rpx;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.chip {
+  padding: 4rpx 14rpx;
+  border-radius: var(--radius-full);
+  font-size: 22rpx;
+}
+
+.chip-match {
+  background: rgba(34, 197, 94, 0.12);
+  color: #16A34A;
+}
+
+.chip-missing {
+  background: var(--input-bg);
+  color: var(--text-tertiary);
+}
+
+.calorie-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10rpx;
+}
+
+.calorie-total {
+  color: var(--text-primary);
+  font-size: 52rpx;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.calorie-unit {
+  color: var(--text-secondary);
+  font-size: 24rpx;
+}
+
+.calorie-serving {
+  margin-left: auto;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+}
+
+.calorie-row {
+  margin-top: 12rpx;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.calorie-icon {
+  flex-shrink: 0;
+  font-size: 32rpx;
+  line-height: 1;
+}
+
+.calorie-value {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  font-size: 24rpx;
+}
+
+.calorie-summary {
+  margin-top: 12rpx;
+  color: var(--text-secondary);
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+.chart-title {
+  color: var(--text-secondary);
+  font-size: 24rpx;
+}
+
+.trend-bars {
+  margin-top: 16rpx;
+  display: flex;
+  align-items: flex-end;
+  gap: 8rpx;
+}
+
+.trend-day {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.trend-day-bars {
+  height: 180rpx;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4rpx;
+}
+
+.trend-bar {
+  width: 12rpx;
+  min-height: 4rpx;
+  border-radius: 4rpx 4rpx 0 0;
+}
+
+.trend-day-label {
+  margin-top: 8rpx;
+  color: var(--text-tertiary);
+  font-size: 18rpx;
+  line-height: 1.2;
+}
+
+.legend {
+  margin-top: 12rpx;
+  display: flex;
+  align-items: center;
+  gap: 28rpx;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  color: var(--text-secondary);
+  font-size: 22rpx;
+}
+
+.legend-dot {
+  width: 20rpx;
+  height: 8rpx;
+  border-radius: 4rpx;
+}
+
+/* ---------- 用户消息里的引用标签 ---------- */
+.bubble-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-bottom: 12rpx;
+}
+
+.bubble-attachment {
+  padding: 4rpx 14rpx;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.24);
+  font-size: 22rpx;
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.bubble-attachment .iconfont {
+  font-size: 24rpx;
+  line-height: 1;
+}
+
+.mini-card-tappable {
+  cursor: pointer;
+}
+
+.mini-arrow {
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+  font-size: 26rpx;
+  line-height: 1;
+}
+
+/* ---------- 附件引用 ---------- */
+.attachment-bar {
+  flex-shrink: 0;
+  padding: 0 32rpx 12rpx;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.attachment-chip {
+  height: 56rpx;
+  padding: 0 16rpx;
+  border-radius: var(--radius-full);
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 24rpx;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.attachment-icon {
+  font-size: 26rpx;
+  line-height: 1;
+}
+
+.attachment-name {
+  max-width: 240rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attachment-remove {
+  font-size: 24rpx;
+  line-height: 1;
+  color: var(--text-tertiary);
+}
+
+.attach-button {
+  flex-shrink: 0;
+  width: 72rpx;
+  height: 88rpx;
+  color: var(--primary-dark);
+  font-size: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- 引用选择弹层 ---------- */
+.picker-mask {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: flex-end;
+}
+
+.picker-sheet {
+  width: 100%;
+  max-height: 72vh;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--card-bg);
+  display: flex;
+  flex-direction: column;
+}
+
+.picker-head {
+  flex-shrink: 0;
+  padding: 28rpx 32rpx 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.picker-title {
+  color: var(--text-primary);
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.picker-close {
+  width: 64rpx;
+  height: 64rpx;
+  color: var(--text-tertiary);
+  font-size: 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.picker-tabs {
+  flex-shrink: 0;
+  padding: 0 32rpx 12rpx;
+  display: flex;
+  gap: 16rpx;
+}
+
+.picker-tab {
+  flex: 1;
+  height: 72rpx;
+  border-radius: var(--radius-md);
+  background: var(--main-content-bg);
+  color: var(--text-secondary);
+  font-size: 26rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.picker-tab-active {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+
+.picker-list {
+  flex: 1;
+  min-height: 0;
+  max-height: 720rpx;
+}
+
+/* scroll-view 自身的横向内边距不约束内容宽度，行会被整体推出右侧、勾选框被裁切，
+   因此横向内边距放在内层容器上（与 .message-list-inner 同一做法） */
+.picker-list-inner {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 32rpx;
+}
+
+.picker-loading,
+.picker-empty {
+  padding: 48rpx 0;
+  text-align: center;
+  color: var(--text-tertiary);
+  font-size: 26rpx;
+}
+
+.picker-row {
+  margin: 12rpx 0;
+  padding: 20rpx 24rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.picker-row-selected {
+  background: var(--primary-10);
+}
+
+.picker-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.picker-name {
+  color: var(--text-primary);
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.picker-meta {
+  margin-top: 4rpx;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+}
+
+.picker-check {
+  flex-shrink: 0;
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  border: 4rpx solid var(--border-color);
+  color: var(--text-inverse);
+  font-size: 26rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.picker-check-on {
+  border-color: var(--primary-color);
+  background: var(--primary-color);
+}
+
+.picker-foot {
+  flex-shrink: 0;
+  padding: 16rpx 32rpx 24rpx;
+  border-top: 2rpx solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.picker-count {
+  color: var(--text-secondary);
+  font-size: 26rpx;
+}
+
+.picker-confirm {
+  flex-shrink: 0;
+  width: auto !important;
+  height: 72rpx;
+  line-height: 68rpx;
+  /* 微信内置 button:not([size="mini"]) 自带 margin-left/right: auto，权重高于单类选择器，
+     不加 !important 时按钮会在弹性行里居中，这里强制靠右 */
+  margin: 0 0 0 auto !important;
+  padding: 0 40rpx;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--primary-color);
+  color: var(--text-inverse);
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.picker-confirm::after {
+  border: none;
+}
+
+/* ---------- 错误、建议与输入 ---------- */
+.error-bar {
+  flex-shrink: 0;
+  margin: 0 32rpx 12rpx;
+  padding: 16rpx 20rpx;
+  border-radius: var(--radius-md);
+  background: var(--danger-light);
+  color: var(--danger-dark);
+  font-size: 24rpx;
+}
+
+.suggestions {
+  flex-shrink: 0;
+  padding: 0 32rpx 16rpx;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.suggestion-chip {
+  height: 64rpx;
+  padding: 0 24rpx;
+  border-radius: var(--radius-full);
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 26rpx;
+  display: flex;
+  align-items: center;
+}
+
+.input-bar {
+  flex-shrink: 0;
+  padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
+  background: var(--card-bg);
+  border-top: 2rpx solid var(--border-color);
+  display: flex;
+  align-items: flex-end;
+  gap: 16rpx;
+}
+
+.input {
+  flex: 1;
+  box-sizing: border-box;
+  min-height: 88rpx;
+  max-height: 200rpx;
+  padding: 15rpx 20rpx;
+  border-radius: var(--radius-md);
+  background: var(--main-content-bg);
+  color: var(--text-primary);
+  font-size: 28rpx;
+  line-height: 1.5;
+}
+
+.input-placeholder {
+  color: var(--text-tertiary);
+  font-size: 28rpx;
+}
+
+.send-button {
+  flex-shrink: 0;
+  width: auto !important;
+  height: 88rpx;
+  line-height: 84rpx;
+  margin: 0;
+  padding: 0 32rpx;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--primary-color);
+  color: var(--text-inverse);
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.send-button::after {
+  border: none;
+}
+
+.send-button[disabled] {
+  opacity: 0.5;
+}

@@ -541,6 +541,23 @@ export function createMockExpLogs(): ExpLogVO[] {
   return records;
 }
 
+/** Mock AI 会话 */
+export interface MockAiSession {
+  sessionId: string;
+  title: string;
+  lastActiveTime: string;
+}
+
+/** Mock AI 消息 */
+export interface MockAiMessage {
+  role: string;
+  content: string;
+  messageType?: string;
+  data?: unknown;
+  attachments?: unknown;
+  createTime: string;
+}
+
 /** 创建 Mock 热力图数据（近 N 天，按日期升序） */
 export function createMockHeatmap(days: number): HeatmapDayVO[] {
   const list: HeatmapDayVO[] = [];
