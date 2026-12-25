@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "保鲜热力图",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
+  "backgroundColor": "#FAFAFA"
+}

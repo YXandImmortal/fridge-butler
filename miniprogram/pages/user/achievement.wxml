@@ -110,6 +110,14 @@
         </view>
         <view class="entry-arrow"><text class="iconfont icon-chevron-right"></text></view>
       </view>
+      <view class="entry-row" hover-class="entry-row-hover" bindtap="handleOpenHeatmap">
+        <view class="entry-icon"><text class="iconfont icon-chart"></text></view>
+        <view class="entry-main">
+          <view class="entry-title">保鲜热力图</view>
+          <view class="entry-desc">近 90 / 180 / 365 天每日评分</view>
+        </view>
+        <view class="entry-arrow"><text class="iconfont icon-chevron-right"></text></view>
+      </view>
       <view class="entry-row entry-row-last" hover-class="entry-row-hover" bindtap="handleOpenSettings">
         <view class="entry-icon"><text class="iconfont icon-sliders"></text></view>
         <view class="entry-main">

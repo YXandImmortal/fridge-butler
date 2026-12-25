@@ -82,6 +82,7 @@ export interface UserAchievementOverviewVO {
   freshnessScore?: number;
   scoreGrade?: string;
   freshnessDimensions?: FreshnessDimensionVO[];
+  heatmap?: HeatmapDayVO[];
   settings?: AchievementSettingsVO;
   expGained?: number;
   leveledUp?: boolean;
@@ -219,4 +220,40 @@ export function getAchievementSettings(): Promise<AchievementSettingsVO> {
  */
 export function updateAchievementSettings(payload: AchievementSettingsUpdatePayload): Promise<void> {
   return http.post<void>("/gamification/settings/update", payload);
+}
+
+/** 热力图单日数据 */
+export interface HeatmapDayVO {
+  date?: string;
+  /** 评分，-1 表示无数据 */
+  score?: number;
+  /** 评分等级，无数据时为 "-" */
+  grade?: string;
+  hasExpired?: boolean;
+}
+
+/**
+ * 查询热力图数据。
+ * @param days 天数（90 / 180 / 365），其他值后端按 90 处理
+ */
+export function getHeatmap(days: number): Promise<HeatmapDayVO[]> {
+  return http.get<HeatmapDayVO[]>("/gamification/heatmap", { days });
+}
+
+/** 进入数据中心的结果 */
+export interface DataCenterEnterVO {
+  expGained?: number;
+  dailyExpToday?: number;
+  dailyExpLimit?: number;
+  leveledUp?: boolean;
+  currentLevel?: number;
+  level?: LevelInfoVO;
+  badgesUnlocked?: BadgeUnlockInfo[];
+}
+
+/**
+ * 进入数据中心（后端统一发放经验并触发徽章判定）。
+ */
+export function enterDataCenter(): Promise<DataCenterEnterVO> {
+  return http.post<DataCenterEnterVO>("/gamification/data-center/enter");
 }

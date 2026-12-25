@@ -118,6 +118,15 @@ page {
   --bookmark-active-text: #FFFFFF;
   --bookmark-text: #1565C0;
 
+  /* ---------- 游戏化等级色（与 Web 端 styles/gamification.scss 一致） ---------- */
+  --gamification-s: #22C55E;
+  --gamification-a: #3B82F6;
+  --gamification-b: #EAB308;
+  --gamification-c: #F97316;
+  --gamification-d: #EF4444;
+  --gamification-empty: #E5E7EB;
+  --gamification-gold: #F59E0B;
+
   background-color: var(--main-content-bg);
   color: var(--text-primary);
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", Arial, sans-serif;

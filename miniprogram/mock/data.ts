@@ -3,7 +3,7 @@ import type { ExpiringSummaryVO } from "../services/item";
 import type { LoginVO } from "../services/auth";
 import type { NotificationPollVO, NotificationVO } from "../services/notification";
 import type { ItemCategoryVO, ItemUnitVO, ItemVO, UnitTypeVO } from "../services/item";
-import type { BadgeVO, ExpLogVO, MonthlyReportVO } from "../services/gamification";
+import type { BadgeVO, ExpLogVO, HeatmapDayVO, MonthlyReportVO } from "../services/gamification";
 import type {
   PurchasePlanItemVO,
   PurchasePlanTemplateItemVO,
@@ -539,6 +539,25 @@ export function createMockExpLogs(): ExpLogVO[] {
     balance -= sample.expGained;
   }
   return records;
+}
+
+/** 创建 Mock 热力图数据（近 N 天，按日期升序） */
+export function createMockHeatmap(days: number): HeatmapDayVO[] {
+  const list: HeatmapDayVO[] = [];
+  const now = new Date();
+  for (let offset = days - 1; offset >= 0; offset--) {
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+    const dateText = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    const seed = date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate();
+    if (seed % 7 === 0) {
+      list.push({ date: dateText, score: -1, grade: "-", hasExpired: false });
+      continue;
+    }
+    const score = 55 + (seed % 40);
+    const grade = score >= 90 ? "S" : score >= 80 ? "A" : score >= 70 ? "B" : score >= 60 ? "C" : "D";
+    list.push({ date: dateText, score, grade, hasExpired: seed % 11 === 0 });
+  }
+  return list;
 }
 
 /** 创建 Mock 特殊场景模板列表 */

@@ -197,6 +197,10 @@ Page({
     wx.navigateTo({ url: "/pages/item/dict" });
   },
 
+  handleOpenDataCenter() {
+    wx.navigateTo({ url: "/pages/user/data-center" });
+  },
+
   handleOpenAbout() {
     wx.navigateTo({ url: "/pages/user/about" });
   },

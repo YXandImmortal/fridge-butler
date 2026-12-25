@@ -1,0 +1,116 @@
+<view class="page">
+  <view wx:if="{{loadError && !loaded}}" class="state-card error-card">
+    <view class="error-text">{{loadError}}</view>
+    <button class="retry-button" hover-class="tap-hover" bindtap="handleRetry">重新加载</button>
+  </view>
+
+  <view wx:if="{{!loaded && loading}}" class="skeleton-stack">
+    <view class="skeleton-card"></view>
+    <view class="skeleton-card"></view>
+  </view>
+
+  <block wx:if="{{loaded}}">
+    <view class="stats-grid">
+      <view class="stat-card">
+        <view class="stat-value">{{fridgeCount}}</view>
+        <view class="stat-label">冰箱数量</view>
+      </view>
+      <view class="stat-card">
+        <view class="stat-value">{{totalItems}}</view>
+        <view class="stat-label">物品总件数</view>
+      </view>
+      <view class="stat-card">
+        <view class="stat-value">{{capacityRateText}}</view>
+        <view class="stat-label">平均利用率</view>
+      </view>
+      <view class="stat-card {{expiringCount > 0 ? 'stat-card-warn' : ''}}">
+        <view class="stat-value">{{expiringCount}}</view>
+        <view class="stat-label">临期 / 过期</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">近 30 天出入库趋势</view>
+      <view wx:if="{{trendEmpty}}" class="empty-hint">近 30 天暂无出入库记录</view>
+      <block wx:else>
+        <canvas type="2d" id="trendCanvas" class="trend-canvas"></canvas>
+        <view class="legend">
+          <view class="legend-item"><view class="legend-dot dot-inbound"></view><text>入库</text></view>
+          <view class="legend-item"><view class="legend-dot dot-takeout"></view><text>取出</text></view>
+        </view>
+      </block>
+    </view>
+
+    <view class="card">
+      <view class="card-title">冰箱物品分布</view>
+      <view wx:if="{{!fridgeBars.length}}" class="empty-hint">还没有冰箱</view>
+      <view wx:for="{{fridgeBars}}" wx:key="key" class="bar-row">
+        <view class="bar-head">
+          <text class="bar-name">{{item.name}}</text>
+          <text class="bar-value">{{item.value}} 件</text>
+        </view>
+        <view class="bar-track"><view class="bar-fill tone-primary" style="width: {{item.percent}}%;"></view></view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">分类占比</view>
+      <view wx:if="{{!categoryBars.length}}" class="empty-hint">还没有物品</view>
+      <view wx:for="{{categoryBars}}" wx:key="key" class="bar-row">
+        <view class="bar-head">
+          <text class="bar-name">{{item.name}}</text>
+          <text class="bar-value">{{item.value}} 件</text>
+        </view>
+        <view class="bar-track"><view class="bar-fill tone-primary" style="width: {{item.percent}}%;"></view></view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">新鲜度分布</view>
+      <view wx:if="{{!freshnessBars.length}}" class="empty-hint">还没有物品</view>
+      <view wx:for="{{freshnessBars}}" wx:key="key" class="bar-row">
+        <view class="bar-head">
+          <text class="bar-name">{{item.name}}</text>
+          <text class="bar-value">{{item.value}} 件</text>
+        </view>
+        <view class="bar-track"><view class="bar-fill tone-{{item.tone}}" style="width: {{item.percent}}%;"></view></view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">保质期剩余天数</view>
+      <view class="shelf-bars">
+        <view wx:for="{{shelfBars}}" wx:key="key" class="shelf-bar">
+          <view class="shelf-value">{{item.value}}</view>
+          <view class="shelf-track"><view class="shelf-fill" style="height: {{item.height}}%;"></view></view>
+          <view class="shelf-label">{{item.name}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">容量利用率</view>
+      <view wx:if="{{!gauges.length}}" class="empty-hint">暂无容量统计</view>
+      <view wx:for="{{gauges}}" wx:key="key" class="bar-row">
+        <view class="bar-head">
+          <text class="bar-name">{{item.name}}</text>
+          <text class="bar-value {{item.warning ? 'rate-high' : ''}}">{{item.rateText}}</text>
+        </view>
+        <view class="bar-track"><view class="bar-fill {{item.warning ? 'tone-danger' : 'tone-primary'}}" style="width: {{item.width}}%;"></view></view>
+        <view class="gauge-meta">{{item.itemCount}} 件 · {{item.capacityText}}</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">临期 / 过期预警</view>
+      <view wx:if="{{!hasExpiringRows}}" class="empty-hint">当前没有临期或过期的食材</view>
+      <view wx:for="{{expiringRows}}" wx:key="key" class="expiring-row">
+        <view class="expiring-main">
+          <view class="expiring-name">{{item.name}}</view>
+          <view class="expiring-meta">{{item.fridgeName}} · {{item.remainingText}}</view>
+        </view>
+        <view class="expiring-tag tone-{{item.tone}}">{{item.label}}</view>
+      </view>
+    </view>
+  </block>
+</view>

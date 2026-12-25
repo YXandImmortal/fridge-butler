@@ -81,6 +81,14 @@
         </view>
         <view class="menu-arrow"><text class="iconfont icon-chevron-right"></text></view>
       </view>
+      <view class="menu-row" hover-class="menu-row-hover" bindtap="handleOpenDataCenter">
+        <view class="menu-icon"><text class="iconfont icon-chart-bar"></text></view>
+        <view class="menu-main">
+          <view class="menu-title">数据中心</view>
+          <view class="menu-desc">冰箱、物品与出入库数据洞察</view>
+        </view>
+        <view class="menu-arrow"><text class="iconfont icon-chevron-right"></text></view>
+      </view>
       <view class="menu-row" hover-class="menu-row-hover" bindtap="handleOpenAbout">
         <view class="menu-icon"><text class="iconfont icon-info-box"></text></view>
         <view class="menu-main">

@@ -9,6 +9,7 @@ import {
   createMockExpiringSummary,
   createMockItemCategories,
   createMockItemUnits,
+  createMockHeatmap,
   createMockLoginVO,
   createMockMonthlyReports,
   createMockUnitTypes,
@@ -55,6 +56,8 @@ let achievementSettings: AchievementSettingsVO = {
   streakProtectNotify: true,
 };
 let monthlyReportRecords: MonthlyReportVO[] = createMockMonthlyReports();
+/** 数据中心当日是否已结算过经验 */
+let dataCenterEnteredDate = "";
 let mockUserInfo = createMockUserInfo();
 
 /**
@@ -75,6 +78,7 @@ export function resetMockData(): void {
     streakProtectNotify: true,
   };
   monthlyReportRecords = createMockMonthlyReports();
+  dataCenterEnteredDate = "";
   mockUserInfo = createMockUserInfo();
 }
 
@@ -642,6 +646,29 @@ function handleItemRequest(method: string, path: string, data: unknown): MockRes
       }
     }
     return ok(itemResult());
+  }
+
+  if (method === "GET" && (path === "/item/add/statistics/recent-30-days" || path === "/item/take-out/statistics/recent-30-days")) {
+    const payload = asRecord(data);
+    const fridgeId = asOptionalNumber(payload.fridgeId);
+    const isAdd = path.indexOf("/item/add/") === 0;
+    const list: Array<{ date: string; count: number }> = [];
+    const now = new Date();
+    for (let offset = 29; offset >= 0; offset--) {
+      const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+      const dateText = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+      let count = 0;
+      if (isAdd) {
+        count = itemRecords.filter((item) => (
+          (fridgeId === undefined || item.fridgeId === fridgeId) && item.storedDate === dateText
+        )).length;
+      } else {
+        const seed = date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate();
+        count = seed % 5 === 0 ? 0 : (seed % 3) + 1;
+      }
+      list.push({ date: dateText, count });
+    }
+    return ok(list);
   }
 
   if (method === "POST" && path === "/item/category/create") {
@@ -1872,6 +1899,39 @@ function buildMockResponse(method: string, rawUrl: string, data: unknown): MockR
       settings: { ...achievementSettings },
       expGained: 0,
       leveledUp: false,
+      badgesUnlocked: [],
+    });
+  }
+
+  if (method === "GET" && path === "/gamification/heatmap") {
+    const payload = asRecord(data);
+    const rawDays = Number(payload.days);
+    const days = rawDays === 180 || rawDays === 365 ? rawDays : 90;
+    return ok(createMockHeatmap(days));
+  }
+
+  if (method === "POST" && path === "/gamification/data-center/enter") {
+    const today = nowText().slice(0, 10);
+    const firstToday = dataCenterEnteredDate !== today;
+    if (firstToday) {
+      dataCenterEnteredDate = today;
+    }
+    return ok({
+      expGained: firstToday ? 10 : 0,
+      dailyExpToday: firstToday ? 45 : 35,
+      dailyExpLimit: 150,
+      leveledUp: false,
+      currentLevel: 3,
+      level: {
+        currentLevel: 3,
+        title: "冰鲜达人",
+        currentExp: 120,
+        requiredExp: 200,
+        totalExp: 620,
+        icons: { snowman: 0, iceCream: 0, ice: 1, snowflake: 2 },
+        progressPercent: 60,
+        nextLevel: { level: 4, title: "保鲜高手", requiredExp: 300, icons: { snowman: 0, iceCream: 1, ice: 0, snowflake: 3 } },
+      },
       badgesUnlocked: [],
     });
   }

@@ -24,6 +24,8 @@
     "pages/user/monthly-report",
     "pages/user/achievement-settings",
     "pages/user/freshness-score",
+    "pages/user/heatmap",
+    "pages/user/data-center",
     "pages/user/about"
   ],
   "window": {

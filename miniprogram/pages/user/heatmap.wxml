@@ -1,0 +1,85 @@
+<view class="page">
+  <view class="day-tabs">
+    <view
+      wx:for="{{dayOptions}}"
+      wx:key="days"
+      class="day-tab {{item.days === days ? 'day-tab-active' : ''}}"
+      hover-class="tap-hover"
+      data-days="{{item.days}}"
+      bindtap="handleDaysChange"
+    >{{item.label}}</view>
+  </view>
+
+  <view wx:if="{{loadError && !loaded}}" class="state-card error-card">
+    <view class="error-text">{{loadError}}</view>
+    <button class="retry-button" hover-class="tap-hover" bindtap="handleRetry">重新加载</button>
+  </view>
+
+  <view wx:if="{{!loaded && loading}}" class="skeleton-stack">
+    <view class="skeleton-card"></view>
+    <view class="skeleton-card"></view>
+  </view>
+
+  <block wx:if="{{loaded}}">
+    <view class="card">
+      <view class="summary-row">
+        <view class="summary-item">
+          <view class="summary-value">{{avgScoreText}}</view>
+          <view class="summary-label">平均评分</view>
+        </view>
+        <view class="summary-item">
+          <view class="summary-value">{{dataDays}}</view>
+          <view class="summary-label">有数据天数</view>
+        </view>
+        <view class="summary-item">
+          <view class="summary-value">{{expiredDays}}</view>
+          <view class="summary-label">有过期天数</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">每日保鲜评分</view>
+      <view wx:if="{{!hasData}}" class="empty-hint">这段时间还没有评分数据</view>
+
+      <scroll-view wx:else class="heatmap-scroll" scroll-x>
+        <view class="heatmap-body">
+          <view class="weekday-col">
+            <view wx:for="{{weekdayLabels}}" wx:key="*this" class="weekday-label">{{item}}</view>
+          </view>
+          <view class="heatmap-main">
+            <view class="month-row" style="width: {{gridWidth}}rpx;">
+              <view wx:for="{{monthLabels}}" wx:key="key" class="month-label" style="left: {{item.left}}rpx;">{{item.label}}</view>
+            </view>
+            <view class="heatmap-grid" style="width: {{gridWidth}}rpx;">
+              <view
+                wx:for="{{cells}}"
+                wx:key="id"
+                class="heatmap-cell grade-{{item.gradeClass}} {{item.isPadding ? 'cell-padding' : ''}} {{selected && selected.id === item.id ? 'cell-selected' : ''}}"
+                data-id="{{item.id}}"
+                bindtap="handleSelectCell"
+              ></view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+
+      <view class="legend">
+        <view class="legend-item"><view class="legend-dot grade-empty"></view><text>无数据</text></view>
+        <view class="legend-item"><view class="legend-dot grade-d"></view><text>D</text></view>
+        <view class="legend-item"><view class="legend-dot grade-c"></view><text>C</text></view>
+        <view class="legend-item"><view class="legend-dot grade-b"></view><text>B</text></view>
+        <view class="legend-item"><view class="legend-dot grade-a"></view><text>A</text></view>
+        <view class="legend-item"><view class="legend-dot grade-s"></view><text>S</text></view>
+      </view>
+
+      <view wx:if="{{selected}}" class="selected-card">
+        <view class="selected-date">{{selected.date}}</view>
+        <view wx:if="{{selected.hasData}}" class="selected-score">评分 {{selected.score}} · 等级 {{selected.grade}}</view>
+        <view wx:else class="selected-score">暂无数据</view>
+        <view wx:if="{{selected.hasExpired}}" class="selected-expired">当日有过期食材</view>
+      </view>
+      <view wx:else class="selected-hint">点按方块查看当天评分</view>
+    </view>
+  </block>
+</view>

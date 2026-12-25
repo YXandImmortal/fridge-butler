@@ -267,6 +267,10 @@ Page({
     wx.navigateTo({ url: "/pages/user/freshness-score" });
   },
 
+  handleOpenHeatmap() {
+    wx.navigateTo({ url: "/pages/user/heatmap" });
+  },
+
   resolveErrorMessage(error: unknown, fallback: string): string {
     if (error instanceof Error && error.message) {
       return error.message;

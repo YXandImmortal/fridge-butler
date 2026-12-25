@@ -1,0 +1,302 @@
+/* =========================================================
+ * 保鲜热力图
+ * 设计语言对齐 Web 端 FreshnessHeatmap：周一对齐的方块网格 + 等级图例。
+ * 单元格 28rpx、间距 6rpx（与 heatmap.ts 中的 CELL_SIZE / CELL_GAP 一致）。
+ * ========================================================= */
+
+page {
+  background-color: var(--main-content-bg);
+}
+
+.page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 24rpx 32rpx calc(56rpx + env(safe-area-inset-bottom));
+}
+
+/* ---------- 天数切换 ---------- */
+.day-tabs {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.day-tab {
+  flex: 1;
+  height: 88rpx;
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.day-tab-active {
+  background: var(--primary-light);
+  border-color: var(--primary-30);
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+
+/* ---------- 状态 ---------- */
+.state-card {
+  margin-top: 24rpx;
+  padding: 64rpx 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.error-card {
+  background: var(--danger-light);
+  border-color: var(--danger-40);
+}
+
+.error-text {
+  color: var(--danger-dark);
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+.retry-button {
+  width: 260rpx !important;
+  height: 88rpx;
+  line-height: 84rpx;
+  margin: 28rpx auto 0;
+  padding: 0 24rpx;
+  border: 2rpx solid var(--primary-color);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  color: var(--primary-dark);
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.retry-button::after {
+  border: none;
+}
+
+.skeleton-stack {
+  padding-top: 4rpx;
+}
+
+.skeleton-card {
+  height: 240rpx;
+  margin-top: 24rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% { opacity: 0.55; }
+  50% { opacity: 1; }
+  100% { opacity: 0.55; }
+}
+
+/* ---------- 卡片 ---------- */
+.card {
+  margin-top: 24rpx;
+  padding: 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.card-title {
+  color: var(--text-primary);
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.empty-hint {
+  margin-top: 20rpx;
+  color: var(--text-tertiary);
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+/* ---------- 概览 ---------- */
+.summary-row {
+  display: flex;
+  align-items: center;
+}
+
+.summary-item {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.summary-value {
+  color: var(--text-primary);
+  font-size: 44rpx;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.summary-label {
+  margin-top: 8rpx;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+}
+
+/* ---------- 热力图 ---------- */
+.heatmap-scroll {
+  margin-top: 20rpx;
+  width: 100%;
+  white-space: nowrap;
+}
+
+.heatmap-body {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 12rpx;
+  padding-bottom: 8rpx;
+}
+
+.weekday-col {
+  flex-shrink: 0;
+  padding-top: 34rpx;
+  display: grid;
+  grid-template-rows: repeat(7, 28rpx);
+  gap: 6rpx;
+}
+
+.weekday-label {
+  height: 28rpx;
+  line-height: 28rpx;
+  color: var(--text-tertiary);
+  font-size: 20rpx;
+  text-align: right;
+}
+
+.heatmap-main {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.month-row {
+  position: relative;
+  height: 34rpx;
+}
+
+.month-label {
+  position: absolute;
+  top: 0;
+  color: var(--text-secondary);
+  font-size: 20rpx;
+  line-height: 28rpx;
+  white-space: nowrap;
+}
+
+.heatmap-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 28rpx);
+  gap: 6rpx;
+}
+
+.heatmap-cell {
+  width: 28rpx;
+  height: 28rpx;
+  border-radius: 6rpx;
+  background: var(--gamification-empty);
+}
+
+.cell-padding {
+  background: transparent;
+}
+
+.cell-selected {
+  box-shadow: 0 0 0 4rpx var(--primary-30);
+}
+
+.grade-s {
+  background: var(--gamification-s);
+}
+
+.grade-a {
+  background: var(--gamification-a);
+}
+
+.grade-b {
+  background: var(--gamification-b);
+}
+
+.grade-c {
+  background: var(--gamification-c);
+}
+
+.grade-d {
+  background: var(--gamification-d);
+}
+
+.grade-empty {
+  background: var(--gamification-empty);
+}
+
+/* ---------- 图例 ---------- */
+.legend {
+  margin-top: 24rpx;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24rpx;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  color: var(--text-secondary);
+  font-size: 22rpx;
+}
+
+.legend-dot {
+  width: 24rpx;
+  height: 24rpx;
+  border-radius: 6rpx;
+  background: var(--gamification-empty);
+}
+
+/* ---------- 选中详情 ---------- */
+.selected-card {
+  margin-top: 24rpx;
+  padding: 20rpx 24rpx;
+  border-radius: var(--radius-md);
+  background: var(--main-content-bg);
+}
+
+.selected-date {
+  color: var(--text-primary);
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.selected-score {
+  margin-top: 6rpx;
+  color: var(--text-secondary);
+  font-size: 26rpx;
+}
+
+.selected-expired {
+  margin-top: 6rpx;
+  color: var(--gamification-d);
+  font-size: 24rpx;
+}
+
+.selected-hint {
+  margin-top: 24rpx;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+}

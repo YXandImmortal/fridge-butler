@@ -185,6 +185,34 @@ export function batchTakeOutItems(data: ItemBatchTakeOutRequest): Promise<ItemTa
   return http.post<ItemTakeOutResultVO>("/item/batch/take-out", data);
 }
 
+/** 每日统计（近 30 天取出 / 添加次数） */
+export interface DailyStatisticsVO {
+  date?: string;
+  count?: number;
+}
+
+/**
+ * 查询近 30 天每日取出次数（含今天，按日期升序）。
+ * @param fridgeId 冰箱 ID，不传则统计当前用户所有冰箱
+ */
+export function getRecent30DaysTakeOutStats(fridgeId?: number): Promise<DailyStatisticsVO[]> {
+  return http.get<DailyStatisticsVO[]>(
+    "/item/take-out/statistics/recent-30-days",
+    fridgeId !== undefined ? { fridgeId } : undefined,
+  );
+}
+
+/**
+ * 查询近 30 天每日添加物品次数（含今天，按日期升序）。
+ * @param fridgeId 冰箱 ID，不传则统计当前用户所有冰箱
+ */
+export function getRecent30DaysAddStats(fridgeId?: number): Promise<DailyStatisticsVO[]> {
+  return http.get<DailyStatisticsVO[]>(
+    "/item/add/statistics/recent-30-days",
+    fridgeId !== undefined ? { fridgeId } : undefined,
+  );
+}
+
 /**
  * 查询物品分类列表。
  */
