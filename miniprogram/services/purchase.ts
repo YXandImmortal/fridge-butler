@@ -230,3 +230,99 @@ export function settlePurchasePlan(
 ): Promise<PurchasePlanSettleResultVO> {
   return http.post<PurchasePlanSettleResultVO>(`/purchase/plan/${id}/settle`, data);
 }
+
+/** 采购模板物品 */
+export interface PurchasePlanTemplateItemVO {
+  id?: number;
+  templateId?: number;
+  itemName?: string;
+  categoryId?: number;
+  categoryName?: string;
+  plannedNum?: number;
+  itemUnitId?: number;
+  itemUnitName?: string;
+  unitTypeId?: number;
+  unitTypeName?: string;
+  sortOrder?: number;
+  storeInFridge?: boolean;
+}
+
+/** 采购模板 */
+export interface PurchasePlanTemplateVO {
+  id?: number;
+  templateName?: string;
+  sceneDesc?: string;
+  itemCount?: number;
+  createTime?: string;
+  updateTime?: string;
+  items?: PurchasePlanTemplateItemVO[];
+}
+
+/** 采购模板创建请求 */
+export interface PurchasePlanTemplateCreateRequest {
+  templateName: string;
+  sceneDesc?: string;
+  items: PurchasePlanItemCreateRequest[];
+}
+
+/** 采购模板修改请求 */
+export interface PurchasePlanTemplateUpdateRequest {
+  templateName: string;
+  sceneDesc?: string;
+  items: PurchasePlanItemCreateRequest[];
+}
+
+/** 方案另存为模板请求 */
+export interface SavePlanAsTemplateRequest {
+  planId: number;
+  templateName: string;
+}
+
+/**
+ * 查询当前用户的采购模板列表（按创建时间倒序）。
+ */
+export function listPurchaseTemplates(): Promise<PurchasePlanTemplateVO[]> {
+  return http.get<PurchasePlanTemplateVO[]>("/purchase/template");
+}
+
+/**
+ * 查询采购模板详情。
+ */
+export function getPurchaseTemplate(id: number): Promise<PurchasePlanTemplateVO> {
+  return http.get<PurchasePlanTemplateVO>(`/purchase/template/${id}`);
+}
+
+/**
+ * 创建采购模板（从空白）。
+ */
+export function createPurchaseTemplate(
+  data: PurchasePlanTemplateCreateRequest,
+): Promise<PurchasePlanTemplateVO> {
+  return http.post<PurchasePlanTemplateVO>("/purchase/template", data);
+}
+
+/**
+ * 修改采购模板。
+ */
+export function updatePurchaseTemplate(
+  id: number,
+  data: PurchasePlanTemplateUpdateRequest,
+): Promise<PurchasePlanTemplateVO> {
+  return http.put<PurchasePlanTemplateVO>(`/purchase/template/${id}`, data);
+}
+
+/**
+ * 删除采购模板。
+ */
+export function deletePurchaseTemplate(id: number): Promise<void> {
+  return http.del<void>(`/purchase/template/${id}`);
+}
+
+/**
+ * 把采购方案另存为模板。
+ */
+export function savePlanAsTemplate(
+  data: SavePlanAsTemplateRequest,
+): Promise<PurchasePlanTemplateVO> {
+  return http.post<PurchasePlanTemplateVO>("/purchase/template/from-plan", data);
+}

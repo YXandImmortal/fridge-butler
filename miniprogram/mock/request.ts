@@ -5,6 +5,7 @@ import {
   createInitialItemRecords,
   createInitialNotificationRecords,
   createInitialPurchasePlanRecords,
+  createInitialPurchaseTemplateRecords,
   createMockExpiringSummary,
   createMockItemCategories,
   createMockItemUnits,
@@ -20,6 +21,8 @@ import type { NotificationVO } from "../services/notification";
 import type { AchievementSettingsVO, MonthlyReportVO } from "../services/gamification";
 import type {
   PurchasePlanItemVO,
+  PurchasePlanTemplateItemVO,
+  PurchasePlanTemplateVO,
   PurchasePlanVO,
   PurchaseRecommendItemVO,
 } from "../services/purchase";
@@ -42,6 +45,7 @@ let fridgeRecords: MockFridgeRecord[] = createInitialFridgeRecords();
 let itemRecords: ItemVO[] = createInitialItemRecords();
 let notificationRecords: NotificationVO[] = createInitialNotificationRecords();
 let purchasePlanRecords: PurchasePlanVO[] = createInitialPurchasePlanRecords();
+let purchaseTemplateRecords: PurchasePlanTemplateVO[] = createInitialPurchaseTemplateRecords();
 let categoryRecords: ItemCategoryVO[] = createMockItemCategories();
 let unitTypeRecords: UnitTypeVO[] = createMockUnitTypes();
 let unitRecords: ItemUnitVO[] = createMockItemUnits();
@@ -61,6 +65,7 @@ export function resetMockData(): void {
   itemRecords = createInitialItemRecords();
   notificationRecords = createInitialNotificationRecords();
   purchasePlanRecords = createInitialPurchasePlanRecords();
+  purchaseTemplateRecords = createInitialPurchaseTemplateRecords();
   categoryRecords = createMockItemCategories();
   unitTypeRecords = createMockUnitTypes();
   unitRecords = createMockItemUnits();
@@ -952,6 +957,104 @@ function parsePurchasePlanPath(path: string): { id: number; action?: string } | 
   return { id: Number(match[1]), action: match[2] };
 }
 
+/** 每个用户最多保存的模板数量（与后端一致） */
+const MAX_PURCHASE_TEMPLATES = 10;
+
+function toPurchaseTemplateVO(template: PurchasePlanTemplateVO): PurchasePlanTemplateVO {
+  const items = (template.items || []).map((item) => {
+    const category = categoryRecords.find((entry) => entry.id === item.categoryId);
+    const unit = unitRecords.find((entry) => entry.id === item.itemUnitId);
+    return {
+      ...item,
+      categoryName: category?.categoryName ?? item.categoryName,
+      itemUnitName: unit?.unitName ?? item.itemUnitName,
+      unitTypeId: unit?.unitTypeId ?? item.unitTypeId,
+      unitTypeName: unit?.unitTypeName ?? item.unitTypeName,
+    };
+  });
+  return { ...template, items, itemCount: items.length };
+}
+
+function sortedPurchaseTemplateRecords(): PurchasePlanTemplateVO[] {
+  return [...purchaseTemplateRecords].sort((left, right) => {
+    const timeCompare = (right.createTime || "").localeCompare(left.createTime || "");
+    return timeCompare !== 0 ? timeCompare : (right.id ?? 0) - (left.id ?? 0);
+  });
+}
+
+function validateTemplateName(value: unknown): { templateName?: string; error?: string } {
+  const templateName = typeof value === "string" ? value.trim() : "";
+  if (!templateName) {
+    return { error: "模板名称不能为空" };
+  }
+  if (templateName.length > 100) {
+    return { error: "模板名称长度不能超过100" };
+  }
+  return { templateName };
+}
+
+function buildTemplateItems(rawItems: unknown): { items?: PurchasePlanTemplateItemVO[]; error?: string } {
+  if (!Array.isArray(rawItems) || rawItems.length === 0) {
+    return { error: "物品清单不能为空" };
+  }
+  const items: PurchasePlanTemplateItemVO[] = [];
+  for (let index = 0; index < rawItems.length; index++) {
+    const item = asRecord(rawItems[index]);
+    const itemName = typeof item.itemName === "string" ? item.itemName.trim() : "";
+    if (!itemName) {
+      return { error: "物品名称不能为空" };
+    }
+    if (itemName.length > 100) {
+      return { error: "物品名称长度不能超过100" };
+    }
+    const plannedNum = parsePositiveNumber(item.plannedNum);
+    if (plannedNum === undefined) {
+      return { error: "计划数量必须大于0" };
+    }
+    const itemUnitId = asOptionalNumber(item.itemUnitId);
+    if (itemUnitId === undefined) {
+      return { error: "单位ID不能为空" };
+    }
+    items.push({
+      itemName,
+      categoryId: asOptionalNumber(item.categoryId),
+      plannedNum,
+      itemUnitId,
+      storeInFridge: asOptionalBoolean(item.storeInFridge) ?? true,
+      sortOrder: index,
+    });
+  }
+  return { items };
+}
+
+function assignTemplateItemIds(template: PurchasePlanTemplateVO): void {
+  const templateId = template.id ?? 0;
+  (template.items || []).forEach((item, index) => {
+    item.id = templateId * 100 + index + 1;
+    item.templateId = templateId;
+    item.sortOrder = index;
+  });
+}
+
+function parsePurchaseTemplatePath(path: string): { id: number } | null {
+  const prefix = "/purchase/template/";
+  if (!path.startsWith(prefix)) {
+    return null;
+  }
+  const id = Number(path.slice(prefix.length));
+  return Number.isInteger(id) && id > 0 ? { id } : null;
+}
+
+function validateTemplateCreate(templateName: string, excludeId?: number): string {
+  if (purchaseTemplateRecords.length >= MAX_PURCHASE_TEMPLATES) {
+    return "模板数量已达上限（最多 10 个）";
+  }
+  const duplicated = purchaseTemplateRecords.some(
+    (template) => template.templateName === templateName && template.id !== excludeId,
+  );
+  return duplicated ? "模板名称已存在" : "";
+}
+
 function buildRecommendItem(
   categories: ItemCategoryVO[],
   units: ItemUnitVO[],
@@ -1081,6 +1184,135 @@ function handlePurchaseRequest(method: string, path: string, data: unknown): Moc
     assignPurchaseItemIds(plan);
     purchasePlanRecords.unshift(plan);
     return ok(toPurchasePlanVO(plan));
+  }
+
+  if (method === "GET" && path === "/purchase/template") {
+    return ok(sortedPurchaseTemplateRecords().map(toPurchaseTemplateVO));
+  }
+
+  if (method === "POST" && path === "/purchase/template") {
+    const payload = asRecord(data);
+    const nameResult = validateTemplateName(payload.templateName);
+    if (nameResult.error) {
+      return fail(400, 400, nameResult.error);
+    }
+    const itemsResult = buildTemplateItems(payload.items);
+    if (itemsResult.error) {
+      return fail(400, 400, itemsResult.error);
+    }
+    const sceneDesc = asOptionalString(payload.sceneDesc);
+    if (sceneDesc && sceneDesc.length > 255) {
+      return fail(400, 400, "场景描述长度不能超过255");
+    }
+    const limitError = validateTemplateCreate(nameResult.templateName as string);
+    if (limitError) {
+      return fail(400, 400, limitError);
+    }
+    const maxId = purchaseTemplateRecords.reduce((max, template) => Math.max(max, template.id ?? 0), 200);
+    const now = nowText();
+    const template: PurchasePlanTemplateVO = {
+      id: maxId + 1,
+      templateName: nameResult.templateName,
+      sceneDesc,
+      createTime: now,
+      updateTime: now,
+      items: itemsResult.items,
+    };
+    assignTemplateItemIds(template);
+    purchaseTemplateRecords.unshift(template);
+    return ok(toPurchaseTemplateVO(template));
+  }
+
+  if (method === "POST" && path === "/purchase/template/from-plan") {
+    const payload = asRecord(data);
+    const planId = asOptionalNumber(payload.planId);
+    if (planId === undefined) {
+      return fail(400, 400, "方案ID不能为空");
+    }
+    const sourcePlan = purchasePlanRecords.find((entry) => entry.id === planId);
+    if (!sourcePlan) {
+      return fail(404, 404, "采购方案不存在");
+    }
+    const planItems = sourcePlan.items || [];
+    if (!planItems.length) {
+      return fail(400, 400, "采购方案没有物品，无法保存为模板");
+    }
+    const nameResult = validateTemplateName(payload.templateName);
+    if (nameResult.error) {
+      return fail(400, 400, nameResult.error);
+    }
+    const limitError = validateTemplateCreate(nameResult.templateName as string);
+    if (limitError) {
+      return fail(400, 400, limitError);
+    }
+    const maxId = purchaseTemplateRecords.reduce((max, template) => Math.max(max, template.id ?? 0), 200);
+    const now = nowText();
+    const template: PurchasePlanTemplateVO = {
+      id: maxId + 1,
+      templateName: nameResult.templateName,
+      sceneDesc: sourcePlan.sceneDesc,
+      createTime: now,
+      updateTime: now,
+      items: planItems.map((item, index) => ({
+        itemName: item.itemName,
+        categoryId: item.categoryId,
+        plannedNum: item.plannedNum,
+        itemUnitId: item.itemUnitId,
+        storeInFridge: item.storeInFridge !== false,
+        sortOrder: index,
+      })),
+    };
+    assignTemplateItemIds(template);
+    purchaseTemplateRecords.unshift(template);
+    return ok(toPurchaseTemplateVO(template));
+  }
+
+  const templatePath = parsePurchaseTemplatePath(path);
+  if (templatePath) {
+    const templateIndex = purchaseTemplateRecords.findIndex((template) => template.id === templatePath.id);
+    if (templateIndex < 0) {
+      return fail(404, 404, "采购模板不存在");
+    }
+    const template = purchaseTemplateRecords[templateIndex];
+
+    if (method === "GET") {
+      return ok(toPurchaseTemplateVO(template));
+    }
+
+    if (method === "PUT") {
+      const payload = asRecord(data);
+      const nameResult = validateTemplateName(payload.templateName);
+      if (nameResult.error) {
+        return fail(400, 400, nameResult.error);
+      }
+      const itemsResult = buildTemplateItems(payload.items);
+      if (itemsResult.error) {
+        return fail(400, 400, itemsResult.error);
+      }
+      const sceneDesc = asOptionalString(payload.sceneDesc);
+      if (sceneDesc && sceneDesc.length > 255) {
+        return fail(400, 400, "场景描述长度不能超过255");
+      }
+      const limitError = validateTemplateCreate(nameResult.templateName as string, template.id);
+      if (limitError) {
+        return fail(400, 400, limitError);
+      }
+      const updated: PurchasePlanTemplateVO = {
+        ...template,
+        templateName: nameResult.templateName,
+        sceneDesc,
+        items: itemsResult.items,
+        updateTime: nowText(),
+      };
+      assignTemplateItemIds(updated);
+      purchaseTemplateRecords[templateIndex] = updated;
+      return ok(toPurchaseTemplateVO(updated));
+    }
+
+    if (method === "DELETE") {
+      purchaseTemplateRecords.splice(templateIndex, 1);
+      return ok(null);
+    }
   }
 
   const planPath = parsePurchasePlanPath(path);

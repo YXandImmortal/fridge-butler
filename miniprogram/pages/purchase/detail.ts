@@ -3,6 +3,7 @@ import {
   cancelPurchasePlan,
   deletePurchasePlan,
   getPurchasePlan,
+  savePlanAsTemplate,
   sendPurchasePlanEmail,
 } from "../../services/purchase";
 import type { PurchasePlanItemVO, PurchasePlanVO } from "../../services/purchase";
@@ -225,6 +226,52 @@ Page({
       return;
     }
     void this.runAction(() => sendPurchasePlanEmail(this.data.planId), "邮件已提交发送");
+  },
+
+  handleSaveAsTemplate() {
+    if (this.data.submitting || !this.data.items.length) {
+      return;
+    }
+    wx.showModal({
+      title: "另存为模板",
+      editable: true,
+      placeholderText: "请输入模板名称",
+      content: this.data.plan.planName,
+      confirmText: "保存",
+      success: (res) => {
+        if (!res.confirm) {
+          return;
+        }
+        const name = (res.content || "").trim();
+        if (!name) {
+          wx.showToast({ title: "模板名称不能为空", icon: "none" });
+          return;
+        }
+        if (name.length > 100) {
+          wx.showToast({ title: "模板名称长度不能超过100", icon: "none" });
+          return;
+        }
+        void this.runSaveTemplate(name);
+      },
+    });
+  },
+
+  async runSaveTemplate(templateName: string) {
+    this.setData({ submitting: true, actionError: "" });
+    try {
+      await savePlanAsTemplate({ planId: this.data.planId, templateName });
+      this.setData({ submitting: false });
+      wx.showToast({ title: "已保存为模板", icon: "success", duration: 1200 });
+    } catch (error) {
+      if (handleAuthError(error)) {
+        this.setData({ submitting: false });
+        return;
+      }
+      this.setData({
+        submitting: false,
+        actionError: this.resolveErrorMessage(error, "保存模板失败，请重试"),
+      });
+    }
   },
 
   handleDelete() {

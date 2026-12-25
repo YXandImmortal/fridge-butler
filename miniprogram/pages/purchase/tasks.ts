@@ -188,6 +188,10 @@ Page({
     wx.navigateTo({ url: "/pages/purchase/form" });
   },
 
+  handleOpenTemplates() {
+    wx.navigateTo({ url: "/pages/purchase/templates" });
+  },
+
   resolveErrorMessage(error: unknown, fallback: string): string {
     if (error instanceof Error && error.message) {
       return error.message;

@@ -6,6 +6,8 @@ import type { ItemCategoryVO, ItemUnitVO } from "../../services/item";
 import {
   createPurchasePlan,
   getPurchasePlan,
+  getPurchaseTemplate,
+  listPurchaseTemplates,
   listSceneTemplates,
   recommendPurchase,
   updatePurchasePlan,
@@ -13,6 +15,8 @@ import {
 import type {
   PurchasePlanItemCreateRequest,
   PurchasePlanItemVO,
+  PurchasePlanTemplateItemVO,
+  PurchasePlanTemplateVO,
   PurchaseRecommendItemVO,
   PurchaseRecommendRequest,
   SceneTemplateVO,
@@ -38,6 +42,13 @@ interface ItemDraft {
 interface PurchaseFormData {
   isEdit: boolean;
   planId: number;
+  templateId: number;
+  templates: PurchasePlanTemplateVO[];
+  templateLabels: string[];
+  templateIndex: number;
+  templateLabel: string;
+  applyingTemplate: boolean;
+  templateError: string;
   loading: boolean;
   loadError: string;
   loadFailed: boolean;
@@ -89,6 +100,13 @@ Page({
   data: {
     isEdit: false,
     planId: 0,
+    templateId: 0,
+    templates: [],
+    templateLabels: ["不选模板"],
+    templateIndex: 0,
+    templateLabel: "不选模板",
+    applyingTemplate: false,
+    templateError: "",
     loading: false,
     loadError: "",
     loadFailed: false,
@@ -123,7 +141,9 @@ Page({
   onLoad(options: Record<string, string | undefined>) {
     const rawId = options.id ? Number(options.id) : 0;
     const isEdit = Number.isFinite(rawId) && rawId > 0;
-    this.setData({ isEdit, planId: isEdit ? rawId : 0 });
+    const rawTemplateId = options.templateId ? Number(options.templateId) : 0;
+    const templateId = !isEdit && Number.isFinite(rawTemplateId) && rawTemplateId > 0 ? rawTemplateId : 0;
+    this.setData({ isEdit, planId: isEdit ? rawId : 0, templateId });
     wx.setNavigationBarTitle({ title: isEdit ? "修改采购方案" : "新建采购方案" });
 
     const session = ensureActiveSession();
@@ -136,14 +156,17 @@ Page({
   async init() {
     this.setData({ loading: this.data.isEdit, loadError: "", loadFailed: false });
     try {
-      const [categories, units, scenes] = await Promise.all([
+      const [categories, units, scenes, templates] = await Promise.all([
         listItemCategories(),
         listItemUnits(),
         listSceneTemplates(),
+        this.data.isEdit ? Promise.resolve([]) : listPurchaseTemplates(),
       ]);
       const categoryList = Array.isArray(categories) ? categories : [];
       const unitList = Array.isArray(units) ? units : [];
       const sceneList = Array.isArray(scenes) ? scenes : [];
+      const templateList = Array.isArray(templates) ? templates : [];
+      const templateLabels = ["不选模板", ...templateList.map((item) => item.templateName || "未命名模板")];
       const categoryLabels = ["未选择分类", ...categoryList.map((item) => item.categoryName || "未命名分类")];
       const unitLabels = ["未选择单位", ...unitList.map((item) => item.unitName || "未命名单位")];
       const sceneLabels = ["不选模板", ...sceneList.map((item) => item.name || item.code || "未命名场景")];
@@ -164,6 +187,10 @@ Page({
         sceneLabels,
         sceneIndex: 0,
         sceneLabel: sceneLabels[0],
+        templates: templateList,
+        templateLabels,
+        templateIndex: 0,
+        templateLabel: templateLabels[0],
         fridges,
         fridgeLabels,
         fridgeIndex: 0,
@@ -184,6 +211,10 @@ Page({
         });
       } else {
         this.setData({ loading: false, items: [this.buildEmptyDraft()] });
+      }
+
+      if (this.data.templateId) {
+        await this.applyTemplate(this.data.templateId);
       }
     } catch (error) {
       if (handleAuthError(error)) {
@@ -293,6 +324,84 @@ Page({
   handleSceneDescInput(event: WechatMiniprogram.CustomEvent<{ value: string }>) {
     const sceneDesc = event.detail.value || "";
     this.setData({ sceneDesc, sceneDescLength: sceneDesc.length });
+  },
+
+  handleTemplateChange(event: WechatMiniprogram.CustomEvent<{ value: string }>) {
+    const index = Number(event.detail.value || 0);
+    const max = this.data.templateLabels.length - 1;
+    const templateIndex = Number.isFinite(index) ? Math.max(0, Math.min(max, index)) : 0;
+    this.setData({
+      templateIndex,
+      templateLabel: this.data.templateLabels[templateIndex] || this.data.templateLabels[0],
+      templateError: "",
+    });
+    if (templateIndex <= 0) {
+      return;
+    }
+    const template = this.data.templates[templateIndex - 1];
+    if (template && template.id) {
+      void this.applyTemplate(template.id);
+    }
+  },
+
+  async applyTemplate(templateId: number) {
+    if (this.data.applyingTemplate) {
+      return;
+    }
+    this.setData({ applyingTemplate: true, templateError: "" });
+    try {
+      const detail = await getPurchaseTemplate(templateId);
+      const drafts = (detail.items || []).map((item, index) => this.buildDraftFromTemplate(item, index));
+      const next: Partial<PurchaseFormData> = {
+        items: drafts.length ? drafts : [this.buildEmptyDraft()],
+        formError: "",
+        applyingTemplate: false,
+      };
+      const matchedIndex = this.data.templates.findIndex((item) => item.id === templateId);
+      if (matchedIndex >= 0) {
+        next.templateIndex = matchedIndex + 1;
+        next.templateLabel = this.data.templateLabels[matchedIndex + 1] || this.data.templateLabels[0];
+      }
+      if (!this.data.planName.trim() && detail.templateName) {
+        next.planName = detail.templateName;
+        next.planNameError = "";
+      }
+      if (!this.data.sceneDesc.trim() && detail.sceneDesc) {
+        next.sceneDesc = detail.sceneDesc;
+        next.sceneDescLength = detail.sceneDesc.length;
+      }
+      this.setData(next);
+      wx.showToast({ title: "已套用模板", icon: "success", duration: 1000 });
+    } catch (error) {
+      if (handleAuthError(error)) {
+        this.setData({ applyingTemplate: false });
+        return;
+      }
+      this.setData({
+        applyingTemplate: false,
+        templateError: this.resolveErrorMessage(error, "模板加载失败，请重试"),
+      });
+    }
+  },
+
+  buildDraftFromTemplate(item: PurchasePlanTemplateItemVO, index: number): ItemDraft {
+    const unitIndex = findOptionIndex(this.data.units, item.itemUnitId);
+    const categoryIndex = findOptionIndex(this.data.categories, item.categoryId);
+    return {
+      key: nextKey("tpl" + index),
+      itemName: item.itemName || "",
+      plannedNum: item.plannedNum !== undefined ? formatNumber(item.plannedNum) : "",
+      unitIndex,
+      unitLabel: this.data.unitLabels[unitIndex] || this.data.unitLabels[0],
+      categoryIndex,
+      categoryLabel: this.data.categoryLabels[categoryIndex] || this.data.categoryLabels[0],
+      storeInFridge: item.storeInFridge !== false,
+      reason: "",
+      essential: false,
+      nameError: "",
+      numError: "",
+      unitError: "",
+    };
   },
 
   handleModeChange(event: WechatMiniprogram.CustomEvent<Record<string, unknown>>) {

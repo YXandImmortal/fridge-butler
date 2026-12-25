@@ -7,6 +7,15 @@
     <button class="note-button note-button-primary note-button-compact" hover-class="note-button-hover" bindtap="handleCreate"><text class="iconfont icon-add-box icon-gap-right"></text>新建</button>
   </view>
 
+  <view class="template-entry" hover-class="template-entry-hover" bindtap="handleOpenTemplates">
+    <view class="template-entry-icon"><text class="iconfont icon-notes"></text></view>
+    <view class="template-entry-main">
+      <view class="template-entry-title">采购模板</view>
+      <view class="template-entry-desc">把常用采购清单存成模板，下次一键套用</view>
+    </view>
+    <view class="row-arrow"><text class="iconfont icon-chevron-right"></text></view>
+  </view>
+
   <view class="bookmark-tabs">
     <view
       wx:for="{{statusOptions}}"

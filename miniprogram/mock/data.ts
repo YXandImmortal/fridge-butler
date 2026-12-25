@@ -4,7 +4,13 @@ import type { LoginVO } from "../services/auth";
 import type { NotificationPollVO, NotificationVO } from "../services/notification";
 import type { ItemCategoryVO, ItemUnitVO, ItemVO, UnitTypeVO } from "../services/item";
 import type { BadgeVO, ExpLogVO, MonthlyReportVO } from "../services/gamification";
-import type { PurchasePlanItemVO, PurchasePlanVO, SceneTemplateVO } from "../services/purchase";
+import type {
+  PurchasePlanItemVO,
+  PurchasePlanTemplateItemVO,
+  PurchasePlanTemplateVO,
+  PurchasePlanVO,
+  SceneTemplateVO,
+} from "../services/purchase";
 
 /** Mock 冰箱记录（包含单独维护的容量利用率） */
 export interface MockFridgeRecord {
@@ -543,6 +549,72 @@ export function createMockSceneTemplates(): SceneTemplateVO[] {
     { code: "family", name: "家庭聚餐" },
     { code: "baby", name: "宝宝辅食" },
   ];
+}
+
+function mockTemplateItem(
+  categories: ItemCategoryVO[],
+  units: ItemUnitVO[],
+  itemName: string,
+  categoryId: number,
+  plannedNum: number,
+  itemUnitId: number,
+  storeInFridge: boolean,
+): PurchasePlanTemplateItemVO {
+  const category = categories.find((item) => item.id === categoryId);
+  const unit = units.find((item) => item.id === itemUnitId);
+  return {
+    itemName,
+    categoryId,
+    categoryName: category?.categoryName || "未分类",
+    plannedNum,
+    itemUnitId,
+    itemUnitName: unit?.unitName || "",
+    unitTypeId: unit?.unitTypeId,
+    unitTypeName: unit?.unitTypeName,
+    storeInFridge,
+  };
+}
+
+/** 创建初始 Mock 采购模板数据（每周补货 / 周末火锅） */
+export function createInitialPurchaseTemplateRecords(): PurchasePlanTemplateVO[] {
+  const categories = createMockItemCategories();
+  const units = createMockItemUnits();
+  const records: PurchasePlanTemplateVO[] = [
+    {
+      id: 201,
+      templateName: "每周补货",
+      sceneDesc: "牛奶、鸡蛋与常备蔬菜的例行补货",
+      createTime: "2026-12-18 09:00:00",
+      updateTime: "2026-12-18 09:00:00",
+      items: [
+        mockTemplateItem(categories, units, "牛奶", 4, 2, 2, true),
+        mockTemplateItem(categories, units, "鸡蛋", 3, 10, 1, true),
+        mockTemplateItem(categories, units, "西兰花", 1, 2, 1, true),
+      ],
+    },
+    {
+      id: 202,
+      templateName: "周末火锅",
+      sceneDesc: "3~4 人份火锅食材",
+      createTime: "2026-12-20 18:30:00",
+      updateTime: "2026-12-20 18:30:00",
+      items: [
+        mockTemplateItem(categories, units, "牛肉", 3, 2, 5, true),
+        mockTemplateItem(categories, units, "白菜", 1, 2, 1, true),
+        mockTemplateItem(categories, units, "火锅底料", 7, 1, 4, true),
+      ],
+    },
+  ];
+  records.forEach((template) => {
+    const items = template.items || [];
+    items.forEach((item, index) => {
+      item.id = (template.id ?? 0) * 100 + index + 1;
+      item.templateId = template.id;
+      item.sortOrder = index;
+    });
+    template.itemCount = items.length;
+  });
+  return records;
 }
 
 /** 创建 Mock 月度报告（当前月与前两个月，均为未查看） */

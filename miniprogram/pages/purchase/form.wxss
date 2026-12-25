@@ -213,6 +213,10 @@ page {
   font-size: 24rpx;
 }
 
+.template-picker {
+  padding-bottom: 28rpx;
+}
+
 .section-empty {
   padding: 16rpx 0 8rpx;
   color: var(--text-tertiary);

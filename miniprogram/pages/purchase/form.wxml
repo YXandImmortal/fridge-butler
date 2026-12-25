@@ -35,6 +35,24 @@
       </view>
     </view>
 
+    <view wx:if="{{!isEdit && templates.length}}" class="form-card">
+      <view class="section-head">
+        <view class="section-title">从模板创建</view>
+        <view class="section-meta">套用后填入下方清单</view>
+      </view>
+
+      <view class="template-picker">
+        <picker mode="selector" range="{{templateLabels}}" value="{{templateIndex}}" bindchange="handleTemplateChange">
+          <view class="picker-value" hover-class="tap-hover">
+            <text class="{{templateIndex > 0 ? '' : 'picker-placeholder'}}">{{templateLabel}}</text>
+            <text class="iconfont icon-chevron-right picker-arrow"></text>
+          </view>
+        </picker>
+        <view wx:if="{{applyingTemplate}}" class="field-counter">正在套用模板…</view>
+        <view wx:if="{{templateError}}" class="field-error">{{templateError}}</view>
+      </view>
+    </view>
+
     <view wx:if="{{!isEdit}}" class="form-card">
       <view class="section-head">
         <view class="section-title">AI 采购推荐</view>

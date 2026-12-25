@@ -12,6 +12,8 @@
     "pages/purchase/detail",
     "pages/purchase/form",
     "pages/purchase/checkin",
+    "pages/purchase/templates",
+    "pages/purchase/template-form",
     "pages/notification/list",
     "pages/user/center",
     "pages/user/email",

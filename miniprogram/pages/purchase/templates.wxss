@@ -1,0 +1,257 @@
+/* =========================================================
+ * 采购模板列表
+ * 设计语言对齐采购任务页：信笺纸便签 + 便利贴按钮。
+ * ========================================================= */
+
+page {
+  background-color: var(--main-content-bg);
+}
+
+.page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 24rpx 32rpx calc(48rpx + env(safe-area-inset-bottom));
+}
+
+/* ---------- 顶部标题卡 ---------- */
+.summary-card {
+  padding: 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.summary-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.summary-title {
+  color: var(--text-primary);
+  font-size: 36rpx;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.summary-meta {
+  margin-top: 10rpx;
+  color: var(--text-secondary);
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+
+/* ---------- 便利贴按钮 ---------- */
+.note-button {
+  width: auto !important;
+  min-width: 240rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  margin: 0;
+  padding: 0 32rpx;
+  border: none;
+  border-radius: 4rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  box-shadow: 4rpx 6rpx 16rpx rgba(0, 0, 0, 0.15);
+  transform: rotate(var(--note-rotate, 0deg));
+}
+
+.note-button::after {
+  border: none;
+}
+
+.note-button-compact {
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.note-button-primary {
+  --note-rotate: 1deg;
+  background: var(--note-btn-primary-bg);
+  color: var(--note-btn-primary-text);
+}
+
+.note-button-hover {
+  transform: rotate(0deg) translateY(-4rpx);
+  box-shadow: 6rpx 12rpx 28rpx rgba(0, 0, 0, 0.2);
+}
+
+.note-button .iconfont {
+  position: relative;
+  top: 2rpx;
+}
+
+/* ---------- 错误提示与骨架屏 ---------- */
+.error-card {
+  margin-top: 24rpx;
+  padding: 24rpx 28rpx;
+  border-radius: var(--radius-md);
+  background: var(--danger-light);
+  border: 2rpx solid var(--danger-40);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.error-text {
+  flex: 1;
+  color: var(--danger-dark);
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+
+.retry-button {
+  flex-shrink: 0;
+  width: auto !important;
+  margin: 0;
+  padding: 0 28rpx;
+  height: 76rpx;
+  line-height: 72rpx;
+  border: 2rpx solid var(--primary-color);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  color: var(--primary-dark);
+  font-size: 26rpx;
+  font-weight: 500;
+}
+
+.retry-button::after {
+  border: none;
+}
+
+.skeleton-list {
+  margin-top: 8rpx;
+}
+
+.skeleton-card {
+  height: 248rpx;
+  margin-top: 32rpx;
+  border-radius: 4rpx;
+  background: var(--paper-bg);
+  box-shadow: 0 2rpx 2rpx rgba(0, 0, 0, 0.08), 0 8rpx 24rpx var(--paper-shadow);
+}
+
+/* ---------- 信笺纸便签 ---------- */
+.paper-note {
+  position: relative;
+  margin-top: 40rpx;
+  padding: 44rpx 32rpx 28rpx 96rpx;
+  border-radius: 4rpx;
+  background:
+    linear-gradient(90deg, var(--paper-margin-line) 0, var(--paper-margin-line) 64rpx, transparent 64rpx),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0,
+      transparent 62rpx,
+      var(--paper-line) 62rpx,
+      var(--paper-line) 64rpx
+    ),
+    var(--paper-bg);
+  box-shadow: 0 2rpx 2rpx rgba(0, 0, 0, 0.08), 0 8rpx 24rpx var(--paper-shadow);
+}
+
+.paper-note-hover {
+  opacity: 0.92;
+}
+
+.paper-tape {
+  position: absolute;
+  top: -22rpx;
+  left: 50%;
+  width: 240rpx;
+  height: 52rpx;
+  margin-left: -120rpx;
+  background: var(--paper-tape);
+  border: 2rpx solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.08);
+  transform: rotate(1deg);
+}
+
+.template-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.template-name {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: 34rpx;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.template-count {
+  flex-shrink: 0;
+  padding: 4rpx 18rpx;
+  border-radius: var(--radius-full);
+  background: var(--primary-10);
+  color: var(--primary-dark);
+  font-size: 22rpx;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.scene-desc {
+  margin-top: 16rpx;
+  padding: 16rpx 20rpx;
+  border-radius: var(--radius-md);
+  background: rgba(0, 0, 0, 0.03);
+  color: var(--text-secondary);
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+
+.scene-icon {
+  margin-right: 8rpx;
+  color: var(--primary-dark);
+}
+
+.template-foot {
+  margin-top: 16rpx;
+  padding-top: 16rpx;
+  border-top: 2rpx dashed var(--paper-divider);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.template-time {
+  color: var(--text-secondary);
+  font-size: 26rpx;
+}
+
+.row-arrow {
+  color: var(--text-tertiary);
+  font-size: 32rpx;
+  line-height: 1;
+}
+
+/* ---------- 空状态（信笺纸） ---------- */
+.empty-paper {
+  padding-top: 72rpx;
+  padding-bottom: 64rpx;
+  text-align: center;
+}
+
+.empty-title {
+  color: var(--text-primary);
+  font-size: 34rpx;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.empty-desc {
+  margin: 12rpx 0 32rpx;
+  color: var(--text-secondary);
+  font-size: 26rpx;
+  line-height: 1.6;
+}
