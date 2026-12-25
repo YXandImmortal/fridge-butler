@@ -1,0 +1,278 @@
+/* =========================================================
+ * 分类与单位管理
+ * 设计语言对齐 Web 端 ItemCategoryListView / ItemUnitTypeListView：
+ * 我的自定义项可编辑删除，系统默认项只读并可折叠。
+ * 触屏：行操作热区 72rpx，新建按钮 76rpx。
+ * ========================================================= */
+
+page {
+  background-color: var(--main-content-bg);
+}
+
+.page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 24rpx 32rpx calc(56rpx + env(safe-area-inset-bottom));
+}
+
+/* ---------- 页签 ---------- */
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.tab {
+  flex: 1;
+  height: 88rpx;
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tab-active {
+  background: var(--primary-light);
+  border-color: var(--primary-30);
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+
+/* ---------- 状态 ---------- */
+.state-card {
+  margin-top: 24rpx;
+  padding: 64rpx 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.error-card {
+  background: var(--danger-light);
+  border-color: var(--danger-40);
+}
+
+.error-text {
+  color: var(--danger-dark);
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+.retry-button {
+  width: 260rpx !important;
+  height: 88rpx;
+  line-height: 84rpx;
+  margin: 28rpx auto 0;
+  padding: 0 24rpx;
+  border: 2rpx solid var(--primary-color);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  color: var(--primary-dark);
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.retry-button::after {
+  border: none;
+}
+
+.skeleton-stack {
+  padding-top: 4rpx;
+}
+
+.skeleton-card {
+  height: 240rpx;
+  margin-top: 24rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% { opacity: 0.55; }
+  50% { opacity: 1; }
+  100% { opacity: 0.55; }
+}
+
+/* ---------- 卡片与分组 ---------- */
+.card {
+  margin-top: 24rpx;
+  padding: 8rpx 32rpx 24rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.section-head {
+  padding: 24rpx 0 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.section-head-toggle {
+  min-height: 88rpx;
+}
+
+.section-title {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.section-arrow {
+  color: var(--text-tertiary);
+  font-size: 32rpx;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+
+.section-arrow-open {
+  transform: rotate(180deg);
+}
+
+.small-button {
+  flex-shrink: 0;
+  width: auto !important;
+  margin: 0;
+  padding: 0 24rpx;
+  height: 76rpx;
+  line-height: 72rpx;
+  border: 2rpx solid var(--primary-color);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  color: var(--primary-dark);
+  font-size: 26rpx;
+  font-weight: 500;
+}
+
+.small-button::after {
+  border: none;
+}
+
+.small-button-hover {
+  background: var(--primary-light);
+}
+
+.empty-hint {
+  padding: 24rpx 0 8rpx;
+  color: var(--text-tertiary);
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+/* ---------- 行 ---------- */
+.row {
+  padding: 22rpx 0;
+  border-top: 2rpx solid var(--border-color);
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.row-clickable {
+  margin: 0 -32rpx;
+  padding: 22rpx 32rpx;
+}
+
+.row-hover {
+  background-color: var(--primary-10);
+}
+
+.row-icon {
+  flex-shrink: 0;
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: var(--radius-md);
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.row-title {
+  color: var(--text-primary);
+  font-size: 28rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.row-meta {
+  margin-top: 4rpx;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+  line-height: 1.4;
+}
+
+.row-actions {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.row-action {
+  min-width: 72rpx;
+  height: 72rpx;
+  padding: 0 12rpx;
+  color: var(--primary-dark);
+  font-size: 26rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.row-action-danger {
+  color: var(--danger-dark);
+}
+
+/* ---------- 单位面板 ---------- */
+.unit-panel {
+  margin: 0 -32rpx;
+  padding: 8rpx 32rpx 20rpx 124rpx;
+  background: var(--main-content-bg);
+  border-top: 2rpx solid var(--border-color);
+}
+
+.unit-row {
+  padding: 16rpx 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.unit-name {
+  color: var(--text-primary);
+  font-size: 26rpx;
+  line-height: 1.4;
+}
+
+.unit-add {
+  margin-top: 8rpx;
+  height: 72rpx;
+  color: var(--primary-dark);
+  font-size: 26rpx;
+  display: flex;
+  align-items: center;
+}

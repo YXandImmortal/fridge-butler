@@ -9,11 +9,12 @@ import {
   createMockItemCategories,
   createMockItemUnits,
   createMockLoginVO,
+  createMockUnitTypes,
   createMockSceneTemplates,
   createMockUserInfo,
 } from "./data";
 import type { MockFridgeRecord } from "./data";
-import type { ItemCategoryVO, ItemUnitVO, ItemVO } from "../services/item";
+import type { ItemCategoryVO, ItemUnitVO, ItemVO, UnitTypeVO } from "../services/item";
 import type { NotificationVO } from "../services/notification";
 import type {
   PurchasePlanItemVO,
@@ -39,6 +40,9 @@ let fridgeRecords: MockFridgeRecord[] = createInitialFridgeRecords();
 let itemRecords: ItemVO[] = createInitialItemRecords();
 let notificationRecords: NotificationVO[] = createInitialNotificationRecords();
 let purchasePlanRecords: PurchasePlanVO[] = createInitialPurchasePlanRecords();
+let categoryRecords: ItemCategoryVO[] = createMockItemCategories();
+let unitTypeRecords: UnitTypeVO[] = createMockUnitTypes();
+let unitRecords: ItemUnitVO[] = createMockItemUnits();
 let mockUserInfo = createMockUserInfo();
 
 /**
@@ -49,6 +53,9 @@ export function resetMockData(): void {
   itemRecords = createInitialItemRecords();
   notificationRecords = createInitialNotificationRecords();
   purchasePlanRecords = createInitialPurchasePlanRecords();
+  categoryRecords = createMockItemCategories();
+  unitTypeRecords = createMockUnitTypes();
+  unitRecords = createMockItemUnits();
   mockUserInfo = createMockUserInfo();
 }
 
@@ -277,13 +284,32 @@ function itemResult() {
   };
 }
 
+function nextMockRecordId(records: Array<{ id?: number }>): number {
+  return records.reduce((max, record) => Math.max(max, record.id ?? 0), 0) + 1;
+}
+
+function readMockName(value: unknown, label: string, maxLength: number): { name: string; error?: string } {
+  const name = typeof value === "string" ? value.trim() : "";
+  if (!name) {
+    return { name: "", error: `${label}不能为空` };
+  }
+  if (name.length > maxLength) {
+    return { name: "", error: `${label}长度不能超过${maxLength}` };
+  }
+  return { name };
+}
+
 function handleItemRequest(method: string, path: string, data: unknown): MockResponse | null {
   if (method === "GET" && path === "/item/category/list") {
-    return ok(createMockItemCategories());
+    return ok(categoryRecords.map((item) => ({ ...item })));
   }
 
   if (method === "GET" && path === "/item/unit/list") {
-    return ok(createMockItemUnits());
+    return ok(unitRecords.map((item) => ({ ...item })));
+  }
+
+  if (method === "GET" && path === "/item/unit-type/list") {
+    return ok(unitTypeRecords.map((item) => ({ ...item })));
   }
 
   if (method === "POST" && path === "/item/search") {
@@ -335,8 +361,8 @@ function handleItemRequest(method: string, path: string, data: unknown): MockRes
     }
     const categoryId = asOptionalNumber(payload.categoryId);
     const itemUnitId = asOptionalNumber(payload.itemUnitId);
-    const categories = createMockItemCategories();
-    const units = createMockItemUnits();
+    const categories = categoryRecords;
+    const units = unitRecords;
     const category = categories.find((item) => item.id === categoryId);
     const unit = units.find((item) => item.id === itemUnitId);
     if (categoryId !== undefined && !category) {
@@ -391,8 +417,8 @@ function handleItemRequest(method: string, path: string, data: unknown): MockRes
     }
     const categoryId = asOptionalNumber(payload.categoryId);
     const itemUnitId = asOptionalNumber(payload.itemUnitId);
-    const categories = createMockItemCategories();
-    const units = createMockItemUnits();
+    const categories = categoryRecords;
+    const units = unitRecords;
     const category = categories.find((item) => item.id === categoryId);
     const unit = units.find((item) => item.id === itemUnitId);
     if (categoryId !== undefined && !category) {
@@ -462,6 +488,157 @@ function handleItemRequest(method: string, path: string, data: unknown): MockRes
       itemRecords[index] = { ...item, itemNum: remaining, updateTime: nowText() };
     }
     return ok(itemResult());
+  }
+
+  if (method === "POST" && path === "/item/category/create") {
+    const nameResult = readMockName(asRecord(data).categoryName, "分类名称", 30);
+    if (nameResult.error) {
+      return fail(400, 400, nameResult.error);
+    }
+    const id = nextMockRecordId(categoryRecords);
+    categoryRecords.push({ id, categoryName: nameResult.name, isSystemDefault: false });
+    return ok(id);
+  }
+
+  if (method === "POST" && path === "/item/category/update") {
+    const payload = asRecord(data);
+    const id = asOptionalNumber(payload.id);
+    const index = categoryRecords.findIndex((item) => item.id === id);
+    if (index < 0) {
+      return fail(404, 404, "分类不存在");
+    }
+    if (categoryRecords[index].isSystemDefault === true) {
+      return fail(400, 400, "系统默认分类不可修改");
+    }
+    const nameResult = readMockName(payload.categoryName, "分类名称", 30);
+    if (nameResult.error) {
+      return fail(400, 400, nameResult.error);
+    }
+    categoryRecords[index] = { ...categoryRecords[index], categoryName: nameResult.name };
+    return ok(null);
+  }
+
+  if (method === "DELETE" && path.startsWith("/item/category/delete/")) {
+    const id = Number(path.split("/").pop());
+    const index = categoryRecords.findIndex((item) => item.id === id);
+    if (index < 0) {
+      return fail(404, 404, "分类不存在");
+    }
+    if (categoryRecords[index].isSystemDefault === true) {
+      return fail(400, 400, "系统默认分类不可删除");
+    }
+    categoryRecords.splice(index, 1);
+    return ok(null);
+  }
+
+  if (method === "POST" && path === "/item/unit-type/create") {
+    const nameResult = readMockName(asRecord(data).typeName, "单位类型名称", 20);
+    if (nameResult.error) {
+      return fail(400, 400, nameResult.error);
+    }
+    const id = nextMockRecordId(unitTypeRecords);
+    unitTypeRecords.push({ id, unitTypeName: nameResult.name, isSystemDefault: false });
+    return ok(id);
+  }
+
+  if (method === "POST" && path === "/item/unit-type/update") {
+    const payload = asRecord(data);
+    const id = asOptionalNumber(payload.id);
+    const index = unitTypeRecords.findIndex((item) => item.id === id);
+    if (index < 0) {
+      return fail(404, 404, "单位类型不存在");
+    }
+    if (unitTypeRecords[index].isSystemDefault === true) {
+      return fail(400, 400, "系统默认单位类型不可修改");
+    }
+    const nameResult = readMockName(payload.typeName, "单位类型名称", 20);
+    if (nameResult.error) {
+      return fail(400, 400, nameResult.error);
+    }
+    unitTypeRecords[index] = { ...unitTypeRecords[index], unitTypeName: nameResult.name };
+    for (let position = 0; position < unitRecords.length; position++) {
+      if (unitRecords[position].unitTypeId === id) {
+        unitRecords[position] = { ...unitRecords[position], unitTypeName: nameResult.name };
+      }
+    }
+    return ok(null);
+  }
+
+  if (method === "DELETE" && path.startsWith("/item/unit-type/delete/")) {
+    const id = Number(path.split("/").pop());
+    const index = unitTypeRecords.findIndex((item) => item.id === id);
+    if (index < 0) {
+      return fail(404, 404, "单位类型不存在");
+    }
+    if (unitTypeRecords[index].isSystemDefault === true) {
+      return fail(400, 400, "系统默认单位类型不可删除");
+    }
+    unitTypeRecords.splice(index, 1);
+    unitRecords = unitRecords.filter((item) => item.unitTypeId !== id);
+    return ok(null);
+  }
+
+  if (method === "POST" && path === "/item/unit/create") {
+    const payload = asRecord(data);
+    const nameResult = readMockName(payload.unitName, "单位名称", 20);
+    if (nameResult.error) {
+      return fail(400, 400, nameResult.error);
+    }
+    const unitTypeId = asOptionalNumber(payload.unitTypeId);
+    const unitType = unitTypeRecords.find((item) => item.id === unitTypeId);
+    if (!unitType) {
+      return fail(400, 400, "单位类型ID不能为空");
+    }
+    const id = nextMockRecordId(unitRecords);
+    unitRecords.push({
+      id,
+      unitName: nameResult.name,
+      unitTypeId,
+      unitTypeName: unitType.unitTypeName,
+      isSystemDefault: false,
+    });
+    return ok(id);
+  }
+
+  if (method === "POST" && path === "/item/unit/update") {
+    const payload = asRecord(data);
+    const id = asOptionalNumber(payload.id);
+    const index = unitRecords.findIndex((item) => item.id === id);
+    if (index < 0) {
+      return fail(404, 404, "单位不存在");
+    }
+    if (unitRecords[index].isSystemDefault === true) {
+      return fail(400, 400, "系统默认单位不可修改");
+    }
+    const nameResult = readMockName(payload.unitName, "单位名称", 20);
+    if (nameResult.error) {
+      return fail(400, 400, nameResult.error);
+    }
+    const unitTypeId = asOptionalNumber(payload.unitTypeId) ?? unitRecords[index].unitTypeId;
+    const unitType = unitTypeRecords.find((item) => item.id === unitTypeId);
+    if (!unitType) {
+      return fail(400, 400, "单位类型不存在");
+    }
+    unitRecords[index] = {
+      ...unitRecords[index],
+      unitName: nameResult.name,
+      unitTypeId,
+      unitTypeName: unitType.unitTypeName,
+    };
+    return ok(null);
+  }
+
+  if (method === "DELETE" && path.startsWith("/item/unit/delete/")) {
+    const id = Number(path.split("/").pop());
+    const index = unitRecords.findIndex((item) => item.id === id);
+    if (index < 0) {
+      return fail(404, 404, "单位不存在");
+    }
+    if (unitRecords[index].isSystemDefault === true) {
+      return fail(400, 400, "系统默认单位不可删除");
+    }
+    unitRecords.splice(index, 1);
+    return ok(null);
   }
 
   return null;
@@ -709,8 +886,8 @@ function buildPurchasePlanItems(rawItems: unknown): { items?: PurchasePlanItemVO
   if (!Array.isArray(rawItems) || rawItems.length === 0) {
     return { error: "物品清单不能为空" };
   }
-  const categories = createMockItemCategories();
-  const units = createMockItemUnits();
+  const categories = categoryRecords;
+  const units = unitRecords;
   const items: PurchasePlanItemVO[] = [];
   for (const rawItem of rawItems) {
     const item = asRecord(rawItem);
@@ -798,8 +975,8 @@ function handlePurchaseRecommend(data: unknown): MockResponse {
   if (mode !== "daily" && mode !== "special") {
     return fail(400, 400, `不支持的推荐模式：${rawMode}`);
   }
-  const categories = createMockItemCategories();
-  const units = createMockItemUnits();
+  const categories = categoryRecords;
+  const units = unitRecords;
   if (mode === "daily") {
     return ok({
       sufficientData: true,
@@ -965,8 +1142,8 @@ function handlePurchaseRequest(method: string, path: string, data: unknown): Moc
       return fail(400, 400, "核对列表不能为空");
     }
 
-    const categories = createMockItemCategories();
-    const units = createMockItemUnits();
+    const categories = categoryRecords;
+    const units = unitRecords;
     const existingItems = plan.items || [];
     const existingMap = new Map<number, PurchasePlanItemVO>();
     for (const item of existingItems) {

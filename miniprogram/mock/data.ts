@@ -2,7 +2,7 @@ import type { FridgeVO } from "../services/fridge";
 import type { ExpiringSummaryVO } from "../services/item";
 import type { LoginVO } from "../services/auth";
 import type { NotificationPollVO, NotificationVO } from "../services/notification";
-import type { ItemCategoryVO, ItemUnitVO, ItemVO } from "../services/item";
+import type { ItemCategoryVO, ItemUnitVO, ItemVO, UnitTypeVO } from "../services/item";
 import type { BadgeVO, ExpLogVO } from "../services/gamification";
 import type { PurchasePlanItemVO, PurchasePlanVO, SceneTemplateVO } from "../services/purchase";
 
@@ -300,6 +300,7 @@ const MOCK_ITEM_CATEGORIES: ItemCategoryVO[] = [
   { id: 5, categoryName: "饮料", isSystemDefault: true },
   { id: 6, categoryName: "主食熟食", isSystemDefault: true },
   { id: 7, categoryName: "调味品", isSystemDefault: true },
+  { id: 101, categoryName: "冷冻食品", isSystemDefault: false },
 ];
 
 const MOCK_ITEM_UNITS: ItemUnitVO[] = [
@@ -308,6 +309,8 @@ const MOCK_ITEM_UNITS: ItemUnitVO[] = [
   { id: 3, unitName: "瓶", unitTypeId: 2, unitTypeName: "包装", isSystemDefault: true },
   { id: 4, unitName: "袋", unitTypeId: 2, unitTypeName: "包装", isSystemDefault: true },
   { id: 5, unitName: "斤", unitTypeId: 3, unitTypeName: "重量", isSystemDefault: true },
+  { id: 101, unitName: "毫升", unitTypeId: 101, unitTypeName: "容量", isSystemDefault: false },
+  { id: 102, unitName: "升", unitTypeId: 101, unitTypeName: "容量", isSystemDefault: false },
 ];
 
 /** 创建 Mock 物品分类列表 */
@@ -318,6 +321,16 @@ export function createMockItemCategories(): ItemCategoryVO[] {
 /** 创建 Mock 物品单位列表 */
 export function createMockItemUnits(): ItemUnitVO[] {
   return MOCK_ITEM_UNITS.map((item) => ({ ...item }));
+}
+
+/** 创建 Mock 单位类型列表（系统默认 + 1 个自定义） */
+export function createMockUnitTypes(): UnitTypeVO[] {
+  return [
+    { id: 1, unitTypeName: "数量", isSystemDefault: true },
+    { id: 2, unitTypeName: "包装", isSystemDefault: true },
+    { id: 3, unitTypeName: "重量", isSystemDefault: true },
+    { id: 101, unitTypeName: "容量", isSystemDefault: false },
+  ];
 }
 
 function mockItem(

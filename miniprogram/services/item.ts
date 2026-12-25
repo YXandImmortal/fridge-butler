@@ -159,3 +159,115 @@ export function listItemCategories(): Promise<ItemCategoryVO[]> {
 export function listItemUnits(): Promise<ItemUnitVO[]> {
   return http.get<ItemUnitVO[]>("/item/unit/list");
 }
+
+/** 单位类型 */
+export interface UnitTypeVO {
+  id?: number;
+  unitTypeName?: string;
+  isSystemDefault?: boolean;
+}
+
+/** 物品分类创建请求 */
+export interface ItemCategoryCreateRequest {
+  categoryName: string;
+}
+
+/** 物品分类修改请求 */
+export interface ItemCategoryUpdateRequest {
+  id: number;
+  categoryName: string;
+}
+
+/** 单位类型创建请求 */
+export interface UnitTypeCreateRequest {
+  typeName: string;
+}
+
+/** 单位类型修改请求 */
+export interface UnitTypeUpdateRequest {
+  id: number;
+  typeName: string;
+}
+
+/** 单位创建请求 */
+export interface ItemUnitCreateRequest {
+  unitName: string;
+  unitTypeId: number;
+}
+
+/** 单位修改请求 */
+export interface ItemUnitUpdateRequest {
+  id: number;
+  unitName: string;
+  unitTypeId: number;
+}
+
+/**
+ * 创建物品分类，返回分类 ID。
+ */
+export function createItemCategory(data: ItemCategoryCreateRequest): Promise<number> {
+  return http.post<number>("/item/category/create", data);
+}
+
+/**
+ * 修改物品分类名称。
+ */
+export function updateItemCategory(data: ItemCategoryUpdateRequest): Promise<void> {
+  return http.post<void>("/item/category/update", data);
+}
+
+/**
+ * 删除物品分类。
+ */
+export function deleteItemCategory(id: number): Promise<void> {
+  return http.del<void>(`/item/category/delete/${id}`);
+}
+
+/**
+ * 查询单位类型列表。
+ */
+export function listUnitTypes(): Promise<UnitTypeVO[]> {
+  return http.get<UnitTypeVO[]>("/item/unit-type/list");
+}
+
+/**
+ * 创建单位类型，返回类型 ID。
+ */
+export function createUnitType(data: UnitTypeCreateRequest): Promise<number> {
+  return http.post<number>("/item/unit-type/create", data);
+}
+
+/**
+ * 修改单位类型名称。
+ */
+export function updateUnitType(data: UnitTypeUpdateRequest): Promise<void> {
+  return http.post<void>("/item/unit-type/update", data);
+}
+
+/**
+ * 删除单位类型。
+ */
+export function deleteUnitType(id: number): Promise<void> {
+  return http.del<void>(`/item/unit-type/delete/${id}`);
+}
+
+/**
+ * 创建单位，返回单位 ID。
+ */
+export function createItemUnit(data: ItemUnitCreateRequest): Promise<number> {
+  return http.post<number>("/item/unit/create", data);
+}
+
+/**
+ * 修改单位。
+ */
+export function updateItemUnit(data: ItemUnitUpdateRequest): Promise<void> {
+  return http.post<void>("/item/unit/update", data);
+}
+
+/**
+ * 删除单位。
+ */
+export function deleteItemUnit(id: number): Promise<void> {
+  return http.del<void>(`/item/unit/delete/${id}`);
+}

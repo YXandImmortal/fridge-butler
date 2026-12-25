@@ -69,6 +69,14 @@
         </view>
         <view class="menu-arrow"><text class="iconfont icon-chevron-right"></text></view>
       </view>
+      <view class="menu-row" hover-class="menu-row-hover" bindtap="handleOpenDict">
+        <view class="menu-icon"><text class="iconfont icon-label"></text></view>
+        <view class="menu-main">
+          <view class="menu-title">分类与单位</view>
+          <view class="menu-desc">自定义物品分类、单位分类与单位</view>
+        </view>
+        <view class="menu-arrow"><text class="iconfont icon-chevron-right"></text></view>
+      </view>
       <view class="menu-row" hover-class="menu-row-hover" bindtap="handleOpenAbout">
         <view class="menu-icon"><text class="iconfont icon-info-box"></text></view>
         <view class="menu-main">

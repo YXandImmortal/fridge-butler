@@ -170,6 +170,10 @@ Page({
     wx.navigateTo({ url: "/pages/user/profile" });
   },
 
+  handleOpenDict() {
+    wx.navigateTo({ url: "/pages/item/dict" });
+  },
+
   handleOpenAbout() {
     wx.navigateTo({ url: "/pages/user/about" });
   },

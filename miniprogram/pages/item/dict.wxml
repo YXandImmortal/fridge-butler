@@ -1,0 +1,112 @@
+<view class="page">
+  <view class="tabs">
+    <view class="tab {{activeTab === 'category' ? 'tab-active' : ''}}" hover-class="tap-hover" data-tab="category" bindtap="handleTabChange">物品分类</view>
+    <view class="tab {{activeTab === 'unit' ? 'tab-active' : ''}}" hover-class="tap-hover" data-tab="unit" bindtap="handleTabChange">单位</view>
+  </view>
+
+  <view wx:if="{{loadError && !loaded}}" class="state-card error-card">
+    <view class="error-text">{{loadError}}</view>
+    <button class="retry-button" hover-class="tap-hover" bindtap="handleRetry">重新加载</button>
+  </view>
+
+  <view wx:if="{{!loaded && loading}}" class="skeleton-stack">
+    <view class="skeleton-card"></view>
+    <view class="skeleton-card"></view>
+  </view>
+
+  <block wx:if="{{loaded}}">
+    <block wx:if="{{activeTab === 'category'}}">
+      <view class="card">
+        <view class="section-head">
+          <view class="section-title">我的分类</view>
+          <button class="small-button" hover-class="small-button-hover" bindtap="handleCreateCategory"><text class="iconfont icon-add-box icon-gap-right"></text>新建</button>
+        </view>
+        <view wx:if="{{!customCategories.length}}" class="empty-hint">还没有自定义分类</view>
+        <view wx:for="{{customCategories}}" wx:key="id" class="row">
+          <view class="row-icon"><text class="iconfont icon-label"></text></view>
+          <view class="row-main">
+            <view class="row-title">{{item.name}}</view>
+            <view class="row-meta">自定义分类</view>
+          </view>
+          <view class="row-actions">
+            <view class="row-action" hover-class="tap-hover" data-id="{{item.id}}" data-name="{{item.name}}" catchtap="handleEditCategory">编辑</view>
+            <view class="row-action row-action-danger" hover-class="tap-hover" data-id="{{item.id}}" data-name="{{item.name}}" catchtap="handleDeleteCategory">删除</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="section-head section-head-toggle" hover-class="tap-hover" bindtap="handleToggleSystem">
+          <view class="section-title">系统默认分类</view>
+          <text class="iconfont icon-chevron-down section-arrow {{systemExpanded ? 'section-arrow-open' : ''}}"></text>
+        </view>
+        <block wx:if="{{systemExpanded}}">
+          <view wx:for="{{systemCategories}}" wx:key="id" class="row">
+            <view class="row-icon"><text class="iconfont icon-label"></text></view>
+            <view class="row-main">
+              <view class="row-title">{{item.name}}</view>
+              <view class="row-meta">系统预设，不可编辑</view>
+            </view>
+          </view>
+        </block>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view class="card">
+        <view class="section-head">
+          <view class="section-title">我的单位分类</view>
+          <button class="small-button" hover-class="small-button-hover" bindtap="handleCreateUnitType"><text class="iconfont icon-add-box icon-gap-right"></text>新建</button>
+        </view>
+        <view wx:if="{{!customUnitTypes.length}}" class="empty-hint">还没有自定义单位分类</view>
+        <block wx:for="{{customUnitTypes}}" wx:key="id">
+          <view class="row row-clickable" hover-class="row-hover" data-id="{{item.id}}" bindtap="handleToggleType">
+            <view class="row-icon"><text class="iconfont icon-inbox-all"></text></view>
+            <view class="row-main">
+              <view class="row-title">{{item.name}}</view>
+              <view class="row-meta">{{item.unitCount}} 个单位</view>
+            </view>
+            <view class="row-actions">
+              <view class="row-action" hover-class="tap-hover" data-id="{{item.id}}" data-name="{{item.name}}" catchtap="handleEditUnitType">编辑</view>
+              <view class="row-action row-action-danger" hover-class="tap-hover" data-id="{{item.id}}" data-name="{{item.name}}" catchtap="handleDeleteUnitType">删除</view>
+            </view>
+          </view>
+          <view wx:if="{{expandedTypeId === item.id}}" class="unit-panel">
+            <view wx:if="{{!item.units.length}}" class="empty-hint">这个分类下还没有单位</view>
+            <view wx:for="{{item.units}}" wx:for-item="unit" wx:key="id" class="unit-row">
+              <view class="unit-name">{{unit.name}}</view>
+              <view class="row-actions">
+                <view class="row-action" hover-class="tap-hover" data-id="{{unit.id}}" data-name="{{unit.name}}" data-type-id="{{item.id}}" catchtap="handleEditUnit">编辑</view>
+                <view class="row-action row-action-danger" hover-class="tap-hover" data-id="{{unit.id}}" data-name="{{unit.name}}" catchtap="handleDeleteUnit">删除</view>
+              </view>
+            </view>
+            <view class="unit-add" hover-class="tap-hover" data-type-id="{{item.id}}" bindtap="handleCreateUnit"><text class="iconfont icon-add-box icon-gap-right"></text>新建单位</view>
+          </view>
+        </block>
+      </view>
+
+      <view class="card">
+        <view class="section-head section-head-toggle" hover-class="tap-hover" bindtap="handleToggleSystem">
+          <view class="section-title">系统默认单位分类</view>
+          <text class="iconfont icon-chevron-down section-arrow {{systemExpanded ? 'section-arrow-open' : ''}}"></text>
+        </view>
+        <block wx:if="{{systemExpanded}}">
+          <block wx:for="{{systemUnitTypes}}" wx:key="id">
+            <view class="row row-clickable" hover-class="row-hover" data-id="{{item.id}}" bindtap="handleToggleType">
+              <view class="row-icon"><text class="iconfont icon-inbox-full"></text></view>
+              <view class="row-main">
+                <view class="row-title">{{item.name}}</view>
+                <view class="row-meta">{{item.unitCount}} 个单位 · 系统预设</view>
+              </view>
+            </view>
+            <view wx:if="{{expandedTypeId === item.id}}" class="unit-panel">
+              <view wx:for="{{item.units}}" wx:for-item="unit" wx:key="id" class="unit-row">
+                <view class="unit-name">{{unit.name}}</view>
+              </view>
+            </view>
+          </block>
+        </block>
+      </view>
+    </block>
+  </block>
+</view>
