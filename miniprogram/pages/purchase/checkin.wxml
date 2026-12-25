@@ -29,7 +29,7 @@
     </view>
     <view wx:if="{{result.expGained > 0}}" class="result-exp">经验 +{{result.expGained}}</view>
     <view wx:if="{{resultBadgeText}}" class="result-badges">解锁徽章：{{resultBadgeText}}</view>
-    <button class="note-button note-button-primary" hover-class="note-button-hover" bindtap="handleFinish">完成</button>
+    <button class="primary-button" hover-class="primary-button-hover" bindtap="handleFinish">完成</button>
   </view>
 
   <block wx:else>
@@ -124,7 +124,7 @@
             <view class="field">
               <view class="field-label">生产日期</view>
               <picker mode="date" value="{{item.productionDate}}" data-index="{{index}}" bindchange="handleProductionDateChange">
-                <view class="picker-value picker-value-compact" hover-class="tap-hover">
+                <view class="picker-value" hover-class="tap-hover">
                   <text class="{{item.productionDate ? '' : 'picker-placeholder'}}">{{item.productionDate || '可选，选择生产日期'}}</text>
                   <text class="iconfont icon-chevron-right picker-arrow"></text>
                 </view>
@@ -165,9 +165,9 @@
 
   <view wx:if="{{!loading && !loadError && !result}}" class="bottom-bar">
     <view class="bottom-actions">
-      <button wx:if="{{step === 2}}" class="note-button note-button-default" hover-class="note-button-hover" disabled="{{submitting}}" bindtap="handlePrevStep">上一步</button>
-      <button wx:if="{{step === 1}}" class="note-button note-button-primary" hover-class="note-button-hover" bindtap="handleNextStep">下一步</button>
-      <button wx:if="{{step === 2}}" class="note-button note-button-primary" hover-class="note-button-hover" loading="{{submitting}}" disabled="{{submitting}}" bindtap="handleSubmit">确认入库</button>
+      <button wx:if="{{step === 2}}" class="secondary-button" hover-class="secondary-button-hover" disabled="{{submitting}}" bindtap="handlePrevStep">上一步</button>
+      <button wx:if="{{step === 1}}" class="primary-button" hover-class="primary-button-hover" bindtap="handleNextStep">下一步</button>
+      <button wx:if="{{step === 2}}" class="primary-button" hover-class="primary-button-hover" loading="{{submitting}}" disabled="{{submitting}}" bindtap="handleSubmit">确认入库</button>
     </view>
   </view>
 </view>

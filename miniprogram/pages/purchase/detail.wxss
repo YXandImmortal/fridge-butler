@@ -2,7 +2,7 @@
  * 采购方案详情
  * 设计语言对齐 Web 端 PurchaseTaskView 的信笺纸：胶带 + 横线 + 红色边线，
  * 物品清单带圆形勾选框与虚线分隔，操作按钮为便利贴风格。
- * 触屏：便利贴按钮与发送邮箱按钮均为 88rpx。
+ * 触屏：操作按钮均为 88rpx。
  * ========================================================= */
 
 page {
@@ -12,7 +12,7 @@ page {
 .page {
   box-sizing: border-box;
   min-height: 100vh;
-  padding: 24rpx 32rpx calc(220rpx + env(safe-area-inset-bottom));
+  padding: 24rpx 32rpx calc(48rpx + env(safe-area-inset-bottom));
 }
 
 /* ---------- 加载与错误状态 ---------- */
@@ -269,83 +269,21 @@ page {
   line-height: 1.5;
 }
 
-/* ---------- 发送邮箱与删除 ---------- */
-.side-button {
-  width: 100% !important;
-  height: 88rpx;
-  line-height: 88rpx;
-  margin: 28rpx 0 0;
-  padding: 0 24rpx;
-  border: none;
-  border-radius: var(--radius-md);
-  background: var(--primary-light);
-  color: var(--primary-dark);
-  font-size: 28rpx;
-  font-weight: 600;
-}
-
-.side-button::after {
-  border: none;
-}
-
-.side-button-hover {
-  background: var(--color-primary-100);
-}
-
-.cancel-row {
-  margin-top: 24rpx;
-  height: 88rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--warn-dark);
-  font-size: 28rpx;
-}
-
-.delete-row {
-  margin-top: 8rpx;
-  height: 88rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--danger-dark);
-  font-size: 28rpx;
-}
-
-.form-error {
-  margin-top: 24rpx;
-  padding: 20rpx 24rpx;
-  border-radius: var(--radius-md);
-  background: var(--danger-light);
-  color: var(--danger-dark);
-  font-size: 26rpx;
-  line-height: 1.5;
-}
-
-/* ---------- 底部便利贴按钮 ---------- */
-.bottom-bar {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 10;
-  padding: 20rpx 32rpx calc(24rpx + env(safe-area-inset-bottom));
-  background: transparent;
-}
-
-.bottom-actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 28rpx;
+/* ---------- 操作按钮（便利贴风格，3 行 2 列网格） ---------- */
+.action-grid {
+  margin-top: 32rpx;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24rpx;
 }
 
 .note-button {
-  flex: 1;
-  width: auto !important;
+  box-sizing: border-box;
+  width: 100% !important;
   height: 88rpx;
   line-height: 88rpx;
-  margin: 0;
+  /* 微信内置 button:not([size="mini"]) 的 margin-left/right: auto 权重高于单类选择器 */
+  margin: 0 !important;
   padding: 0 32rpx;
   border: none;
   border-radius: 4rpx;
@@ -359,19 +297,56 @@ page {
   border: none;
 }
 
+/* 交替轻微旋转，避免多个便签同向显乱 */
+.action-grid .note-button:nth-child(odd) {
+  --note-rotate: -0.5deg;
+}
+
+.action-grid .note-button:nth-child(even) {
+  --note-rotate: 0.5deg;
+}
+
+/* 落单的按钮占满整行 */
+.action-grid .note-button:last-child:nth-child(odd) {
+  grid-column: span 2;
+}
+
+.note-button-paper {
+  background: var(--paper-bg);
+  color: var(--primary-dark);
+}
+
 .note-button-default {
-  --note-rotate: -1deg;
   background: var(--note-btn-default-bg);
   color: var(--note-btn-default-text);
 }
 
 .note-button-primary {
-  --note-rotate: 1deg;
   background: var(--note-btn-primary-bg);
   color: var(--note-btn-primary-text);
+}
+
+.note-button-warn {
+  background: var(--warning-light);
+  color: var(--warn-dark);
+}
+
+.note-button-danger {
+  background: var(--danger-light);
+  color: var(--danger-dark);
 }
 
 .note-button-hover {
   transform: rotate(0deg) translateY(-4rpx);
   box-shadow: 6rpx 12rpx 28rpx rgba(0, 0, 0, 0.2);
+}
+
+.form-error {
+  margin-top: 24rpx;
+  padding: 20rpx 24rpx;
+  border-radius: var(--radius-md);
+  background: var(--danger-light);
+  color: var(--danger-dark);
+  font-size: 26rpx;
+  line-height: 1.5;
 }

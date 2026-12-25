@@ -179,7 +179,8 @@ Page({
       bought: false,
       storeInFridge: item.storeInFridge !== false,
       productionDate: "",
-      shelfLifeDays: item.shelfLifeDays !== undefined ? String(item.shelfLifeDays) : "",
+      // 后端可能返回 null，输入框绑定值必须是字符串，空值统一成 ""
+      shelfLifeDays: String(item.shelfLifeDays ?? ""),
       storageLocation: item.storageLocation || "",
       remark: "",
       nameError: "",

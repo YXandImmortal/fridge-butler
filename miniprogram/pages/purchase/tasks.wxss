@@ -14,13 +14,12 @@ page {
   padding: 24rpx 32rpx calc(48rpx + env(safe-area-inset-bottom));
 }
 
-/* ---------- 顶部标题卡 ---------- */
+/* ---------- 顶部标题卡（轻量纸：纸色 + 纸张阴影，不贴胶带、不旋转） ---------- */
 .summary-card {
   padding: 32rpx;
-  border-radius: var(--radius-lg);
-  background: var(--card-bg);
-  border: 2rpx solid var(--border-color);
-  box-shadow: var(--shadow-sm);
+  border-radius: 4rpx;
+  background: var(--paper-bg);
+  box-shadow: 0 2rpx 2rpx rgba(0, 0, 0, 0.08), 0 8rpx 24rpx var(--paper-shadow);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -46,14 +45,13 @@ page {
   line-height: 1.5;
 }
 
-/* ---------- 模板入口 ---------- */
+/* ---------- 模板入口（轻量纸） ---------- */
 .template-entry {
   margin-top: 24rpx;
   padding: 24rpx 32rpx;
-  border-radius: var(--radius-lg);
-  background: var(--card-bg);
-  border: 2rpx solid var(--border-color);
-  box-shadow: var(--shadow-sm);
+  border-radius: 4rpx;
+  background: var(--paper-bg);
+  box-shadow: 0 2rpx 2rpx rgba(0, 0, 0, 0.08), 0 8rpx 24rpx var(--paper-shadow);
   display: flex;
   align-items: center;
   gap: 20rpx;

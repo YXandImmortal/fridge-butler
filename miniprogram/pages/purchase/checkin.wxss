@@ -1,7 +1,7 @@
 /* =========================================================
  * 核对入库
  * 设计语言对齐 Web 端 PurchaseCheckInView：两步向导（核对采购物品 → 填写入库信息），
- * 物品以卡片呈现，操作按钮为便利贴风格。
+ * 物品以卡片呈现，底部为主按钮 + 次按钮。
  * 触屏：输入框、选择器、开关行与底部按钮均为 88rpx。
  * ========================================================= */
 
@@ -523,7 +523,7 @@ page {
   line-height: 1.5;
 }
 
-/* ---------- 底部便利贴按钮 ---------- */
+/* ---------- 底部按钮 ---------- */
 .bottom-bar {
   position: fixed;
   right: 0;
@@ -541,7 +541,7 @@ page {
   gap: 28rpx;
 }
 
-.note-button {
+.primary-button {
   flex: 1;
   width: auto !important;
   height: 88rpx;
@@ -549,35 +549,57 @@ page {
   margin: 0;
   padding: 0 32rpx;
   border: none;
-  border-radius: 4rpx;
+  border-radius: var(--radius-md);
+  background: var(--primary-color);
+  color: var(--text-inverse);
   font-size: 30rpx;
-  font-weight: 600;
-  box-shadow: 4rpx 6rpx 16rpx rgba(0, 0, 0, 0.15);
-  transform: rotate(var(--note-rotate, 0deg));
+  font-weight: 500;
 }
 
-.note-button::after {
+.primary-button::after {
   border: none;
 }
 
-.note-button-default {
-  --note-rotate: -1deg;
-  background: var(--note-btn-default-bg);
-  color: var(--note-btn-default-text);
+.primary-button-hover {
+  background: var(--primary-dark);
 }
 
-.note-button-primary {
-  --note-rotate: 1deg;
-  background: var(--note-btn-primary-bg);
-  color: var(--note-btn-primary-text);
+.primary-button[disabled] {
+  background: var(--primary-color);
+  color: var(--text-inverse);
+  opacity: 0.65;
 }
 
-.note-button-hover {
-  transform: rotate(0deg) translateY(-4rpx);
-  box-shadow: 6rpx 12rpx 28rpx rgba(0, 0, 0, 0.2);
+.secondary-button {
+  flex: 1;
+  width: auto !important;
+  height: 88rpx;
+  line-height: 84rpx;
+  margin: 0;
+  padding: 0 32rpx;
+  border: 2rpx solid var(--primary-color);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  color: var(--primary-dark);
+  font-size: 30rpx;
+  font-weight: 500;
 }
 
-.result-card .note-button {
+.secondary-button::after {
+  border: none;
+}
+
+.secondary-button-hover {
+  background: var(--primary-10);
+}
+
+.secondary-button[disabled] {
+  background: var(--card-bg);
+  color: var(--primary-dark);
+  opacity: 0.5;
+}
+
+.result-card .primary-button {
   width: 320rpx !important;
   flex: none;
   margin: 40rpx auto 0;

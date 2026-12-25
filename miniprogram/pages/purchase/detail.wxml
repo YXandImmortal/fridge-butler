@@ -63,29 +63,28 @@
       </view>
     </view>
 
-    <button wx:if="{{canSendEmail}}" class="side-button" hover-class="side-button-hover" disabled="{{submitting}}" bindtap="handleSendEmail">
-      <text class="iconfont icon-mail icon-gap-right"></text>发送至邮箱
-    </button>
+    <view class="action-grid">
+      <button wx:if="{{canSendEmail}}" class="note-button note-button-paper" hover-class="note-button-hover" disabled="{{submitting}}" bindtap="handleSendEmail">
+        <text class="iconfont icon-mail icon-gap-right"></text>发送至邮箱
+      </button>
 
-    <button wx:if="{{items.length}}" class="side-button" hover-class="side-button-hover" disabled="{{submitting}}" bindtap="handleSaveAsTemplate">
-      <text class="iconfont icon-save icon-gap-right"></text>另存为模板
-    </button>
+      <button wx:if="{{items.length}}" class="note-button note-button-paper" hover-class="note-button-hover" disabled="{{submitting}}" bindtap="handleSaveAsTemplate">
+        <text class="iconfont icon-save icon-gap-right"></text>另存为模板
+      </button>
 
-    <view wx:if="{{canEdit}}" class="cancel-row" hover-class="tap-hover" bindtap="handleCancel">
-      <text class="iconfont icon-close icon-gap-right"></text>取消方案
-    </view>
+      <button wx:if="{{canEdit}}" class="note-button note-button-warn" hover-class="note-button-hover" disabled="{{submitting}}" bindtap="handleCancel">
+        <text class="iconfont icon-close icon-gap-right"></text>取消方案
+      </button>
 
-    <view wx:if="{{canDelete}}" class="delete-row" hover-class="tap-hover" bindtap="handleDelete">
-      <text class="iconfont icon-trash icon-gap-right"></text>删除方案
+      <button wx:if="{{canDelete}}" class="note-button note-button-danger" hover-class="note-button-hover" disabled="{{submitting}}" bindtap="handleDelete">
+        <text class="iconfont icon-trash icon-gap-right"></text>删除方案
+      </button>
+
+      <button wx:if="{{canEdit}}" class="note-button note-button-default" hover-class="note-button-hover" disabled="{{submitting}}" bindtap="handleEdit">修改方案</button>
+
+      <button wx:if="{{canEdit}}" class="note-button note-button-primary" hover-class="note-button-hover" disabled="{{submitting}}" bindtap="handleCheckIn">采购完成</button>
     </view>
 
     <view wx:if="{{actionError}}" class="form-error">{{actionError}}</view>
   </block>
-
-  <view wx:if="{{loaded && canEdit}}" class="bottom-bar">
-    <view class="bottom-actions">
-      <button class="note-button note-button-default" hover-class="note-button-hover" disabled="{{submitting}}" bindtap="handleEdit">修改方案</button>
-      <button class="note-button note-button-primary" hover-class="note-button-hover" disabled="{{submitting}}" bindtap="handleCheckIn">采购完成</button>
-    </view>
-  </view>
 </view>
