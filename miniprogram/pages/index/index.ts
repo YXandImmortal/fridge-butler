@@ -1,5 +1,5 @@
 import { ensureActiveSession, handleAuthError } from "../../services/auth-guard";
-import { listMyFridges } from "../../services/fridge";
+import { getDefaultFridge, listMyFridges } from "../../services/fridge";
 import type { FridgeVO } from "../../services/fridge";
 import { getExpiringSummary } from "../../services/item";
 import { getNotificationPoll } from "../../services/notification";
@@ -178,6 +178,7 @@ Page({
 
     const results = await Promise.allSettled([
       listMyFridges(),
+      getDefaultFridge(),
       getExpiringSummary(),
       getNotificationPoll(),
     ]);
@@ -193,7 +194,7 @@ Page({
       return;
     }
 
-    const [fridgeResult, expiringResult, pollResult] = results;
+    const [fridgeResult, defaultResult, expiringResult, pollResult] = results;
     let failedCount = 0;
 
     let fridgeList: FridgeVO[] = [];
@@ -224,15 +225,21 @@ Page({
       failedCount += 1;
     }
 
+    const defaultId = defaultResult.status === "fulfilled" && defaultResult.value && defaultResult.value.id !== undefined
+      ? defaultResult.value.id
+      : undefined;
+    const isDefaultFridge = (fridge: FridgeVO): boolean => (
+      defaultId !== undefined ? fridge.id === defaultId : fridge.isDefault === true
+    );
     const sortedFridges = [...fridgeList].sort(
-      (left, right) => Number(Boolean(right.isDefault)) - Number(Boolean(left.isDefault)),
+      (left, right) => Number(isDefaultFridge(right)) - Number(isDefaultFridge(left)),
     );
     const fridges: FridgePreview[] = sortedFridges.slice(0, 3).map((fridge) => ({
       id: fridge.id ?? 0,
       name: fridge.fridgeName || "未命名冰箱",
       typeName: fridge.fridgeTypeName || "冰箱",
       itemCount: fridge.itemCount ?? 0,
-      isDefault: fridge.isDefault === true,
+      isDefault: isDefaultFridge(fridge),
     }));
     const itemCount = fridgeList.reduce(
       (sum, fridge) => sum + (typeof fridge.itemCount === "number" ? fridge.itemCount : 0),

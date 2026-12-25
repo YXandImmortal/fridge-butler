@@ -1,6 +1,7 @@
 import { ensureActiveSession, handleAuthError } from "../../services/auth-guard";
 import { getCapacityStats, getFridgeDetail } from "../../services/fridge";
 import {
+  batchTakeOutItems,
   listItemCategories,
   searchItems,
   takeOutItem,
@@ -13,6 +14,7 @@ interface ItemCard {
   id: number;
   itemName: string;
   itemNum: number;
+  selected: boolean;
   quantityText: string;
   unitName: string;
   categoryId?: number;
@@ -60,6 +62,9 @@ interface FridgeDetailData {
   takeOutNum: string;
   takeOutError: string;
   takingOut: boolean;
+  batchMode: boolean;
+  selectedCount: number;
+  batchTakingOut: boolean;
 }
 
 const ALL_CATEGORIES_INDEX = 0;
@@ -88,6 +93,7 @@ function buildItemCard(item: ItemVO): ItemCard {
     id: item.id ?? 0,
     itemName: item.itemName || "未命名物品",
     itemNum,
+    selected: false,
     quantityText: `${formatNumber(itemNum)}${unitName ? ` ${unitName}` : ""}`,
     unitName,
     categoryId: item.categoryId,
@@ -151,6 +157,9 @@ Page({
     takeOutNum: "",
     takeOutError: "",
     takingOut: false,
+    batchMode: false,
+    selectedCount: 0,
+    batchTakingOut: false,
   } as FridgeDetailData,
 
   onLoad(options: Record<string, string | undefined>) {
@@ -282,6 +291,8 @@ Page({
       categoryLabel: categoryOptions[categoryIndex] || "全部分类",
       hasFilter: this.data.keyword.trim().length > 0 || categoryIndex > ALL_CATEGORIES_INDEX,
       categories,
+      batchMode: false,
+      selectedCount: 0,
     });
   },
 
@@ -324,6 +335,86 @@ Page({
 
   handleAddItem() {
     wx.navigateTo({ url: `/pages/item/form?fridgeId=${this.data.fridgeId}` });
+  },
+
+  handleEnterBatch() {
+    if (!this.data.hasItems) {
+      return;
+    }
+    this.setData({ batchMode: true });
+  },
+
+  handleExitBatch() {
+    if (this.data.batchTakingOut) {
+      return;
+    }
+    const reset = (cards: ItemCard[]) => cards.map((card) => ({ ...card, selected: false }));
+    this.setData({
+      batchMode: false,
+      selectedCount: 0,
+      allItems: reset(this.data.allItems),
+      filteredItems: reset(this.data.filteredItems),
+    });
+  },
+
+  handleToggleSelect(event: WechatMiniprogram.CustomEvent<Record<string, unknown>>) {
+    if (!this.data.batchMode) {
+      return;
+    }
+    const dataset = event.currentTarget.dataset as { id?: number | string };
+    const id = Number(dataset.id);
+    if (!id) {
+      return;
+    }
+    const toggle = (cards: ItemCard[]) => cards.map((card) => (
+      card.id === id ? { ...card, selected: !card.selected } : card
+    ));
+    const allItems = toggle(this.data.allItems);
+    const filteredItems = toggle(this.data.filteredItems);
+    this.setData({
+      allItems,
+      filteredItems,
+      selectedCount: allItems.filter((card) => card.selected).length,
+    });
+  },
+
+  handleBatchTakeOut() {
+    if (this.data.batchTakingOut || !this.data.selectedCount) {
+      return;
+    }
+    const selected = this.data.allItems.filter((card) => card.selected);
+    if (!selected.length) {
+      return;
+    }
+    wx.showModal({
+      title: "批量取出",
+      content: `确定要取出选中的 ${selected.length} 件物品的全部数量吗？取出后不可恢复。`,
+      confirmText: "取出",
+      success: (res) => {
+        if (res.confirm) {
+          void this.runBatchTakeOut(selected);
+        }
+      },
+    });
+  },
+
+  async runBatchTakeOut(selected: ItemCard[]) {
+    this.setData({ batchTakingOut: true });
+    try {
+      const result = await batchTakeOutItems({
+        items: selected.map((card) => ({ id: card.id, takeOutNum: card.itemNum })),
+      });
+      this.setData({ batchTakingOut: false, batchMode: false, selectedCount: 0 });
+      showActionResult(result, "已取出");
+      void this.loadDetail(true);
+    } catch (error) {
+      if (handleAuthError(error)) {
+        this.setData({ batchTakingOut: false });
+        return;
+      }
+      this.setData({ batchTakingOut: false });
+      wx.showToast({ title: this.resolveErrorMessage(error, "批量取出失败，请重试"), icon: "none" });
+    }
   },
 
   handleEditItem(event: WechatMiniprogram.CustomEvent<Record<string, unknown>>) {

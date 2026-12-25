@@ -43,6 +43,8 @@
 
   <block wx:if="{{loaded}}">
     <view wx:if="{{partialError}}" class="load-hint">容量统计加载失败，下拉可刷新</view>
+    <view wx:if="{{searching}}" class="search-hint">正在搜索…</view>
+    <view wx:if="{{searchError}}" class="search-error">{{searchError}}</view>
 
     <view wx:if="{{!hasAnyFridge}}" class="empty-card">
       <view class="empty-mark">冰</view>

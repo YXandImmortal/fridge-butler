@@ -26,6 +26,14 @@
           bindinput="handleNameInput"
         />
         <view wx:if="{{itemNameError}}" class="field-error">{{itemNameError}}</view>
+        <view class="ai-row">
+          <button class="ai-button" hover-class="ai-button-hover" loading="{{recommending}}" disabled="{{recommending}}" bindtap="handleRecommend">
+            <text class="iconfont icon-lightbulb-2 icon-gap-right"></text>{{recommending ? "推荐中…" : "AI 填写"}}
+          </button>
+          <text class="ai-hint">按名称推荐分类、单位、存放位置与入库日期</text>
+        </view>
+        <view wx:if="{{recommendMessage}}" class="ai-message">{{recommendMessage}}</view>
+        <view wx:if="{{recommendError}}" class="field-error">{{recommendError}}</view>
       </view>
 
       <view class="field">

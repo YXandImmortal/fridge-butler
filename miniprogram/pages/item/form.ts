@@ -5,10 +5,17 @@ import {
   deleteItem,
   listItemCategories,
   listItemUnits,
+  recommendItemFields,
   searchItems,
   updateItem,
 } from "../../services/item";
-import type { ItemCategoryVO, ItemCreateRequest, ItemUnitVO, ItemUpdateRequest } from "../../services/item";
+import type {
+  ItemCategoryVO,
+  ItemCreateRequest,
+  ItemRecommendationVO,
+  ItemUnitVO,
+  ItemUpdateRequest,
+} from "../../services/item";
 import { showActionResult } from "../../utils/expFeedback";
 
 const CATEGORY_PLACEHOLDER = "未选择分类";
@@ -27,6 +34,9 @@ interface ItemFormData {
   loadFailed: boolean;
   submitting: boolean;
   deleting: boolean;
+  recommending: boolean;
+  recommendError: string;
+  recommendMessage: string;
   itemName: string;
   itemNameError: string;
   categoryOptions: string[];
@@ -84,6 +94,9 @@ Page({
     loadFailed: false,
     submitting: false,
     deleting: false,
+    recommending: false,
+    recommendError: "",
+    recommendMessage: "",
     itemName: "",
     itemNameError: "",
     categoryOptions: [CATEGORY_PLACEHOLDER],
@@ -263,7 +276,85 @@ Page({
   },
 
   handleNameInput(event: WechatMiniprogram.CustomEvent<{ value: string }>) {
-    this.setData({ itemName: event.detail.value || "", itemNameError: "" });
+    this.setData({
+      itemName: event.detail.value || "",
+      itemNameError: "",
+      recommendError: "",
+      recommendMessage: "",
+    });
+  },
+
+  async handleRecommend() {
+    if (this.data.recommending || !this.data.loaded) {
+      return;
+    }
+    const itemName = this.data.itemName.trim();
+    if (!itemName) {
+      this.setData({ itemNameError: "请先输入物品名称", recommendError: "", recommendMessage: "" });
+      return;
+    }
+    if (itemName.length > 50) {
+      this.setData({ itemNameError: "物品名称长度不能超过50", recommendError: "", recommendMessage: "" });
+      return;
+    }
+
+    this.setData({ recommending: true, recommendError: "", recommendMessage: "", itemNameError: "" });
+    try {
+      const result = await recommendItemFields({
+        itemName,
+        fridgeId: this.data.fridgeId || undefined,
+      });
+      if (result.valid === false) {
+        this.setData({
+          recommending: false,
+          recommendError: result.message || "这看起来不是能放进冰箱的物品",
+        });
+        return;
+      }
+      this.applyRecommendation(result);
+      this.setData({ recommending: false });
+    } catch (error) {
+      if (handleAuthError(error)) {
+        this.setData({ recommending: false });
+        return;
+      }
+      this.setData({
+        recommending: false,
+        recommendError: this.resolveErrorMessage(error, "AI 推荐失败，请重试"),
+      });
+    }
+  },
+
+  applyRecommendation(result: ItemRecommendationVO) {
+    const patch: Partial<ItemFormData> = {
+      recommendMessage: result.message || "已填入推荐内容",
+    };
+    if (result.itemName) {
+      patch.itemName = result.itemName;
+      patch.itemNameError = "";
+    }
+    if (result.categoryId !== undefined) {
+      const categoryIndex = this.data.categories.findIndex((item) => item.id === result.categoryId);
+      if (categoryIndex >= 0) {
+        patch.categoryIndex = categoryIndex + 1;
+        patch.categoryLabel = this.data.categoryOptions[categoryIndex + 1] || CATEGORY_PLACEHOLDER;
+      }
+    }
+    if (result.unitId !== undefined) {
+      const unitIndex = this.data.units.findIndex((item) => item.id === result.unitId);
+      if (unitIndex >= 0) {
+        patch.unitIndex = unitIndex + 1;
+        patch.unitLabel = this.data.unitOptions[unitIndex + 1] || UNIT_PLACEHOLDER;
+      }
+    }
+    if (result.storageLocation) {
+      patch.storageLocation = result.storageLocation;
+      patch.locationError = "";
+    }
+    if (result.storedDate) {
+      patch.storedDate = result.storedDate;
+    }
+    this.setData(patch);
   },
 
   handleCategoryChange(event: WechatMiniprogram.CustomEvent<{ value: string }>) {

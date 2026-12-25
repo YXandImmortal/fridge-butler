@@ -68,6 +68,8 @@
 
     <view class="list-head">
       <view class="list-title">物品列表</view>
+      <view wx:if="{{hasItems && !batchMode}}" class="batch-entry" hover-class="tap-hover" bindtap="handleEnterBatch">批量取出</view>
+      <view wx:if="{{batchMode}}" class="batch-entry" hover-class="tap-hover" bindtap="handleExitBatch">取消选择</view>
     </view>
 
     <view wx:if="{{!hasItems}}" class="empty-card">
@@ -84,7 +86,14 @@
     </view>
 
     <view wx:else class="item-list">
-      <view wx:for="{{filteredItems}}" wx:key="id" class="item-card">
+      <view
+        wx:for="{{filteredItems}}"
+        wx:key="id"
+        class="item-card {{batchMode ? 'item-card-selectable' : ''}} {{item.selected ? 'item-card-selected' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="handleToggleSelect"
+      >
+        <view wx:if="{{batchMode}}" class="item-check {{item.selected ? 'item-check-on' : ''}}"><text wx:if="{{item.selected}}" class="iconfont icon-check"></text></view>
         <view class="item-main">
           <view class="item-title-row">
             <text class="item-name">{{item.itemName}}</text>
@@ -97,7 +106,7 @@
           <view class="item-meta">{{item.storedDateText}} · {{item.shelfLifeText}}</view>
           <view wx:if="{{item.remark}}" class="item-remark">{{item.remark}}</view>
         </view>
-        <view class="item-actions">
+        <view wx:if="{{!batchMode}}" class="item-actions">
           <button
             class="mini-button"
             hover-class="tap-hover"
@@ -115,7 +124,15 @@
     </view>
   </block>
 
-  <button wx:if="{{loaded && hasItems}}" class="fab" hover-class="fab-hover" bindtap="handleAddItem" aria-label="新增物品"><text class="iconfont icon-add-box"></text></button>
+  <button wx:if="{{loaded && hasItems && !batchMode}}" class="fab" hover-class="fab-hover" bindtap="handleAddItem" aria-label="新增物品"><text class="iconfont icon-add-box"></text></button>
+
+  <view wx:if="{{batchMode}}" class="batch-bar">
+    <view class="batch-count">已选 {{selectedCount}} 件</view>
+    <view class="batch-actions">
+      <button class="batch-cancel" hover-class="tap-hover" disabled="{{batchTakingOut}}" bindtap="handleExitBatch">取消</button>
+      <button class="batch-confirm" hover-class="tap-hover" loading="{{batchTakingOut}}" disabled="{{batchTakingOut || selectedCount === 0}}" bindtap="handleBatchTakeOut">{{batchTakingOut ? '取出中…' : '全部取出'}}</button>
+    </view>
+  </view>
 
   <view wx:if="{{takeOutVisible}}" class="modal-mask" bindtap="handleCloseTakeOut">
     <view class="modal-card" catchtap="noop">

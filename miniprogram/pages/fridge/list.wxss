@@ -206,6 +206,22 @@ page {
   text-align: center;
 }
 
+.search-hint {
+  margin-top: 14rpx;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.search-error {
+  margin-top: 14rpx;
+  color: var(--danger-dark);
+  font-size: 24rpx;
+  line-height: 1.5;
+  text-align: center;
+}
+
 /* ---------- 空状态 ---------- */
 .empty-card {
   margin-top: 24rpx;

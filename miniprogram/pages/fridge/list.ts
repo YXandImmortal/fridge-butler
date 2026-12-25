@@ -3,9 +3,10 @@ import {
   deleteFridge,
   getCapacityStats,
   listMyFridges,
+  searchFridges,
   updateFridge,
 } from "../../services/fridge";
-import type { CapacityStatsVO, FridgeUpdateRequest, FridgeVO } from "../../services/fridge";
+import type { CapacityStatsVO, FridgeSearchRequest, FridgeUpdateRequest, FridgeVO } from "../../services/fridge";
 import { FRIDGE_TYPES, getFridgeTypeName } from "../../utils/fridgeTypes";
 
 interface FridgeCard {
@@ -45,10 +46,41 @@ interface FridgeListData {
   typeFilterOptions: string[];
   typeFilterLabel: string;
   hasFilter: boolean;
+  searching: boolean;
+  searchError: string;
 }
 
 const TYPE_FILTER_OPTIONS = ["全部类型", ...FRIDGE_TYPES.map((item) => item.name)];
 const ALL_TYPES_INDEX = 0;
+
+/** 关键词搜索防抖定时器 */
+let searchTimer: number | undefined;
+
+function buildCard(fridge: FridgeVO, rawRate: number | undefined): FridgeCard {
+  const id = fridge.id ?? 0;
+  const hasRate = typeof rawRate === "number";
+  const rate = hasRate ? Math.max(0, Math.min(100, rawRate as number)) : 0;
+  const address = (fridge.fridgeAddress || "").trim();
+  return {
+    id,
+    fridgeName: fridge.fridgeName || "未命名冰箱",
+    fridgeAddress: address,
+    remark: (fridge.remark || "").trim(),
+    fridgeTypeId: fridge.fridgeTypeId,
+    fridgeTypeName: fridge.fridgeTypeName || getFridgeTypeName(fridge.fridgeTypeId),
+    addressText: address,
+    totalCapacity: fridge.totalCapacity,
+    capacityText: typeof fridge.totalCapacity === "number" ? `${fridge.totalCapacity} L` : "未设置",
+    itemCount: fridge.itemCount ?? 0,
+    hasRate,
+    rate,
+    rateText: hasRate ? `${rate}%` : "暂无统计",
+    rateWidth: hasRate ? rate : 0,
+    rateWarning: hasRate && rate >= 80,
+    isDefault: fridge.isDefault === true,
+    status: fridge.status !== false,
+  };
+}
 
 function filterCards(cards: FridgeCard[], keyword: string, typeFilterIndex: number): FridgeCard[] {
   const normalizedKeyword = keyword.trim().toLowerCase();
@@ -86,6 +118,8 @@ Page({
     typeFilterOptions: TYPE_FILTER_OPTIONS,
     typeFilterLabel: "全部类型",
     hasFilter: false,
+    searching: false,
+    searchError: "",
   } as FridgeListData,
 
   onShow() {
@@ -155,32 +189,9 @@ Page({
       }
     }
 
-    const cards: FridgeCard[] = fridgeResult.value.map((fridge: FridgeVO) => {
-      const id = fridge.id ?? 0;
-      const rawRate = rateMap.get(id) ?? previousRateMap.get(id);
-      const hasRate = typeof rawRate === "number";
-      const rate = hasRate ? Math.max(0, Math.min(100, rawRate as number)) : 0;
-      const address = (fridge.fridgeAddress || "").trim();
-      return {
-        id,
-        fridgeName: fridge.fridgeName || "未命名冰箱",
-        fridgeAddress: address,
-        remark: (fridge.remark || "").trim(),
-        fridgeTypeId: fridge.fridgeTypeId,
-        fridgeTypeName: fridge.fridgeTypeName || getFridgeTypeName(fridge.fridgeTypeId),
-        addressText: address,
-        totalCapacity: fridge.totalCapacity,
-        capacityText: typeof fridge.totalCapacity === "number" ? `${fridge.totalCapacity} L` : "未设置",
-        itemCount: fridge.itemCount ?? 0,
-        hasRate,
-        rate,
-        rateText: hasRate ? `${rate}%` : "暂无统计",
-        rateWidth: hasRate ? rate : 0,
-        rateWarning: hasRate && rate >= 80,
-        isDefault: fridge.isDefault === true,
-        status: fridge.status !== false,
-      };
-    });
+    const cards: FridgeCard[] = fridgeResult.value.map((fridge: FridgeVO) => (
+      buildCard(fridge, rateMap.get(fridge.id ?? 0) ?? previousRateMap.get(fridge.id ?? 0))
+    ));
 
     cards.sort((left, right) => Number(right.isDefault) - Number(left.isDefault));
 
@@ -203,6 +214,10 @@ Page({
       hasFilteredFridge: filtered.length > 0,
       hasFilter: keyword.trim().length > 0 || typeFilterIndex > ALL_TYPES_INDEX,
     });
+
+    if (keyword.trim()) {
+      void this.runSearch();
+    }
   },
 
   applyFilters(overrides: { keyword?: string; typeFilterIndex?: number }) {
@@ -210,15 +225,77 @@ Page({
     const typeFilterIndex = overrides.typeFilterIndex !== undefined
       ? overrides.typeFilterIndex
       : this.data.typeFilterIndex;
-    const filtered = filterCards(this.data.allFridges, keyword, typeFilterIndex);
     this.setData({
       keyword,
       typeFilterIndex,
       typeFilterLabel: this.data.typeFilterOptions[typeFilterIndex] || "全部类型",
+      hasFilter: keyword.trim().length > 0 || typeFilterIndex > ALL_TYPES_INDEX,
+      searchError: "",
+    });
+
+    if (keyword.trim()) {
+      this.scheduleSearch();
+      return;
+    }
+
+    const filtered = filterCards(this.data.allFridges, keyword, typeFilterIndex);
+    this.setData({
       filteredFridges: filtered,
       hasFilteredFridge: filtered.length > 0,
-      hasFilter: keyword.trim().length > 0 || typeFilterIndex > ALL_TYPES_INDEX,
+      searching: false,
     });
+  },
+
+  scheduleSearch() {
+    if (searchTimer !== undefined) {
+      clearTimeout(searchTimer);
+    }
+    searchTimer = setTimeout(() => {
+      searchTimer = undefined;
+      void this.runSearch();
+    }, 300);
+  },
+
+  async runSearch() {
+    const keyword = this.data.keyword.trim();
+    if (!keyword) {
+      return;
+    }
+    const typeId = this.data.typeFilterIndex > ALL_TYPES_INDEX
+      ? FRIDGE_TYPES[this.data.typeFilterIndex - 1]?.id
+      : undefined;
+    const payload: FridgeSearchRequest = { keyword, sortField: "createTime", sortOrder: "desc" };
+    if (typeId !== undefined) {
+      payload.fridgeTypeId = typeId;
+    }
+
+    this.setData({ searching: true, searchError: "" });
+    try {
+      const list = await searchFridges(payload);
+      const rateMap = new Map<number, number>();
+      for (const card of this.data.allFridges) {
+        if (card.hasRate) {
+          rateMap.set(card.id, card.rate);
+        }
+      }
+      const cards = (Array.isArray(list) ? list : []).map((fridge) => (
+        buildCard(fridge, rateMap.get(fridge.id ?? 0))
+      ));
+      this.setData({
+        searching: false,
+        filteredFridges: cards,
+        hasFilteredFridge: cards.length > 0,
+      });
+    } catch (error) {
+      if (handleAuthError(error)) {
+        this.setData({ searching: false });
+        return;
+      }
+      this.setData({
+        searching: false,
+        searchError: this.resolveErrorMessage(error, "搜索失败，请重试"),
+      });
+    }
   },
 
   handleKeywordInput(event: WechatMiniprogram.CustomEvent<{ value: string }>) {

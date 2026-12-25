@@ -70,6 +70,28 @@ export function listMyFridges(): Promise<FridgeVO[]> {
   return http.get<FridgeVO[]>("/fridge/list");
 }
 
+/** 冰箱搜索请求 */
+export interface FridgeSearchRequest {
+  keyword?: string;
+  sortField?: "createTime" | "name" | "totalCapacity";
+  sortOrder?: "asc" | "desc";
+  fridgeTypeId?: number;
+}
+
+/**
+ * 搜索冰箱（优先匹配名称，其次地址，再其次备注）。
+ */
+export function searchFridges(data: FridgeSearchRequest): Promise<FridgeVO[]> {
+  return http.post<FridgeVO[]>("/fridge/search", data);
+}
+
+/**
+ * 获取当前用户的默认冰箱，未设置时返回 null。
+ */
+export function getDefaultFridge(): Promise<FridgeVO | null> {
+  return http.get<FridgeVO | null>("/fridge/default");
+}
+
 /**
  * 获取冰箱详情。
  */

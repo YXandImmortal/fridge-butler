@@ -167,6 +167,48 @@ function handleFridgeRequest(method: string, path: string, data: unknown): MockR
     });
   }
 
+  if (method === "POST" && path === "/fridge/search") {
+    const payload = asRecord(data);
+    const keyword = (asOptionalString(payload.keyword) || "").toLowerCase();
+    const fridgeTypeId = asOptionalNumber(payload.fridgeTypeId);
+    const sortField = payload.sortField === "name" || payload.sortField === "totalCapacity"
+      ? payload.sortField
+      : "createTime";
+    const sortOrder = payload.sortOrder === "asc" ? "asc" : "desc";
+
+    const list = fridgeRecords
+      .filter((record) => {
+        if (fridgeTypeId !== undefined && record.fridge.fridgeTypeId !== fridgeTypeId) {
+          return false;
+        }
+        if (!keyword) {
+          return true;
+        }
+        const fridge = record.fridge;
+        const searchable = `${fridge.fridgeName || ""} ${fridge.fridgeAddress || ""} ${fridge.remark || ""}`.toLowerCase();
+        return searchable.includes(keyword);
+      })
+      .map(cloneFridge);
+
+    list.sort((left, right) => {
+      let diff = 0;
+      if (sortField === "name") {
+        diff = (left.fridgeName || "").localeCompare(right.fridgeName || "");
+      } else if (sortField === "totalCapacity") {
+        diff = (left.totalCapacity ?? 0) - (right.totalCapacity ?? 0);
+      } else {
+        diff = (left.createTime || "").localeCompare(right.createTime || "");
+      }
+      return sortOrder === "asc" ? diff : -diff;
+    });
+    return ok(list);
+  }
+
+  if (method === "GET" && path === "/fridge/default") {
+    const record = fridgeRecords.find((item) => item.fridge.isDefault === true);
+    return ok(record ? cloneFridge(record) : null);
+  }
+
   if (method === "POST" && path === "/fridge/create") {
     const payload = asRecord(data);
     const fridgeName = typeof payload.fridgeName === "string" ? payload.fridgeName.trim() : "";
@@ -316,6 +358,41 @@ function readMockName(value: unknown, label: string, maxLength: number): { name:
     return { name: "", error: `${label}长度不能超过${maxLength}` };
   }
   return { name };
+}
+
+/** Mock 物品 AI 推荐：按名称关键词匹配分类、单位与存放位置 */
+function recommendMockItemFields(itemName: string): Record<string, unknown> {
+  const invalidWords = ["手机", "电脑", "电视", "汽车", "房子", "书包"];
+  if (invalidWords.some((word) => itemName.includes(word))) {
+    return { valid: false, itemName, message: "这看起来不是能放进冰箱的物品" };
+  }
+
+  const rules: Array<{ match: string[]; categoryName: string; unitName: string; storageLocation: string }> = [
+    { match: ["奶", "酸奶", "奶酪"], categoryName: "乳制品", unitName: "盒", storageLocation: "冷藏室上层" },
+    { match: ["蛋", "肉", "鸡", "牛", "猪", "鱼", "虾"], categoryName: "肉蛋", unitName: "斤", storageLocation: "冷藏室下层" },
+    { match: ["菜", "西红柿", "黄瓜", "西兰花", "白菜", "生菜"], categoryName: "蔬菜", unitName: "个", storageLocation: "果蔬抽屉" },
+    { match: ["果", "苹果", "香蕉", "葡萄", "橙"], categoryName: "水果", unitName: "个", storageLocation: "果蔬抽屉" },
+    { match: ["可乐", "果汁", "茶", "啤", "饮料"], categoryName: "饮料", unitName: "瓶", storageLocation: "冷藏室门架" },
+    { match: ["面包", "饭", "面", "饺", "馒头"], categoryName: "主食熟食", unitName: "袋", storageLocation: "冷藏室中层" },
+    { match: ["酱", "盐", "糖", "醋", "油"], categoryName: "调味品", unitName: "瓶", storageLocation: "冷藏室门架" },
+  ];
+
+  const rule = rules.find((entry) => entry.match.some((word) => itemName.includes(word)));
+  const category = rule ? categoryRecords.find((item) => item.categoryName === rule.categoryName) : undefined;
+  const unit = rule ? unitRecords.find((item) => item.unitName === rule.unitName) : undefined;
+
+  return {
+    valid: true,
+    itemName,
+    categoryId: category?.id,
+    categoryName: category?.categoryName,
+    unitId: unit?.id,
+    unitName: unit?.unitName,
+    unitTypeName: unit?.unitTypeName,
+    storageLocation: rule?.storageLocation,
+    storedDate: nowText().slice(0, 10),
+    message: rule ? "已按名称推荐分类、单位与存放位置" : "未匹配到合适的分类，请手动选择",
+  };
 }
 
 function handleItemRequest(method: string, path: string, data: unknown): MockResponse | null {
@@ -505,6 +582,64 @@ function handleItemRequest(method: string, path: string, data: unknown): MockRes
       }
     } else {
       itemRecords[index] = { ...item, itemNum: remaining, updateTime: nowText() };
+    }
+    return ok(itemResult());
+  }
+
+  if (method === "POST" && path === "/item/recommend") {
+    const payload = asRecord(data);
+    const itemName = typeof payload.itemName === "string" ? payload.itemName.trim() : "";
+    if (!itemName) {
+      return fail(400, 400, "物品名称不能为空");
+    }
+    if (itemName.length > 50) {
+      return fail(400, 400, "物品名称长度不能超过50");
+    }
+    return ok(recommendMockItemFields(itemName));
+  }
+
+  if (method === "POST" && path === "/item/batch/take-out") {
+    const payload = asRecord(data);
+    const rawItems = payload.items;
+    if (!Array.isArray(rawItems) || rawItems.length === 0) {
+      return fail(400, 400, "取出列表不能为空");
+    }
+    if (rawItems.length > 50) {
+      return fail(400, 400, "单次最多批量取出50条");
+    }
+
+    const requests: Array<{ id: number; takeOutNum: number }> = [];
+    for (const rawItem of rawItems) {
+      const entry = asRecord(rawItem);
+      const id = asOptionalNumber(entry.id);
+      if (id === undefined || findItemIndex(id) < 0) {
+        return fail(404, 404, "物品不存在");
+      }
+      const takeOutNum = parsePositiveNumber(entry.takeOutNum);
+      if (takeOutNum === undefined) {
+        return fail(400, 400, "取出数量必须大于0");
+      }
+      if (takeOutNum > (itemRecords[findItemIndex(id)].itemNum ?? 0)) {
+        return fail(400, 400, "取出数量不能超过现有数量");
+      }
+      requests.push({ id, takeOutNum });
+    }
+
+    for (const request of requests) {
+      const index = findItemIndex(request.id);
+      if (index < 0) {
+        continue;
+      }
+      const item = itemRecords[index];
+      const remaining = Math.round(((item.itemNum ?? 0) - request.takeOutNum) * 100) / 100;
+      if (remaining <= 0) {
+        itemRecords.splice(index, 1);
+        if (item.fridgeId !== undefined) {
+          syncFridgeItemStats(item.fridgeId, -1);
+        }
+      } else {
+        itemRecords[index] = { ...item, itemNum: remaining, updateTime: nowText() };
+      }
     }
     return ok(itemResult());
   }

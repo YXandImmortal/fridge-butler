@@ -162,6 +162,52 @@ page {
   line-height: 1.5;
 }
 
+/* ---------- AI 推荐 ---------- */
+.ai-row {
+  margin-top: 16rpx;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.ai-button {
+  flex-shrink: 0;
+  width: auto !important;
+  height: 72rpx;
+  line-height: 68rpx;
+  margin: 0;
+  padding: 0 24rpx;
+  border: 2rpx solid var(--primary-color);
+  border-radius: var(--radius-md);
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 26rpx;
+  font-weight: 500;
+}
+
+.ai-button::after {
+  border: none;
+}
+
+.ai-button-hover {
+  background: var(--primary-20);
+}
+
+.ai-hint {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-tertiary);
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
+.ai-message {
+  margin-top: 10rpx;
+  color: var(--color-emerald);
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
 .field-counter {
   margin-top: 8rpx;
   color: var(--text-tertiary);

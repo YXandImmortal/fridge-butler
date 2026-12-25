@@ -146,6 +146,45 @@ export function takeOutItem(id: number, takeOutNum: number): Promise<ItemTakeOut
   return http.post<ItemTakeOutResultVO>("/item/take-out", { id, takeOutNum } satisfies ItemTakeOutRequest);
 }
 
+/** 物品 AI 推荐请求 */
+export interface ItemRecommendationRequest {
+  itemName: string;
+  fridgeId?: number;
+}
+
+/** 物品 AI 推荐结果 */
+export interface ItemRecommendationVO {
+  valid?: boolean;
+  itemName?: string;
+  categoryId?: number;
+  categoryName?: string;
+  unitId?: number;
+  unitName?: string;
+  unitTypeName?: string;
+  storageLocation?: string;
+  storedDate?: string;
+  message?: string;
+}
+
+/** 批量取出请求（单次最多 50 条） */
+export interface ItemBatchTakeOutRequest {
+  items: ItemTakeOutRequest[];
+}
+
+/**
+ * AI 推荐物品字段（分类、单位、存储位置、存放日期）。
+ */
+export function recommendItemFields(data: ItemRecommendationRequest): Promise<ItemRecommendationVO> {
+  return http.post<ItemRecommendationVO>("/item/recommend", data);
+}
+
+/**
+ * 批量取出物品。
+ */
+export function batchTakeOutItems(data: ItemBatchTakeOutRequest): Promise<ItemTakeOutResultVO> {
+  return http.post<ItemTakeOutResultVO>("/item/batch/take-out", data);
+}
+
 /**
  * 查询物品分类列表。
  */
