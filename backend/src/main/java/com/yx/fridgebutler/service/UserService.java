@@ -7,6 +7,8 @@ import com.yx.fridgebutler.dto.user.UserInitPasswordRequest;
 import com.yx.fridgebutler.dto.user.UserUpdateAvatarRequest;
 import com.yx.fridgebutler.dto.user.UserUpdateRequest;
 import com.yx.fridgebutler.vo.gamification.ExpActionResultVO;
+import com.yx.fridgebutler.vo.user.BindEmailResultVO;
+import com.yx.fridgebutler.vo.user.UserEmailCaptchaResultVO;
 import com.yx.fridgebutler.vo.user.UserInfoVO;
 
 /**
@@ -63,17 +65,19 @@ public interface UserService {
      * <p>向目标邮箱发送 6 位数字验证码，用于登录后绑定或修改邮箱。</p>
      *
      * @param request 绑定邮箱验证码请求参数
+     * @return 发送结果，willMerge 为 true 表示绑定时会合并账号数据
      */
-    void sendBindEmailCaptcha(UserEmailCaptchaRequest request);
+    UserEmailCaptchaResultVO sendBindEmailCaptcha(UserEmailCaptchaRequest request);
 
     /**
      * 绑定或修改当前登录用户的邮箱。
-     * <p>校验验证码及邮箱是否被其他用户占用，验证通过后更新邮箱。</p>
+     * <p>校验验证码及邮箱是否被其他用户占用，验证通过后更新邮箱；
+     * 微信账号绑定已属于其他账号的邮箱时，在确认后把当前账号数据合并到该账号。</p>
      *
      * @param request 绑定邮箱请求参数
-     * @return 操作结果，包含EXP信息
+     * @return 操作结果，包含EXP信息；发生合并时携带目标账号的登录信息
      */
-    ExpActionResultVO bindEmail(BindEmailRequest request);
+    BindEmailResultVO bindEmail(BindEmailRequest request);
 
     /**
      * 检查当前登录用户是否已绑定合法邮箱。

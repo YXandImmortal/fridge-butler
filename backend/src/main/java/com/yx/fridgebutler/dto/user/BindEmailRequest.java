@@ -31,4 +31,10 @@ public class BindEmailRequest {
     @NotBlank(message = "验证码不能为空")
     @Size(min = 6, max = 6, message = "验证码必须为 6 位")
     private String captcha;
+
+    /**
+     * 是否确认合并账号数据，可选。
+     * <p>目标邮箱已绑定其他账号时，必须显式传 true 才会把当前账号的数据合并到该账号。</p>
+     */
+    private Boolean confirmMerge;
 }

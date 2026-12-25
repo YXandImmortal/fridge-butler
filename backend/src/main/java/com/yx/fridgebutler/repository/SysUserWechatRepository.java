@@ -36,4 +36,10 @@ public interface SysUserWechatRepository extends JpaRepository<SysUserWechat, Lo
             """)
     boolean existsByAppIdAndUserId(@Param("appId") String appId,
                                    @Param("userId") Long userId);
+
+    /**
+     * 判断指定用户是否存在任意小程序的绑定关系。
+     */
+    @Query("SELECT CASE WHEN COUNT(s) > 0 THEN true ELSE false END FROM SysUserWechat s WHERE s.user.id = :userId")
+    boolean existsByUserId(@Param("userId") Long userId);
 }

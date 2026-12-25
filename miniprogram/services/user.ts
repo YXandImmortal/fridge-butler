@@ -1,4 +1,5 @@
 import { http } from "./request";
+import type { LoginVO } from "./auth";
 
 /** 用户信息 */
 export interface UserInfoVO {
@@ -21,6 +22,14 @@ export interface UserEmailCaptchaRequest {
 export interface BindEmailRequest {
   email: string;
   captcha: string;
+  /** 目标邮箱已绑定其他账号时，需显式确认合并账号数据 */
+  confirmMerge?: boolean;
+}
+
+/** 绑定邮箱验证码发送结果 */
+export interface UserEmailCaptchaResultVO {
+  /** 目标邮箱是否已绑定其他账号；为 true 时绑定会合并账号数据 */
+  willMerge?: boolean;
 }
 
 /** 更新用户资料请求 */
@@ -41,6 +50,14 @@ export interface ExpActionResultVO {
   currentLevel?: number;
 }
 
+/** 绑定邮箱结果 */
+export interface BindEmailResultVO extends ExpActionResultVO {
+  /** 是否发生了账号合并（当前账号数据已并入邮箱所属账号） */
+  merged?: boolean;
+  /** 合并后目标账号的登录信息 */
+  login?: LoginVO;
+}
+
 /**
  * 查询当前登录用户信息。
  */
@@ -51,17 +68,24 @@ export function getUserInfo(): Promise<UserInfoVO> {
 /**
  * 发送绑定/修改邮箱验证码。
  */
-export function sendBindEmailCaptcha(email: string): Promise<void> {
-  return http.post<void>("/user/email/captcha", { email } satisfies UserEmailCaptchaRequest);
+export function sendBindEmailCaptcha(email: string): Promise<UserEmailCaptchaResultVO> {
+  return http.post<UserEmailCaptchaResultVO>(
+    "/user/email/captcha",
+    { email } satisfies UserEmailCaptchaRequest,
+  );
 }
 
 /**
  * 绑定或修改当前登录用户邮箱。
  */
-export function bindEmail(email: string, captcha: string): Promise<ExpActionResultVO> {
-  return http.post<ExpActionResultVO>(
+export function bindEmail(
+  email: string,
+  captcha: string,
+  confirmMerge = false,
+): Promise<BindEmailResultVO> {
+  return http.post<BindEmailResultVO>(
     "/user/email",
-    { email, captcha } satisfies BindEmailRequest,
+    { email, captcha, confirmMerge } satisfies BindEmailRequest,
   );
 }
 

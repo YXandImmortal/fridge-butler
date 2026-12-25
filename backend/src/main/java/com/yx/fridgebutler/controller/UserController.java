@@ -1,6 +1,8 @@
 package com.yx.fridgebutler.controller;
 
 import com.yx.fridgebutler.dto.user.BindEmailRequest;
+import com.yx.fridgebutler.vo.user.BindEmailResultVO;
+import com.yx.fridgebutler.vo.user.UserEmailCaptchaResultVO;
 import com.yx.fridgebutler.dto.user.UserChangePasswordRequest;
 import com.yx.fridgebutler.dto.user.UserEmailCaptchaRequest;
 import com.yx.fridgebutler.dto.user.UserInitPasswordRequest;
@@ -114,28 +116,30 @@ public class UserController {
      * <p>向目标邮箱发送 6 位数字验证码，用于登录后绑定或修改邮箱。</p>
      *
      * @param request 绑定邮箱验证码请求参数，包含目标邮箱
-     * @return 发送成功返回提示信息
+     * @return 发送成功返回提示信息，willMerge 提示绑定时是否合并账号数据
      */
     @PostMapping("/email/captcha")
-    public Result<Void> sendBindEmailCaptcha(@Valid @RequestBody UserEmailCaptchaRequest request) {
+    public Result<UserEmailCaptchaResultVO> sendBindEmailCaptcha(@Valid @RequestBody UserEmailCaptchaRequest request) {
         log.info("发送绑定邮箱验证码请求，邮箱：{}", request.getEmail());
-        userService.sendBindEmailCaptcha(request);
-        return Result.success("验证码已发送，请查收邮件", null);
+        UserEmailCaptchaResultVO result = userService.sendBindEmailCaptcha(request);
+        return Result.success("验证码已发送，请查收邮件", result);
     }
 
     /**
      * 绑定或修改当前登录用户邮箱
-     * <p>校验验证码及邮箱是否被其他用户占用，验证通过后更新邮箱。</p>
+     * <p>校验验证码及邮箱是否被其他用户占用，验证通过后更新邮箱；
+     * 微信账号绑定已属于其他账号的邮箱时，在确认后把当前账号数据合并到该账号。</p>
      *
      * @param request 绑定邮箱请求参数，包含邮箱和验证码
-     * @return 绑定成功返回提示信息，包含EXP信息
+     * @return 绑定成功返回提示信息，包含EXP信息；发生合并时携带目标账号登录信息
      */
     @PostMapping("/email")
-    public Result<ExpActionResultVO> bindEmail(@Valid @RequestBody BindEmailRequest request) {
+    public Result<BindEmailResultVO> bindEmail(@Valid @RequestBody BindEmailRequest request) {
         log.info("绑定邮箱请求，邮箱：{}", request.getEmail());
-        ExpActionResultVO result = userService.bindEmail(request);
-        log.info("绑定邮箱成功，邮箱：{}，EXP：{}", request.getEmail(), result.getExpGained());
-        return Result.success("邮箱绑定成功", result);
+        BindEmailResultVO result = userService.bindEmail(request);
+        log.info("绑定邮箱成功，邮箱：{}，合并账号：{}，EXP：{}",
+                request.getEmail(), result.isMerged(), result.getExpGained());
+        return Result.success(result.isMerged() ? "账号数据已合并" : "邮箱绑定成功", result);
     }
 
     /**

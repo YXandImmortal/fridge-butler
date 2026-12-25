@@ -203,6 +203,16 @@ page {
   line-height: 1.6;
 }
 
+.merge-hint {
+  margin-top: 12rpx;
+  padding: 16rpx 20rpx;
+  border-radius: var(--radius-md);
+  background: var(--warning-light);
+  color: var(--warn-dark);
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
 .form-error {
   margin-top: 20rpx;
   padding: 20rpx 24rpx;

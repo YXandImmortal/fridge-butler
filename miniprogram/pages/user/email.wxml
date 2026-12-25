@@ -55,6 +55,7 @@
     </view>
 
     <view class="form-hint">验证码将发送至新邮箱，有效期 5 分钟；绑定后可用于密码找回和接收账号安全通知。</view>
+    <view wx:if="{{willMerge}}" class="merge-hint">该邮箱已绑定其他账号，继续绑定会把当前账号的数据合并到该账号，且不可撤销。</view>
     <view wx:if="{{formError}}" class="form-error">{{formError}}</view>
   </block>
 

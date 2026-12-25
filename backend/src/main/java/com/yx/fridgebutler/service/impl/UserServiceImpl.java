@@ -10,6 +10,9 @@ import com.yx.fridgebutler.enums.EmailTemplate;
 import com.yx.fridgebutler.service.EmailService;
 import com.yx.fridgebutler.service.NotificationService;
 import com.yx.fridgebutler.vo.user.UserInfoVO;
+import com.yx.fridgebutler.vo.user.BindEmailResultVO;
+import com.yx.fridgebutler.vo.user.UserEmailCaptchaResultVO;
+import com.yx.fridgebutler.vo.auth.LoginVO;
 import com.yx.fridgebutler.vo.gamification.AchievementSettlementResult;
 import com.yx.fridgebutler.vo.gamification.ExpActionResultVO;
 import com.yx.fridgebutler.entity.SysRole;
@@ -17,10 +20,13 @@ import com.yx.fridgebutler.entity.SysUser;
 import com.yx.fridgebutler.exception.BusinessException;
 import com.yx.fridgebutler.repository.SysRoleRepository;
 import com.yx.fridgebutler.repository.SysUserRepository;
+import com.yx.fridgebutler.repository.SysUserWechatRepository;
 import com.yx.fridgebutler.enums.BadgeTriggerType;
 import com.yx.fridgebutler.enums.ExpActionType;
 import com.yx.fridgebutler.service.AchievementSettlementService;
 import com.yx.fridgebutler.service.UserService;
+import com.yx.fridgebutler.service.AccountMergeService;
+import com.yx.fridgebutler.service.AuthLoginService;
 import com.yx.fridgebutler.util.CaptchaManager;
 import com.yx.fridgebutler.util.EmailCaptchaManager;
 import com.yx.fridgebutler.util.EmailUtil;
@@ -30,10 +36,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Optional;
 
 /**
  * 用户服务实现类。
@@ -76,6 +85,15 @@ public class UserServiceImpl implements UserService {
 
     @Autowired
     private AchievementSettlementService achievementSettlementService;
+
+    @Autowired
+    private SysUserWechatRepository wechatRepository;
+
+    @Autowired
+    private AccountMergeService accountMergeService;
+
+    @Autowired
+    private AuthLoginService authLoginService;
 
     /**
      * 绑定邮箱业务类型标识。
@@ -269,13 +287,13 @@ public class UserServiceImpl implements UserService {
      * <p>
      * 发送绑定/修改邮箱验证码流程：
      * <ol>
-     *   <li>校验目标邮箱是否已被其他用户绑定</li>
+     *   <li>校验目标邮箱是否已被其他用户绑定：微信账号允许继续（绑定时合并数据），其他账号直接报错</li>
      *   <li>生成 6 位数字验证码（含 60 秒发送频率限制）</li>
-     *   <li>异步发送验证码邮件</li>
+     *   <li>发送验证码邮件</li>
      * </ol>
      */
     @Override
-    public void sendBindEmailCaptcha(UserEmailCaptchaRequest request) {
+    public UserEmailCaptchaResultVO sendBindEmailCaptcha(UserEmailCaptchaRequest request) {
         String email = normalizeEmail(request.getEmail());
         log.info("发送绑定邮箱验证码请求，邮箱：{}", email);
 
@@ -290,21 +308,29 @@ public class UserServiceImpl implements UserService {
         }
 
         // 校验邮箱是否已被其他用户绑定
-        userRepository.findByEmail(email).ifPresent(existingUser -> {
-            if (!existingUser.getId().equals(currentUser.getId())) {
+        boolean willMerge = false;
+        Optional<SysUser> emailOwner = userRepository.findByEmail(email);
+        if (emailOwner.isPresent() && !emailOwner.get().getId().equals(currentUser.getId())) {
+            if (isWechatAccount(currentUser.getId())) {
+                // 微信账号继续发送验证码，绑定时在用户确认后把数据合并到邮箱所属账号
+                willMerge = true;
+            } else {
                 log.warn("发送绑定邮箱验证码失败，邮箱已被其他用户绑定：{}", email);
                 throw BusinessException.emailAlreadyBound();
             }
-        });
+        }
 
         try {
             String captcha = emailCaptchaManager.generateCaptcha(TYPE_BIND, email);
             emailService.sendTemplateMailSync(email, EmailTemplate.EMAIL_VERIFICATION, captcha);
-            log.info("绑定邮箱验证码已生成并发送，当前用户：{}，邮箱：{}", currentUsername, email);
+            log.info("绑定邮箱验证码已生成并发送，当前用户：{}，邮箱：{}，绑定时合并账号：{}",
+                    currentUsername, email, willMerge);
         } catch (IllegalStateException e) {
             log.warn("绑定邮箱验证码发送过于频繁，邮箱：{}", email);
             throw BusinessException.emailSendTooFrequent();
         }
+
+        return UserEmailCaptchaResultVO.builder().willMerge(willMerge).build();
     }
 
     /**
@@ -314,12 +340,13 @@ public class UserServiceImpl implements UserService {
      * <ol>
      *   <li>校验当前登录用户</li>
      *   <li>校验邮箱验证码是否正确</li>
-     *   <li>校验邮箱是否已被其他用户绑定</li>
+     *   <li>邮箱已绑定其他账号时：微信账号在用户确认后合并数据，其余情况报错</li>
      *   <li>更新用户邮箱</li>
      * </ol>
      */
     @Override
-    public ExpActionResultVO bindEmail(BindEmailRequest request) {
+    @Transactional
+    public BindEmailResultVO bindEmail(BindEmailRequest request) {
         String email = normalizeEmail(request.getEmail());
         log.info("绑定邮箱请求，邮箱：{}", email);
 
@@ -333,13 +360,19 @@ public class UserServiceImpl implements UserService {
             throw BusinessException.emailCaptchaError();
         }
 
-        // 校验邮箱是否已被其他用户绑定
-        userRepository.findByEmail(email).ifPresent(existingUser -> {
-            if (!existingUser.getId().equals(currentUser.getId())) {
+        // 邮箱已绑定其他账号：微信账号在用户确认后合并数据，其余情况保持原有报错
+        Optional<SysUser> emailOwner = userRepository.findByEmail(email);
+        if (emailOwner.isPresent() && !emailOwner.get().getId().equals(currentUser.getId())) {
+            SysUser target = emailOwner.get();
+            boolean canMerge = !Boolean.TRUE.equals(target.getIsDeleted())
+                    && isWechatAccount(currentUser.getId())
+                    && Boolean.TRUE.equals(request.getConfirmMerge());
+            if (!canMerge) {
                 log.warn("绑定邮箱失败，邮箱已被其他用户绑定：{}", email);
                 throw BusinessException.emailAlreadyBound();
             }
-        });
+            return mergeIntoEmailOwner(currentUser, target);
+        }
 
         // 更新邮箱（仅在发生变化时持久化）
         if (!email.equals(normalizeEmail(currentUser.getEmail()))) {
@@ -365,15 +398,51 @@ public class UserServiceImpl implements UserService {
 
         log.info("绑定邮箱成功，用户：{}，邮箱：{}", currentUsername, email);
 
-        return ExpActionResultVO.builder()
-                .expGained(settlement.getExpGained())
-                .dailyExpToday(settlement.getDailyExpToday())
-                .dailyExpLimit(settlement.getDailyExpLimit())
-                .leveledUp(settlement.isLeveledUp())
-                .currentLevel(settlement.getCurrentLevel())
-                .level(settlement.getLevel())
-                .badgesUnlocked(settlement.getBadgesUnlocked())
-                .build();
+        BindEmailResultVO result = new BindEmailResultVO();
+        result.setExpGained(settlement.getExpGained());
+        result.setDailyExpToday(settlement.getDailyExpToday());
+        result.setDailyExpLimit(settlement.getDailyExpLimit());
+        result.setLeveledUp(settlement.isLeveledUp());
+        result.setCurrentLevel(settlement.getCurrentLevel());
+        result.setLevel(settlement.getLevel());
+        result.setBadgesUnlocked(settlement.getBadgesUnlocked());
+        result.setMerged(false);
+        return result;
+    }
+
+    /**
+     * 把当前微信账号的数据合并到邮箱所属账号，并返回目标账号的登录信息。
+     */
+    private BindEmailResultVO mergeIntoEmailOwner(SysUser currentUser, SysUser target) {
+        accountMergeService.mergeAccounts(currentUser, target);
+
+        SysUser mergedUser = userRepository.findById(target.getId())
+                .orElseThrow(BusinessException::userNotFound);
+        SysRole role = roleRepository.findById(mergedUser.getRoleId())
+                .orElseThrow(BusinessException::roleNotFound);
+        LoginVO login = authLoginService.completeLogin(mergedUser, role, true, true);
+
+        log.info("微信账号绑定邮箱并合并数据成功，来源用户ID：{}，目标用户ID：{}",
+                currentUser.getId(), mergedUser.getId());
+
+        BindEmailResultVO result = new BindEmailResultVO();
+        result.setMerged(true);
+        result.setLogin(login);
+        result.setExpGained(login.getExpGained() == null ? 0 : login.getExpGained());
+        result.setDailyExpToday(login.getDailyExpToday() == null ? 0 : login.getDailyExpToday());
+        result.setDailyExpLimit(login.getDailyExpLimit() == null ? 0 : login.getDailyExpLimit());
+        result.setLeveledUp(Boolean.TRUE.equals(login.getLeveledUp()));
+        result.setCurrentLevel(login.getLevel() == null ? 0 : login.getLevel().getCurrentLevel());
+        result.setLevel(login.getLevel());
+        result.setBadgesUnlocked(login.getBadgesUnlocked() == null ? new ArrayList<>() : login.getBadgesUnlocked());
+        return result;
+    }
+
+    /**
+     * 判断账号是否存在微信小程序绑定关系（合并只对微信账号开放）。
+     */
+    private boolean isWechatAccount(Long userId) {
+        return wechatRepository.existsByUserId(userId);
     }
 
     /**
