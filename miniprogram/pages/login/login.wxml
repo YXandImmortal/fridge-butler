@@ -41,6 +41,11 @@
     <text class="footer-link">《隐私政策》</text>
   </view>
 
+  <view class="admin-entry" hover-class="tap-hover" bindtap="handleAdminLogin">
+    <text class="admin-tag">管理员</text>
+    <text class="admin-link">账号密码登录管理台</text>
+  </view>
+
   <view wx:if="{{mockAvailable}}" class="dev-entry" hover-class="tap-hover" bindtap="handleMockEnter">
     <text class="dev-tag">开发调试</text>
     <text class="dev-link">使用 Mock 数据走查</text>

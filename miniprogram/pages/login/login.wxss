@@ -236,6 +236,35 @@ page {
   line-height: 1.4;
 }
 
+.admin-entry {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  margin-top: 24rpx;
+  padding: 16rpx 24rpx;
+  border-radius: var(--radius-full);
+  border: 2rpx solid var(--border-color);
+  background: rgba(255, 255, 255, 0.6);
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.admin-tag {
+  padding: 4rpx 12rpx;
+  border-radius: var(--radius-sm);
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 20rpx;
+  line-height: 1.4;
+}
+
+.admin-link {
+  color: var(--text-secondary);
+  font-size: 24rpx;
+  line-height: 1.4;
+}
+
 /* ---------- 底部弹层：绑定与注册 ---------- */
 .sheet-mask {
   position: fixed;

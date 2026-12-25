@@ -1,0 +1,87 @@
+<view class="page">
+  <view class="toolbar">
+    <view class="toolbar-title">重要通知</view>
+    <button class="compose-button" hover-class="tap-hover" bindtap="handleOpenCompose">新建广播</button>
+  </view>
+
+  <view wx:if="{{loadError}}" class="error-card">
+    <view class="error-text">{{loadError}}</view>
+    <button class="retry-button" hover-class="tap-hover" bindtap="handleRetry">重新加载</button>
+  </view>
+
+  <view wx:if="{{!loaded && loading}}" class="state-card">正在加载通知…</view>
+  <view wx:if="{{loaded && !notices.length}}" class="state-card">还没有重要通知</view>
+
+  <view wx:for="{{notices}}" wx:key="id" class="notice-card">
+    <view class="notice-head">
+      <view class="notice-title">{{item.title}}</view>
+      <view class="status-tag status-{{item.statusClass}}">{{item.statusText}}</view>
+    </view>
+    <view class="notice-content">{{item.contentPreview}}</view>
+    <view class="notice-meta">优先级 {{item.priorityText}} · 已广播 {{item.broadcastCount}} 次{{item.timeText ? " · " + item.timeText : ""}}</view>
+    <view class="notice-actions">
+      <button
+        class="ghost-button"
+        hover-class="tap-hover"
+        loading="{{actingId === item.id}}"
+        disabled="{{actingId === item.id}}"
+        data-id="{{item.id}}"
+        bindtap="handleRebroadcast"
+      >重新广播</button>
+      <button
+        wx:if="{{item.status === 'ACTIVE'}}"
+        class="ghost-button ghost-button-danger"
+        hover-class="tap-hover"
+        loading="{{actingId === item.id}}"
+        disabled="{{actingId === item.id}}"
+        data-id="{{item.id}}"
+        bindtap="handleClose"
+      >关闭广播</button>
+    </view>
+  </view>
+
+  <view wx:if="{{hasMore}}" class="load-more" hover-class="tap-hover" bindtap="handleLoadMore">
+    {{loadingMore ? "加载中…" : "加载更多"}}
+  </view>
+
+  <view wx:if="{{composeVisible}}" class="sheet-mask" bindtap="handleCloseCompose">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-title">新建重要通知</view>
+
+      <view class="sheet-field">
+        <view class="sheet-field-label">标题</view>
+        <input
+          class="sheet-input"
+          maxlength="100"
+          placeholder="请输入标题"
+          placeholder-class="sheet-placeholder"
+          value="{{composeTitle}}"
+          bindinput="handleTitleInput"
+        />
+      </view>
+
+      <view class="sheet-field">
+        <view class="sheet-field-label">内容</view>
+        <textarea
+          class="sheet-textarea"
+          maxlength="5000"
+          placeholder="支持 Markdown，展示在小程序公告栏"
+          placeholder-class="sheet-placeholder"
+          value="{{composeContent}}"
+          bindinput="handleContentInput"
+        />
+      </view>
+
+      <view wx:if="{{composeError}}" class="error-message">{{composeError}}</view>
+
+      <button
+        class="primary-button"
+        hover-class="primary-button-hover"
+        loading="{{submitting}}"
+        disabled="{{submitting}}"
+        bindtap="handleSubmitCompose"
+      >{{submitting ? "广播中…" : "预览并广播"}}</button>
+      <button class="ghost-button sheet-cancel" hover-class="tap-hover" disabled="{{submitting}}" bindtap="handleCloseCompose">取消</button>
+    </view>
+  </view>
+</view>

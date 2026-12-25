@@ -1,0 +1,83 @@
+<view class="page">
+  <view wx:if="{{loadError}}" class="error-card">
+    <view class="error-text">{{loadError}}</view>
+    <button class="retry-button" hover-class="tap-hover" bindtap="handleRetry">重新加载</button>
+  </view>
+
+  <view wx:if="{{!loaded && loading}}" class="state-card">正在检查系统健康…</view>
+
+  <block wx:if="{{loaded}}">
+    <view class="block-card">
+      <view class="overall-head">
+        <view class="card-title">整体状态</view>
+        <view class="status-tag status-{{overallClass}}">{{overallText}}</view>
+      </view>
+      <view class="overall-body">
+        <view class="score">{{scoreText}}</view>
+        <view class="score-cap">健康评分</view>
+      </view>
+      <view class="summary-row">
+        <view class="summary-cell">
+          <view class="summary-num">{{summary.up}}</view>
+          <view class="summary-cap">正常</view>
+        </view>
+        <view class="summary-cell">
+          <view class="summary-num">{{summary.degraded}}</view>
+          <view class="summary-cap">降级</view>
+        </view>
+        <view class="summary-cell">
+          <view class="summary-num">{{summary.down}}</view>
+          <view class="summary-cap">异常</view>
+        </view>
+        <view class="summary-cell">
+          <view class="summary-num">{{summary.unknown}}</view>
+          <view class="summary-cap">未知</view>
+        </view>
+        <view class="summary-cell">
+          <view class="summary-num">{{summary.disabled}}</view>
+          <view class="summary-cap">未启用</view>
+        </view>
+      </view>
+      <view wx:if="{{checkedAt}}" class="checked-at">检查时间 {{checkedAt}}</view>
+    </view>
+
+    <view class="block-card">
+      <view class="card-title">组件明细</view>
+      <view wx:if="{{!components.length}}" class="empty-hint">暂无组件数据</view>
+      <view wx:for="{{components}}" wx:key="key" class="component-row">
+        <view class="component-main">
+          <view class="component-name">{{item.name}}</view>
+          <view wx:if="{{item.message}}" class="component-message">{{item.message}}</view>
+        </view>
+        <view class="component-side">
+          <view wx:if="{{item.latencyText}}" class="component-latency">{{item.latencyText}}</view>
+          <view class="status-tag status-{{item.statusClass}}">{{item.statusText}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="block-card">
+      <view class="card-title">系统信息</view>
+      <view class="info-row">
+        <view class="info-label">系统名称</view>
+        <view class="info-value">{{systemInfo.name}}</view>
+      </view>
+      <view class="info-row">
+        <view class="info-label">版本</view>
+        <view class="info-value">{{systemInfo.version}}</view>
+      </view>
+      <view class="info-row">
+        <view class="info-label">运行环境</view>
+        <view class="info-value">{{systemInfo.profile}}</view>
+      </view>
+      <view class="info-row">
+        <view class="info-label">构建时间</view>
+        <view class="info-value">{{systemInfo.buildTime}}</view>
+      </view>
+      <view class="info-row">
+        <view class="info-label">已运行</view>
+        <view class="info-value">{{systemInfo.uptimeText}}</view>
+      </view>
+    </view>
+  </block>
+</view>

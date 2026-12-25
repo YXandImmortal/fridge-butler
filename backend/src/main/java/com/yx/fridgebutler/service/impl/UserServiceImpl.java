@@ -120,6 +120,7 @@ public class UserServiceImpl implements UserService {
                 .mobile(user.getMobile())
                 .email(user.getEmail())
                 .roleName(role.getRoleName())
+                .roleCode(role.getRoleCode())
                 .createTime(user.getCreateTime()
                         .atZone(ZONE_ID_SHANGHAI)
                         .format(DATE_TIME_FORMATTER))

@@ -55,6 +55,11 @@ public class LoginVO {
     private Long roleId;
 
     /**
+     * 角色编码（USER / SUPER_ADMIN），前端据此判断管理员身份。
+     */
+    private String roleCode;
+
+    /**
      * 用户ID
      */
     private Long userId;

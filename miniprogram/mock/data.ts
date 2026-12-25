@@ -11,6 +11,7 @@ import type {
   PurchasePlanVO,
   SceneTemplateVO,
 } from "../services/purchase";
+import type { ImportantNoticeVO } from "../services/admin";
 
 /** Mock 冰箱记录（包含单独维护的容量利用率） */
 export interface MockFridgeRecord {
@@ -691,4 +692,126 @@ export function createMockMonthlyReports(): MonthlyReportVO[] {
     };
   });
 }
+
+/** Mock 管理台账号（走查用）：admin 为超级管理员，user 为普通用户 */
+export const MOCK_ADMIN_ACCOUNT = { account: "admin", password: "admin123" };
+export const MOCK_USER_ACCOUNT = { account: "user", password: "user123" };
+
+/** 创建 Mock 超级管理员登录结果 */
+export function createMockAdminLoginVO(): LoginVO {
+  return {
+    token: "mock-admin-token",
+    username: "admin",
+    mobile: "13900139000",
+    email: "admin@example.com",
+    roleName: "超级管理员",
+    roleCode: "SUPER_ADMIN",
+    createTime: "2026-01-01 09:00:00",
+    roleId: 1,
+    userId: 1,
+    rememberMe: false,
+    avatar: "bot",
+    expireTime: Date.now() + 24 * 60 * 60 * 1000,
+    guideCompleted: true,
+    requirePasswordChange: false,
+    needActivation: false,
+    isActivated: true,
+    leveledUp: false,
+    expGained: 0,
+    dailyExpToday: 0,
+    dailyExpLimit: 150,
+    badgesUnlocked: [],
+  };
+}
+
+/** 创建 Mock 管理端看板统计 */
+export function createMockAdminDashboardStats() {
+  return {
+    userTotal: 1286,
+    userToday: 23,
+    fridgeTotal: 2140,
+    itemTotal: 18632,
+    activeToday: 412,
+  };
+}
+
+/** 创建 Mock 管理端趋势（最近 days 天） */
+export function createMockAdminTrend(days = 7) {
+  const list: Array<{ date: string; newUsers: number; activeUsers: number }> = [];
+  const now = new Date();
+  const pad = (value: number) => String(value).padStart(2, "0");
+  for (let i = days - 1; i >= 0; i -= 1) {
+    const date = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
+    const step = days - i;
+    list.push({
+      date: `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`,
+      newUsers: 12 + (step * 7) % 19,
+      activeUsers: 320 + (step * 53) % 180,
+    });
+  }
+  return list;
+}
+
+/** 创建 Mock 系统健康概览 */
+export function createMockAdminHealthOverview() {
+  const checkedAt = "2026-12-25 23:00:00";
+  return {
+    overallStatus: "DEGRADED",
+    score: 86,
+    checkedAt,
+    summary: { up: 4, degraded: 1, down: 0, unknown: 0, disabled: 1 },
+    systemInfo: {
+      systemName: "智鲜·引擎",
+      version: "1.0.0",
+      profile: "dev",
+      buildTime: "2026-12-20 18:30:00",
+      uptimeSeconds: 3 * 24 * 3600 + 5 * 3600 + 12 * 60,
+    },
+    components: [
+      { key: "db", name: "数据库", status: "UP", latencyMs: 12, message: "连接池正常", checkedAt },
+      { key: "cache", name: "缓存", status: "UP", latencyMs: 3, message: "", checkedAt },
+      { key: "mail", name: "邮件服务", status: "UP", latencyMs: 180, message: "SMTP 可用", checkedAt },
+      { key: "ai", name: "AI 服务", status: "DEGRADED", latencyMs: 2600, message: "最近 10 分钟平均响应偏慢", checkedAt },
+      { key: "disk", name: "磁盘空间", status: "UP", message: "已用 42%", checkedAt },
+      { key: "actuator", name: "监控端点", status: "DISABLED", message: "未开启", checkedAt },
+    ],
+  };
+}
+
+/** 创建初始 Mock 重要通知模板 */
+export function createInitialImportantNotices(): ImportantNoticeVO[] {
+  return [
+    {
+      id: 1,
+      title: "系统维护通知",
+      content: "本周六凌晨 2:00-4:00 进行系统维护，期间可能短暂无法访问。",
+      priority: 1,
+      status: "ACTIVE",
+      broadcastCount: 2,
+      broadcastTime: "2026-12-20 10:00:00",
+      createTime: "2026-12-20 09:30:00",
+    },
+    {
+      id: 2,
+      title: "AI 管家功能上线",
+      content: "智鲜·引擎新增 AI 冰箱管家，支持库存问答、临期提醒与菜谱推荐。",
+      priority: 0,
+      status: "ACTIVE",
+      broadcastCount: 1,
+      broadcastTime: "2026-12-22 12:00:00",
+      createTime: "2026-12-22 11:30:00",
+    },
+    {
+      id: 3,
+      title: "旧版接口下线提醒",
+      content: "旧版数据同步接口将于下月下线，请尽快升级客户端。",
+      priority: 2,
+      status: "CLOSED",
+      broadcastCount: 3,
+      broadcastTime: "2026-12-01 09:00:00",
+      createTime: "2026-12-01 08:30:00",
+    },
+  ];
+}
+
 

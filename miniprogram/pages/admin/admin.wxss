@@ -1,0 +1,194 @@
+/* =========================================================
+ * 管理台公共样式
+ * 与用户端同一套设计令牌，但信息密度更高：状态用色块，关键数字用等宽。
+ * ========================================================= */
+
+page {
+  background-color: var(--main-content-bg);
+}
+
+.page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 24rpx 32rpx calc(48rpx + env(safe-area-inset-bottom));
+}
+
+.state-card {
+  margin-top: 40rpx;
+  padding: 64rpx 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+  color: var(--text-tertiary);
+  font-size: 26rpx;
+}
+
+.error-card {
+  margin-top: 24rpx;
+  padding: 24rpx 28rpx;
+  border-radius: var(--radius-md);
+  background: var(--danger-light);
+  border: 2rpx solid var(--danger-40);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.error-text {
+  flex: 1;
+  color: var(--danger-dark);
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+
+.retry-button {
+  flex-shrink: 0;
+  width: auto !important;
+  margin: 0;
+  padding: 0 28rpx;
+  height: 76rpx;
+  line-height: 72rpx;
+  border: 2rpx solid var(--primary-color);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  color: var(--primary-dark);
+  font-size: 26rpx;
+  font-weight: 500;
+}
+
+.retry-button::after {
+  border: none;
+}
+
+.card-title {
+  color: var(--text-primary);
+  font-size: 30rpx;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.status-tag {
+  flex-shrink: 0;
+  padding: 4rpx 14rpx;
+  border-radius: var(--radius-full);
+  font-size: 22rpx;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.status-up {
+  background: rgba(34, 197, 94, 0.12);
+  color: #16A34A;
+}
+
+.status-degraded {
+  background: var(--warning-light);
+  color: var(--warn-dark);
+}
+
+.status-down {
+  background: var(--danger-light);
+  color: var(--danger-dark);
+}
+
+.status-unknown,
+.status-disabled {
+  background: var(--input-bg);
+  color: var(--text-tertiary);
+}
+
+.row-arrow {
+  color: var(--text-tertiary);
+  font-size: 32rpx;
+  line-height: 1;
+}
+
+.menu-card {
+  margin-top: 24rpx;
+  padding: 8rpx 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.menu-row {
+  padding: 24rpx 0;
+  border-bottom: 2rpx solid var(--border-color);
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.menu-row:last-child {
+  border-bottom: none;
+}
+
+.menu-icon {
+  flex-shrink: 0;
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: var(--radius-md);
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.menu-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.menu-title {
+  color: var(--text-primary);
+  font-size: 28rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.menu-desc {
+  margin-top: 4rpx;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+  line-height: 1.4;
+}
+
+.ghost-button {
+  flex-shrink: 0;
+  width: auto !important;
+  height: 72rpx;
+  line-height: 68rpx;
+  margin: 0;
+  padding: 0 24rpx;
+  border: 2rpx solid var(--primary-color);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  color: var(--primary-dark);
+  font-size: 26rpx;
+  font-weight: 500;
+}
+
+.ghost-button::after {
+  border: none;
+}
+
+.ghost-button-danger {
+  border-color: var(--danger-color);
+  color: var(--danger-dark);
+}
+
+.hint-card {
+  margin-top: 24rpx;
+  padding: 20rpx 24rpx;
+  border-radius: var(--radius-md);
+  background: var(--primary-10);
+  color: var(--text-secondary);
+  font-size: 24rpx;
+  line-height: 1.6;
+}

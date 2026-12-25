@@ -40,6 +40,11 @@ public class UserInfoVO {
     private String roleName;
 
     /**
+     * 角色编码（USER / SUPER_ADMIN），前端据此判断管理员身份。
+     */
+    private String roleCode;
+
+    /**
      * 创建时间
      */
     private String createTime;

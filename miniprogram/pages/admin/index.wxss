@@ -1,0 +1,200 @@
+@import "./admin.wxss";
+
+.head-card {
+  margin-top: 8rpx;
+  padding: 28rpx 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.head-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.head-title {
+  color: var(--text-primary);
+  font-size: 36rpx;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.head-meta {
+  margin-top: 6rpx;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+}
+
+.head-action {
+  flex-shrink: 0;
+  height: 64rpx;
+  padding: 0 24rpx;
+  border-radius: var(--radius-md);
+  background: var(--danger-light);
+  color: var(--danger-dark);
+  font-size: 26rpx;
+  display: flex;
+  align-items: center;
+}
+
+.block-card {
+  margin-top: 24rpx;
+  padding: 28rpx 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.stats-grid {
+  margin-top: 20rpx;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16rpx;
+}
+
+.stat-cell {
+  padding: 20rpx 16rpx;
+  border-radius: var(--radius-md);
+  background: var(--main-content-bg);
+  text-align: center;
+}
+
+.stat-num {
+  color: var(--text-primary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New', monospace;
+  font-size: 40rpx;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.stat-cap {
+  margin-top: 6rpx;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  color: var(--text-tertiary);
+  font-size: 22rpx;
+}
+
+.legend-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+}
+
+.dot-new {
+  background: var(--primary-color);
+}
+
+.dot-active {
+  background: var(--warn-color);
+}
+
+.empty-hint {
+  margin-top: 20rpx;
+  padding: 32rpx 0;
+  text-align: center;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+}
+
+.trend-bars {
+  margin-top: 24rpx;
+  display: flex;
+  align-items: flex-end;
+  gap: 8rpx;
+}
+
+.trend-day {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.trend-day-bars {
+  height: 180rpx;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4rpx;
+}
+
+.trend-bar {
+  width: 12rpx;
+  min-height: 4rpx;
+  border-radius: 4rpx 4rpx 0 0;
+}
+
+.bar-new {
+  background: var(--primary-color);
+}
+
+.bar-active {
+  background: var(--warn-color);
+}
+
+.trend-day-label {
+  margin-top: 8rpx;
+  color: var(--text-tertiary);
+  font-size: 20rpx;
+  line-height: 1.2;
+}
+
+.health-card {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.health-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.health-body {
+  margin-top: 16rpx;
+  display: flex;
+  align-items: baseline;
+  gap: 20rpx;
+}
+
+.health-score {
+  color: var(--text-primary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New', monospace;
+  font-size: 56rpx;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.health-summary {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: 24rpx;
+  line-height: 1.6;
+}

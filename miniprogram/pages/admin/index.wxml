@@ -1,0 +1,99 @@
+<view class="page">
+  <view wx:if="{{loadError}}" class="error-card">
+    <view class="error-text">{{loadError}}</view>
+    <button class="retry-button" hover-class="tap-hover" bindtap="handleRetry">重新加载</button>
+  </view>
+
+  <view wx:if="{{!loaded && loading}}" class="state-card">正在加载管理台…</view>
+
+  <block wx:if="{{loaded}}">
+    <view class="head-card">
+      <view class="head-main">
+        <view class="head-title">管理后台</view>
+        <view class="head-meta">{{username}} · {{roleName}}</view>
+      </view>
+      <view class="head-action" hover-class="tap-hover" bindtap="handleLogout">退出</view>
+    </view>
+
+    <view class="block-card">
+      <view class="card-title">核心指标</view>
+      <view class="stats-grid">
+        <view class="stat-cell">
+          <view class="stat-num">{{stats.userTotal}}</view>
+          <view class="stat-cap">用户总数</view>
+        </view>
+        <view class="stat-cell">
+          <view class="stat-num">{{stats.userToday}}</view>
+          <view class="stat-cap">今日新增</view>
+        </view>
+        <view class="stat-cell">
+          <view class="stat-num">{{stats.activeToday}}</view>
+          <view class="stat-cap">今日活跃</view>
+        </view>
+        <view class="stat-cell">
+          <view class="stat-num">{{stats.fridgeTotal}}</view>
+          <view class="stat-cap">冰箱总数</view>
+        </view>
+        <view class="stat-cell">
+          <view class="stat-num">{{stats.itemTotal}}</view>
+          <view class="stat-cap">物品总数</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="block-card">
+      <view class="block-head">
+        <view class="card-title">近 7 天</view>
+        <view class="legend">
+          <view class="legend-item"><view class="legend-dot dot-new"></view>新增</view>
+          <view class="legend-item"><view class="legend-dot dot-active"></view>活跃</view>
+        </view>
+      </view>
+      <view wx:if="{{!trend.length}}" class="empty-hint">暂无趋势数据</view>
+      <view wx:else class="trend-bars">
+        <view wx:for="{{trend}}" wx:key="date" class="trend-day">
+          <view class="trend-day-bars">
+            <view class="trend-bar bar-new" style="height: {{item.newHeight}}%;"></view>
+            <view class="trend-bar bar-active" style="height: {{item.activeHeight}}%;"></view>
+          </view>
+          <view class="trend-day-label">{{item.label}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="block-card health-card" hover-class="tap-hover" bindtap="handleOpenHealth">
+      <view class="health-main">
+        <view class="block-head">
+          <view class="card-title">系统健康</view>
+          <view class="status-tag status-{{health.overallClass}}">{{health.overallText}}</view>
+        </view>
+        <view class="health-body">
+          <view class="health-score">{{health.scoreText}}</view>
+          <view class="health-summary">正常 {{health.up}} · 降级 {{health.degraded}} · 异常 {{health.down}} · 未启用 {{health.disabled}}</view>
+        </view>
+      </view>
+      <view class="row-arrow"><text class="iconfont icon-chevron-right"></text></view>
+    </view>
+
+    <view class="menu-card">
+      <view class="menu-row" hover-class="tap-hover" bindtap="handleOpenNotices">
+        <view class="menu-icon"><text class="iconfont icon-megaphone"></text></view>
+        <view class="menu-main">
+          <view class="menu-title">重要通知</view>
+          <view class="menu-desc">向全体用户广播公告、重新广播与关闭</view>
+        </view>
+        <view class="row-arrow"><text class="iconfont icon-chevron-right"></text></view>
+      </view>
+      <view class="menu-row" hover-class="tap-hover" bindtap="handleOpenHealth">
+        <view class="menu-icon"><text class="iconfont icon-server"></text></view>
+        <view class="menu-main">
+          <view class="menu-title">系统健康</view>
+          <view class="menu-desc">组件状态、评分与运行信息</view>
+        </view>
+        <view class="row-arrow"><text class="iconfont icon-chevron-right"></text></view>
+      </view>
+    </view>
+
+    <view class="hint-card">用户管理、激活密钥、系统配置、AI 配置与日志请在网页端操作。</view>
+  </block>
+</view>

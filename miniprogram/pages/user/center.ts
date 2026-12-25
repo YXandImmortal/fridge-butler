@@ -19,6 +19,7 @@ interface UserCenterData {
   emailBound: boolean;
   emailText: string;
   roleName: string;
+  isAdmin: boolean;
   createTime: string;
   isActivated: boolean;
   guideCompleted: boolean;
@@ -49,6 +50,7 @@ Page({
     emailBound: false,
     emailText: "未绑定邮箱",
     roleName: "",
+    isAdmin: false,
     createTime: "",
     isActivated: true,
     guideCompleted: false,
@@ -107,6 +109,7 @@ Page({
       if (info.avatar !== undefined) patch.avatar = info.avatar;
       if (info.email !== undefined) patch.email = info.email || "";
       if (info.roleName !== undefined) patch.roleName = info.roleName;
+      if (info.roleCode !== undefined) patch.roleCode = info.roleCode;
       if (info.createTime !== undefined) patch.createTime = info.createTime;
       if (info.guideCompleted !== undefined) patch.guideCompleted = info.guideCompleted;
       if (info.isActivated !== undefined) patch.isActivated = info.isActivated;
@@ -123,6 +126,7 @@ Page({
         emailBound,
         emailText: email || "未绑定邮箱",
         roleName: info.roleName || "普通用户",
+        isAdmin: info.roleCode === "SUPER_ADMIN",
         createTime: info.createTime || "",
         isActivated: info.isActivated !== false,
         guideCompleted: info.guideCompleted === true,
@@ -203,6 +207,10 @@ Page({
 
   handleOpenChat() {
     wx.navigateTo({ url: "/pages/ai/chat" });
+  },
+
+  handleOpenAdmin() {
+    wx.navigateTo({ url: "/pages/admin/index" });
   },
 
   handleOpenAbout() {

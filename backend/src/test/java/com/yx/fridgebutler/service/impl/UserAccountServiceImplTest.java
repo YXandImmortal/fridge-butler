@@ -249,7 +249,7 @@ class UserAccountServiceImplTest {
         userService.sendBindEmailCaptcha(new UserEmailCaptchaRequest(" New@Example.com "));
 
         verify(emailService).sendTemplateMailSync(
-                "new@example.com", EmailTemplate.EMAIL_VERIFICATION, "123456");
+                "new@example.com", EmailTemplate.EMAIL_BIND_CAPTCHA, "123456");
     }
 
     private static SysUser currentUser() {

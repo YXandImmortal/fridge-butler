@@ -30,6 +30,17 @@
     "pages/ai/sessions",
     "pages/user/about"
   ],
+  "subPackages": [
+    {
+      "root": "pages/admin",
+      "pages": [
+        "login",
+        "index",
+        "notices",
+        "health"
+      ]
+    }
+  ],
   "window": {
     "backgroundTextStyle": "light",
     "navigationBarBackgroundColor": "#ffffff",

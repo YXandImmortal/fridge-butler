@@ -42,6 +42,7 @@ export interface LoginVO {
   roleName?: string;
   createTime?: string;
   roleId?: number;
+  roleCode?: string;
   userId?: number;
   rememberMe?: boolean;
   avatar?: string;

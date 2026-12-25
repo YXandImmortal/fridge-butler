@@ -1,0 +1,263 @@
+@import "./admin.wxss";
+
+page {
+  background-color: var(--page-bg);
+}
+
+.page {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 56rpx 48rpx calc(32rpx + env(safe-area-inset-bottom));
+  overflow: hidden;
+  background: var(--gradient-page);
+  display: flex;
+  flex-direction: column;
+}
+
+.frost-dots {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background-image: radial-gradient(rgba(100, 181, 246, 0.16) 2rpx, transparent 2rpx);
+  background-size: 44rpx 44rpx;
+  pointer-events: none;
+}
+
+/* ---------- 品牌区（与登录页同一套标识，徽标区分管理台） ---------- */
+.hero {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.logo-mark {
+  position: relative;
+  width: 148rpx;
+  height: 148rpx;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(145deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+  box-shadow: 0 24rpx 48rpx rgba(100, 181, 246, 0.3), inset 0 2rpx 0 rgba(255, 255, 255, 0.34);
+}
+
+.logo-fridge {
+  position: absolute;
+  top: 38rpx;
+  left: 32rpx;
+  width: 84rpx;
+  height: 84rpx;
+  padding: 24rpx 10rpx 12rpx;
+  box-sizing: border-box;
+  border-radius: 12rpx;
+  background: var(--card-bg);
+  transform: rotate(-8deg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.logo-shelf {
+  height: 7rpx;
+  margin-bottom: 10rpx;
+  border-radius: 6rpx;
+  background: var(--color-primary-100);
+}
+
+.logo-shelf-short {
+  width: 66%;
+}
+
+.logo-shelf:last-child {
+  margin-bottom: 0;
+}
+
+.logo-sun {
+  position: absolute;
+  top: 18rpx;
+  left: 50%;
+  width: 26rpx;
+  height: 26rpx;
+  margin-left: -13rpx;
+  border-radius: 50%;
+  background: var(--warn-color);
+  box-shadow: inset 0 3rpx 0 rgba(255, 255, 255, 0.35);
+}
+
+.brand-title {
+  margin-top: 24rpx;
+  color: var(--text-primary);
+  font-size: 48rpx;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 2rpx;
+}
+
+.brand-badge {
+  margin-top: 16rpx;
+  padding: 6rpx 22rpx;
+  border-radius: var(--radius-full);
+  background: var(--primary-10);
+  color: var(--primary-dark);
+  font-size: 24rpx;
+  font-weight: 600;
+  letter-spacing: 4rpx;
+}
+
+/* ---------- 卡片 ---------- */
+.login-card {
+  position: relative;
+  z-index: 1;
+  margin-top: 48rpx;
+  padding: 48rpx 40rpx 40rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-md);
+}
+
+.card-title {
+  color: var(--text-primary);
+  font-size: 40rpx;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.card-desc {
+  margin-top: 12rpx;
+  color: var(--text-secondary);
+  font-size: 28rpx;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.field {
+  margin-top: 28rpx;
+}
+
+.field-label {
+  color: var(--text-secondary);
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.field-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 88rpx;
+  margin-top: 12rpx;
+  padding: 0 24rpx;
+  border-radius: var(--radius-md);
+  background: var(--main-content-bg);
+  border: 2rpx solid var(--border-color);
+  color: var(--text-primary);
+  font-size: 30rpx;
+}
+
+.field-placeholder {
+  color: var(--text-tertiary);
+}
+
+.captcha-row {
+  margin-top: 12rpx;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.captcha-input {
+  flex: 1;
+  margin-top: 0;
+}
+
+.captcha-image {
+  flex-shrink: 0;
+  width: 260rpx;
+  height: 88rpx;
+  border-radius: var(--radius-md);
+  background: var(--main-content-bg);
+  border: 2rpx solid var(--border-color);
+}
+
+.captcha-mock {
+  flex-shrink: 0;
+  width: 260rpx;
+  height: 88rpx;
+  border-radius: var(--radius-md);
+  background: var(--main-content-bg);
+  border: 2rpx dashed var(--primary-30);
+  color: var(--text-primary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New', monospace;
+  font-size: 36rpx;
+  font-weight: 700;
+  letter-spacing: 12rpx;
+  text-indent: 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.captcha-hint {
+  margin-top: 8rpx;
+  color: var(--text-tertiary);
+  font-size: 22rpx;
+}
+
+.error-message {
+  margin-top: 24rpx;
+  padding: 20rpx 24rpx;
+  border-radius: var(--radius-md);
+  background: var(--danger-light);
+  color: var(--danger-dark);
+  font-size: 26rpx;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.primary-button {
+  width: 100% !important;
+  height: 96rpx;
+  line-height: 96rpx;
+  margin-top: 40rpx;
+  padding: 0 32rpx;
+  border: none;
+  border-radius: var(--radius-md);
+  background: radial-gradient(ellipse at center, var(--primary-color) 0%, var(--primary-dark) 100%);
+  color: var(--text-inverse);
+  font-size: 32rpx;
+  font-weight: 500;
+  letter-spacing: 1rpx;
+}
+
+.primary-button::after {
+  border: none;
+}
+
+.primary-button-hover {
+  opacity: 0.88;
+}
+
+.primary-button[disabled] {
+  background: radial-gradient(ellipse at center, var(--primary-color) 0%, var(--primary-dark) 100%);
+  color: var(--text-inverse);
+  opacity: 0.65;
+}
+
+.back-link {
+  margin-top: 32rpx;
+  text-align: center;
+  color: var(--text-tertiary);
+  font-size: 26rpx;
+}
+
+.mock-hint {
+  margin-top: 16rpx;
+  text-align: center;
+  color: var(--text-tertiary);
+  font-size: 22rpx;
+  line-height: 1.6;
+}

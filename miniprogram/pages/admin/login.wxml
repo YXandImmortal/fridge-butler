@@ -1,0 +1,129 @@
+<view class="page">
+  <view class="frost-dots"></view>
+
+  <view class="hero">
+    <view class="logo-mark">
+      <view class="logo-fridge">
+        <view class="logo-shelf"></view>
+        <view class="logo-shelf logo-shelf-short"></view>
+        <view class="logo-shelf"></view>
+      </view>
+      <view class="logo-sun"></view>
+    </view>
+    <view class="brand-title">智鲜·引擎</view>
+    <view class="brand-badge">管理后台</view>
+  </view>
+
+  <view wx:if="{{step === 'login'}}" class="login-card">
+    <view class="card-title">管理员登录</view>
+    <view class="card-desc">使用超级管理员的账号密码进入管理台</view>
+
+    <view class="field">
+      <view class="field-label">账号</view>
+      <input
+        class="field-input"
+        type="text"
+        maxlength="50"
+        placeholder="用户名或手机号"
+        placeholder-class="field-placeholder"
+        value="{{account}}"
+        disabled="{{submitting}}"
+        bindinput="handleAccountInput"
+      />
+    </view>
+
+    <view class="field">
+      <view class="field-label">密码</view>
+      <input
+        class="field-input"
+        password
+        placeholder="请输入密码"
+        placeholder-class="field-placeholder"
+        value="{{password}}"
+        disabled="{{submitting}}"
+        bindinput="handlePasswordInput"
+      />
+    </view>
+
+    <view class="field">
+      <view class="field-label">图形验证码</view>
+      <view class="captcha-row">
+        <input
+          class="field-input captcha-input"
+          type="text"
+          maxlength="4"
+          placeholder="4位验证码"
+          placeholder-class="field-placeholder"
+          value="{{captcha}}"
+          disabled="{{submitting}}"
+          bindinput="handleCaptchaInput"
+        />
+        <view wx:if="{{captchaMockCode}}" class="captcha-mock" bindtap="handleRefreshCaptcha">{{captchaMockCode}}</view>
+        <image
+          wx:else
+          class="captcha-image"
+          src="{{captchaImage}}"
+          mode="aspectFit"
+          bindtap="handleRefreshCaptcha"
+        />
+      </view>
+      <view class="captcha-hint">{{captchaMockCode ? "Mock 模式固定验证码，点击可刷新" : "点击图片可更换验证码"}}</view>
+    </view>
+
+    <view wx:if="{{errorMessage}}" class="error-message">{{errorMessage}}</view>
+
+    <button
+      class="primary-button"
+      hover-class="primary-button-hover"
+      loading="{{submitting}}"
+      disabled="{{submitting || !captchaReady}}"
+      bindtap="handleSubmit"
+    >{{submitting ? "登录中…" : "登录管理台"}}</button>
+
+    <view class="back-link" hover-class="tap-hover" bindtap="handleBack">返回普通登录</view>
+    <view wx:if="{{captchaMockCode}}" class="mock-hint">Mock 走查账号：admin / admin123（普通用户 user / user123）</view>
+  </view>
+
+  <view wx:else class="login-card">
+    <view class="card-title">设置新密码</view>
+    <view class="card-desc">当前账号还在使用初始密码，请先设置新密码</view>
+
+    <view class="field">
+      <view class="field-label">新密码</view>
+      <input
+        class="field-input"
+        password
+        placeholder="至少 8 位"
+        placeholder-class="field-placeholder"
+        value="{{newPassword}}"
+        disabled="{{submitting}}"
+        bindinput="handleNewPasswordInput"
+      />
+    </view>
+
+    <view class="field">
+      <view class="field-label">确认新密码</view>
+      <input
+        class="field-input"
+        password
+        placeholder="请再次输入新密码"
+        placeholder-class="field-placeholder"
+        value="{{confirmNewPassword}}"
+        disabled="{{submitting}}"
+        bindinput="handleConfirmPasswordInput"
+      />
+    </view>
+
+    <view wx:if="{{errorMessage}}" class="error-message">{{errorMessage}}</view>
+
+    <button
+      class="primary-button"
+      hover-class="primary-button-hover"
+      loading="{{submitting}}"
+      disabled="{{submitting}}"
+      bindtap="handleSubmitPassword"
+    >{{submitting ? "保存中…" : "保存并进入管理台"}}</button>
+
+    <view class="back-link" hover-class="tap-hover" bindtap="handleQuit">退出并返回登录</view>
+  </view>
+</view>

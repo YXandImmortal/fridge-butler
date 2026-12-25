@@ -405,6 +405,13 @@ Page({
     wx.reLaunch({ url: pendingActivation ? ACTIVATION_ROUTE : HOME_ROUTE });
   },
 
+  handleAdminLogin() {
+    if (this.data.status !== "idle") {
+      return;
+    }
+    wx.navigateTo({ url: "/pages/admin/login" });
+  },
+
   noop() {
     // 阻止弹层内部点击事件冒泡到遮罩
   },

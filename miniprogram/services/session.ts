@@ -9,10 +9,12 @@ export interface LoginUserSnapshot {
   mobile?: string;
   email?: string;
   roleId?: number;
+  roleCode?: string;
   roleName?: string;
   avatar?: string;
   createTime?: string;
   guideCompleted?: boolean;
+  requirePasswordChange?: boolean;
   needActivation?: boolean;
   isActivated?: boolean;
   expireTime?: number;
@@ -75,10 +77,12 @@ export function saveLoginSession(login: LoginVO): void {
     mobile: login.mobile ?? base.mobile,
     email: login.email ?? base.email,
     roleId: login.roleId ?? base.roleId,
+    roleCode: login.roleCode ?? base.roleCode,
     roleName: login.roleName ?? base.roleName,
     avatar: login.avatar ?? base.avatar,
     createTime: login.createTime ?? base.createTime,
     guideCompleted: login.guideCompleted ?? base.guideCompleted,
+    requirePasswordChange: login.requirePasswordChange ?? base.requirePasswordChange,
     needActivation: login.needActivation ?? base.needActivation,
     isActivated: login.isActivated ?? base.isActivated,
     expireTime: login.expireTime ?? base.expireTime,

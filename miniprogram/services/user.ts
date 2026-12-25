@@ -8,6 +8,7 @@ export interface UserInfoVO {
   mobile?: string;
   email?: string;
   roleName?: string;
+  roleCode?: string;
   createTime?: string;
   guideCompleted?: boolean;
   isActivated?: boolean;

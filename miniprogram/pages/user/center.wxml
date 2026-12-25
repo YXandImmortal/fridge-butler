@@ -56,6 +56,17 @@
       <view class="email-hint">{{emailBound ? "可用于密码找回和接收账号安全通知" : "绑定邮箱后可用于密码找回和接收账号安全通知"}}</view>
     </view>
 
+    <view wx:if="{{isAdmin}}" class="menu-card">
+      <view class="menu-row" hover-class="menu-row-hover" bindtap="handleOpenAdmin">
+        <view class="menu-icon"><text class="iconfont icon-sliders"></text></view>
+        <view class="menu-main">
+          <view class="menu-title">管理后台</view>
+          <view class="menu-desc">数据看板、系统健康与重要通知</view>
+        </view>
+        <view class="menu-arrow"><text class="iconfont icon-chevron-right"></text></view>
+      </view>
+    </view>
+
     <view class="menu-card">
       <view class="menu-row" hover-class="menu-row-hover" bindtap="handleOpenProfile">
         <view class="menu-icon"><text class="iconfont icon-user"></text></view>

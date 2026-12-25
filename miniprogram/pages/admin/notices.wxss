@@ -1,0 +1,191 @@
+@import "./admin.wxss";
+
+.toolbar {
+  margin-top: 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.toolbar-title {
+  color: var(--text-primary);
+  font-size: 36rpx;
+  font-weight: 700;
+}
+
+.compose-button {
+  flex-shrink: 0;
+  width: auto !important;
+  height: 72rpx;
+  line-height: 68rpx;
+  margin: 0;
+  padding: 0 28rpx;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--primary-color);
+  color: var(--text-inverse);
+  font-size: 26rpx;
+  font-weight: 500;
+}
+
+.compose-button::after {
+  border: none;
+}
+
+.notice-card {
+  margin-top: 24rpx;
+  padding: 28rpx 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.notice-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.notice-title {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: 30rpx;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.notice-content {
+  margin-top: 12rpx;
+  color: var(--text-secondary);
+  font-size: 26rpx;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.notice-meta {
+  margin-top: 12rpx;
+  color: var(--text-tertiary);
+  font-size: 22rpx;
+}
+
+.notice-actions {
+  margin-top: 20rpx;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.load-more {
+  margin-top: 24rpx;
+  padding: 20rpx 0;
+  text-align: center;
+  color: var(--primary-dark);
+  font-size: 26rpx;
+}
+
+.sheet-mask {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: flex-end;
+}
+
+.sheet {
+  width: 100%;
+  padding: 32rpx 32rpx calc(32rpx + env(safe-area-inset-bottom));
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--card-bg);
+}
+
+.sheet-title {
+  color: var(--text-primary);
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.sheet-field {
+  margin-top: 24rpx;
+}
+
+.sheet-field-label {
+  color: var(--text-secondary);
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.sheet-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 88rpx;
+  margin-top: 12rpx;
+  padding: 0 24rpx;
+  border-radius: var(--radius-md);
+  background: var(--main-content-bg);
+  border: 2rpx solid var(--border-color);
+  color: var(--text-primary);
+  font-size: 28rpx;
+}
+
+.sheet-textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 200rpx;
+  max-height: 400rpx;
+  margin-top: 12rpx;
+  padding: 16rpx 24rpx;
+  border-radius: var(--radius-md);
+  background: var(--main-content-bg);
+  border: 2rpx solid var(--border-color);
+  color: var(--text-primary);
+  font-size: 28rpx;
+  line-height: 1.6;
+}
+
+.sheet-placeholder {
+  color: var(--text-tertiary);
+}
+
+.error-message {
+  margin-top: 20rpx;
+  padding: 16rpx 20rpx;
+  border-radius: var(--radius-md);
+  background: var(--danger-light);
+  color: var(--danger-dark);
+  font-size: 24rpx;
+}
+
+.primary-button {
+  width: 100% !important;
+  height: 88rpx;
+  line-height: 88rpx;
+  margin: 28rpx 0 0;
+  padding: 0 32rpx;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--primary-color);
+  color: var(--text-inverse);
+  font-size: 30rpx;
+  font-weight: 500;
+}
+
+.primary-button::after {
+  border: none;
+}
+
+.primary-button-hover {
+  background: var(--primary-dark);
+}
+
+.sheet-cancel {
+  width: 100% !important;
+  margin-top: 16rpx;
+}

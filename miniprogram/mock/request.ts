@@ -15,8 +15,17 @@ import {
   createMockUnitTypes,
   createMockSceneTemplates,
   createMockUserInfo,
+  createMockAdminLoginVO,
+  createMockAdminDashboardStats,
+  createMockAdminTrend,
+  createMockAdminHealthOverview,
+  createInitialImportantNotices,
+  MOCK_ADMIN_ACCOUNT,
+  MOCK_USER_ACCOUNT,
 } from "./data";
 import type { MockAiMessage, MockAiSession, MockFridgeRecord } from "./data";
+import type { ImportantNoticeVO } from "../services/admin";
+import { MOCK_CAPTCHA_CODE, MOCK_CAPTCHA_ID } from "../services/admin";
 import type { ItemCategoryVO, ItemUnitVO, ItemVO, UnitTypeVO } from "../services/item";
 import type { NotificationVO } from "../services/notification";
 import type { AchievementSettingsVO, MonthlyReportVO } from "../services/gamification";
@@ -62,6 +71,7 @@ let aiSessionRecords: MockAiSession[] = [];
 let aiMessageRecords: Record<string, MockAiMessage[]> = {};
 resetAiRecords();
 let mockUserInfo = createMockUserInfo();
+let importantNoticeRecords: ImportantNoticeVO[] = createInitialImportantNotices();
 
 /**
  * 重置 Mock 冰箱、物品、消息、用户与采购方案数据为初始状态。
@@ -84,6 +94,7 @@ export function resetMockData(): void {
   dataCenterEnteredDate = "";
   resetAiRecords();
   mockUserInfo = createMockUserInfo();
+  importantNoticeRecords = createInitialImportantNotices();
 }
 
 function ok(data: unknown): MockResponse {
@@ -2069,6 +2080,114 @@ function handleAiRequest(method: string, path: string, data: unknown): MockRespo
   return null;
 }
 
+/**
+ * Mock 管理员登录：校验固定验证码，admin 账号返回超级管理员登录信息，
+ * user 账号返回普通用户登录信息（用于走查"不是管理员"的提示）。
+ */
+function handleAuthLogin(data: unknown): MockResponse {
+  const payload = asRecord(data);
+  const account = asOptionalString(payload.account) || "";
+  const password = typeof payload.password === "string" ? payload.password : "";
+  const captcha = typeof payload.captcha === "string" ? payload.captcha.trim() : "";
+  const captchaId = asOptionalString(payload.captchaId) || "";
+
+  if (captchaId !== MOCK_CAPTCHA_ID || captcha.toLowerCase() !== MOCK_CAPTCHA_CODE) {
+    return fail(400, 400, "验证码错误或已过期");
+  }
+  if (account === MOCK_ADMIN_ACCOUNT.account && password === MOCK_ADMIN_ACCOUNT.password) {
+    return ok(createMockAdminLoginVO());
+  }
+  if (account === MOCK_USER_ACCOUNT.account && password === MOCK_USER_ACCOUNT.password) {
+    return ok(createMockLoginVO());
+  }
+  return fail(400, 400, "账号或密码错误");
+}
+
+/**
+ * Mock 管理端接口：数据看板、系统健康与重要通知。
+ */
+function handleAdminRequest(method: string, path: string, data: unknown): MockResponse | null {
+  if (method === "GET" && path === "/admin/dashboard/stats") {
+    return ok(createMockAdminDashboardStats());
+  }
+
+  if (method === "GET" && path === "/admin/dashboard/trend") {
+    const payload = asRecord(data);
+    const days = Math.min(90, Math.max(1, Math.floor(asOptionalNumber(payload.days) ?? 7)));
+    return ok(createMockAdminTrend(days));
+  }
+
+  if (method === "GET" && path === "/admin/health/overview") {
+    return ok(createMockAdminHealthOverview());
+  }
+
+  if (method === "GET" && path === "/admin/notification/important") {
+    const payload = asRecord(data);
+    const page = Math.max(1, Math.floor(asOptionalNumber(payload.page) ?? 1));
+    const size = Math.min(100, Math.max(1, Math.floor(asOptionalNumber(payload.size) ?? 10)));
+    const start = (page - 1) * size;
+    return ok({
+      list: importantNoticeRecords.slice(start, start + size).map((item) => ({ ...item })),
+      total: importantNoticeRecords.length,
+    });
+  }
+
+  if (method === "POST" && path === "/admin/notification/broadcast") {
+    const payload = asRecord(data);
+    const title = asOptionalString(payload.title) || "";
+    const content = asOptionalString(payload.content) || "";
+    if (!title || !content) {
+      return fail(400, 400, "通知标题与内容不能为空");
+    }
+    const now = nowText();
+    const nextId = importantNoticeRecords.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1;
+    importantNoticeRecords = [
+      {
+        id: nextId,
+        title,
+        content,
+        priority: 0,
+        status: "ACTIVE",
+        broadcastCount: 1,
+        broadcastTime: now,
+        createTime: now,
+      },
+      ...importantNoticeRecords,
+    ];
+    return ok(null);
+  }
+
+  const rebroadcastMatch = /^\/admin\/notification\/important\/(\d+)\/broadcast$/.exec(path);
+  if (method === "POST" && rebroadcastMatch) {
+    const id = Number(rebroadcastMatch[1]);
+    const index = importantNoticeRecords.findIndex((item) => item.id === id);
+    if (index < 0) {
+      return fail(404, 404, "通知不存在");
+    }
+    const target = importantNoticeRecords[index];
+    importantNoticeRecords[index] = {
+      ...target,
+      status: "ACTIVE",
+      broadcastCount: (Number(target.broadcastCount) || 0) + 1,
+      broadcastTime: nowText(),
+    };
+    return ok(null);
+  }
+
+  const closeMatch = /^\/admin\/notification\/important\/(\d+)\/close$/.exec(path);
+  if (method === "PATCH" && closeMatch) {
+    const id = Number(closeMatch[1]);
+    const index = importantNoticeRecords.findIndex((item) => item.id === id);
+    if (index < 0) {
+      return fail(404, 404, "通知不存在");
+    }
+    importantNoticeRecords[index] = { ...importantNoticeRecords[index], status: "CLOSED" };
+    return ok(null);
+  }
+
+  return null;
+}
+
 function buildMockResponse(method: string, rawUrl: string, data: unknown): MockResponse {
   const path = normalizePath(rawUrl);
 
@@ -2102,8 +2221,17 @@ function buildMockResponse(method: string, rawUrl: string, data: unknown): MockR
     return aiResponse;
   }
 
+  const adminResponse = handleAdminRequest(method, path, data);
+  if (adminResponse) {
+    return adminResponse;
+  }
+
   if (method === "GET" && path === "/item/expiring/summary") {
     return ok(createMockExpiringSummary());
+  }
+
+  if (method === "POST" && path === "/auth/login") {
+    return handleAuthLogin(data);
   }
 
   if (method === "POST" && path === "/auth/wechat/login") {

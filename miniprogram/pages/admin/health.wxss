@@ -1,0 +1,152 @@
+@import "./admin.wxss";
+
+.block-card {
+  margin-top: 24rpx;
+  padding: 28rpx 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.overall-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.overall-body {
+  margin-top: 20rpx;
+  display: flex;
+  align-items: baseline;
+  gap: 16rpx;
+}
+
+.score {
+  color: var(--text-primary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New', monospace;
+  font-size: 72rpx;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.score-cap {
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+}
+
+.summary-row {
+  margin-top: 20rpx;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.summary-cell {
+  flex: 1;
+  min-width: 0;
+  padding: 16rpx 8rpx;
+  border-radius: var(--radius-md);
+  background: var(--main-content-bg);
+  text-align: center;
+}
+
+.summary-num {
+  color: var(--text-primary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New', monospace;
+  font-size: 32rpx;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.summary-cap {
+  margin-top: 4rpx;
+  color: var(--text-tertiary);
+  font-size: 22rpx;
+}
+
+.checked-at {
+  margin-top: 16rpx;
+  color: var(--text-tertiary);
+  font-size: 22rpx;
+}
+
+.empty-hint {
+  margin-top: 20rpx;
+  padding: 32rpx 0;
+  text-align: center;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+}
+
+.component-row {
+  padding: 20rpx 0;
+  border-bottom: 2rpx solid var(--border-color);
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.component-row:last-child {
+  border-bottom: none;
+}
+
+.component-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.component-name {
+  color: var(--text-primary);
+  font-size: 28rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.component-message {
+  margin-top: 4rpx;
+  color: var(--text-tertiary);
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
+.component-side {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6rpx;
+}
+
+.component-latency {
+  color: var(--text-tertiary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New', monospace;
+  font-size: 22rpx;
+}
+
+.info-row {
+  padding: 16rpx 0;
+  border-bottom: 2rpx solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+}
+
+.info-row:last-child {
+  border-bottom: none;
+}
+
+.info-label {
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+}
+
+.info-value {
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: 26rpx;
+  text-align: right;
+}
