@@ -1,9 +1,11 @@
 package com.yx.fridgebutler.service.impl;
 
 import com.yx.fridgebutler.dto.user.BindEmailRequest;
+import com.yx.fridgebutler.dto.user.UserEmailCaptchaRequest;
 import com.yx.fridgebutler.entity.SysRole;
 import com.yx.fridgebutler.entity.SysUser;
 import com.yx.fridgebutler.enums.BadgeTriggerType;
+import com.yx.fridgebutler.enums.EmailTemplate;
 import com.yx.fridgebutler.enums.ExpActionType;
 import com.yx.fridgebutler.exception.BusinessException;
 import com.yx.fridgebutler.repository.SysRoleRepository;
@@ -19,6 +21,7 @@ import com.yx.fridgebutler.util.EmailCaptchaManager;
 import com.yx.fridgebutler.vo.auth.LoginVO;
 import com.yx.fridgebutler.vo.gamification.AchievementSettlementResult;
 import com.yx.fridgebutler.vo.user.BindEmailResultVO;
+import com.yx.fridgebutler.vo.user.UserEmailCaptchaResultVO;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -200,5 +203,39 @@ class UserServiceImplTest {
         assertThat(result.isMerged()).isTrue();
         assertThat(result.getLogin()).isSameAs(login);
         verifyNoInteractions(notificationService, achievementSettlementService);
+    }
+
+    @Test
+    void shouldSendMergeTemplateWhenEmailBelongsToAnotherAccount() {
+        SysUser currentUser = SysUser.builder().id(USER_ID).username("alice").build();
+        when(userRepository.findByUsername("alice")).thenReturn(Optional.of(currentUser));
+        when(emailService.isEmailEnabled()).thenReturn(true);
+        when(userRepository.findByEmail("used@example.com")).thenReturn(Optional.of(
+                SysUser.builder().id(99L).build()));
+        when(wechatRepository.existsByUserId(USER_ID)).thenReturn(true);
+        when(emailCaptchaManager.generateCaptcha("BIND", "used@example.com")).thenReturn("123456");
+
+        UserEmailCaptchaResultVO result = userService.sendBindEmailCaptcha(
+                new UserEmailCaptchaRequest("used@example.com"));
+
+        assertThat(result.isWillMerge()).isTrue();
+        verify(emailService).sendTemplateMailSync(
+                "used@example.com", EmailTemplate.EMAIL_MERGE_CAPTCHA, "123456");
+    }
+
+    @Test
+    void shouldSendBindTemplateWhenEmailIsFree() {
+        SysUser currentUser = SysUser.builder().id(USER_ID).username("alice").build();
+        when(userRepository.findByUsername("alice")).thenReturn(Optional.of(currentUser));
+        when(emailService.isEmailEnabled()).thenReturn(true);
+        when(userRepository.findByEmail("new@example.com")).thenReturn(Optional.empty());
+        when(emailCaptchaManager.generateCaptcha("BIND", "new@example.com")).thenReturn("123456");
+
+        UserEmailCaptchaResultVO result = userService.sendBindEmailCaptcha(
+                new UserEmailCaptchaRequest("new@example.com"));
+
+        assertThat(result.isWillMerge()).isFalse();
+        verify(emailService).sendTemplateMailSync(
+                "new@example.com", EmailTemplate.EMAIL_BIND_CAPTCHA, "123456");
     }
 }

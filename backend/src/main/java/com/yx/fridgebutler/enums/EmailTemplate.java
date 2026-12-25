@@ -23,6 +23,26 @@ public enum EmailTemplate {
     ),
 
     /**
+     * 绑定邮箱验证码邮件（Thymeleaf 模板 mail/bind-captcha.html，变量：code、rotateDeg）
+     * <p>用于已登录账号绑定一个尚未被任何账号占用的邮箱。</p>
+     */
+    EMAIL_BIND_CAPTCHA(
+            "绑定邮箱验证码",
+            null,
+            "mail/bind-captcha"
+    ),
+
+    /**
+     * 账号合并验证码邮件（Thymeleaf 模板 mail/merge-captcha.html，变量：code、rotateDeg）
+     * <p>微信账号绑定一个已属于其他账号的邮箱时使用，提醒继续绑定会合并两个账号的数据。</p>
+     */
+    EMAIL_MERGE_CAPTCHA(
+            "账号合并验证码",
+            null,
+            "mail/merge-captcha"
+    ),
+
+    /**
      * 注册验证码邮件（Thymeleaf 模板 mail/register-captcha.html，变量：code、rotateDeg）
      */
     REGISTER_CAPTCHA(

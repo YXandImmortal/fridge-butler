@@ -322,7 +322,9 @@ public class UserServiceImpl implements UserService {
 
         try {
             String captcha = emailCaptchaManager.generateCaptcha(TYPE_BIND, email);
-            emailService.sendTemplateMailSync(email, EmailTemplate.EMAIL_VERIFICATION, captcha);
+            // 邮箱已绑定其他账号时改发合并票据，提醒用户继续绑定会合并两个账号；否则发普通绑定票据
+            EmailTemplate template = willMerge ? EmailTemplate.EMAIL_MERGE_CAPTCHA : EmailTemplate.EMAIL_BIND_CAPTCHA;
+            emailService.sendTemplateMailSync(email, template, captcha);
             log.info("绑定邮箱验证码已生成并发送，当前用户：{}，邮箱：{}，绑定时合并账号：{}",
                     currentUsername, email, willMerge);
         } catch (IllegalStateException e) {
