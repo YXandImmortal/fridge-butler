@@ -1,0 +1,141 @@
+/* =========================================================
+ * 成就设置
+ * 设计语言对齐 Web 端 AchievementSettings：图标 + 标题说明 + 开关。
+ * ========================================================= */
+
+page {
+  background-color: var(--main-content-bg);
+}
+
+.page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 24rpx 32rpx calc(56rpx + env(safe-area-inset-bottom));
+}
+
+/* ---------- 状态 ---------- */
+.state-card {
+  margin-top: 24rpx;
+  padding: 64rpx 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.error-card {
+  background: var(--danger-light);
+  border-color: var(--danger-40);
+}
+
+.error-text {
+  color: var(--danger-dark);
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+.retry-button {
+  width: 260rpx !important;
+  height: 88rpx;
+  line-height: 84rpx;
+  margin: 28rpx auto 0;
+  padding: 0 24rpx;
+  border: 2rpx solid var(--primary-color);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  color: var(--primary-dark);
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.retry-button::after {
+  border: none;
+}
+
+.skeleton-stack {
+  padding-top: 4rpx;
+}
+
+.skeleton-card {
+  height: 320rpx;
+  margin-top: 24rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% { opacity: 0.55; }
+  50% { opacity: 1; }
+  100% { opacity: 0.55; }
+}
+
+/* ---------- 设置列表 ---------- */
+.card {
+  margin-top: 24rpx;
+  padding: 8rpx 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.setting-row {
+  padding: 28rpx 0;
+  border-bottom: 2rpx solid var(--border-color);
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.setting-row-last {
+  border-bottom: none;
+}
+
+.setting-icon {
+  flex-shrink: 0;
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: var(--radius-md);
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.setting-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.setting-title {
+  color: var(--text-primary);
+  font-size: 28rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.setting-desc {
+  margin-top: 6rpx;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+.setting-switch {
+  flex-shrink: 0;
+  transform: scale(0.9);
+}
+
+.hint {
+  margin-top: 24rpx;
+  padding: 0 8rpx;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+  line-height: 1.6;
+}

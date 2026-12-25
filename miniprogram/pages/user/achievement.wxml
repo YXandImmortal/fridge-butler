@@ -62,8 +62,11 @@
       </view>
     </view>
 
-    <view class="card">
-      <view class="card-title">保鲜评分</view>
+    <view class="card card-tappable" hover-class="card-hover" bindtap="handleOpenScore">
+      <view class="card-title-row">
+        <view class="card-title">保鲜评分</view>
+        <view class="card-more">评分明细<text class="iconfont icon-chevron-right"></text></view>
+      </view>
       <view class="score-main">
         <view class="score-ring grade-{{scoreGradeClass}}">
           <view class="score-value">{{scoreDisplay}}</view>
@@ -91,11 +94,27 @@
         </view>
         <view class="entry-arrow"><text class="iconfont icon-chevron-right"></text></view>
       </view>
-      <view class="entry-row entry-row-last" hover-class="entry-row-hover" bindtap="handleOpenExpLog">
+      <view class="entry-row" hover-class="entry-row-hover" bindtap="handleOpenExpLog">
         <view class="entry-icon"><text class="iconfont icon-star"></text></view>
         <view class="entry-main">
           <view class="entry-title">经验记录</view>
           <view class="entry-desc">查看每一笔经验的来源</view>
+        </view>
+        <view class="entry-arrow"><text class="iconfont icon-chevron-right"></text></view>
+      </view>
+      <view class="entry-row" hover-class="entry-row-hover" bindtap="handleOpenMonthlyReport">
+        <view class="entry-icon"><text class="iconfont icon-calendar-month"></text></view>
+        <view class="entry-main">
+          <view class="entry-title">月度报告</view>
+          <view class="entry-desc">当月评分、浪费与环保数据</view>
+        </view>
+        <view class="entry-arrow"><text class="iconfont icon-chevron-right"></text></view>
+      </view>
+      <view class="entry-row entry-row-last" hover-class="entry-row-hover" bindtap="handleOpenSettings">
+        <view class="entry-icon"><text class="iconfont icon-sliders"></text></view>
+        <view class="entry-main">
+          <view class="entry-title">成就设置</view>
+          <view class="entry-desc">极简模式与冰鲜保护</view>
         </view>
         <view class="entry-arrow"><text class="iconfont icon-chevron-right"></text></view>
       </view>

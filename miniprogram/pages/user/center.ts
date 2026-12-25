@@ -5,7 +5,7 @@ import type { LoginUserSnapshot } from "../../services/session";
 import { isMockEnabled } from "../../mock/mode";
 import { exitMockMode } from "../../mock/session";
 import { getAvatarSrc } from "../../utils/avatars";
-import { getAchievementOverview } from "../../services/gamification";
+import { getAchievementOverview, updateAchievementSettings } from "../../services/gamification";
 import type { UserAchievementOverviewVO } from "../../services/gamification";
 
 interface UserCenterData {
@@ -24,6 +24,8 @@ interface UserCenterData {
   guideCompleted: boolean;
   mockMode: boolean;
   achievementLoaded: boolean;
+  panelHidden: boolean;
+  restoring: boolean;
   levelNumber: number;
   levelTitle: string;
   levelCurrentExp: number;
@@ -52,6 +54,8 @@ Page({
     guideCompleted: false,
     mockMode: false,
     achievementLoaded: false,
+    panelHidden: false,
+    restoring: false,
     levelNumber: 1,
     levelTitle: "",
     levelCurrentExp: 0,
@@ -138,7 +142,7 @@ Page({
 
   applyAchievement(overview: UserAchievementOverviewVO | null) {
     if (!overview || !overview.level) {
-      this.setData({ achievementLoaded: false });
+      this.setData({ achievementLoaded: false, panelHidden: false });
       return;
     }
     const level = overview.level;
@@ -146,6 +150,7 @@ Page({
     const requiredExp = Number(level.requiredExp) || 0;
     this.setData({
       achievementLoaded: true,
+      panelHidden: overview.settings ? overview.settings.panelHidden === true : false,
       levelNumber: Number(level.currentLevel) || 1,
       levelTitle: level.title || "",
       levelCurrentExp: currentExp,
@@ -160,6 +165,24 @@ Page({
 
   handleOpenAchievement() {
     wx.navigateTo({ url: "/pages/user/achievement" });
+  },
+
+  async handleRestoreAchievement() {
+    if (this.data.restoring) {
+      return;
+    }
+    this.setData({ restoring: true });
+    try {
+      await updateAchievementSettings({ panelHidden: false });
+      wx.showToast({ title: "已恢复显示", icon: "success", duration: 1200 });
+      await this.loadUserInfo(true);
+    } catch (error) {
+      if (!handleAuthError(error)) {
+        wx.showToast({ title: this.resolveErrorMessage(error, "恢复失败，请重试"), icon: "none" });
+      }
+    } finally {
+      this.setData({ restoring: false });
+    }
   },
 
   handleOpenEmail() {

@@ -90,6 +90,35 @@ page {
   line-height: 1.4;
 }
 
+.card-tappable {
+  transition: opacity 0.2s ease;
+}
+
+.card-hover {
+  opacity: 0.9;
+}
+
+.card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.card-more {
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+}
+
+.card-more .iconfont {
+  font-size: 28rpx;
+  line-height: 1;
+}
+
 /* ---------- 等级与经验 ---------- */
 .level-row {
   display: flex;

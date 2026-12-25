@@ -1,0 +1,304 @@
+/* =========================================================
+ * 保鲜评分详情
+ * 设计语言对齐 Web 端 FreshnessScoreCard：评分环、四维拆解与等级说明。
+ * ========================================================= */
+
+page {
+  background-color: var(--main-content-bg);
+}
+
+.page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 24rpx 32rpx calc(56rpx + env(safe-area-inset-bottom));
+}
+
+/* ---------- 状态 ---------- */
+.state-card {
+  margin-top: 24rpx;
+  padding: 64rpx 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.error-card {
+  background: var(--danger-light);
+  border-color: var(--danger-40);
+}
+
+.error-text {
+  color: var(--danger-dark);
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+.retry-button {
+  width: 260rpx !important;
+  height: 88rpx;
+  line-height: 84rpx;
+  margin: 28rpx auto 0;
+  padding: 0 24rpx;
+  border: 2rpx solid var(--primary-color);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  color: var(--primary-dark);
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.retry-button::after {
+  border: none;
+}
+
+.skeleton-stack {
+  padding-top: 4rpx;
+}
+
+.skeleton-card {
+  height: 240rpx;
+  margin-top: 24rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% { opacity: 0.55; }
+  50% { opacity: 1; }
+  100% { opacity: 0.55; }
+}
+
+/* ---------- 卡片 ---------- */
+.card {
+  margin-top: 24rpx;
+  padding: 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.card-title {
+  color: var(--text-primary);
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* ---------- 评分环 ---------- */
+.score-card {
+  display: flex;
+  align-items: center;
+  gap: 28rpx;
+}
+
+.score-ring {
+  flex-shrink: 0;
+  width: 176rpx;
+  height: 176rpx;
+  border-radius: 50%;
+  border: 8rpx solid var(--primary-30);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.grade-s {
+  border-color: var(--color-emerald);
+}
+
+.grade-a {
+  border-color: var(--primary-color);
+}
+
+.grade-b {
+  border-color: var(--warn-color);
+}
+
+.grade-c,
+.grade-d {
+  border-color: var(--danger-color);
+}
+
+.grade-none {
+  border-color: var(--gray-30);
+}
+
+.score-value {
+  color: var(--text-primary);
+  font-size: 56rpx;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.score-grade {
+  margin-top: 4rpx;
+  color: var(--text-secondary);
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.score-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.score-title {
+  color: var(--text-primary);
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.score-desc {
+  margin-top: 8rpx;
+  color: var(--text-secondary);
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+
+.score-tip {
+  margin-top: 12rpx;
+  color: var(--text-tertiary);
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
+/* ---------- 维度 ---------- */
+.dimensions {
+  margin-top: 20rpx;
+}
+
+.dimension {
+  margin-top: 20rpx;
+}
+
+.dimension:first-child {
+  margin-top: 0;
+}
+
+.dimension-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dimension-label {
+  color: var(--text-secondary);
+  font-size: 26rpx;
+}
+
+.dimension-weight {
+  margin-left: 12rpx;
+  color: var(--text-tertiary);
+  font-size: 22rpx;
+}
+
+.dimension-value {
+  color: var(--text-primary);
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.dimension-track {
+  height: 14rpx;
+  margin-top: 10rpx;
+  border-radius: var(--radius-full);
+  background: var(--input-bg);
+  overflow: hidden;
+}
+
+.dimension-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--gradient-btn);
+}
+
+/* ---------- 等级说明 ---------- */
+.grade-list {
+  margin-top: 16rpx;
+}
+
+.grade-row {
+  padding: 16rpx 12rpx;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.grade-row-active {
+  background: var(--primary-10);
+}
+
+.grade-badge {
+  flex-shrink: 0;
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: var(--radius-md);
+  border: 4rpx solid var(--gray-30);
+  color: var(--text-secondary);
+  font-size: 26rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.grade-badge.grade-s {
+  color: var(--color-emerald);
+}
+
+.grade-badge.grade-a {
+  color: var(--primary-dark);
+}
+
+.grade-badge.grade-b {
+  color: var(--warn-dark);
+}
+
+.grade-badge.grade-c,
+.grade-badge.grade-d {
+  color: var(--danger-dark);
+}
+
+.grade-range {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: 26rpx;
+}
+
+.grade-desc {
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+}
+
+/* ---------- 刷新 ---------- */
+.refresh-button {
+  width: 100% !important;
+  height: 88rpx;
+  line-height: 84rpx;
+  margin: 32rpx 0 0;
+  padding: 0 24rpx;
+  border: 2rpx solid var(--primary-color);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  color: var(--primary-dark);
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.refresh-button::after {
+  border: none;
+}
+
+.refresh-button[disabled] {
+  opacity: 0.6;
+}

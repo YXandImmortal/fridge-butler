@@ -9,6 +9,7 @@ import {
   createMockItemCategories,
   createMockItemUnits,
   createMockLoginVO,
+  createMockMonthlyReports,
   createMockUnitTypes,
   createMockSceneTemplates,
   createMockUserInfo,
@@ -16,6 +17,7 @@ import {
 import type { MockFridgeRecord } from "./data";
 import type { ItemCategoryVO, ItemUnitVO, ItemVO, UnitTypeVO } from "../services/item";
 import type { NotificationVO } from "../services/notification";
+import type { AchievementSettingsVO, MonthlyReportVO } from "../services/gamification";
 import type {
   PurchasePlanItemVO,
   PurchasePlanVO,
@@ -43,6 +45,12 @@ let purchasePlanRecords: PurchasePlanVO[] = createInitialPurchasePlanRecords();
 let categoryRecords: ItemCategoryVO[] = createMockItemCategories();
 let unitTypeRecords: UnitTypeVO[] = createMockUnitTypes();
 let unitRecords: ItemUnitVO[] = createMockItemUnits();
+let achievementSettings: AchievementSettingsVO = {
+  panelHidden: false,
+  autoStreakProtect: true,
+  streakProtectNotify: true,
+};
+let monthlyReportRecords: MonthlyReportVO[] = createMockMonthlyReports();
 let mockUserInfo = createMockUserInfo();
 
 /**
@@ -56,6 +64,12 @@ export function resetMockData(): void {
   categoryRecords = createMockItemCategories();
   unitTypeRecords = createMockUnitTypes();
   unitRecords = createMockItemUnits();
+  achievementSettings = {
+    panelHidden: false,
+    autoStreakProtect: true,
+    streakProtectNotify: true,
+  };
+  monthlyReportRecords = createMockMonthlyReports();
   mockUserInfo = createMockUserInfo();
 }
 
@@ -1469,7 +1483,7 @@ function buildMockResponse(method: string, rawUrl: string, data: unknown): MockR
         maxStreak: 12,
         protectRemaining: 2,
         protectTotal: 3,
-        protectAutoEnabled: true,
+        protectAutoEnabled: achievementSettings.autoStreakProtect === true,
         meltWarning: false,
       },
       badges: [
@@ -1488,9 +1502,92 @@ function buildMockResponse(method: string, rawUrl: string, data: unknown): MockR
         { label: "周转效率", score: 80 },
         { label: "空间利用", score: 84 },
       ],
-      settings: { panelHidden: false },
+      settings: { ...achievementSettings },
       expGained: 0,
       leveledUp: false,
+      badgesUnlocked: [],
+    });
+  }
+
+  if (method === "GET" && path === "/gamification/freshness-score") {
+    return ok({
+      score: 82,
+      grade: "A",
+      freshnessScore: 86,
+      turnoverScore: 80,
+      expiredControlScore: 78,
+      capacityScore: 84,
+    });
+  }
+
+  if (method === "GET" && path === "/gamification/settings") {
+    return ok({ ...achievementSettings });
+  }
+
+  if (method === "POST" && path === "/gamification/settings/update") {
+    const payload = asRecord(data);
+    const panelHidden = typeof payload.panelHidden === "boolean" ? payload.panelHidden : undefined;
+    const autoStreakProtect = typeof payload.autoStreakProtect === "boolean" ? payload.autoStreakProtect : undefined;
+    const streakProtectNotify = typeof payload.streakProtectNotify === "boolean" ? payload.streakProtectNotify : undefined;
+    if (panelHidden === undefined && autoStreakProtect === undefined && streakProtectNotify === undefined) {
+      return fail(400, 400, "至少需要设置一项成就设置");
+    }
+    achievementSettings = {
+      panelHidden: panelHidden ?? achievementSettings.panelHidden,
+      autoStreakProtect: autoStreakProtect ?? achievementSettings.autoStreakProtect,
+      streakProtectNotify: streakProtectNotify ?? achievementSettings.streakProtectNotify,
+    };
+    return ok(null);
+  }
+
+  if (method === "GET" && path === "/gamification/monthly-report") {
+    const payload = asRecord(data);
+    const yearMonth = typeof payload.yearMonth === "string" ? payload.yearMonth.trim() : "";
+    if (!yearMonth) {
+      return fail(400, 400, "年月不能为空");
+    }
+    const report = monthlyReportRecords.find((item) => item.yearMonth === yearMonth);
+    return ok(report ? { ...report } : null);
+  }
+
+  if (method === "POST" && path === "/gamification/monthly-report/view") {
+    const payload = asRecord(data);
+    const yearMonth = typeof payload.yearMonth === "string" ? payload.yearMonth.trim() : "";
+    if (!yearMonth) {
+      return fail(400, 400, "年月不能为空");
+    }
+    const report = monthlyReportRecords.find((item) => item.yearMonth === yearMonth);
+    const level = {
+      currentLevel: 3,
+      title: "冰鲜达人",
+      currentExp: 120,
+      requiredExp: 200,
+      totalExp: 620,
+      icons: { snowman: 0, iceCream: 0, ice: 1, snowflake: 2 },
+      progressPercent: 60,
+      nextLevel: { level: 4, title: "保鲜高手", requiredExp: 300, icons: { snowman: 0, iceCream: 1, ice: 0, snowflake: 3 } },
+    };
+    if (!report || report.viewed === true) {
+      return ok({
+        firstView: false,
+        expGained: 0,
+        dailyExpToday: 35,
+        dailyExpLimit: 150,
+        leveledUp: false,
+        level,
+        badgesUnlocked: [],
+      });
+    }
+    report.viewed = true;
+    report.expGained = 20;
+    report.dailyExpToday = 55;
+    return ok({
+      firstView: true,
+      expGained: 20,
+      dailyExpToday: 55,
+      dailyExpLimit: 150,
+      leveledUp: false,
+      level,
       badgesUnlocked: [],
     });
   }

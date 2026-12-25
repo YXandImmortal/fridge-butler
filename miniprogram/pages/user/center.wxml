@@ -21,10 +21,14 @@
           <text class="status-tag {{isActivated ? 'status-on' : 'status-off'}}">{{isActivated ? "账号已激活" : "待激活"}}</text>
           <text wx:if="{{mockMode}}" class="mock-tag">MOCK</text>
         </view>
+        <view wx:if="{{panelHidden}}" class="restore-row" hover-class="restore-row-hover" bindtap="handleRestoreAchievement">
+          <text class="iconfont icon-visible"></text>
+          <text>成就面板已隐藏，点此恢复显示</text>
+        </view>
       </view>
     </view>
 
-    <view wx:if="{{achievementLoaded}}" class="level-card" hover-class="level-card-hover" bindtap="handleOpenAchievement">
+    <view wx:if="{{achievementLoaded && !panelHidden}}" class="level-card" hover-class="level-card-hover" bindtap="handleOpenAchievement">
       <view class="level-head">
         <view class="level-main">
           <text class="level-text">Lv.{{levelNumber}}</text>

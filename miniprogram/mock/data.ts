@@ -3,7 +3,7 @@ import type { ExpiringSummaryVO } from "../services/item";
 import type { LoginVO } from "../services/auth";
 import type { NotificationPollVO, NotificationVO } from "../services/notification";
 import type { ItemCategoryVO, ItemUnitVO, ItemVO, UnitTypeVO } from "../services/item";
-import type { BadgeVO, ExpLogVO } from "../services/gamification";
+import type { BadgeVO, ExpLogVO, MonthlyReportVO } from "../services/gamification";
 import type { PurchasePlanItemVO, PurchasePlanVO, SceneTemplateVO } from "../services/purchase";
 
 /** Mock 冰箱记录（包含单独维护的容量利用率） */
@@ -543,5 +543,44 @@ export function createMockSceneTemplates(): SceneTemplateVO[] {
     { code: "family", name: "家庭聚餐" },
     { code: "baby", name: "宝宝辅食" },
   ];
+}
+
+/** 创建 Mock 月度报告（当前月与前两个月，均为未查看） */
+export function createMockMonthlyReports(): MonthlyReportVO[] {
+  const now = new Date();
+  const presets = [
+    { avgScore: 82, maxScore: 91, minScore: 68, expiredCount: 3, expiringCount: 5, wastedAmount: 46.5, savedKg: 6.4, co2Saved: 15.8, waterSaved: 1280, itemsAdded: 22, itemsTakenOut: 18, levelStart: 2, levelEnd: 3, streakMax: 12 },
+    { avgScore: 76, maxScore: 88, minScore: 60, expiredCount: 6, expiringCount: 8, wastedAmount: 88.2, savedKg: 4.1, co2Saved: 10.2, waterSaved: 860, itemsAdded: 26, itemsTakenOut: 20, levelStart: 2, levelEnd: 2, streakMax: 9 },
+    { avgScore: 71, maxScore: 84, minScore: 55, expiredCount: 9, expiringCount: 7, wastedAmount: 132.8, savedKg: 3.2, co2Saved: 8.6, waterSaved: 640, itemsAdded: 19, itemsTakenOut: 15, levelStart: 1, levelEnd: 2, streakMax: 7 },
+  ];
+  return presets.map((preset, offset) => {
+    const date = new Date(now.getFullYear(), now.getMonth() - offset, 1);
+    const yearMonth = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+    return {
+      yearMonth,
+      ...preset,
+      newBadges: offset === 0
+        ? [
+            {
+              code: "first_item",
+              name: "初出茅庐",
+              iconClass: "icon-a-Number1Badge",
+              description: "首次添加食材",
+              unlocked: true,
+              unlockedAt: `${yearMonth}-01 10:00:00`,
+              expReward: 50,
+              unlockConditionDesc: "添加第一个食材",
+            },
+          ]
+        : [],
+      viewed: false,
+      expGained: 0,
+      dailyExpToday: 35,
+      dailyExpLimit: 150,
+      leveledUp: false,
+      currentLevel: preset.levelEnd,
+      badgesUnlocked: [],
+    };
+  });
 }
 

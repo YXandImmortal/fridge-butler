@@ -1,0 +1,51 @@
+<view class="page">
+  <view wx:if="{{loadError && !loaded}}" class="state-card error-card">
+    <view class="error-text">{{loadError}}</view>
+    <button class="retry-button" hover-class="tap-hover" bindtap="handleRetry">重新加载</button>
+  </view>
+
+  <view wx:if="{{!loaded && loading}}" class="skeleton-stack">
+    <view class="skeleton-card"></view>
+    <view class="skeleton-card"></view>
+  </view>
+
+  <block wx:if="{{loaded}}">
+    <view class="card score-card">
+      <view class="score-ring grade-{{scoreGradeClass}}">
+        <view class="score-value">{{scoreDisplay}}</view>
+        <view wx:if="{{!noData}}" class="score-grade">{{scoreGrade}}</view>
+      </view>
+      <view class="score-info">
+        <view class="score-title">今日保鲜评分</view>
+        <view class="score-desc">{{scoreDesc}}</view>
+        <view class="score-tip">由新鲜度、周转效率、过期控制与空间利用四项加权得出</view>
+      </view>
+    </view>
+
+    <view wx:if="{{!noData}}" class="card">
+      <view class="card-title">评分维度</view>
+      <view class="dimensions">
+        <view wx:for="{{dimensions}}" wx:key="key" class="dimension">
+          <view class="dimension-head">
+            <text class="dimension-label">{{item.label}}<text class="dimension-weight">权重 {{item.weight}}</text></text>
+            <text class="dimension-value">{{item.score}}</text>
+          </view>
+          <view class="dimension-track"><view class="dimension-fill" style="width: {{item.width}}%;"></view></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">等级说明</view>
+      <view class="grade-list">
+        <view wx:for="{{grades}}" wx:key="grade" class="grade-row {{item.grade === scoreGrade ? 'grade-row-active' : ''}}">
+          <view class="grade-badge grade-{{item.classKey}}">{{item.grade}}</view>
+          <view class="grade-range">{{item.range}}</view>
+          <view class="grade-desc">{{item.desc}}</view>
+        </view>
+      </view>
+    </view>
+
+    <button class="refresh-button" hover-class="tap-hover" disabled="{{refreshing}}" bindtap="handleRefresh">{{refreshing ? "评分计算中…" : "刷新评分"}}</button>
+  </block>
+</view>

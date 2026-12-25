@@ -1,0 +1,25 @@
+<view class="page">
+  <view wx:if="{{loadError && !loaded}}" class="state-card error-card">
+    <view class="error-text">{{loadError}}</view>
+    <button class="retry-button" hover-class="tap-hover" bindtap="handleRetry">重新加载</button>
+  </view>
+
+  <view wx:if="{{!loaded && loading}}" class="skeleton-stack">
+    <view class="skeleton-card"></view>
+  </view>
+
+  <block wx:if="{{loaded}}">
+    <view class="card">
+      <view wx:for="{{items}}" wx:key="key" class="setting-row {{index === items.length - 1 ? 'setting-row-last' : ''}}">
+        <view class="setting-icon"><text class="iconfont {{item.iconClass}}"></text></view>
+        <view class="setting-main">
+          <view class="setting-title">{{item.title}}</view>
+          <view class="setting-desc">{{item.desc}}</view>
+        </view>
+        <switch class="setting-switch" checked="{{item.value}}" disabled="{{item.updating}}" color="#64B5F6" data-key="{{item.key}}" bindchange="handleToggle" />
+      </view>
+    </view>
+
+    <view class="hint">修改后立即生效。开启极简模式后，可在个人中心的个人信息卡片恢复显示成就内容。</view>
+  </block>
+</view>

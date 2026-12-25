@@ -1,0 +1,382 @@
+/* =========================================================
+ * 月度报告
+ * 设计语言对齐 Web 端 MonthlyReportSection：月份切换、评分概览、统计网格、新徽章。
+ * ========================================================= */
+
+page {
+  background-color: var(--main-content-bg);
+}
+
+.page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 24rpx 32rpx calc(56rpx + env(safe-area-inset-bottom));
+}
+
+/* ---------- 月份切换 ---------- */
+.month-bar {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.month-button {
+  flex-shrink: 0;
+  height: 72rpx;
+  padding: 0 20rpx;
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 26rpx;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.month-button-hover {
+  background: var(--primary-light);
+}
+
+.month-button-disabled {
+  opacity: 0.4;
+}
+
+.month-title {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: 30rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+}
+
+.month-title .iconfont {
+  color: var(--primary-dark);
+  font-size: 32rpx;
+  line-height: 1;
+}
+
+/* ---------- 状态 ---------- */
+.state-card {
+  margin-top: 24rpx;
+  padding: 64rpx 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.error-card {
+  background: var(--danger-light);
+  border-color: var(--danger-40);
+}
+
+.error-text {
+  color: var(--danger-dark);
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+.retry-button {
+  width: 260rpx !important;
+  height: 88rpx;
+  line-height: 84rpx;
+  margin: 28rpx auto 0;
+  padding: 0 24rpx;
+  border: 2rpx solid var(--primary-color);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  color: var(--primary-dark);
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.retry-button::after {
+  border: none;
+}
+
+.skeleton-stack {
+  padding-top: 4rpx;
+}
+
+.skeleton-card {
+  height: 240rpx;
+  margin-top: 24rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% { opacity: 0.55; }
+  50% { opacity: 1; }
+  100% { opacity: 0.55; }
+}
+
+.empty-icon {
+  color: var(--text-tertiary);
+  font-size: 64rpx;
+  line-height: 1;
+}
+
+.empty-text {
+  margin-top: 16rpx;
+  color: var(--text-primary);
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.empty-hint {
+  margin-top: 8rpx;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+}
+
+/* ---------- 卡片 ---------- */
+.card {
+  margin-top: 24rpx;
+  padding: 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.card-title {
+  color: var(--text-primary);
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* ---------- 评分概览 ---------- */
+.score-card {
+  display: flex;
+  align-items: stretch;
+  gap: 24rpx;
+}
+
+.score-main {
+  flex: 1;
+  min-width: 0;
+  padding: 24rpx;
+  border-radius: var(--radius-md);
+  background: var(--primary-light);
+  border: 4rpx solid var(--primary-30);
+  text-align: center;
+}
+
+.grade-s {
+  border-color: var(--color-emerald);
+}
+
+.grade-a {
+  border-color: var(--primary-color);
+}
+
+.grade-b {
+  border-color: var(--warn-color);
+}
+
+.grade-c,
+.grade-d {
+  border-color: var(--danger-color);
+}
+
+.grade-none {
+  border-color: var(--gray-30);
+}
+
+.score-label {
+  color: var(--text-secondary);
+  font-size: 24rpx;
+}
+
+.score-value {
+  margin-top: 8rpx;
+  color: var(--text-primary);
+  font-size: 64rpx;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.score-grade {
+  margin-top: 4rpx;
+  color: var(--text-secondary);
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.score-side {
+  flex-shrink: 0;
+  width: 200rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.score-item {
+  flex: 1;
+  padding: 16rpx;
+  border-radius: var(--radius-md);
+  background: var(--main-content-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.score-item-value {
+  color: var(--text-primary);
+  font-size: 36rpx;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.score-item-label {
+  margin-top: 4rpx;
+  color: var(--text-tertiary);
+  font-size: 22rpx;
+}
+
+/* ---------- 等级变化 ---------- */
+.level-banner {
+  margin-top: 24rpx;
+  padding: 20rpx 24rpx;
+  border-radius: var(--radius-md);
+  background: var(--success-light);
+  color: var(--color-emerald);
+  font-size: 26rpx;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+/* ---------- 统计网格 ---------- */
+.stats-grid {
+  margin-top: 20rpx;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16rpx;
+}
+
+.stat-item {
+  padding: 20rpx;
+  border-radius: var(--radius-md);
+  background: var(--main-content-bg);
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.stat-icon {
+  flex-shrink: 0;
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: var(--radius-md);
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tone-danger {
+  background: var(--danger-light);
+  color: var(--danger-dark);
+}
+
+.tone-warn {
+  background: var(--warning-light);
+  color: var(--warn-dark);
+}
+
+.tone-eco {
+  background: var(--success-light);
+  color: var(--color-emerald);
+}
+
+.tone-primary {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+}
+
+.stat-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.stat-value {
+  color: var(--text-primary);
+  font-size: 32rpx;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.stat-unit {
+  margin-left: 4rpx;
+  color: var(--text-secondary);
+  font-size: 22rpx;
+  font-weight: 500;
+}
+
+.stat-label {
+  margin-top: 4rpx;
+  color: var(--text-tertiary);
+  font-size: 22rpx;
+}
+
+/* ---------- 新徽章 ---------- */
+.badge-list {
+  margin-top: 20rpx;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24rpx;
+}
+
+.badge-item {
+  width: 128rpx;
+  text-align: center;
+}
+
+.badge-icon {
+  width: 96rpx;
+  height: 96rpx;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.badge-name {
+  margin-top: 10rpx;
+  color: var(--text-secondary);
+  font-size: 22rpx;
+  line-height: 1.4;
+}
+
+.badge-reward {
+  margin-top: 4rpx;
+  color: var(--color-emerald);
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.viewed-hint {
+  margin-top: 24rpx;
+  text-align: center;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+}

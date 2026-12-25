@@ -1,0 +1,85 @@
+<view class="page">
+  <view class="month-bar">
+    <view class="month-button {{canGoPrev ? '' : 'month-button-disabled'}}" hover-class="month-button-hover" bindtap="handlePrevMonth">
+      <text class="iconfont icon-chevron-left"></text>
+      <text>上月</text>
+    </view>
+    <view class="month-title">
+      <text class="iconfont icon-calendar"></text>
+      <text>{{displayMonth}}</text>
+    </view>
+    <view class="month-button {{canGoNext ? '' : 'month-button-disabled'}}" hover-class="month-button-hover" bindtap="handleNextMonth">
+      <text>下月</text>
+      <text class="iconfont icon-chevron-right"></text>
+    </view>
+  </view>
+
+  <view wx:if="{{loadError && !loaded}}" class="state-card error-card">
+    <view class="error-text">{{loadError}}</view>
+    <button class="retry-button" hover-class="tap-hover" bindtap="handleRetry">重新加载</button>
+  </view>
+
+  <view wx:if="{{!loaded && loading}}" class="skeleton-stack">
+    <view class="skeleton-card"></view>
+    <view class="skeleton-card"></view>
+  </view>
+
+  <block wx:if="{{loaded}}">
+    <view wx:if="{{!hasReport}}" class="state-card">
+      <text class="iconfont icon-calendar empty-icon"></text>
+      <view class="empty-text">该月暂无报告数据</view>
+      <view class="empty-hint">报告在次月生成，可先查看其他月份</view>
+    </view>
+
+    <block wx:else>
+      <view class="card score-card">
+        <view class="score-main grade-{{scoreGradeClass}}">
+          <view class="score-label">月平均保鲜评分</view>
+          <view class="score-value">{{avgScoreText}}</view>
+          <view class="score-grade">{{scoreGrade}}</view>
+        </view>
+        <view class="score-side">
+          <view class="score-item">
+            <view class="score-item-value">{{maxScoreText}}</view>
+            <view class="score-item-label">最高评分</view>
+          </view>
+          <view class="score-item">
+            <view class="score-item-value">{{minScoreText}}</view>
+            <view class="score-item-label">最低评分</view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{levelChangeText}}" class="level-banner">
+        <text class="iconfont icon-trending"></text>
+        <text>{{levelChangeText}}</text>
+      </view>
+
+      <view class="card">
+        <view class="card-title">本月数据</view>
+        <view class="stats-grid">
+          <view wx:for="{{stats}}" wx:key="key" class="stat-item">
+            <view class="stat-icon tone-{{item.tone}}"><text class="iconfont {{item.iconClass}}"></text></view>
+            <view class="stat-info">
+              <view class="stat-value">{{item.value}}<text wx:if="{{item.unit}}" class="stat-unit">{{item.unit}}</text></view>
+              <view class="stat-label">{{item.label}}</view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{newBadges.length}}" class="card">
+        <view class="card-title">本月新获得徽章</view>
+        <view class="badge-list">
+          <view wx:for="{{newBadges}}" wx:key="code" class="badge-item">
+            <view class="badge-icon"><text class="iconfont {{item.iconClass}}"></text></view>
+            <view class="badge-name">{{item.name}}</view>
+            <view class="badge-reward">{{item.expReward}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="viewed-hint">{{viewed ? "已查看过本月报告" : "首次查看可获得经验奖励"}}</view>
+    </block>
+  </block>
+</view>

@@ -19,6 +19,9 @@
     "pages/user/achievement",
     "pages/user/badges",
     "pages/user/exp-log",
+    "pages/user/monthly-report",
+    "pages/user/achievement-settings",
+    "pages/user/freshness-score",
     "pages/user/about"
   ],
   "window": {

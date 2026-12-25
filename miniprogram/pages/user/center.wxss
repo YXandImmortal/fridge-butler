@@ -143,6 +143,22 @@ page {
   gap: 10rpx;
 }
 
+.restore-row {
+  margin-top: 14rpx;
+  padding: 10rpx 16rpx;
+  border-radius: var(--radius-sm);
+  background: var(--primary-10);
+  color: var(--primary-dark);
+  font-size: 24rpx;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.restore-row-hover {
+  opacity: 0.8;
+}
+
 .status-tag,
 .mock-tag {
   padding: 4rpx 14rpx;

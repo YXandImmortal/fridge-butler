@@ -255,6 +255,18 @@ Page({
     wx.navigateTo({ url: "/pages/user/exp-log" });
   },
 
+  handleOpenMonthlyReport() {
+    wx.navigateTo({ url: "/pages/user/monthly-report" });
+  },
+
+  handleOpenSettings() {
+    wx.navigateTo({ url: "/pages/user/achievement-settings" });
+  },
+
+  handleOpenScore() {
+    wx.navigateTo({ url: "/pages/user/freshness-score" });
+  },
+
   resolveErrorMessage(error: unknown, fallback: string): string {
     if (error instanceof Error && error.message) {
       return error.message;
