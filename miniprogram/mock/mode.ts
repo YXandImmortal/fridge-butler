@@ -1,4 +1,5 @@
 import { MOCK_ENABLED_STORAGE_KEY } from "../config/index";
+import { MOCK_MODE_ENABLED } from "../config/mock";
 
 type MiniProgramEnvVersion = "develop" | "trial" | "release";
 
@@ -15,10 +16,10 @@ function getEnvVersion(): MiniProgramEnvVersion {
 }
 
 /**
- * 是否允许使用 Mock 走查模式（仅开发环境可用）。
+ * 是否允许使用 Mock 走查模式（配置开关开启，且仅开发环境可用）。
  */
 export function isMockAvailable(): boolean {
-  return getEnvVersion() === "develop";
+  return MOCK_MODE_ENABLED && getEnvVersion() === "develop";
 }
 
 /**
