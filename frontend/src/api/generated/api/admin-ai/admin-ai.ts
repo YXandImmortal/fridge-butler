@@ -8,6 +8,7 @@
 import type {
   AdminAiGetUsageParams,
   AiConfigUpdateRequest,
+  ResultAiConfigOverviewVO,
   ResultAiConfigVO,
   ResultAiUsageStatsVO,
   ResultListAiProviderVO
@@ -21,17 +22,27 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
   export const adminAiGetConfig = (
 
- options?: SecondParameter<typeof orvalRequest<ResultAiConfigVO>>,) => {
-      return orvalRequest<ResultAiConfigVO>(
+ options?: SecondParameter<typeof orvalRequest<ResultAiConfigOverviewVO>>,) => {
+      return orvalRequest<ResultAiConfigOverviewVO>(
       {url: `/admin/ai/config`, method: 'GET'
     },
       options);
     }
-  export const adminAiUpdateConfig = (
+  export const adminAiUpdateChatConfig = (
     aiConfigUpdateRequest: AiConfigUpdateRequest,
  options?: SecondParameter<typeof orvalRequest<ResultAiConfigVO>>,) => {
       return orvalRequest<ResultAiConfigVO>(
-      {url: `/admin/ai/config`, method: 'PUT',
+      {url: `/admin/ai/config/chat`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: aiConfigUpdateRequest
+    },
+      options);
+    }
+  export const adminAiUpdateVisionConfig = (
+    aiConfigUpdateRequest: AiConfigUpdateRequest,
+ options?: SecondParameter<typeof orvalRequest<ResultAiConfigVO>>,) => {
+      return orvalRequest<ResultAiConfigVO>(
+      {url: `/admin/ai/config/vision`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: aiConfigUpdateRequest
     },
@@ -55,6 +66,7 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
       options);
     }
   export type AdminAiGetConfigResult = NonNullable<Awaited<ReturnType<typeof adminAiGetConfig>>>
-export type AdminAiUpdateConfigResult = NonNullable<Awaited<ReturnType<typeof adminAiUpdateConfig>>>
+export type AdminAiUpdateChatConfigResult = NonNullable<Awaited<ReturnType<typeof adminAiUpdateChatConfig>>>
+export type AdminAiUpdateVisionConfigResult = NonNullable<Awaited<ReturnType<typeof adminAiUpdateVisionConfig>>>
 export type AdminAiListProvidersResult = NonNullable<Awaited<ReturnType<typeof adminAiListProviders>>>
 export type AdminAiGetUsageResult = NonNullable<Awaited<ReturnType<typeof adminAiGetUsage>>>

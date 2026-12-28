@@ -216,6 +216,30 @@ export interface AdminUserVO {
   username?: string;
 }
 
+export type AiConfigVOProvider = typeof AiConfigVOProvider[keyof typeof AiConfigVOProvider];
+
+
+export const AiConfigVOProvider = {
+  DEEPSEEK: 'DEEPSEEK',
+  QWEN: 'QWEN',
+  OPENAI: 'OPENAI',
+} as const;
+
+export interface AiConfigVO {
+  apiKeyMasked?: string;
+  baseUrl?: string;
+  hasApiKey?: boolean;
+  model?: string;
+  provider?: AiConfigVOProvider;
+  providerName?: string;
+  usingDefault?: boolean;
+}
+
+export interface AiConfigOverviewVO {
+  chat?: AiConfigVO;
+  vision?: AiConfigVO;
+}
+
 export type AiConfigUpdateRequestProvider = typeof AiConfigUpdateRequestProvider[keyof typeof AiConfigUpdateRequestProvider];
 
 
@@ -239,24 +263,6 @@ export interface AiConfigUpdateRequest {
   provider: AiConfigUpdateRequestProvider;
 }
 
-export type AiConfigVOProvider = typeof AiConfigVOProvider[keyof typeof AiConfigVOProvider];
-
-
-export const AiConfigVOProvider = {
-  DEEPSEEK: 'DEEPSEEK',
-  QWEN: 'QWEN',
-  OPENAI: 'OPENAI',
-} as const;
-
-export interface AiConfigVO {
-  apiKeyMasked?: string;
-  baseUrl?: string;
-  hasApiKey?: boolean;
-  model?: string;
-  provider?: AiConfigVOProvider;
-  providerName?: string;
-}
-
 export type AiProviderVOProvider = typeof AiProviderVOProvider[keyof typeof AiProviderVOProvider];
 
 
@@ -271,6 +277,7 @@ export interface AiProviderVO {
   models?: string[];
   provider?: AiProviderVOProvider;
   providerName?: string;
+  visionCapable?: boolean;
 }
 
 export interface AiRequestTrendVO {
@@ -305,8 +312,46 @@ export interface BindEmailRequest {
      * @maxLength 6
      */
   captcha: string;
+  confirmMerge?: boolean;
   /** @minLength 1 */
   email: string;
+}
+
+export interface LoginVO {
+  avatar?: string;
+  badgesUnlocked?: BadgeUnlockInfo[];
+  createTime?: string;
+  dailyExpLimit?: number;
+  dailyExpToday?: number;
+  email?: string;
+  expGained?: number;
+  expireTime?: number;
+  guideCompleted?: boolean;
+  isActivated?: boolean;
+  level?: LevelInfoVO;
+  leveledUp?: boolean;
+  mobile?: string;
+  needActivation?: boolean;
+  rememberMe?: boolean;
+  requirePasswordChange?: boolean;
+  roleCode?: string;
+  roleId?: number;
+  roleName?: string;
+  token?: string;
+  userId?: number;
+  username?: string;
+}
+
+export interface BindEmailResultVO {
+  badgesUnlocked?: BadgeUnlockInfo[];
+  currentLevel?: number;
+  dailyExpLimit?: number;
+  dailyExpToday?: number;
+  expGained?: number;
+  level?: LevelInfoVO;
+  leveledUp?: boolean;
+  login?: LoginVO;
+  merged?: boolean;
 }
 
 export interface FridgeCapacityRateVO {
@@ -580,6 +625,41 @@ export interface ItemCreateVO {
   leveledUp?: boolean;
 }
 
+export interface ItemImageRecognitionItemVO {
+  categoryId?: number;
+  categoryName?: string;
+  itemName?: string;
+  itemNum?: number;
+  productionDate?: string;
+  remark?: string;
+  shelfLifeDays?: number;
+  storageLocation?: string;
+  storedDate?: string;
+  unitId?: number;
+  unitName?: string;
+  unitTypeName?: string;
+}
+
+export interface ItemImageRecognitionRequest {
+  fridgeId?: number;
+  /**
+     * @minLength 0
+     * @maxLength 6000000
+     */
+  imageBase64: string;
+  /**
+     * @minLength 0
+     * @maxLength 50
+     */
+  imageMimeType?: string;
+}
+
+export interface ItemImageRecognitionVO {
+  items?: ItemImageRecognitionItemVO[];
+  message?: string;
+  valid?: boolean;
+}
+
 export interface ItemRecommendationRequest {
   fridgeId?: number;
   /**
@@ -720,30 +800,6 @@ export interface LoginRequest {
   /** @minLength 1 */
   password: string;
   rememberMe?: boolean;
-}
-
-export interface LoginVO {
-  avatar?: string;
-  badgesUnlocked?: BadgeUnlockInfo[];
-  createTime?: string;
-  dailyExpLimit?: number;
-  dailyExpToday?: number;
-  email?: string;
-  expGained?: number;
-  expireTime?: number;
-  guideCompleted?: boolean;
-  isActivated?: boolean;
-  level?: LevelInfoVO;
-  leveledUp?: boolean;
-  mobile?: string;
-  needActivation?: boolean;
-  rememberMe?: boolean;
-  requirePasswordChange?: boolean;
-  roleId?: number;
-  roleName?: string;
-  token?: string;
-  userId?: number;
-  username?: string;
 }
 
 export interface MonthlyReportRewardVO {
@@ -1159,6 +1215,12 @@ export interface ResultAdminUserVO {
   message?: string;
 }
 
+export interface ResultAiConfigOverviewVO {
+  code?: number;
+  data?: AiConfigOverviewVO;
+  message?: string;
+}
+
 export interface ResultAiConfigVO {
   code?: number;
   data?: AiConfigVO;
@@ -1168,6 +1230,12 @@ export interface ResultAiConfigVO {
 export interface ResultAiUsageStatsVO {
   code?: number;
   data?: AiUsageStatsVO;
+  message?: string;
+}
+
+export interface ResultBindEmailResultVO {
+  code?: number;
+  data?: BindEmailResultVO;
   message?: string;
 }
 
@@ -1228,6 +1296,12 @@ export interface ResultFridgeVO {
 export interface ResultItemCreateVO {
   code?: number;
   data?: ItemCreateVO;
+  message?: string;
+}
+
+export interface ResultItemImageRecognitionVO {
+  code?: number;
+  data?: ItemImageRecognitionVO;
   message?: string;
 }
 
@@ -1609,6 +1683,16 @@ export interface ResultUserAchievementOverviewVO {
   message?: string;
 }
 
+export interface UserEmailCaptchaResultVO {
+  willMerge?: boolean;
+}
+
+export interface ResultUserEmailCaptchaResultVO {
+  code?: number;
+  data?: UserEmailCaptchaResultVO;
+  message?: string;
+}
+
 export interface UserInfoVO {
   avatar?: string;
   createTime?: string;
@@ -1616,6 +1700,7 @@ export interface UserInfoVO {
   guideCompleted?: boolean;
   isActivated?: boolean;
   mobile?: string;
+  roleCode?: string;
   roleName?: string;
   username?: string;
 }

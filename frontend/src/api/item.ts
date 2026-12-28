@@ -14,6 +14,7 @@ import {
     itemListItemCategories,
     itemListItemUnits,
     itemListUnitTypes,
+    itemRecognizeItemImage,
     itemRecommendItemFields,
     itemSearchItems,
     itemTakeOutItem,
@@ -27,6 +28,7 @@ import type {
     ItemCategoryCreateRequest,
     ItemCategoryUpdateRequest,
     ItemCreateRequest,
+    ItemImageRecognitionRequest,
     ItemRecommendationRequest,
     ItemSearchRequest,
     ItemTakeOutRequest,
@@ -73,6 +75,14 @@ export function recommendItem(itemName: string, fridgeId?: number) {
         request.fridgeId = fridgeId
     }
     return itemRecommendItemFields(request)
+}
+
+/**
+ * 图片识别物品（AI 识别图片中的物品，返回需要用户核对的结果）
+ * @param data 图片识别请求（base64 图片与 MIME 类型）
+ */
+export function recognizeItemImage(data: ItemImageRecognitionRequest) {
+    return itemRecognizeItemImage(data)
 }
 
 /**

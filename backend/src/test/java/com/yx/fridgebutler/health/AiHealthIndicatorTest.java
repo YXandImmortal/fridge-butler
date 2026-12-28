@@ -1,5 +1,6 @@
 package com.yx.fridgebutler.health;
 
+import com.yx.fridgebutler.enums.AiScene;
 import com.yx.fridgebutler.enums.AiProvider;
 import com.yx.fridgebutler.repository.AiRequestLogRepository;
 import com.yx.fridgebutler.service.AdminSystemService;
@@ -53,7 +54,7 @@ class AiHealthIndicatorTest {
     void disabledWhenApiKeyMissing() {
         when(adminSystemService.getSystemConfig())
                 .thenReturn(SystemConfigVO.builder().aiChatOpen(true).build());
-        when(aiConfigService.getConfig()).thenReturn(AiConfigVO.builder()
+        when(aiConfigService.getConfig(AiScene.CHAT)).thenReturn(AiConfigVO.builder()
                 .provider(AiProvider.DEEPSEEK)
                 .model("deepseek-v4-pro")
                 .hasApiKey(false)
@@ -71,7 +72,7 @@ class AiHealthIndicatorTest {
     void disabledWhenModelBlank() {
         when(adminSystemService.getSystemConfig())
                 .thenReturn(SystemConfigVO.builder().aiChatOpen(true).build());
-        when(aiConfigService.getConfig()).thenReturn(AiConfigVO.builder()
+        when(aiConfigService.getConfig(AiScene.CHAT)).thenReturn(AiConfigVO.builder()
                 .provider(AiProvider.DEEPSEEK)
                 .model("  ")
                 .hasApiKey(true)
@@ -159,7 +160,7 @@ class AiHealthIndicatorTest {
     private void stubConfiguredAi() {
         when(adminSystemService.getSystemConfig())
                 .thenReturn(SystemConfigVO.builder().aiChatOpen(true).build());
-        when(aiConfigService.getConfig()).thenReturn(AiConfigVO.builder()
+        when(aiConfigService.getConfig(AiScene.CHAT)).thenReturn(AiConfigVO.builder()
                 .provider(AiProvider.DEEPSEEK)
                 .model("deepseek-v4-pro")
                 .hasApiKey(true)

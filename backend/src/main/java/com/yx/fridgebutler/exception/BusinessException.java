@@ -604,6 +604,34 @@ public class BusinessException extends RuntimeException {
         );
     }
 
+    /**
+     * 创建图片数据无效异常（携带详细原因）
+     *
+     * @param detail 详细原因
+     * @return 图片数据无效业务异常
+     */
+    public static BusinessException itemImageInvalid(String detail) {
+        return new BusinessException(
+                ResultCode.ITEM_IMAGE_INVALID.getCode(),
+                ResultCode.ITEM_IMAGE_INVALID.getHttpStatus(),
+                ResultCode.ITEM_IMAGE_INVALID.getMessage() + ": " + detail
+        );
+    }
+
+    /**
+     * 创建图片识别每日次数超限异常
+     *
+     * @param dailyLimit 每日上限次数
+     * @return 次数超限业务异常
+     */
+    public static BusinessException itemImageQuotaExceeded(int dailyLimit) {
+        return new BusinessException(
+                ResultCode.ITEM_IMAGE_QUOTA_EXCEEDED.getCode(),
+                ResultCode.ITEM_IMAGE_QUOTA_EXCEEDED.getHttpStatus(),
+                ResultCode.ITEM_IMAGE_QUOTA_EXCEEDED.getMessage() + "（每日 " + dailyLimit + " 次）"
+        );
+    }
+
     // ======================== 采购助手相关 ========================
 
     /**

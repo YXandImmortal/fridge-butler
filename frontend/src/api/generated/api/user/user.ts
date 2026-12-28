@@ -7,8 +7,10 @@
  */
 import type {
   BindEmailRequest,
+  ResultBindEmailResultVO,
   ResultBoolean,
   ResultExpActionResultVO,
+  ResultUserEmailCaptchaResultVO,
   ResultUserInfoVO,
   ResultVoid,
   UserChangePasswordRequest,
@@ -36,8 +38,8 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
     }
   export const userBindEmail = (
     bindEmailRequest: BindEmailRequest,
- options?: SecondParameter<typeof orvalRequest<ResultExpActionResultVO>>,) => {
-      return orvalRequest<ResultExpActionResultVO>(
+ options?: SecondParameter<typeof orvalRequest<ResultBindEmailResultVO>>,) => {
+      return orvalRequest<ResultBindEmailResultVO>(
       {url: `/user/email`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: bindEmailRequest
@@ -54,8 +56,8 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
     }
   export const userSendBindEmailCaptcha = (
     userEmailCaptchaRequest: UserEmailCaptchaRequest,
- options?: SecondParameter<typeof orvalRequest<ResultVoid>>,) => {
-      return orvalRequest<ResultVoid>(
+ options?: SecondParameter<typeof orvalRequest<ResultUserEmailCaptchaResultVO>>,) => {
+      return orvalRequest<ResultUserEmailCaptchaResultVO>(
       {url: `/user/email/captcha`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: userEmailCaptchaRequest

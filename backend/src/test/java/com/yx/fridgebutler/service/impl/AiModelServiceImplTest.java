@@ -1,6 +1,7 @@
 package com.yx.fridgebutler.service.impl;
 
 import com.yx.fridgebutler.dto.ai.AiRuntimeConfig;
+import com.yx.fridgebutler.dto.aimodel.AiModelChatContentPart;
 import com.yx.fridgebutler.dto.aimodel.AiModelChatMessage;
 import com.yx.fridgebutler.dto.aimodel.AiModelChatRequest;
 import com.yx.fridgebutler.enums.AiProvider;
@@ -114,6 +115,32 @@ class AiModelServiceImplTest {
     }
 
     @Test
+    void multimodalMessageIsSerializedAsContentArray() {
+        AiProvider provider = AiProvider.QWEN;
+        useProvider(provider);
+        server.expect(requestTo(provider.getBaseUrl() + "/chat/completions"))
+                .andExpect(jsonPath("$.messages[0].content").value("纯文本"))
+                .andExpect(jsonPath("$.messages[1].content[0].type").value("text"))
+                .andExpect(jsonPath("$.messages[1].content[0].text").value("识别图片"))
+                .andExpect(jsonPath("$.messages[1].content[1].type").value("image_url"))
+                .andExpect(jsonPath("$.messages[1].content[1].image_url.url").value("data:image/png;base64,AAA"))
+                .andExpect(jsonPath("$.messages[1].parts").doesNotExist())
+                .andRespond(withSuccess(chatResponse("识别完成"), MediaType.APPLICATION_JSON));
+        AiModelChatRequest request = AiModelChatRequest.builder()
+                .messages(List.of(
+                        AiModelChatMessage.builder().role("system").content("纯文本").build(),
+                        AiModelChatMessage.builder().role("user")
+                                .parts(List.of(
+                                        AiModelChatContentPart.ofText("识别图片"),
+                                        AiModelChatContentPart.ofImage("data:image/png;base64,AAA")))
+                                .build()))
+                .build();
+
+        assertEquals("识别完成", deepSeekService.chat(request));
+        server.verify();
+    }
+
+    @Test
     void streamIsParsedAndRecordedOnce() {
         AiProvider provider = AiProvider.DEEPSEEK;
         useProvider(provider);
@@ -188,7 +215,7 @@ class AiModelServiceImplTest {
 
     @Test
     void missingConfigurationDoesNotCreateRequestRecord() {
-        when(aiConfigService.getRuntimeConfig()).thenThrow(BusinessException.aiConfigError("缺少密钥"));
+        when(aiConfigService.getRuntimeConfig(any())).thenThrow(BusinessException.aiConfigError("缺少密钥"));
 
         assertThrows(BusinessException.class, () -> deepSeekService.chat(chatRequest()));
         verifyNoInteractions(requestStatsService);
@@ -196,7 +223,7 @@ class AiModelServiceImplTest {
     }
 
     private void useProvider(AiProvider provider) {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(new AiRuntimeConfig(
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(new AiRuntimeConfig(
                 provider, provider.getBaseUrl(), provider.getDefaultModel(), "sk-test", 0.7, 4096));
     }
 

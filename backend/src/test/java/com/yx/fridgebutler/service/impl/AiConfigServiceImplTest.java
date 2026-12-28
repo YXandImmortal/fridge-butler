@@ -1,6 +1,7 @@
 package com.yx.fridgebutler.service.impl;
 
 import cn.hutool.json.JSONUtil;
+import com.yx.fridgebutler.enums.AiScene;
 import com.yx.fridgebutler.dto.admin.AiConfigUpdateRequest;
 import com.yx.fridgebutler.dto.ai.AiRuntimeConfig;
 import com.yx.fridgebutler.dto.ai.AiStoredConfig;
@@ -21,6 +22,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Optional;
 
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -50,9 +52,9 @@ class AiConfigServiceImplTest {
 
     @Test
     void fallsBackToLegacyDeepSeekConfig() {
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.empty());
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.empty());
 
-        AiConfigVO result = aiConfigService.getConfig();
+        AiConfigVO result = aiConfigService.getConfig(AiScene.CHAT);
 
         assertEquals(AiProvider.DEEPSEEK, result.getProvider());
         assertEquals("deepseek-v4-pro", result.getModel());
@@ -65,10 +67,10 @@ class AiConfigServiceImplTest {
     void blankKeyPreservesCurrentProviderCiphertext() {
         AiStoredConfig stored = storedConfig(AiProvider.QWEN, "qwen3.7-plus", "encrypted", "****cret");
         SysConfig entity = configEntity(stored);
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.of(entity));
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.of(entity));
         AiConfigUpdateRequest request = updateRequest(AiProvider.QWEN, "qwen3.8-max", "");
 
-        AiConfigVO result = aiConfigService.updateConfig(request);
+        AiConfigVO result = aiConfigService.updateConfig(AiScene.CHAT, request);
 
         assertEquals("qwen3.8-max", result.getModel());
         assertTrue(result.isHasApiKey());
@@ -81,11 +83,11 @@ class AiConfigServiceImplTest {
 
     @Test
     void newKeyIsEncryptedAndNeverReturnedOrStoredAsPlaintext() {
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.empty());
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.empty());
         when(apiKeyCipher.encrypt("sk-qwen-secret")).thenReturn("encrypted-value");
         AiConfigUpdateRequest request = updateRequest(AiProvider.QWEN, "qwen3.7-plus", "sk-qwen-secret");
 
-        AiConfigVO result = aiConfigService.updateConfig(request);
+        AiConfigVO result = aiConfigService.updateConfig(AiScene.CHAT, request);
 
         assertEquals("****cret", result.getApiKeyMasked());
         ArgumentCaptor<SysConfig> captor = ArgumentCaptor.forClass(SysConfig.class);
@@ -100,20 +102,20 @@ class AiConfigServiceImplTest {
     @Test
     void switchingProviderRequiresNewKey() {
         SysConfig entity = configEntity(storedConfig(AiProvider.DEEPSEEK, "deepseek-v4-pro", "encrypted", "****1234"));
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.of(entity));
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.of(entity));
 
         assertThrows(BusinessException.class,
-                () -> aiConfigService.updateConfig(updateRequest(AiProvider.QWEN, "qwen3.7-plus", "")));
+                () -> aiConfigService.updateConfig(AiScene.CHAT, updateRequest(AiProvider.QWEN, "qwen3.7-plus", "")));
         verify(sysConfigRepository, never()).save(any());
     }
 
     @Test
     void runtimeConfigDecryptsSavedKey() {
         SysConfig entity = configEntity(storedConfig(AiProvider.OPENAI, "gpt-6-luna", "encrypted", "****1234"));
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.of(entity));
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.of(entity));
         when(apiKeyCipher.decrypt("encrypted")).thenReturn("sk-openai-1234");
 
-        AiRuntimeConfig result = aiConfigService.getRuntimeConfig();
+        AiRuntimeConfig result = aiConfigService.getRuntimeConfig(AiScene.CHAT);
 
         assertEquals(AiProvider.OPENAI, result.getProvider());
         assertEquals("gpt-6-luna", result.getModel());

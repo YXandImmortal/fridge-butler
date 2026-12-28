@@ -63,6 +63,12 @@
               AI帮我添加
             </LogoButton>
             <el-tooltip :disabled="hasFridgeId" content="请选择冰箱" placement="top">
+              <CustomButton type="primary" :disabled="!hasFridgeId" @click="openImageImportDialog">
+                <i class="iconfont icon-image-plus"/>
+                图片入库
+              </CustomButton>
+            </el-tooltip>
+            <el-tooltip :disabled="hasFridgeId" content="请选择冰箱" placement="top">
               <CustomButton type="primary" :disabled="!hasFridgeId" @click="openItemNameDialog">
                 <i class="iconfont icon-item"/>
                 添加物品
@@ -309,6 +315,15 @@
         @submit="handleItemNameSubmit"
     />
 
+    <!-- 图片入库弹窗 -->
+    <ItemImageImportDialog
+        v-model:visible="showImageImportDialog"
+        :category-list="categoryList"
+        :unit-list="unitList"
+        :fridge-id="currentFridgeId"
+        @success="handleImageImportSuccess"
+    />
+
     <!-- 添加物品弹窗 -->
     <ItemDetailDialog
         v-model:visible="showCreateDialog"
@@ -383,6 +398,7 @@ import CustomSelect from '@/components/ui/CustomSelect.vue'
 import SortControl from '@/components/form/SortControl.vue'
 import SearchBar from '@/components/form/SearchBar.vue'
 import ItemDetailDialog from '@/components/item/ItemDetailDialog.vue'
+import ItemImageImportDialog from '@/components/item/ItemImageImportDialog.vue'
 import ItemTakeOutDialog from '@/components/item/ItemTakeOutDialog.vue'
 import BatchItemTakeOutDialog from '@/components/item/BatchItemTakeOutDialog.vue'
 import InputDialog from '@/components/ui/InputDialog.vue'
@@ -462,6 +478,7 @@ const showItemNameDialog = ref(false)
 const itemNameDialogLoading = ref(false)
 const pendingRecommend = ref<any>(null)
 const showBatchTakeOutDialog = ref(false)
+const showImageImportDialog = ref(false)
 
 // 存储每行的 popover 实例
 const popoverRefs = ref<any>({})
@@ -758,6 +775,17 @@ const handleItemNameSubmit = async ({value}: any) => {
   }
   showItemNameDialog.value = false
   showCreateDialog.value = true
+}
+
+// 打开图片入库弹窗
+const openImageImportDialog = () => {
+  showImageImportDialog.value = true
+}
+
+// 图片入库成功后刷新物品列表与容量
+const handleImageImportSuccess = () => {
+  fetchItems()
+  fetchCapacityStats()
 }
 
 // AI 帮我添加

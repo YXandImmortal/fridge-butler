@@ -1,9 +1,11 @@
 package com.yx.fridgebutler.controller;
 
 import com.yx.fridgebutler.dto.admin.AiConfigUpdateRequest;
+import com.yx.fridgebutler.enums.AiScene;
 import com.yx.fridgebutler.service.AiConfigService;
 import com.yx.fridgebutler.service.AiRequestStatsService;
 import com.yx.fridgebutler.vo.Result;
+import com.yx.fridgebutler.vo.admin.AiConfigOverviewVO;
 import com.yx.fridgebutler.vo.admin.AiConfigVO;
 import com.yx.fridgebutler.vo.admin.AiProviderVO;
 import com.yx.fridgebutler.vo.admin.AiUsageStatsVO;
@@ -17,7 +19,7 @@ import java.util.List;
 
 /**
  * 超级管理员 AI 配置与用量统计接口。
- * <p>提供 AI 厂商列表、全局 AI 配置读取与更新、模型调用用量统计查询接口。</p>
+ * <p>提供 AI 厂商列表、对话与视觉识别两个场景的 AI 配置读取与更新、模型调用用量统计查询接口。</p>
  */
 @Slf4j
 @RestController
@@ -44,25 +46,40 @@ public class AdminAiController {
     }
 
     /**
-     * 查询当前全局 AI 配置（API 密钥仅返回脱敏信息）。
+     * 查询对话与视觉识别两个场景当前生效的 AI 配置（API 密钥仅返回脱敏信息）。
      *
-     * @return 当前 AI 配置
+     * @return 两个场景的 AI 配置
      */
     @GetMapping("/config")
-    public Result<AiConfigVO> getConfig() {
-        return Result.success(aiConfigService.getConfig());
+    public Result<AiConfigOverviewVO> getConfig() {
+        return Result.success(AiConfigOverviewVO.builder()
+                .chat(aiConfigService.getConfig(AiScene.CHAT))
+                .vision(aiConfigService.getConfig(AiScene.VISION))
+                .build());
     }
 
     /**
-     * 更新全局 AI 配置（厂商、模型与可选的新 API 密钥）。
+     * 更新对话场景的 AI 配置（厂商、模型与可选的新 API 密钥）。
      *
      * @param request 配置更新请求
-     * @return 更新后的 AI 配置
+     * @return 更新后的对话场景配置
      */
-    @PutMapping("/config")
-    public Result<AiConfigVO> updateConfig(@Valid @RequestBody AiConfigUpdateRequest request) {
-        log.info("管理员更新 AI 配置，厂商：{}，模型：{}", request.getProvider(), request.getModel());
-        return Result.success(aiConfigService.updateConfig(request));
+    @PutMapping("/config/chat")
+    public Result<AiConfigVO> updateChatConfig(@Valid @RequestBody AiConfigUpdateRequest request) {
+        log.info("管理员更新对话场景 AI 配置，厂商：{}，模型：{}", request.getProvider(), request.getModel());
+        return Result.success(aiConfigService.updateConfig(AiScene.CHAT, request));
+    }
+
+    /**
+     * 更新视觉识别场景的 AI 配置（厂商、模型与可选的新 API 密钥）。
+     *
+     * @param request 配置更新请求
+     * @return 更新后的视觉识别场景配置
+     */
+    @PutMapping("/config/vision")
+    public Result<AiConfigVO> updateVisionConfig(@Valid @RequestBody AiConfigUpdateRequest request) {
+        log.info("管理员更新视觉识别场景 AI 配置，厂商：{}，模型：{}", request.getProvider(), request.getModel());
+        return Result.success(aiConfigService.updateConfig(AiScene.VISION, request));
     }
 
     /**

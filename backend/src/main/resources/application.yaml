@@ -132,6 +132,26 @@ ai:
   chat:
     max-history-rounds: 10
   config-encryption-key: ${AI_CONFIG_SECRET:}
+  # 全局默认采样参数（所有厂商与场景共用）
+  # 注意：不要配置为空值（留空会导致启动失败），如需覆盖请直接设置环境变量 AI_MODEL_TEMPERATURE / AI_MODEL_MAX_TOKENS
+  model:
+    temperature: 0.7
+    max-tokens: 4096
+  http:
+    # 调用模型接口的连接与读取超时（毫秒）
+    connect-timeout-ms: ${AI_HTTP_CONNECT_TIMEOUT_MS:5000}
+    read-timeout-ms: ${AI_HTTP_READ_TIMEOUT_MS:180000}
+  providers:
+    # 可选：覆盖各厂商接口地址（留空使用枚举默认地址），用于切换地域端点或走代理
+    qwen:
+      base-url: ${AI_QWEN_BASE_URL:}
+    deepseek:
+      base-url: ${AI_DEEPSEEK_BASE_URL:}
+    openai:
+      base-url: ${AI_OPENAI_BASE_URL:}
+  image-recognition:
+    # 单个用户每天可发起的图片识别次数上限，小于等于 0 表示不限制
+    daily-limit: ${AI_IMAGE_RECOGNITION_DAILY_LIMIT:20}
   prompts:
     # 提示词模板外部覆盖目录；为空时仅使用 classpath:prompts 下的内置模板，配置后同名 .md 覆盖内置模板并每 60 秒热刷新
     external-dir: ${AI_PROMPTS_DIR:}
@@ -139,9 +159,11 @@ ai:
 deepseek:
   api-key: ${DEEPSEEK_API_KEY:}
   base-url: https://api.deepseek.com
-  model: deepseek-v4-pro
-  temperature: 0.7
-  max-tokens: 4096
+  model: deepseek-flash
+
+# 通义千问（DashScope）API 密钥；场景选择千问且未在管理端保存密钥时回退到这里
+dashscope:
+  api-key: ${DASHSCOPE_API_KEY:}
 
 # 定时任务 cron 配置（支持环境变量覆盖，时区固定 Asia/Shanghai）
 job:

@@ -1,6 +1,7 @@
 package com.yx.fridgebutler.service.impl;
 
 import cn.hutool.json.JSONUtil;
+import com.yx.fridgebutler.enums.AiScene;
 import com.yx.fridgebutler.dto.admin.AiConfigUpdateRequest;
 import com.yx.fridgebutler.dto.ai.AiRuntimeConfig;
 import com.yx.fridgebutler.dto.ai.AiStoredConfig;
@@ -23,6 +24,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import java.util.List;
 import java.util.Optional;
 
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -84,9 +86,9 @@ class AiConfigServiceImplBranchTest {
         ReflectionTestUtils.setField(aiConfigService, "legacyApiKey", null);
         ReflectionTestUtils.setField(aiConfigService, "legacyModel", "   ");
         ReflectionTestUtils.setField(aiConfigService, "legacyBaseUrl", " https://custom.example.com/v1/ ");
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.empty());
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.empty());
 
-        AiConfigVO result = aiConfigService.getConfig();
+        AiConfigVO result = aiConfigService.getConfig(AiScene.CHAT);
 
         assertThat(result.getProvider()).isEqualTo(AiProvider.DEEPSEEK);
         assertThat(result.getProviderName()).isEqualTo("DeepSeek");
@@ -101,9 +103,9 @@ class AiConfigServiceImplBranchTest {
     void getConfigUsesDefaultBaseUrlAndTrimsLegacyModel() {
         ReflectionTestUtils.setField(aiConfigService, "legacyModel", "  deepseek-chat  ");
         ReflectionTestUtils.setField(aiConfigService, "legacyBaseUrl", "   ");
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.empty());
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.empty());
 
-        AiConfigVO result = aiConfigService.getConfig();
+        AiConfigVO result = aiConfigService.getConfig(AiScene.CHAT);
 
         assertThat(result.getModel()).isEqualTo("deepseek-chat");
         assertThat(result.getBaseUrl()).isEqualTo(AiProvider.DEEPSEEK.getBaseUrl());
@@ -114,9 +116,9 @@ class AiConfigServiceImplBranchTest {
     @Test
     void getConfigReturnsStoredCiphertextMetadata() {
         SysConfig entity = configEntity(storedConfig(AiProvider.OPENAI, "gpt-6-luna", "encrypted", "****1234"));
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.of(entity));
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.of(entity));
 
-        AiConfigVO result = aiConfigService.getConfig();
+        AiConfigVO result = aiConfigService.getConfig(AiScene.CHAT);
 
         assertThat(result.getProvider()).isEqualTo(AiProvider.OPENAI);
         assertThat(result.getProviderName()).isEqualTo("OpenAI");
@@ -130,9 +132,9 @@ class AiConfigServiceImplBranchTest {
     @Test
     void getConfigReturnsEmptyMaskWhenStoredCiphertextHasNoMask() {
         SysConfig entity = configEntity(storedConfig(AiProvider.QWEN, "qwen3.7-plus", "encrypted", null));
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.of(entity));
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.of(entity));
 
-        AiConfigVO result = aiConfigService.getConfig();
+        AiConfigVO result = aiConfigService.getConfig(AiScene.CHAT);
 
         assertThat(result.isHasApiKey()).isTrue();
         assertThat(result.getApiKeyMasked()).isEmpty();
@@ -141,9 +143,9 @@ class AiConfigServiceImplBranchTest {
     @Test
     void getConfigUsesLegacyMaskWhenStoredDeepSeekHasNoCiphertext() {
         SysConfig entity = configEntity(storedConfig(AiProvider.DEEPSEEK, "deepseek-flash", null, null));
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.of(entity));
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.of(entity));
 
-        AiConfigVO result = aiConfigService.getConfig();
+        AiConfigVO result = aiConfigService.getConfig(AiScene.CHAT);
 
         assertThat(result.getProvider()).isEqualTo(AiProvider.DEEPSEEK);
         assertThat(result.getModel()).isEqualTo("deepseek-flash");
@@ -154,9 +156,9 @@ class AiConfigServiceImplBranchTest {
     @Test
     void getConfigOmitsKeyWhenStoredNonDeepSeekHasNoCiphertext() {
         SysConfig entity = configEntity(storedConfig(AiProvider.QWEN, "qwen3.7-plus", "  ", null));
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.of(entity));
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.of(entity));
 
-        AiConfigVO result = aiConfigService.getConfig();
+        AiConfigVO result = aiConfigService.getConfig(AiScene.CHAT);
 
         assertThat(result.getProvider()).isEqualTo(AiProvider.QWEN);
         assertThat(result.isHasApiKey()).isFalse();
@@ -167,9 +169,9 @@ class AiConfigServiceImplBranchTest {
     void getConfigOmitsKeyWhenStoredDeepSeekHasNoCiphertextAndLegacyBlank() {
         ReflectionTestUtils.setField(aiConfigService, "legacyApiKey", "   ");
         SysConfig entity = configEntity(storedConfig(AiProvider.DEEPSEEK, "deepseek-flash", null, null));
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.of(entity));
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.of(entity));
 
-        AiConfigVO result = aiConfigService.getConfig();
+        AiConfigVO result = aiConfigService.getConfig(AiScene.CHAT);
 
         assertThat(result.isHasApiKey()).isFalse();
         assertThat(result.getApiKeyMasked()).isEmpty();
@@ -179,16 +181,16 @@ class AiConfigServiceImplBranchTest {
     void getConfigTreatsNullOrBlankConfigValueAsMissingStoredConfig() {
         SysConfig entity = new SysConfig();
         entity.setConfigKey(CONFIG_KEY);
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.of(entity));
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.of(entity));
 
         entity.setConfigValue(null);
-        AiConfigVO nullValueResult = aiConfigService.getConfig();
+        AiConfigVO nullValueResult = aiConfigService.getConfig(AiScene.CHAT);
         assertThat(nullValueResult.getProvider()).isEqualTo(AiProvider.DEEPSEEK);
         assertThat(nullValueResult.isHasApiKey()).isTrue();
         assertThat(nullValueResult.getApiKeyMasked()).isEqualTo("****1234");
 
         entity.setConfigValue("   ");
-        AiConfigVO blankValueResult = aiConfigService.getConfig();
+        AiConfigVO blankValueResult = aiConfigService.getConfig(AiScene.CHAT);
         assertThat(blankValueResult.getProvider()).isEqualTo(AiProvider.DEEPSEEK);
         assertThat(blankValueResult.isHasApiKey()).isTrue();
         verifyNoInteractions(apiKeyCipher);
@@ -198,27 +200,27 @@ class AiConfigServiceImplBranchTest {
     void getConfigThrowsIncompleteConfigForInvalidStoredFields() {
         SysConfig entity = new SysConfig();
         entity.setConfigKey(CONFIG_KEY);
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.of(entity));
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.of(entity));
         String expectedMessage = BusinessException.aiConfigError("数据库中的 AI 配置不完整，请重新保存").getMessage();
 
         entity.setConfigValue("{\"model\":\"gpt-6-luna\"}");
-        assertThatThrownBy(() -> aiConfigService.getConfig())
+        assertThatThrownBy(() -> aiConfigService.getConfig(AiScene.CHAT))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(expectedMessage);
 
         entity.setConfigValue("{\"provider\":\"DEEPSEEK\"}");
-        assertThatThrownBy(() -> aiConfigService.getConfig())
+        assertThatThrownBy(() -> aiConfigService.getConfig(AiScene.CHAT))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(expectedMessage);
 
         entity.setConfigValue("{\"provider\":\"DEEPSEEK\",\"model\":\"   \"}");
-        assertThatThrownBy(() -> aiConfigService.getConfig())
+        assertThatThrownBy(() -> aiConfigService.getConfig(AiScene.CHAT))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(expectedMessage);
 
         entity.setConfigValue(JSONUtil.toJsonStr(
                 storedConfig(AiProvider.DEEPSEEK, "x".repeat(129), null, null)));
-        assertThatThrownBy(() -> aiConfigService.getConfig())
+        assertThatThrownBy(() -> aiConfigService.getConfig(AiScene.CHAT))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(expectedMessage);
         verifyNoInteractions(apiKeyCipher);
@@ -229,9 +231,9 @@ class AiConfigServiceImplBranchTest {
         SysConfig entity = new SysConfig();
         entity.setConfigKey(CONFIG_KEY);
         entity.setConfigValue("{not-valid-json");
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.of(entity));
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.of(entity));
 
-        assertThatThrownBy(() -> aiConfigService.getConfig())
+        assertThatThrownBy(() -> aiConfigService.getConfig(AiScene.CHAT))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.aiConfigError("数据库中的 AI 配置格式错误，请重新保存").getMessage());
         verifyNoInteractions(apiKeyCipher);
@@ -241,9 +243,9 @@ class AiConfigServiceImplBranchTest {
     void getConfigAcceptsBoundary128CharStoredModel() {
         String model = "m".repeat(128);
         SysConfig entity = configEntity(storedConfig(AiProvider.QWEN, model, "encrypted", "****1234"));
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.of(entity));
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.of(entity));
 
-        AiConfigVO result = aiConfigService.getConfig();
+        AiConfigVO result = aiConfigService.getConfig(AiScene.CHAT);
 
         assertThat(result.getProvider()).isEqualTo(AiProvider.QWEN);
         assertThat(result.getModel()).isEqualTo(model);
@@ -254,13 +256,13 @@ class AiConfigServiceImplBranchTest {
 
     @Test
     void updateConfigRejectsNullRequestAndNullProvider() {
-        assertThatThrownBy(() -> aiConfigService.updateConfig(null))
+        assertThatThrownBy(() -> aiConfigService.updateConfig(AiScene.CHAT, null))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.aiConfigError("请选择 AI 厂商").getMessage());
 
         AiConfigUpdateRequest requestWithoutProvider = new AiConfigUpdateRequest();
         requestWithoutProvider.setModel("qwen3.7-plus");
-        assertThatThrownBy(() -> aiConfigService.updateConfig(requestWithoutProvider))
+        assertThatThrownBy(() -> aiConfigService.updateConfig(AiScene.CHAT, requestWithoutProvider))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.aiConfigError("请选择 AI 厂商").getMessage());
         verifyNoInteractions(sysConfigRepository, apiKeyCipher);
@@ -268,17 +270,17 @@ class AiConfigServiceImplBranchTest {
 
     @Test
     void updateConfigRejectsNullBlankAndTooLongModel() {
-        assertThatThrownBy(() -> aiConfigService.updateConfig(
+        assertThatThrownBy(() -> aiConfigService.updateConfig(AiScene.CHAT, 
                 updateRequest(AiProvider.QWEN, null, "sk-new-key")))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.aiConfigError("模型 ID 不能为空").getMessage());
 
-        assertThatThrownBy(() -> aiConfigService.updateConfig(
+        assertThatThrownBy(() -> aiConfigService.updateConfig(AiScene.CHAT, 
                 updateRequest(AiProvider.QWEN, "   ", "sk-new-key")))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.aiConfigError("模型 ID 不能为空").getMessage());
 
-        assertThatThrownBy(() -> aiConfigService.updateConfig(
+        assertThatThrownBy(() -> aiConfigService.updateConfig(AiScene.CHAT, 
                 updateRequest(AiProvider.QWEN, "x".repeat(129), "sk-new-key")))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.aiConfigError("模型 ID 不能超过 128 个字符").getMessage());
@@ -287,9 +289,9 @@ class AiConfigServiceImplBranchTest {
 
     @Test
     void updateConfigRejectsOverlongApiKey() {
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.empty());
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> aiConfigService.updateConfig(
+        assertThatThrownBy(() -> aiConfigService.updateConfig(AiScene.CHAT, 
                 updateRequest(AiProvider.QWEN, "qwen3.7-plus", "k".repeat(513))))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.aiConfigError("API 密钥长度不能超过 512 个字符").getMessage());
@@ -300,9 +302,9 @@ class AiConfigServiceImplBranchTest {
     @Test
     void updateConfigRejectsProviderSwitchWithoutNewKey() {
         SysConfig entity = configEntity(storedConfig(AiProvider.QWEN, "qwen3.7-plus", "encrypted", "****1234"));
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.of(entity));
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.of(entity));
 
-        assertThatThrownBy(() -> aiConfigService.updateConfig(
+        assertThatThrownBy(() -> aiConfigService.updateConfig(AiScene.CHAT, 
                 updateRequest(AiProvider.OPENAI, "gpt-6-luna", "   ")))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.aiConfigError("切换厂商时必须填写OpenAI的 API 密钥").getMessage());
@@ -312,15 +314,15 @@ class AiConfigServiceImplBranchTest {
 
     @Test
     void updateConfigRejectsMissingKeyWithoutLegacyFallback() {
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.empty());
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> aiConfigService.updateConfig(
+        assertThatThrownBy(() -> aiConfigService.updateConfig(AiScene.CHAT, 
                 updateRequest(AiProvider.QWEN, "qwen3.7-plus", null)))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.aiConfigError("请填写通义千问的 API 密钥").getMessage());
 
         ReflectionTestUtils.setField(aiConfigService, "legacyApiKey", "   ");
-        assertThatThrownBy(() -> aiConfigService.updateConfig(
+        assertThatThrownBy(() -> aiConfigService.updateConfig(AiScene.CHAT, 
                 updateRequest(AiProvider.DEEPSEEK, "deepseek-flash", "")))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.aiConfigError("请填写DeepSeek的 API 密钥").getMessage());
@@ -331,9 +333,9 @@ class AiConfigServiceImplBranchTest {
     @Test
     void updateConfigRejectsSameProviderWithoutCiphertextAndWithoutLegacy() {
         SysConfig entity = configEntity(storedConfig(AiProvider.QWEN, "qwen3.7-plus", null, null));
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.of(entity));
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.of(entity));
 
-        assertThatThrownBy(() -> aiConfigService.updateConfig(
+        assertThatThrownBy(() -> aiConfigService.updateConfig(AiScene.CHAT, 
                 updateRequest(AiProvider.QWEN, "qwen3.7-plus", "")))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.aiConfigError("请填写通义千问的 API 密钥").getMessage());
@@ -345,9 +347,9 @@ class AiConfigServiceImplBranchTest {
     void updateConfigRejectsSameProviderWhenCiphertextMissingAndDeepSeekLegacyBlank() {
         ReflectionTestUtils.setField(aiConfigService, "legacyApiKey", "");
         SysConfig entity = configEntity(storedConfig(AiProvider.DEEPSEEK, "deepseek-flash", null, null));
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.of(entity));
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.of(entity));
 
-        assertThatThrownBy(() -> aiConfigService.updateConfig(
+        assertThatThrownBy(() -> aiConfigService.updateConfig(AiScene.CHAT, 
                 updateRequest(AiProvider.DEEPSEEK, "deepseek-flash", null)))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.aiConfigError("请填写DeepSeek的 API 密钥").getMessage());
@@ -360,9 +362,9 @@ class AiConfigServiceImplBranchTest {
     @Test
     void updateConfigPreservesCiphertextWhenSameProviderAndBlankKey() {
         SysConfig entity = configEntity(storedConfig(AiProvider.QWEN, "qwen3.7-plus", "encrypted", "****cret"));
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.of(entity));
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.of(entity));
 
-        AiConfigVO result = aiConfigService.updateConfig(
+        AiConfigVO result = aiConfigService.updateConfig(AiScene.CHAT, 
                 updateRequest(AiProvider.QWEN, "qwen3.8-max", "   "));
 
         assertThat(result.getProvider()).isEqualTo(AiProvider.QWEN);
@@ -372,16 +374,16 @@ class AiConfigServiceImplBranchTest {
         verify(apiKeyCipher, never()).encrypt(any());
         ArgumentCaptor<SysConfig> captor = ArgumentCaptor.forClass(SysConfig.class);
         verify(sysConfigRepository).save(captor.capture());
-        assertThat(captor.getValue().getConfigKey()).isEqualTo(CONFIG_KEY);
+        assertThat(captor.getValue().getConfigKey()).isEqualTo(AiScene.CHAT.getConfigKey());
         assertThat(captor.getValue().getConfigValue()).contains("encrypted");
         assertThat(captor.getValue().getUpdateTime()).isNotNull();
     }
 
     @Test
     void updateConfigAllowsDeepSeekLegacyFallbackWithoutStoredConfig() {
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.empty());
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.empty());
 
-        AiConfigVO result = aiConfigService.updateConfig(
+        AiConfigVO result = aiConfigService.updateConfig(AiScene.CHAT, 
                 updateRequest(AiProvider.DEEPSEEK, "  deepseek-flash  ", null));
 
         assertThat(result.getProvider()).isEqualTo(AiProvider.DEEPSEEK);
@@ -394,7 +396,7 @@ class AiConfigServiceImplBranchTest {
         ArgumentCaptor<SysConfig> captor = ArgumentCaptor.forClass(SysConfig.class);
         verify(sysConfigRepository).save(captor.capture());
         SysConfig saved = captor.getValue();
-        assertThat(saved.getConfigKey()).isEqualTo(CONFIG_KEY);
+        assertThat(saved.getConfigKey()).isEqualTo(AiScene.CHAT.getConfigKey());
         assertThat(saved.getDescription()).isNotBlank();
         assertThat(saved.getUpdateTime()).isNotNull();
         assertThat(saved.getConfigValue()).doesNotContain("sk-legacy-1234");
@@ -403,10 +405,10 @@ class AiConfigServiceImplBranchTest {
     @Test
     void updateConfigSwitchesProviderWithNewKeyAndDoesNotReuseOldCiphertext() {
         SysConfig entity = configEntity(storedConfig(AiProvider.DEEPSEEK, "deepseek-v4-pro", "old-encrypted", "****1234"));
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.of(entity));
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.of(entity));
         when(apiKeyCipher.encrypt("sk-openai-5678")).thenReturn("new-encrypted");
 
-        AiConfigVO result = aiConfigService.updateConfig(
+        AiConfigVO result = aiConfigService.updateConfig(AiScene.CHAT, 
                 updateRequest(AiProvider.OPENAI, "gpt-6-luna", "  sk-openai-5678  "));
 
         assertThat(result.getProvider()).isEqualTo(AiProvider.OPENAI);
@@ -427,10 +429,10 @@ class AiConfigServiceImplBranchTest {
     void updateConfigAcceptsBoundaryModelAndApiKeyLengths() {
         String model = "m".repeat(128);
         String apiKey = "k".repeat(512);
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.empty());
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.empty());
         when(apiKeyCipher.encrypt(apiKey)).thenReturn("enc-boundary");
 
-        AiConfigVO result = aiConfigService.updateConfig(
+        AiConfigVO result = aiConfigService.updateConfig(AiScene.CHAT, 
                 updateRequest(AiProvider.QWEN, "  " + model + "  ", apiKey));
 
         assertThat(result.getModel()).isEqualTo(model);
@@ -451,9 +453,9 @@ class AiConfigServiceImplBranchTest {
         ReflectionTestUtils.setField(aiConfigService, "legacyApiKey", "  sk-legacy-1234  ");
         ReflectionTestUtils.setField(aiConfigService, "legacyBaseUrl", "  https://legacy.example.com/v1/  ");
         ReflectionTestUtils.setField(aiConfigService, "legacyModel", "  deepseek-custom  ");
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.empty());
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.empty());
 
-        AiRuntimeConfig result = aiConfigService.getRuntimeConfig();
+        AiRuntimeConfig result = aiConfigService.getRuntimeConfig(AiScene.CHAT);
 
         assertThat(result.getProvider()).isEqualTo(AiProvider.DEEPSEEK);
         assertThat(result.getBaseUrl()).isEqualTo("https://legacy.example.com/v1");
@@ -466,17 +468,17 @@ class AiConfigServiceImplBranchTest {
 
     @Test
     void getRuntimeConfigRequiresLegacyApiKeyWhenStoredMissing() {
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.empty());
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.empty());
         String expectedMessage = BusinessException
                 .aiConfigError("尚未配置 AI API 密钥，请联系超级管理员").getMessage();
 
         ReflectionTestUtils.setField(aiConfigService, "legacyApiKey", null);
-        assertThatThrownBy(() -> aiConfigService.getRuntimeConfig())
+        assertThatThrownBy(() -> aiConfigService.getRuntimeConfig(AiScene.CHAT))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(expectedMessage);
 
         ReflectionTestUtils.setField(aiConfigService, "legacyApiKey", "   ");
-        assertThatThrownBy(() -> aiConfigService.getRuntimeConfig())
+        assertThatThrownBy(() -> aiConfigService.getRuntimeConfig(AiScene.CHAT))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(expectedMessage);
         verifyNoInteractions(apiKeyCipher);
@@ -486,9 +488,9 @@ class AiConfigServiceImplBranchTest {
     void getRuntimeConfigUsesLegacyFallbackWhenStoredDeepSeekHasBlankCiphertext() {
         ReflectionTestUtils.setField(aiConfigService, "legacyApiKey", "  sk-legacy-1234  ");
         SysConfig entity = configEntity(storedConfig(AiProvider.DEEPSEEK, "  deepseek-flash  ", "   ", null));
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.of(entity));
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.of(entity));
 
-        AiRuntimeConfig result = aiConfigService.getRuntimeConfig();
+        AiRuntimeConfig result = aiConfigService.getRuntimeConfig(AiScene.CHAT);
 
         assertThat(result.getProvider()).isEqualTo(AiProvider.DEEPSEEK);
         assertThat(result.getBaseUrl()).isEqualTo(AiProvider.DEEPSEEK.getBaseUrl());
@@ -501,9 +503,9 @@ class AiConfigServiceImplBranchTest {
     void getRuntimeConfigThrowsWhenStoredDeepSeekHasNoKeyAndLegacyMissing() {
         ReflectionTestUtils.setField(aiConfigService, "legacyApiKey", "   ");
         SysConfig entity = configEntity(storedConfig(AiProvider.DEEPSEEK, "deepseek-flash", null, null));
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.of(entity));
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.of(entity));
 
-        assertThatThrownBy(() -> aiConfigService.getRuntimeConfig())
+        assertThatThrownBy(() -> aiConfigService.getRuntimeConfig(AiScene.CHAT))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.aiConfigError("当前 AI 厂商未配置可用的 API 密钥").getMessage());
         verifyNoInteractions(apiKeyCipher);
@@ -512,9 +514,9 @@ class AiConfigServiceImplBranchTest {
     @Test
     void getRuntimeConfigThrowsWhenStoredNonDeepSeekHasNoCiphertext() {
         SysConfig entity = configEntity(storedConfig(AiProvider.QWEN, "qwen3.7-plus", null, null));
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.of(entity));
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.of(entity));
 
-        assertThatThrownBy(() -> aiConfigService.getRuntimeConfig())
+        assertThatThrownBy(() -> aiConfigService.getRuntimeConfig(AiScene.CHAT))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException.aiConfigError("当前 AI 厂商未配置可用的 API 密钥").getMessage());
         verifyNoInteractions(apiKeyCipher);
@@ -523,10 +525,10 @@ class AiConfigServiceImplBranchTest {
     @Test
     void getRuntimeConfigDecryptsStoredKeyAndTrimsModel() {
         SysConfig entity = configEntity(storedConfig(AiProvider.OPENAI, "  gpt-6-luna  ", "encrypted-key", "****1234"));
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.of(entity));
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.of(entity));
         when(apiKeyCipher.decrypt("encrypted-key")).thenReturn("sk-openai-1234");
 
-        AiRuntimeConfig result = aiConfigService.getRuntimeConfig();
+        AiRuntimeConfig result = aiConfigService.getRuntimeConfig(AiScene.CHAT);
 
         assertThat(result.getProvider()).isEqualTo(AiProvider.OPENAI);
         assertThat(result.getBaseUrl()).isEqualTo(AiProvider.OPENAI.getBaseUrl());
@@ -540,11 +542,11 @@ class AiConfigServiceImplBranchTest {
     @Test
     void getRuntimeConfigPropagatesDecryptFailureInsteadOfFallback() {
         SysConfig entity = configEntity(storedConfig(AiProvider.DEEPSEEK, "deepseek-flash", "bad-cipher", "****1234"));
-        when(sysConfigRepository.findByConfigKey(CONFIG_KEY)).thenReturn(Optional.of(entity));
+        when(sysConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.of(entity));
         when(apiKeyCipher.decrypt("bad-cipher"))
                 .thenThrow(BusinessException.aiConfigError("API 密钥解密失败，请检查 AI_CONFIG_SECRET 是否正确"));
 
-        assertThatThrownBy(() -> aiConfigService.getRuntimeConfig())
+        assertThatThrownBy(() -> aiConfigService.getRuntimeConfig(AiScene.CHAT))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(BusinessException
                         .aiConfigError("API 密钥解密失败，请检查 AI_CONFIG_SECRET 是否正确").getMessage());

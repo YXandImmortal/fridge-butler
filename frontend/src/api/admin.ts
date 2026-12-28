@@ -19,7 +19,8 @@ import {
     adminAiGetConfig,
     adminAiGetUsage,
     adminAiListProviders,
-    adminAiUpdateConfig,
+    adminAiUpdateChatConfig,
+    adminAiUpdateVisionConfig,
 } from '@/api/generated/api/admin-ai/admin-ai'
 import {
     adminActivationKeysDestroyKey,
@@ -144,15 +145,21 @@ export const updateSystemConfig = (data: SystemConfigUpdateRequest) =>
 export const getAiProviders = () => adminAiListProviders()
 
 /**
- * 获取全局 AI 配置
+ * 获取对话与视觉识别两个场景的 AI 配置
  */
 export const getAiConfig = () => adminAiGetConfig()
 
 /**
- * 更新全局 AI 配置
+ * 更新对话场景 AI 配置
  * @param data 配置更新请求
  */
-export const updateAiConfig = (data: AiConfigUpdateRequest) => adminAiUpdateConfig(data)
+export const updateAiChatConfig = (data: AiConfigUpdateRequest) => adminAiUpdateChatConfig(data)
+
+/**
+ * 更新视觉识别场景 AI 配置
+ * @param data 配置更新请求
+ */
+export const updateAiVisionConfig = (data: AiConfigUpdateRequest) => adminAiUpdateVisionConfig(data)
 
 /**
  * 查询 AI 调用用量统计

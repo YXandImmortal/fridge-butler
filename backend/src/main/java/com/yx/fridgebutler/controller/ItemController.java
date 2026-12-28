@@ -4,8 +4,9 @@ import com.yx.fridgebutler.vo.category.ItemCategoryVO;
 import com.yx.fridgebutler.dto.category.ItemCategoryCreateRequest;
 import com.yx.fridgebutler.dto.category.ItemCategoryUpdateRequest;
 import com.yx.fridgebutler.dto.item.ItemCreateRequest;
+import com.yx.fridgebutler.dto.item.ItemImageRecognitionRequest;
 import com.yx.fridgebutler.dto.item.ItemRecommendationRequest;
-import com.yx.fridgebutler.dto.item.ItemRecommendationResult;
+import com.yx.fridgebutler.vo.item.ItemImageRecognitionVO;
 import com.yx.fridgebutler.vo.item.ItemVO;
 import com.yx.fridgebutler.vo.item.ItemRecommendationVO;
 import com.yx.fridgebutler.dto.item.ItemSearchRequest;
@@ -70,22 +71,25 @@ public class ItemController {
      */
     @PostMapping("/recommend")
     public Result<ItemRecommendationVO> recommendItemFields(@Valid @RequestBody ItemRecommendationRequest request) {
-        ItemRecommendationResult result = itemIntelligenceService.recommend(request.getItemName(), request.getFridgeId());
-        ItemRecommendationVO vo = ItemRecommendationVO.builder()
-                .valid(result.isValid())
-                .itemName(result.getItemName())
-                .categoryId(result.getCategoryId())
-                .categoryName(result.getCategoryName())
-                .unitId(result.getUnitId())
-                .unitName(result.getUnitName())
-                .unitTypeName(result.getUnitTypeName())
-                .storageLocation(result.getStorageLocation())
-                .storedDate(result.getStoredDate())
-                .message(result.getMessage())
-                .build();
+        ItemRecommendationVO result = itemIntelligenceService.recommend(request.getItemName(), request.getFridgeId());
         log.info("AI 推荐物品字段成功，物品名称：{}，valid：{}，分类ID：{}，单位ID：{}",
                 request.getItemName(), result.isValid(), result.getCategoryId(), result.getUnitId());
-        return Result.success(vo);
+        return Result.success(result);
+    }
+
+    /**
+     * AI 识别图片中的物品
+     * <p>图片由客户端压缩后以 base64 传入，服务端不落盘；识别结果需要用户核对后再逐件入库。</p>
+     *
+     * @param request 图片识别请求
+     * @return 识别结果
+     */
+    @PostMapping("/recognize-image")
+    public Result<ItemImageRecognitionVO> recognizeItemImage(@Valid @RequestBody ItemImageRecognitionRequest request) {
+        ItemImageRecognitionVO result = itemIntelligenceService.recognizeImage(
+                request.getImageBase64(), request.getImageMimeType(), request.getFridgeId());
+        log.info("AI 图片识别完成，valid：{}，识别物品数：{}", result.isValid(), result.getItems().size());
+        return Result.success(result);
     }
 
     /**

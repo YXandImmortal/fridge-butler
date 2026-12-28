@@ -98,6 +98,8 @@ public enum ResultCode {
     UNIT_TYPE_NAME_EXISTS(400, HttpStatus.BAD_REQUEST, "单位类型名称已存在"),
     UNIT_NOT_EDITABLE(403, HttpStatus.FORBIDDEN, "系统默认单位不允许编辑"),
     UNIT_TYPE_NOT_EDITABLE(403, HttpStatus.FORBIDDEN, "系统默认单位类型不允许编辑"),
+    ITEM_IMAGE_INVALID(400, HttpStatus.BAD_REQUEST, "图片数据无效"),
+    ITEM_IMAGE_QUOTA_EXCEEDED(429, HttpStatus.TOO_MANY_REQUESTS, "今日图片识别次数已达上限"),
 
     /**
      * AI 服务状态码

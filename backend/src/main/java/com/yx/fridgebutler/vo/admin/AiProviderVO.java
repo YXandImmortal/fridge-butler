@@ -25,4 +25,6 @@ public class AiProviderVO {
     private String baseUrl;
     /** 预设模型列表 */
     private List<String> models;
+    /** 是否提供支持图片输入的模型 */
+    private boolean visionCapable;
 }

@@ -88,7 +88,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void chatUserMessageOverloadSerializesSingleUserMessageAndReturnsContent() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         server.expect(requestTo(ENDPOINT))
                 .andExpect(method(HttpMethod.POST))
                 .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer sk-test"))
@@ -111,7 +111,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void chatSystemAndUserOverloadSerializesBothMessages() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         server.expect(requestTo(ENDPOINT))
                 .andExpect(jsonPath("$.messages.length()").value(2))
                 .andExpect(jsonPath("$.messages[0].role").value("system"))
@@ -130,7 +130,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void chatMessageListOverloadPassesMessagesThrough() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         server.expect(requestTo(ENDPOINT))
                 .andExpect(jsonPath("$.messages.length()").value(2))
                 .andExpect(jsonPath("$.messages[0].role").value("system"))
@@ -148,7 +148,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void chatCompleteReturnsRawResponseAndFillsDefaults() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         server.expect(requestTo(ENDPOINT))
                 .andExpect(jsonPath("$.model").value("cfg-model"))
                 .andExpect(jsonPath("$.temperature").value(0.7))
@@ -173,7 +173,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void chatTreatsNullResponseBodyAsBusinessException() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         server.expect(requestTo(ENDPOINT))
                 .andRespond(withSuccess("null", MediaType.APPLICATION_JSON));
 
@@ -188,7 +188,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void chatRejectsNullChoices() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         server.expect(requestTo(ENDPOINT))
                 .andRespond(withSuccess("{\"id\":\"chat-test\"}", MediaType.APPLICATION_JSON));
 
@@ -206,7 +206,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void chatRejectsEmptyChoices() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         server.expect(requestTo(ENDPOINT))
                 .andRespond(withSuccess("{\"choices\":[]}", MediaType.APPLICATION_JSON));
 
@@ -223,7 +223,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void chatRejectsChoiceWithNullMessage() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         server.expect(requestTo(ENDPOINT))
                 .andRespond(withSuccess("{\"choices\":[{}]}", MediaType.APPLICATION_JSON));
 
@@ -240,7 +240,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void chatHandlesResponseWithoutUsage() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         server.expect(requestTo(ENDPOINT))
                 .andRespond(withSuccess(
                         "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"无用量\"}}]}",
@@ -266,7 +266,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void fillDefaultsReplacesBlankModelAndKeepsExplicitValues() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         server.expect(requestTo(ENDPOINT))
                 .andExpect(jsonPath("$.model").value("cfg-model"))
                 .andExpect(jsonPath("$.temperature").value(0.2))
@@ -293,7 +293,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void executeCompleteMapsServerErrorStatusToBusinessException() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         server.expect(requestTo(ENDPOINT))
                 .andRespond(withStatus(HttpStatus.BAD_GATEWAY));
 
@@ -308,7 +308,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void executeCompleteMapsConnectionFailureToBusinessException() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         server.expect(requestTo(ENDPOINT))
                 .andRespond(withException(new IOException("connection refused")));
 
@@ -323,7 +323,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void executeCompleteMapsTimeoutToBusinessException() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         server.expect(requestTo(ENDPOINT))
                 .andRespond(withException(new SocketTimeoutException("Read timed out")));
 
@@ -340,7 +340,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void statsFailureDoesNotAffectSuccessfulChat() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         doThrow(new RuntimeException("stats db down"))
                 .when(requestStatsService).record(any(), any(), any(), any());
         server.expect(requestTo(ENDPOINT))
@@ -354,7 +354,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void statsFailureDoesNotMaskHttpError() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         doThrow(new RuntimeException("stats db down"))
                 .when(requestStatsService).record(any(), any(), any(), any());
         server.expect(requestTo(ENDPOINT))
@@ -371,7 +371,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void deepSeekRequestKeepsThinkingAndReasoningEffort() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         server.expect(requestTo(ENDPOINT))
                 .andExpect(jsonPath("$.thinking.type").value("enabled"))
                 .andExpect(jsonPath("$.reasoning_effort").value("high"))
@@ -388,7 +388,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void qwenRequestRemovesThinkingAndReasoningEffort() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.QWEN));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.QWEN));
         server.expect(requestTo(ENDPOINT))
                 .andExpect(jsonPath("$.thinking").doesNotExist())
                 .andExpect(jsonPath("$.reasoning_effort").doesNotExist())
@@ -406,7 +406,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void openAiRequestKeepsSamplingParamsWhenReasoningEffortIsNone() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.OPENAI));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.OPENAI));
         server.expect(requestTo(ENDPOINT))
                 .andExpect(jsonPath("$.max_completion_tokens").value(2048))
                 .andExpect(jsonPath("$.max_tokens").doesNotExist())
@@ -429,7 +429,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void openAiRequestOmitsMaxCompletionTokensWhenMaxTokensAbsent() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(new AiRuntimeConfig(
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(new AiRuntimeConfig(
                 AiProvider.OPENAI, BASE_URL, "cfg-model", "sk-test", 0.7, null));
         server.expect(requestTo(ENDPOINT))
                 .andExpect(jsonPath("$.model").value("cfg-model"))
@@ -447,7 +447,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void serializationFailureIsMappedToBusinessException() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         ObjectMapper failingMapper = mock(ObjectMapper.class);
         doThrow(new RuntimeException("boom")).when(failingMapper).valueToTree(any());
         ReflectionTestUtils.setField(deepSeekService, "objectMapper", failingMapper);
@@ -462,7 +462,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void trailingSlashInBaseUrlIsNormalized() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(new AiRuntimeConfig(
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(new AiRuntimeConfig(
                 AiProvider.DEEPSEEK, BASE_URL + "/", "cfg-model", "sk-test", 0.7, 4096));
         server.expect(requestTo(ENDPOINT))
                 .andRespond(withSuccess(chatResponse("正常路径"), MediaType.APPLICATION_JSON));
@@ -477,7 +477,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void chatStreamMessageListOverloadSetsStreamFlagAndDeliversChunks() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         String sse = """
                 data: {"choices":[{"delta":{"content":"流"}}]}
 
@@ -506,7 +506,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void chatStreamSkipsMalformedChunksAndParsesValidChunk() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         String sse = """
                 : keep-alive
                 event: message
@@ -541,7 +541,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void chatStreamFailsWhenDoneMarkerIsMissing() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         String sse = """
                 data: {"choices":[{"delta":{"content":"半截"}}]}
 
@@ -562,7 +562,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void chatStreamMapsHttpErrorStatusToBusinessException() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         server.expect(requestTo(ENDPOINT))
                 .andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
         List<String> chunks = new ArrayList<>();
@@ -580,7 +580,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void chatStreamMapsTooManyRequestsToBusinessException() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         server.expect(requestTo(ENDPOINT))
                 .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
         List<String> chunks = new ArrayList<>();
@@ -597,7 +597,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void chatStreamMapsUnauthorizedToBusinessException() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         server.expect(requestTo(ENDPOINT))
                 .andRespond(withStatus(HttpStatus.UNAUTHORIZED));
         List<String> chunks = new ArrayList<>();
@@ -614,7 +614,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void chatStreamMapsInternalServerErrorToBusinessException() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         server.expect(requestTo(ENDPOINT))
                 .andRespond(withStatus(HttpStatus.INTERNAL_SERVER_ERROR));
         List<String> chunks = new ArrayList<>();
@@ -631,7 +631,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void chatStreamFallsBackToStatusCodeWhenStatusTextMissing() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         server.expect(requestTo(ENDPOINT)).andRespond(request -> {
             ClientHttpResponse response = mock(ClientHttpResponse.class);
             when(response.getStatusCode()).thenReturn(HttpStatus.SERVICE_UNAVAILABLE);
@@ -651,7 +651,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void chatStreamFallsBackToStatusCodeWhenStatusTextThrows() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         server.expect(requestTo(ENDPOINT)).andRespond(request -> {
             ClientHttpResponse response = mock(ClientHttpResponse.class);
             when(response.getStatusCode()).thenReturn(HttpStatus.SERVICE_UNAVAILABLE);
@@ -670,7 +670,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void chatStreamKeepsStatusMessageWhenErrorBodyUnreadable() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         server.expect(requestTo(ENDPOINT)).andRespond(request -> {
             ClientHttpResponse response = mock(ClientHttpResponse.class);
             when(response.getStatusCode()).thenReturn(HttpStatus.SERVICE_UNAVAILABLE);
@@ -689,7 +689,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void chatStreamMapsRestClientResponseExceptionToHttpError() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         RestClient mockedClient = mock(RestClient.class);
         RestClient.RequestBodyUriSpec uriSpec = mock(RestClient.RequestBodyUriSpec.class);
         RestClient.RequestBodySpec bodySpec = mock(RestClient.RequestBodySpec.class);
@@ -711,7 +711,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void chatStreamMapsConnectionFailureToBusinessException() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         server.expect(requestTo(ENDPOINT))
                 .andRespond(withException(new IOException("connection reset")));
 
@@ -726,7 +726,7 @@ class AiModelServiceImplBranchTest {
 
     @Test
     void chatStreamStatsFailureDoesNotAffectChunks() {
-        when(aiConfigService.getRuntimeConfig()).thenReturn(config(AiProvider.DEEPSEEK));
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(config(AiProvider.DEEPSEEK));
         doThrow(new RuntimeException("stats db down"))
                 .when(requestStatsService).record(any(), any(), any(), any());
         String sse = """

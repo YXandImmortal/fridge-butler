@@ -57,6 +57,7 @@ public class PromptTemplateLoader {
             "calorie-calculation",
             "daily-tip",
             "item-recommendation",
+            "item-image-recognition",
             "capacity-estimate-system",
             "purchase-daily-recommend",
             "purchase-special-generate",

@@ -506,6 +506,74 @@
             "content" : {
               "*/*" : {
                 "schema" : {
+                  "$ref" : "#/components/schemas/ResultAiConfigOverviewVO"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "500" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          }
+        },
+        "tags" : [ "admin-ai" ]
+      }
+    },
+    "/admin/ai/config/chat" : {
+      "put" : {
+        "operationId" : "updateChatConfig",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AiConfigUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
                   "$ref" : "#/components/schemas/ResultAiConfigVO"
                 }
               }
@@ -554,9 +622,11 @@
           }
         },
         "tags" : [ "admin-ai" ]
-      },
+      }
+    },
+    "/admin/ai/config/vision" : {
       "put" : {
-        "operationId" : "updateConfig",
+        "operationId" : "updateVisionConfig",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -4451,6 +4521,74 @@
         "tags" : [ "item" ]
       }
     },
+    "/item/recognize-image" : {
+      "post" : {
+        "operationId" : "recognizeItemImage",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ItemImageRecognitionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultItemImageRecognitionVO"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "500" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          }
+        },
+        "tags" : [ "item" ]
+      }
+    },
     "/item/recommend" : {
       "post" : {
         "operationId" : "recommendItemFields",
@@ -7166,7 +7304,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ResultExpActionResultVO"
+                  "$ref" : "#/components/schemas/ResultBindEmailResultVO"
                 }
               }
             },
@@ -7292,7 +7430,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ResultVoid"
+                  "$ref" : "#/components/schemas/ResultUserEmailCaptchaResultVO"
                 }
               }
             },
@@ -8099,6 +8237,17 @@
           }
         }
       },
+      "AiConfigOverviewVO" : {
+        "type" : "object",
+        "properties" : {
+          "chat" : {
+            "$ref" : "#/components/schemas/AiConfigVO"
+          },
+          "vision" : {
+            "$ref" : "#/components/schemas/AiConfigVO"
+          }
+        }
+      },
       "AiConfigUpdateRequest" : {
         "type" : "object",
         "properties" : {
@@ -8141,6 +8290,9 @@
           },
           "providerName" : {
             "type" : "string"
+          },
+          "usingDefault" : {
+            "type" : "boolean"
           }
         }
       },
@@ -8162,6 +8314,9 @@
           },
           "providerName" : {
             "type" : "string"
+          },
+          "visionCapable" : {
+            "type" : "boolean"
           }
         }
       },
@@ -8272,6 +8427,9 @@
             "maxLength" : 6,
             "minLength" : 6
           },
+          "confirmMerge" : {
+            "type" : "boolean"
+          },
           "email" : {
             "type" : "string",
             "format" : "email",
@@ -8279,6 +8437,45 @@
           }
         },
         "required" : [ "captcha", "email" ]
+      },
+      "BindEmailResultVO" : {
+        "type" : "object",
+        "properties" : {
+          "badgesUnlocked" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BadgeUnlockInfo"
+            }
+          },
+          "currentLevel" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "dailyExpLimit" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "dailyExpToday" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "expGained" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "level" : {
+            "$ref" : "#/components/schemas/LevelInfoVO"
+          },
+          "leveledUp" : {
+            "type" : "boolean"
+          },
+          "login" : {
+            "$ref" : "#/components/schemas/LoginVO"
+          },
+          "merged" : {
+            "type" : "boolean"
+          }
+        }
       },
       "CapacityStatsVO" : {
         "type" : "object",
@@ -8912,6 +9109,89 @@
           }
         }
       },
+      "ItemImageRecognitionItemVO" : {
+        "type" : "object",
+        "properties" : {
+          "categoryId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "categoryName" : {
+            "type" : "string"
+          },
+          "itemName" : {
+            "type" : "string"
+          },
+          "itemNum" : {
+            "type" : "number"
+          },
+          "productionDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "remark" : {
+            "type" : "string"
+          },
+          "shelfLifeDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "storageLocation" : {
+            "type" : "string"
+          },
+          "storedDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "unitId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "unitName" : {
+            "type" : "string"
+          },
+          "unitTypeName" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ItemImageRecognitionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "fridgeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "imageBase64" : {
+            "type" : "string",
+            "maxLength" : 6000000,
+            "minLength" : 0
+          },
+          "imageMimeType" : {
+            "type" : "string",
+            "maxLength" : 50,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "imageBase64" ]
+      },
+      "ItemImageRecognitionVO" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ItemImageRecognitionItemVO"
+            }
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "valid" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ItemRecommendationRequest" : {
         "type" : "object",
         "properties" : {
@@ -9384,6 +9664,9 @@
           },
           "requirePasswordChange" : {
             "type" : "boolean"
+          },
+          "roleCode" : {
+            "type" : "string"
           },
           "roleId" : {
             "type" : "integer",
@@ -10452,6 +10735,21 @@
           }
         }
       },
+      "ResultAiConfigOverviewVO" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/AiConfigOverviewVO"
+          },
+          "message" : {
+            "type" : "string"
+          }
+        }
+      },
       "ResultAiConfigVO" : {
         "type" : "object",
         "properties" : {
@@ -10476,6 +10774,21 @@
           },
           "data" : {
             "$ref" : "#/components/schemas/AiUsageStatsVO"
+          },
+          "message" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ResultBindEmailResultVO" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/BindEmailResultVO"
           },
           "message" : {
             "type" : "string"
@@ -10626,6 +10939,21 @@
           },
           "data" : {
             "$ref" : "#/components/schemas/ItemCreateVO"
+          },
+          "message" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ResultItemImageRecognitionVO" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/ItemImageRecognitionVO"
           },
           "message" : {
             "type" : "string"
@@ -11350,6 +11678,21 @@
           }
         }
       },
+      "ResultUserEmailCaptchaResultVO" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/UserEmailCaptchaResultVO"
+          },
+          "message" : {
+            "type" : "string"
+          }
+        }
+      },
       "ResultUserInfoVO" : {
         "type" : "object",
         "properties" : {
@@ -11827,6 +12170,14 @@
         },
         "required" : [ "email" ]
       },
+      "UserEmailCaptchaResultVO" : {
+        "type" : "object",
+        "properties" : {
+          "willMerge" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "UserInfoVO" : {
         "type" : "object",
         "properties" : {
@@ -11846,6 +12197,9 @@
             "type" : "boolean"
           },
           "mobile" : {
+            "type" : "string"
+          },
+          "roleCode" : {
             "type" : "string"
           },
           "roleName" : {

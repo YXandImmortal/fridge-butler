@@ -38,7 +38,7 @@ class PromptTemplateLoaderTest {
         loader.init();
 
         assertThat(PromptTemplateLoader.requiredKeys())
-                .hasSize(14)
+                .hasSize(15)
                 .allSatisfy(key -> assertThat(loader.getPrompt(key))
                         .as("内置提示词 %s", key)
                         .isNotBlank());

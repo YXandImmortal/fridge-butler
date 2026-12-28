@@ -44,12 +44,14 @@
       <i v-else class="iconfont icon-chevron-down cdp-arrow"/>
     </div>
 
-    <!-- 下拉面板 -->
+    <!-- 下拉面板：Teleport 到 body，避免被祖先滚动容器撑高或裁剪 -->
+    <Teleport to="body">
     <transition name="dropdown">
       <div
         v-show="isOpen"
+        ref="panelRef"
         class="cdp-dropdown"
-        :class="{ 'cdp-dropdown--end': panelAlign === 'end' }"
+        :style="panelStyle"
       >
         <!-- 单日期面板 -->
         <div v-if="!isRange" class="cdp-calendar">
@@ -294,11 +296,12 @@
         </div>
       </div>
     </transition>
+    </Teleport>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 
 const props = defineProps({
   modelValue: {
@@ -364,6 +367,9 @@ const emit = defineEmits(['update:modelValue', 'change'])
 // ---------- 基础状态 ----------
 const pickerRef = ref<any>(null)
 const isOpen = ref(false)
+const panelRef = ref<any>(null)
+// 面板位置由脚本按触发器计算；算好之前先隐藏，避免 Teleport 后闪现在错误位置
+const panelStyle = ref<Record<string, string>>({ visibility: 'hidden' })
 const isRange = computed(() => props.type === 'daterange')
 
 // 当前视图年月（单日期 / 范围左侧面板）
@@ -577,12 +583,71 @@ function rangeCellClasses(cell: any) {
   return classes
 }
 
+// ---------- 面板定位（脱离滚动容器 + 空间不足时向上展开） ----------
+
+const PANEL_GAP = 6
+const VIEWPORT_PADDING = 8
+
+async function updatePanelPosition() {
+  if (!isOpen.value) return
+  await nextTick()
+  const trigger = pickerRef.value
+  const panel = panelRef.value
+  if (!trigger || !panel) return
+
+  const triggerRect = trigger.getBoundingClientRect()
+  const panelRect = panel.getBoundingClientRect()
+  const viewportWidth = window.innerWidth
+  const viewportHeight = window.innerHeight
+
+  // 下方放不下且上方更宽裕时向上展开
+  const spaceBelow = viewportHeight - triggerRect.bottom - PANEL_GAP
+  const spaceAbove = triggerRect.top - PANEL_GAP
+  const openUpward = spaceBelow < panelRect.height && spaceAbove > spaceBelow
+
+  const preferredTop = openUpward
+      ? triggerRect.top - PANEL_GAP - panelRect.height
+      : triggerRect.bottom + PANEL_GAP
+  const top = Math.min(
+      Math.max(preferredTop, VIEWPORT_PADDING),
+      viewportHeight - panelRect.height - VIEWPORT_PADDING
+  )
+
+  const preferredLeft = props.panelAlign === 'end'
+      ? triggerRect.right - panelRect.width
+      : triggerRect.left
+  const left = Math.min(
+      Math.max(preferredLeft, VIEWPORT_PADDING),
+      viewportWidth - panelRect.width - VIEWPORT_PADDING
+  )
+
+  panelStyle.value = {
+    top: `${Math.round(top)}px`,
+    left: `${Math.round(left)}px`,
+    visibility: 'visible'
+  }
+}
+
+// 日期 / 月份 / 年份视图高度不同，切换后重新定位
+watch(panelViewMode, () => {
+  if (isOpen.value) {
+    updatePanelPosition()
+  }
+})
+
+function handleReposition() {
+  if (isOpen.value) {
+    updatePanelPosition()
+  }
+}
+
 // ---------- 交互 ----------
 
 function toggleOpen() {
   if (props.disabled) return
   isOpen.value = !isOpen.value
   if (isOpen.value) {
+    panelStyle.value = { visibility: 'hidden' }
     // 打开时，将视图定位到选中的日期附近
     panelViewMode.value = 'date'
     if (isRange.value) {
@@ -592,6 +657,7 @@ function toggleOpen() {
       const anchor = parseDate(props.modelValue) || new Date()
       viewDate.value = new Date(anchor.getFullYear(), anchor.getMonth(), 1)
     }
+    updatePanelPosition()
   }
 }
 
@@ -795,7 +861,9 @@ function yearClasses(y: any) {
 function handleClickOutside(event: any) {
   // 如果目标元素已被移除（视图切换导致的 DOM 重建），忽略
   if (!document.contains(event.target)) return
-  if (pickerRef.value && !pickerRef.value.contains(event.target)) {
+  const insidePicker = pickerRef.value && pickerRef.value.contains(event.target)
+  const insidePanel = panelRef.value && panelRef.value.contains(event.target)
+  if (!insidePicker && !insidePanel) {
     isOpen.value = false
     // 如果范围选择未完成，取消选择
     if (selecting.value) {
@@ -811,10 +879,15 @@ function handleClickOutside(event: any) {
 
 onMounted(() => {
   document.addEventListener('click', handleClickOutside)
+  // 捕获阶段监听，任意祖先滚动容器滚动时都能跟随
+  window.addEventListener('scroll', handleReposition, true)
+  window.addEventListener('resize', handleReposition)
 })
 
 onUnmounted(() => {
   document.removeEventListener('click', handleClickOutside)
+  window.removeEventListener('scroll', handleReposition, true)
+  window.removeEventListener('resize', handleReposition)
 })
 </script>
 
@@ -952,11 +1025,10 @@ onUnmounted(() => {
 }
 
 /* ---------- 下拉面板 ---------- */
+/* Teleport 到 body 后用 fixed 定位，位置由脚本按触发器计算，不受祖先滚动容器影响 */
 .cdp-dropdown {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 100;
+  position: fixed;
+  z-index: 3000;
   box-sizing: border-box;
   background: var(--glass-bg);
   backdrop-filter: blur(10px);
@@ -965,12 +1037,6 @@ onUnmounted(() => {
   box-shadow: var(--shadow-md);
   overflow: hidden;
   padding: 12px;
-}
-
-/* 面板右边缘与触发器右边缘对齐，向左延伸 */
-.cdp-dropdown--end {
-  left: auto;
-  right: 0;
 }
 
 /* ---------- 日历 ---------- */

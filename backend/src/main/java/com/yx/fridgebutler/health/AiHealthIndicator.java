@@ -1,5 +1,6 @@
 package com.yx.fridgebutler.health;
 
+import com.yx.fridgebutler.enums.AiScene;
 import com.yx.fridgebutler.repository.AiRequestLogRepository;
 import com.yx.fridgebutler.service.AdminSystemService;
 import com.yx.fridgebutler.service.AiConfigService;
@@ -57,7 +58,7 @@ public class AiHealthIndicator implements HealthIndicator {
                 return HealthCheckSupport.up(HealthCheckSupport.DISABLED, "AI 助手功能已关闭",
                         Map.of("configured", false));
             }
-            AiConfigVO aiConfig = aiConfigService.getConfig();
+            AiConfigVO aiConfig = aiConfigService.getConfig(AiScene.CHAT);
             boolean configured = aiConfig != null && aiConfig.isHasApiKey()
                     && aiConfig.getModel() != null && !aiConfig.getModel().isBlank();
             if (!configured) {

@@ -27,4 +27,6 @@ public class AiConfigVO {
     private boolean hasApiKey;
     /** 脱敏后的 API 密钥 */
     private String apiKeyMasked;
+    /** 当前是否为默认配置（该场景尚未保存自定义配置） */
+    private boolean usingDefault;
 }

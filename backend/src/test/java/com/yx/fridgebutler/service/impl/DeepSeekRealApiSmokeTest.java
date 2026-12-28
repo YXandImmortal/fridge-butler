@@ -51,7 +51,7 @@ class DeepSeekRealApiSmokeTest {
     void setUp() {
         model = System.getenv().getOrDefault(
                 "DEEPSEEK_TEST_MODEL", AiProvider.DEEPSEEK.getDefaultModel());
-        when(aiConfigService.getRuntimeConfig()).thenReturn(new AiRuntimeConfig(
+        when(aiConfigService.getRuntimeConfig(any())).thenReturn(new AiRuntimeConfig(
                 AiProvider.DEEPSEEK,
                 AiProvider.DEEPSEEK.getBaseUrl(),
                 model,
@@ -59,7 +59,7 @@ class DeepSeekRealApiSmokeTest {
                 0.1,
                 64
         ));
-        RestClient restClient = new AiRestClientConfig().aiRestClient();
+        RestClient restClient = new AiRestClientConfig().aiRestClient(5000, 180000);
         deepSeekService = new AiModelServiceImpl();
         ReflectionTestUtils.setField(deepSeekService, "restClient", restClient);
         ReflectionTestUtils.setField(deepSeekService, "objectMapper", new ObjectMapper());

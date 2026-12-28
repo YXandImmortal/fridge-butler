@@ -12,6 +12,7 @@ import type {
   ItemCreateRequest,
   ItemGetRecent30DaysAddStatisticsParams,
   ItemGetRecent30DaysTakeOutStatisticsParams,
+  ItemImageRecognitionRequest,
   ItemRecommendationRequest,
   ItemSearchRequest,
   ItemTakeOutRequest,
@@ -20,6 +21,7 @@ import type {
   ItemUpdateRequest,
   ResultExpiringSummaryVO,
   ResultItemCreateVO,
+  ResultItemImageRecognitionVO,
   ResultItemRecommendationVO,
   ResultItemTakeOutResultVO,
   ResultItemUpdateResultVO,
@@ -118,6 +120,16 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
  options?: SecondParameter<typeof orvalRequest<ResultExpiringSummaryVO>>,) => {
       return orvalRequest<ResultExpiringSummaryVO>(
       {url: `/item/expiring/summary`, method: 'GET'
+    },
+      options);
+    }
+  export const itemRecognizeItemImage = (
+    itemImageRecognitionRequest: ItemImageRecognitionRequest,
+ options?: SecondParameter<typeof orvalRequest<ResultItemImageRecognitionVO>>,) => {
+      return orvalRequest<ResultItemImageRecognitionVO>(
+      {url: `/item/recognize-image`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: itemImageRecognitionRequest
     },
       options);
     }
@@ -251,6 +263,7 @@ export type ItemUpdateItemCategoryResult = NonNullable<Awaited<ReturnType<typeof
 export type ItemCreateItemResult = NonNullable<Awaited<ReturnType<typeof itemCreateItem>>>
 export type ItemDeleteItemResult = NonNullable<Awaited<ReturnType<typeof itemDeleteItem>>>
 export type ItemGetExpiringSummaryResult = NonNullable<Awaited<ReturnType<typeof itemGetExpiringSummary>>>
+export type ItemRecognizeItemImageResult = NonNullable<Awaited<ReturnType<typeof itemRecognizeItemImage>>>
 export type ItemRecommendItemFieldsResult = NonNullable<Awaited<ReturnType<typeof itemRecommendItemFields>>>
 export type ItemSearchItemsResult = NonNullable<Awaited<ReturnType<typeof itemSearchItems>>>
 export type ItemTakeOutItemResult = NonNullable<Awaited<ReturnType<typeof itemTakeOutItem>>>

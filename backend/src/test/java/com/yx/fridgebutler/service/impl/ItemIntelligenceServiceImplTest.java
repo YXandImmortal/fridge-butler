@@ -2,7 +2,7 @@ package com.yx.fridgebutler.service.impl;
 
 import com.yx.fridgebutler.config.PromptTemplateLoader;
 import com.yx.fridgebutler.dto.aimodel.AiModelChatRequest;
-import com.yx.fridgebutler.dto.item.ItemRecommendationResult;
+import com.yx.fridgebutler.vo.item.ItemRecommendationVO;
 import com.yx.fridgebutler.entity.BizItemCategory;
 import com.yx.fridgebutler.entity.BizItemUnit;
 import com.yx.fridgebutler.entity.BizUnitType;
@@ -83,7 +83,7 @@ class ItemIntelligenceServiceImplTest {
                 "storageLocation":"冷藏室","storedDate":"2026-01-02","message":null}
                 """);
 
-        ItemRecommendationResult result = itemIntelligenceService.recommend("牛奶", 20L);
+        ItemRecommendationVO result = itemIntelligenceService.recommend("牛奶", 20L);
 
         assertThat(result.isValid()).isTrue();
         assertThat(result.getCategoryName()).isEqualTo("乳制品");
@@ -104,7 +104,7 @@ class ItemIntelligenceServiceImplTest {
                 "storageLocation":null,"storedDate":"bad-date"}
                 """);
 
-        ItemRecommendationResult result = itemIntelligenceService.recommend("牛奶", null);
+        ItemRecommendationVO result = itemIntelligenceService.recommend("牛奶", null);
 
         assertThat(result.isValid()).isTrue();
         assertThat(result.getCategoryId()).isNull();
@@ -118,13 +118,13 @@ class ItemIntelligenceServiceImplTest {
     void shouldReturnInvalidMessageAndFallbackWhenAiFails() {
         when(aiModelService.chat(any(AiModelChatRequest.class)))
                 .thenReturn("{\"valid\":false,\"message\":\"该物品不适合放入冰箱保存\"}");
-        ItemRecommendationResult invalid = itemIntelligenceService.recommend("石头", null);
+        ItemRecommendationVO invalid = itemIntelligenceService.recommend("石头", null);
         assertThat(invalid.isValid()).isFalse();
         assertThat(invalid.getMessage()).isEqualTo("该物品不适合放入冰箱保存");
 
         when(aiModelService.chat(any(AiModelChatRequest.class)))
                 .thenThrow(new RuntimeException("AI unavailable"));
-        ItemRecommendationResult fallback = itemIntelligenceService.recommend("牛奶", null);
+        ItemRecommendationVO fallback = itemIntelligenceService.recommend("牛奶", null);
         assertThat(fallback.isValid()).isFalse();
         assertThat(fallback.getMessage()).isEqualTo("AI 推荐服务暂不可用，请手动填写");
     }

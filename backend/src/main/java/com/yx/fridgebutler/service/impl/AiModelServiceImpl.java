@@ -6,12 +6,15 @@ import cn.hutool.json.JSONUtil;
 import com.yx.fridgebutler.service.AiModelService;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 import com.yx.fridgebutler.dto.ai.AiRuntimeConfig;
+import com.yx.fridgebutler.dto.aimodel.AiModelChatContentPart;
 import com.yx.fridgebutler.dto.aimodel.AiModelChatMessage;
 import com.yx.fridgebutler.dto.aimodel.AiModelChatRequest;
 import com.yx.fridgebutler.dto.aimodel.AiModelChatResponse;
 import com.yx.fridgebutler.enums.AiProvider;
+import com.yx.fridgebutler.enums.AiScene;
 import com.yx.fridgebutler.enums.AiRequestStatus;
 import com.yx.fridgebutler.exception.BusinessException;
 import com.yx.fridgebutler.service.AiConfigService;
@@ -110,7 +113,7 @@ public class AiModelServiceImpl implements AiModelService {
     /** {@inheritDoc} */
     @Override
     public String chat(AiModelChatRequest request) {
-        AiRuntimeConfig config = aiConfigService.getRuntimeConfig();
+        AiRuntimeConfig config = aiConfigService.getRuntimeConfig(resolveScene(request));
         fillDefaults(request, config);
         Instant requestTime = Instant.now();
         AiModelChatResponse response = executeComplete(request, config, requestTime);
@@ -139,7 +142,7 @@ public class AiModelServiceImpl implements AiModelService {
     /** {@inheritDoc} */
     @Override
     public AiModelChatResponse chatComplete(AiModelChatRequest request) {
-        AiRuntimeConfig config = aiConfigService.getRuntimeConfig();
+        AiRuntimeConfig config = aiConfigService.getRuntimeConfig(resolveScene(request));
         fillDefaults(request, config);
         Instant requestTime = Instant.now();
         AiModelChatResponse response = executeComplete(request, config, requestTime);
@@ -161,7 +164,7 @@ public class AiModelServiceImpl implements AiModelService {
     /** {@inheritDoc} */
     @Override
     public void chatStream(AiModelChatRequest request, Consumer<String> onChunk) {
-        AiRuntimeConfig config = aiConfigService.getRuntimeConfig();
+        AiRuntimeConfig config = aiConfigService.getRuntimeConfig(resolveScene(request));
         fillDefaults(request, config);
         request.setStream(true);
         executeStream(request, config, onChunk);
@@ -319,6 +322,7 @@ public class AiModelServiceImpl implements AiModelService {
     private String serializeRequest(AiModelChatRequest request, AiProvider provider) {
         try {
             ObjectNode root = objectMapper.valueToTree(request);
+            applyMultimodalContent(root, request.getMessages());
             if (provider != AiProvider.DEEPSEEK) {
                 root.remove("thinking");
             }
@@ -341,6 +345,33 @@ public class AiModelServiceImpl implements AiModelService {
         }
     }
 
+    /**
+     * 将带多模态片段的消息改写为 OpenAI 兼容的 {@code content} 数组。
+     * <p>{@link AiModelChatMessage#getParts()} 不参与默认序列化，由这里统一转换为
+     * {@code [{"type":"text",...},{"type":"image_url",...}]} 形式并覆盖 {@code content} 字段。</p>
+     *
+     * @param root     已序列化的请求根节点
+     * @param messages 原始消息列表
+     */
+    void applyMultimodalContent(ObjectNode root, List<AiModelChatMessage> messages) {
+        if (messages == null || messages.isEmpty()) {
+            return;
+        }
+        JsonNode messagesNode = root.get("messages");
+        if (!(messagesNode instanceof ArrayNode messageNodes)) {
+            return;
+        }
+        for (int index = 0; index < messages.size() && index < messageNodes.size(); index++) {
+            List<AiModelChatContentPart> parts = messages.get(index).getParts();
+            if (parts == null || parts.isEmpty()) {
+                continue;
+            }
+            if (messageNodes.get(index) instanceof ObjectNode messageNode) {
+                messageNode.set("content", objectMapper.valueToTree(parts));
+            }
+        }
+    }
+
     private HttpHeaders createHeaders(String apiKey, boolean stream) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -354,6 +385,19 @@ public class AiModelServiceImpl implements AiModelService {
     private String buildUrl(String baseUrl) {
         String normalized = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
         return normalized + CHAT_COMPLETIONS_PATH;
+    }
+
+    /**
+     * 解析请求所属场景，未指定时按对话场景处理。
+     *
+     * @param request 对话请求
+     * @return 使用场景
+     */
+    private AiScene resolveScene(AiModelChatRequest request) {
+        if (request == null || request.getScene() == null) {
+            return AiScene.CHAT;
+        }
+        return request.getScene();
     }
 
     private void fillDefaults(AiModelChatRequest request, AiRuntimeConfig config) {

@@ -1,11 +1,13 @@
 package com.yx.fridgebutler.dto.aimodel;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import com.yx.fridgebutler.enums.AiScene;
 
 import java.util.List;
 import java.util.Map;
@@ -76,4 +78,11 @@ public class AiModelChatRequest {
      * 停止生成的标识序列，最多 4 个
      */
     private List<String> stop;
+
+    /**
+     * 使用场景，决定取哪一组 AI 配置；为空时按对话场景处理。
+     * <p>仅用于服务端选择配置，不参与请求体序列化。</p>
+     */
+    @JsonIgnore
+    private AiScene scene;
 }
