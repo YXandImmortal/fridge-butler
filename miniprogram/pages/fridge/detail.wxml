@@ -124,6 +124,7 @@
     </view>
   </block>
 
+  <button wx:if="{{loaded && !batchMode}}" class="fab fab-secondary" hover-class="fab-hover" bindtap="handleImageImport" aria-label="拍照入库"><text class="iconfont icon-image-plus"></text></button>
   <button wx:if="{{loaded && hasItems && !batchMode}}" class="fab" hover-class="fab-hover" bindtap="handleAddItem" aria-label="新增物品"><text class="iconfont icon-add-box"></text></button>
 
   <view wx:if="{{batchMode}}" class="batch-bar">

@@ -1,0 +1,469 @@
+/* =========================================================
+ * 拍照入库
+ * 设计语言与物品表单一致：卡片 + 88rpx 控件 + 底部固定操作栏。
+ * ========================================================= */
+
+page {
+  background-color: var(--main-content-bg);
+}
+
+.page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 24rpx 32rpx calc(200rpx + env(safe-area-inset-bottom));
+}
+
+/* 压缩画布：放在屏幕外，不参与布局 */
+.hidden-canvas {
+  position: fixed;
+  left: -3000px;
+  top: -3000px;
+  width: 300px;
+  height: 300px;
+  pointer-events: none;
+}
+
+/* ---------- 加载与错误状态 ---------- */
+.state-card {
+  margin-top: 40rpx;
+  padding: 64rpx 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.state-title {
+  color: var(--text-secondary);
+  font-size: 28rpx;
+  line-height: 1.6;
+}
+
+.state-desc {
+  margin-top: 12rpx;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+  line-height: 1.6;
+}
+
+.error-card {
+  background: var(--danger-light);
+  border-color: var(--danger-40);
+}
+
+.error-text {
+  color: var(--danger-dark);
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+.retry-button {
+  width: 260rpx !important;
+  height: 88rpx;
+  line-height: 84rpx;
+  margin: 28rpx auto 0;
+  padding: 0 24rpx;
+  border: 2rpx solid var(--primary-color);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  color: var(--primary-dark);
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.retry-button::after {
+  border: none;
+}
+
+/* ---------- 所属冰箱 ---------- */
+.context-card {
+  margin-bottom: 24rpx;
+  padding: 28rpx 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.context-label {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  font-size: 26rpx;
+}
+
+.context-value {
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: 30rpx;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 卡片与字段 ---------- */
+.form-card {
+  margin-bottom: 24rpx;
+  padding: 8rpx 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.field {
+  padding: 28rpx 0;
+  border-bottom: 2rpx solid var(--border-color);
+}
+
+.field-last {
+  border-bottom: none;
+}
+
+.field-label {
+  color: var(--text-primary);
+  font-size: 28rpx;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.required {
+  margin-left: 6rpx;
+  color: var(--danger-color);
+}
+
+.pending-tag {
+  margin-left: 12rpx;
+  padding: 2rpx 14rpx;
+  border-radius: var(--radius-full);
+  background: var(--warning-light);
+  color: var(--warn-dark);
+  font-size: 22rpx;
+  font-weight: 500;
+}
+
+.field-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 88rpx;
+  margin-top: 16rpx;
+  padding: 0 24rpx;
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-input);
+  color: var(--text-primary);
+  font-size: 30rpx;
+}
+
+.field-textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 160rpx;
+  margin-top: 16rpx;
+  padding: 20rpx 24rpx;
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-input);
+  color: var(--text-primary);
+  font-size: 30rpx;
+  line-height: 1.6;
+}
+
+.field-placeholder {
+  color: var(--text-tertiary);
+  font-size: 28rpx;
+}
+
+.field-error {
+  margin-top: 10rpx;
+  color: var(--danger-dark);
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+.picker-value {
+  box-sizing: border-box;
+  height: 88rpx;
+  margin-top: 16rpx;
+  padding: 0 24rpx;
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-input);
+  color: var(--text-primary);
+  font-size: 30rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.picker-placeholder {
+  color: var(--text-tertiary);
+  font-size: 28rpx;
+}
+
+.picker-arrow {
+  color: var(--text-tertiary);
+  font-size: 34rpx;
+  line-height: 1;
+}
+
+.clear-date-link {
+  margin-top: 8rpx;
+  padding: 16rpx 0;
+  color: var(--primary-dark);
+  font-size: 26rpx;
+  line-height: 1.4;
+}
+
+.form-error {
+  margin-top: 4rpx;
+  padding: 20rpx 24rpx;
+  border-radius: var(--radius-md);
+  background: var(--danger-light);
+  color: var(--danger-dark);
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+
+/* ---------- 选图 ---------- */
+.pick-card {
+  padding: 56rpx 32rpx;
+  text-align: center;
+}
+
+.pick-icon {
+  color: var(--primary-color);
+  font-size: 96rpx;
+  line-height: 1;
+}
+
+.pick-title {
+  margin-top: 24rpx;
+  color: var(--text-primary);
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.pick-desc {
+  margin-top: 12rpx;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+  line-height: 1.6;
+}
+
+.pick-actions {
+  margin-top: 40rpx;
+  display: flex;
+  gap: 18rpx;
+}
+
+.pick-button {
+  flex: 1;
+  height: 88rpx;
+  line-height: 84rpx;
+  margin: 0;
+  padding: 0 24rpx;
+  border: 2rpx solid var(--primary-color);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  color: var(--primary-dark);
+  font-size: 30rpx;
+  font-weight: 500;
+}
+
+.pick-button::after {
+  border: none;
+}
+
+.pick-button-primary {
+  background: var(--primary-color);
+  color: var(--text-inverse);
+}
+
+/* ---------- 预览与识别 ---------- */
+.preview-card {
+  padding: 32rpx;
+}
+
+.preview-image {
+  width: 100%;
+  height: 480rpx;
+  border-radius: var(--radius-md);
+  background: var(--input-bg);
+}
+
+.preview-meta {
+  margin-top: 16rpx;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+  text-align: center;
+}
+
+.preview-actions {
+  margin-top: 32rpx;
+  display: flex;
+  gap: 18rpx;
+}
+
+/* ---------- 核对清单 ---------- */
+.review-head {
+  margin-bottom: 16rpx;
+  padding: 0 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.review-count {
+  color: var(--text-secondary);
+  font-size: 26rpx;
+}
+
+.review-add {
+  padding: 8rpx 0;
+  color: var(--primary-dark);
+  font-size: 26rpx;
+}
+
+.item-card-unselected {
+  opacity: 0.6;
+}
+
+.item-head {
+  padding: 28rpx 0 8rpx;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.item-check {
+  flex-shrink: 0;
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: var(--radius-sm);
+  border: 2rpx solid var(--border-color);
+  background: var(--card-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-inverse);
+  font-size: 28rpx;
+}
+
+.item-check-on {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+.item-index {
+  flex-shrink: 0;
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: var(--radius-full);
+  background: var(--primary-10);
+  color: var(--primary-dark);
+  font-size: 22rpx;
+  font-weight: 600;
+  text-align: center;
+  line-height: 44rpx;
+}
+
+.item-name-input {
+  flex: 1;
+  min-width: 0;
+  height: 72rpx;
+  padding: 0 20rpx;
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+  color: var(--text-primary);
+  font-size: 30rpx;
+}
+
+.item-remove {
+  flex-shrink: 0;
+  padding: 8rpx 0 8rpx 16rpx;
+  color: var(--danger-dark);
+  font-size: 26rpx;
+}
+
+.item-note {
+  padding: 16rpx 0 24rpx;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+/* ---------- 底部操作栏 ---------- */
+.bottom-bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  padding: 20rpx 32rpx calc(20rpx + env(safe-area-inset-bottom));
+  background: var(--card-bg);
+  border-top: 2rpx solid var(--border-color);
+  box-shadow: var(--shadow-footer);
+}
+
+.bottom-actions {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+}
+
+.submit-button {
+  flex: 1;
+  height: 88rpx;
+  line-height: 88rpx;
+  padding: 0 32rpx;
+  margin: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--primary-color);
+  color: var(--text-inverse);
+  font-size: 30rpx;
+  font-weight: 500;
+}
+
+.ghost-button {
+  flex-shrink: 0;
+  width: 220rpx !important;
+  height: 88rpx;
+  line-height: 84rpx;
+  margin: 0;
+  padding: 0 24rpx;
+  border: 2rpx solid var(--primary-color);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  color: var(--primary-dark);
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.ghost-button::after,
+.submit-button::after {
+  border: none;
+}
+
+.submit-button-hover {
+  background: var(--primary-dark);
+}
+
+.button-disabled {
+  opacity: 0.65;
+}
+
+.submit-button.button-disabled {
+  background: var(--primary-color);
+  color: var(--text-inverse);
+}

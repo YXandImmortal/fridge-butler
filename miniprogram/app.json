@@ -7,6 +7,7 @@
     "pages/fridge/form",
     "pages/fridge/detail",
     "pages/item/form",
+    "pages/item/image-import",
     "pages/item/dict",
     "pages/purchase/tasks",
     "pages/purchase/detail",

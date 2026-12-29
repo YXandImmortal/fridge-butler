@@ -414,6 +414,38 @@ function recommendMockItemFields(itemName: string): Record<string, unknown> {
   };
 }
 
+/** Mock 图片识别：返回固定的识别结果，方便没有模型密钥时走查 */
+function recognizeMockImageItems(): Record<string, unknown> {
+  const presets = [
+    { itemName: "牛奶", categoryName: "乳制品", unitName: "盒", itemNum: 2, productionDate: nowText().slice(0, 10), shelfLifeDays: 180, storageLocation: "冷藏室上层" },
+    { itemName: "鸡蛋", categoryName: "肉蛋", unitName: "个", itemNum: 10, productionDate: null, shelfLifeDays: null, storageLocation: "冷藏室中层" },
+    { itemName: "番茄", categoryName: "蔬菜", unitName: "个", itemNum: 4, productionDate: null, shelfLifeDays: null, storageLocation: "果蔬抽屉" },
+  ];
+
+  return {
+    valid: true,
+    message: null,
+    items: presets.map((preset) => {
+      const category = categoryRecords.find((item) => item.categoryName === preset.categoryName);
+      const unit = unitRecords.find((item) => item.unitName === preset.unitName);
+      return {
+        itemName: preset.itemName,
+        categoryId: category?.id,
+        categoryName: category?.categoryName,
+        unitId: unit?.id,
+        unitName: unit?.unitName,
+        unitTypeName: unit?.unitTypeName,
+        itemNum: preset.itemNum,
+        productionDate: preset.productionDate,
+        shelfLifeDays: preset.shelfLifeDays,
+        storedDate: nowText().slice(0, 10),
+        storageLocation: preset.storageLocation,
+        remark: null,
+      };
+    }),
+  };
+}
+
 function handleItemRequest(method: string, path: string, data: unknown): MockResponse | null {
   if (method === "GET" && path === "/item/category/list") {
     return ok(categoryRecords.map((item) => ({ ...item })));
@@ -615,6 +647,14 @@ function handleItemRequest(method: string, path: string, data: unknown): MockRes
       return fail(400, 400, "物品名称长度不能超过50");
     }
     return ok(recommendMockItemFields(itemName));
+  }
+
+  if (method === "POST" && path === "/item/recognize-image") {
+    const payload = asRecord(data);
+    if (!asOptionalString(payload.imageBase64)) {
+      return fail(400, 400, "图片数据不能为空");
+    }
+    return ok(recognizeMockImageItems());
   }
 
   if (method === "POST" && path === "/item/batch/take-out") {

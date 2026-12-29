@@ -73,6 +73,7 @@ export interface ItemCreateResultVO {
   expGained?: number;
   leveledUp?: boolean;
   currentLevel?: number;
+  badgesUnlocked?: Array<{ name?: string }>;
 }
 
 /** 物品取出请求 */
@@ -337,4 +338,46 @@ export function updateItemUnit(data: ItemUnitUpdateRequest): Promise<void> {
  */
 export function deleteItemUnit(id: number): Promise<void> {
   return http.del<void>(`/item/unit/delete/${id}`);
+}
+
+/** 图片识别请求 */
+export interface ItemImageRecognitionRequest {
+  imageBase64: string;
+  imageMimeType?: string;
+  fridgeId?: number;
+}
+
+/** 识别出的单个物品（待核对） */
+export interface ItemImageRecognitionItemVO {
+  itemName?: string;
+  categoryId?: number;
+  categoryName?: string;
+  unitId?: number;
+  unitName?: string;
+  unitTypeName?: string;
+  itemNum?: number;
+  productionDate?: string;
+  shelfLifeDays?: number;
+  storedDate?: string;
+  storageLocation?: string;
+  remark?: string;
+}
+
+/** 图片识别结果 */
+export interface ItemImageRecognitionVO {
+  valid?: boolean;
+  message?: string;
+  items?: ItemImageRecognitionItemVO[];
+}
+
+/** 图片识别超时时间（毫秒）：视觉模型比普通请求慢 */
+const IMAGE_RECOGNITION_TIMEOUT_MS = 60000;
+
+/**
+ * AI 识别图片中的物品，只返回待核对的结果，不会入库。
+ */
+export function recognizeItemImage(data: ItemImageRecognitionRequest): Promise<ItemImageRecognitionVO> {
+  return http.post<ItemImageRecognitionVO>("/item/recognize-image", data, {
+    timeout: IMAGE_RECOGNITION_TIMEOUT_MS,
+  });
 }

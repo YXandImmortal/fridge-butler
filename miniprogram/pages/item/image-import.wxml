@@ -1,0 +1,207 @@
+<view class="page">
+  <!-- 压缩用画布：放在屏幕外，不参与布局 -->
+  <canvas type="2d" id="compress-canvas" class="hidden-canvas"></canvas>
+
+  <view wx:if="{{loading}}" class="state-card">
+    <view class="state-title">正在加载…</view>
+  </view>
+
+  <view wx:elif="{{loadError}}" class="state-card error-card">
+    <view class="error-text">{{loadError}}</view>
+    <button class="retry-button" hover-class="tap-hover" bindtap="handleRetryLoad">重新加载</button>
+  </view>
+
+  <block wx:else>
+    <view class="context-card">
+      <view class="context-label">存放到</view>
+      <view class="context-value">{{fridgeName || "未命名冰箱"}}</view>
+    </view>
+
+    <!-- 选图 -->
+    <view wx:if="{{stage === 'pick'}}" class="form-card pick-card">
+      <view class="pick-icon"><text class="iconfont icon-image-plus"></text></view>
+      <view class="pick-title">拍一张，或从相册选一张</view>
+      <view class="pick-desc">AI 会识别出可以放进冰箱的物品，识别结果需要你逐条核对后才会入库。</view>
+      <view class="pick-actions">
+        <button class="pick-button pick-button-primary" hover-class="submit-button-hover" bindtap="handleChoose" data-source="camera">拍照</button>
+        <button class="pick-button" hover-class="tap-hover" bindtap="handleChoose" data-source="album">从相册选择</button>
+      </view>
+    </view>
+
+    <!-- 已选图 / 识别中 -->
+    <view wx:elif="{{stage === 'ready' || stage === 'recognizing'}}" class="form-card preview-card">
+      <image class="preview-image" src="{{previewPath}}" mode="aspectFit" />
+      <view class="preview-meta">{{imageInfo}}</view>
+      <view wx:if="{{recognizeError}}" class="form-error">{{recognizeError}}</view>
+      <view class="preview-actions">
+        <button
+          class="ghost-button"
+          hover-class="tap-hover"
+          disabled="{{stage === 'recognizing'}}"
+          bindtap="handleChangeImage"
+        >换一张</button>
+        <button
+          class="submit-button {{stage === 'recognizing' ? 'button-disabled' : ''}}"
+          hover-class="submit-button-hover"
+          loading="{{stage === 'recognizing'}}"
+          disabled="{{stage === 'recognizing'}}"
+          bindtap="handleRecognize"
+        >{{stage === 'recognizing' ? "识别中…" : "开始识别"}}</button>
+      </view>
+    </view>
+
+    <!-- 核对清单 -->
+    <block wx:else>
+      <view class="review-head">
+        <view class="review-count">识别到 {{items.length}} 件，已选 {{selectedCount}} 件</view>
+        <view class="review-add" hover-class="tap-hover" bindtap="handleAddManual">手动补一条</view>
+      </view>
+
+      <view wx:if="{{items.length === 0}}" class="state-card">
+        <view class="state-title">清单空了</view>
+        <view class="state-desc">可以手动补一条，或者换一张图片重新识别。</view>
+      </view>
+
+      <view wx:for="{{items}}" wx:key="key" class="form-card item-card {{item.selected ? '' : 'item-card-unselected'}}">
+        <view class="item-head">
+          <view
+            class="item-check {{item.selected ? 'item-check-on' : ''}}"
+            data-index="{{index}}"
+            bindtap="handleToggleItem"
+          ><text wx:if="{{item.selected}}" class="iconfont icon-check"></text></view>
+          <text class="item-index">{{index + 1}}</text>
+          <input
+            class="item-name-input"
+            placeholder="物品名称"
+            placeholder-class="field-placeholder"
+            maxlength="50"
+            value="{{item.itemName}}"
+            data-index="{{index}}"
+            bindinput="handleNameInput"
+          />
+          <view class="item-remove" hover-class="tap-hover" data-index="{{index}}" bindtap="handleRemoveItem">删除</view>
+        </view>
+
+        <view class="field">
+          <view class="field-label">分类<text wx:if="{{item.categoryIndex === 0}}" class="pending-tag">待补全</text></view>
+          <picker
+            mode="selector"
+            range="{{categoryOptions}}"
+            value="{{item.categoryIndex}}"
+            data-index="{{index}}"
+            bindchange="handleCategoryChange"
+          >
+            <view class="picker-value" hover-class="tap-hover">
+              <text class="{{item.categoryIndex === 0 ? 'picker-placeholder' : ''}}">{{categoryOptions[item.categoryIndex]}}</text>
+              <text class="iconfont icon-chevron-right picker-arrow"></text>
+            </view>
+          </picker>
+        </view>
+
+        <view class="field">
+          <view class="field-label">单位<text wx:if="{{item.unitIndex === 0}}" class="pending-tag">待补全</text></view>
+          <picker
+            mode="selector"
+            range="{{unitOptions}}"
+            value="{{item.unitIndex}}"
+            data-index="{{index}}"
+            bindchange="handleUnitChange"
+          >
+            <view class="picker-value" hover-class="tap-hover">
+              <text class="{{item.unitIndex === 0 ? 'picker-placeholder' : ''}}">{{unitOptions[item.unitIndex]}}</text>
+              <text class="iconfont icon-chevron-right picker-arrow"></text>
+            </view>
+          </picker>
+        </view>
+
+        <view class="field">
+          <view class="field-label">数量<text class="required">*</text></view>
+          <input
+            class="field-input"
+            type="digit"
+            maxlength="10"
+            placeholder="例如 2 或 0.5"
+            placeholder-class="field-placeholder"
+            value="{{item.itemNum}}"
+            data-index="{{index}}"
+            bindinput="handleNumInput"
+          />
+        </view>
+
+        <view class="field">
+          <view class="field-label">生产日期</view>
+          <picker
+            mode="date"
+            value="{{item.productionDate || today}}"
+            data-index="{{index}}"
+            bindchange="handleProductionDateChange"
+          >
+            <view class="picker-value" hover-class="tap-hover">
+              <text class="{{item.productionDate ? '' : 'picker-placeholder'}}">{{item.productionDate || "未识别"}}</text>
+              <text class="iconfont icon-chevron-right picker-arrow"></text>
+            </view>
+          </picker>
+          <view wx:if="{{item.productionDate}}" class="clear-date-link" hover-class="tap-hover" data-index="{{index}}" bindtap="handleClearProductionDate">清除生产日期</view>
+        </view>
+
+        <view class="field">
+          <view class="field-label">保质期（天）</view>
+          <input
+            class="field-input"
+            type="number"
+            maxlength="4"
+            placeholder="未识别"
+            placeholder-class="field-placeholder"
+            value="{{item.shelfLifeDays}}"
+            data-index="{{index}}"
+            bindinput="handleShelfLifeInput"
+          />
+        </view>
+
+        <view class="field">
+          <view class="field-label">存放位置</view>
+          <input
+            class="field-input"
+            placeholder="可选，例如：冷藏室上层"
+            placeholder-class="field-placeholder"
+            maxlength="50"
+            value="{{item.storageLocation}}"
+            data-index="{{index}}"
+            bindinput="handleLocationInput"
+          />
+        </view>
+
+        <view class="field field-last">
+          <view class="field-label">备注</view>
+          <textarea
+            class="field-textarea"
+            placeholder="可选"
+            placeholder-class="field-placeholder"
+            maxlength="255"
+            auto-height
+            value="{{item.remark}}"
+            data-index="{{index}}"
+            bindinput="handleRemarkInput"
+          />
+        </view>
+
+        <view wx:if="{{!item.productionDate && !item.shelfLifeDays}}" class="item-note">没读到生产日期和保质期，可以留空，也可以手动补上。</view>
+        <view wx:if="{{item.error}}" class="field-error">{{item.error}}</view>
+      </view>
+
+      <view wx:if="{{submitError}}" class="form-error">{{submitError}}</view>
+    </block>
+  </block>
+
+  <view wx:if="{{stage === 'review' || stage === 'submitting'}}" class="bottom-bar">
+    <view class="bottom-actions">
+      <button
+        class="submit-button {{(submitting || selectedCount === 0) ? 'button-disabled' : ''}}"
+        hover-class="submit-button-hover"
+        loading="{{submitting}}"
+        disabled="{{submitting || selectedCount === 0}}"
+        bindtap="handleSubmit"
+      >{{submitting ? "入库中…" : "确认入库（" + selectedCount + "）"}}</button>
+    </view>
+  </view>
+</view>

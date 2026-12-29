@@ -337,6 +337,10 @@ Page({
     wx.navigateTo({ url: `/pages/item/form?fridgeId=${this.data.fridgeId}` });
   },
 
+  handleImageImport() {
+    wx.navigateTo({ url: `/pages/item/image-import?fridgeId=${this.data.fridgeId}` });
+  },
+
   handleEnterBatch() {
     if (!this.data.hasItems) {
       return;

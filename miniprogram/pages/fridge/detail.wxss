@@ -333,6 +333,16 @@ page {
   opacity: 0.92;
 }
 
+/* 拍照入库：与新增物品悬浮按钮并排，使用次级样式 */
+.fab-secondary {
+  right: 168rpx;
+  background: var(--card-bg);
+  border: 2rpx solid var(--primary-30);
+  box-shadow: var(--shadow-sm);
+  color: var(--primary-dark);
+  font-size: 48rpx;
+}
+
 /* ---------- 空状态 ---------- */
 .empty-card {
   margin-top: 24rpx;
