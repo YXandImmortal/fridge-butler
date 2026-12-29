@@ -14,6 +14,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -80,6 +81,7 @@ public class AdminAccountInitializer implements ApplicationRunner {
      * @param args 应用启动参数
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void run(@NonNull ApplicationArguments args) {
         log.info("========== 管理员账号自动初始化开始 ==========");
 
@@ -106,6 +108,7 @@ public class AdminAccountInitializer implements ApplicationRunner {
             return;
         }
 
+        Path outputDir = prepareOutputDirectory();
         List<AccountResult> results = new ArrayList<>();
 
         for (AdminAutoInitProperties.Account account : accounts) {
@@ -151,26 +154,46 @@ public class AdminAccountInitializer implements ApplicationRunner {
         }
 
         if (!results.isEmpty()) {
-            writeCredentialsFile(results);
+            writeCredentialsFile(results, outputDir);
         }
 
         log.info("========== 管理员账号自动初始化结束 ==========");
     }
 
     /**
+     * 创建并检查凭证输出目录。
+     *
+     * @return 可用的凭证输出目录
+     */
+    private Path prepareOutputDirectory() {
+        Path dir = resolveOutputDir();
+        try {
+            Files.createDirectories(dir);
+            if (!Files.isDirectory(dir)) {
+                throw new IOException("凭证输出路径不是目录");
+            }
+            if (!Files.isWritable(dir)) {
+                throw new IOException("凭证输出目录不可写");
+            }
+            if (Files.isDirectory(dir.resolve(properties.getFileName()))) {
+                throw new IOException("凭证文件路径是目录");
+            }
+            return dir;
+        } catch (IOException e) {
+            throw new IllegalStateException("管理员凭证输出目录不可用: " + dir.toAbsolutePath(), e);
+        }
+    }
+
+    /**
      * 将账号密码明文写入安全文件。
      *
      * @param results 创建的账号结果列表
+     * @param dir     凭证输出目录
      */
-    private void writeCredentialsFile(List<AccountResult> results) {
+    private void writeCredentialsFile(List<AccountResult> results, Path dir) {
+        Path filePath = dir.resolve(properties.getFileName());
+        Path tempFile = null;
         try {
-            Path dir = resolveOutputDir();
-            if (!Files.exists(dir)) {
-                Files.createDirectories(dir);
-            }
-
-            Path filePath = dir.resolve(properties.getFileName());
-
             StringBuilder content = new StringBuilder();
             content.append("========================================\n");
             content.append("  Fridge Butler 管理员账号初始化凭证\n");
@@ -187,23 +210,34 @@ public class AdminAccountInitializer implements ApplicationRunner {
 
             content.append("\n请登录后立即修改初始密码以确保系统安全。\n");
 
-            Files.writeString(filePath, content.toString(), StandardCharsets.UTF_8,
-                    StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
-
-            // 尝试设置 POSIX 权限（Linux/Mac）
-            try {
-                Set<PosixFilePermission> perms = PosixFilePermissions.fromString("rw-------");
-                Files.setPosixFilePermissions(filePath, perms);
-            } catch (UnsupportedOperationException e) {
-                // Windows 等非 POSIX 系统忽略
-                log.debug("当前系统不支持 POSIX 文件权限设置");
-            }
+            tempFile = Files.createTempFile(dir, ".admin-credentials-", ".tmp");
+            Files.writeString(tempFile, content.toString(), StandardCharsets.UTF_8,
+                    StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING);
+            setOwnerOnlyPermissions(tempFile);
+            Files.move(tempFile, filePath,
+                    StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
 
             log.warn("⚠️ 管理员初始凭证已写入文件: {}", filePath.toAbsolutePath());
             log.warn("⚠️ 请务必查看该文件并妥善保管，登录后立即修改密码！");
-
         } catch (IOException e) {
-            log.error("管理员凭证文件写入失败: {}", e.getMessage(), e);
+            throw new IllegalStateException("管理员凭证文件写入失败: " + filePath.toAbsolutePath(), e);
+        } finally {
+            if (tempFile != null) {
+                try {
+                    Files.deleteIfExists(tempFile);
+                } catch (IOException e) {
+                    log.warn("管理员凭证临时文件清理失败: {}", tempFile.toAbsolutePath(), e);
+                }
+            }
+        }
+    }
+
+    private void setOwnerOnlyPermissions(Path filePath) throws IOException {
+        try {
+            Set<PosixFilePermission> perms = PosixFilePermissions.fromString("rw-------");
+            Files.setPosixFilePermissions(filePath, perms);
+        } catch (UnsupportedOperationException e) {
+            log.debug("当前系统不支持 POSIX 文件权限设置");
         }
     }
 

@@ -336,9 +336,11 @@ router.beforeEach((to: any, from: any) => {
             }
         }
 
-        // 检查是否需要强制修改密码（超级管理员首次登录）
-        if ((userStore.requirePasswordChange as any).value && to.name !== from.name) {
-            return false
+        // 超级管理员首次登录仅允许进入管理看板完成改密
+        if (userStore.roleId === SUPER_ADMIN_PERMISSION
+            && userStore.requirePasswordChange
+            && to.name !== 'super-admin-dashboard') {
+            return {name: 'super-admin-dashboard'}
         }
 
         // 检查用户角色权限
