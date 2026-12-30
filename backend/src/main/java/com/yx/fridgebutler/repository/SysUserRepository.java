@@ -69,6 +69,15 @@ public interface SysUserRepository extends JpaRepository<SysUser, Long> {
     boolean existsByEmail(String email);
 
     /**
+     * 分页查询未删除且已绑定邮箱的用户。
+     * <p>用于每日冰箱报告等需要按邮箱推送的任务，邮箱格式与开关在业务层进一步筛选。</p>
+     *
+     * @param pageable 分页参数
+     * @return 用户分页数据
+     */
+    Page<SysUser> findByIsDeletedFalseAndEmailIsNotNull(Pageable pageable);
+
+    /**
      * 统计未删除的用户总数。
      *
      * @return 未删除用户数量

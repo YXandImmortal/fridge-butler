@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="color-scheme" content="light only"/>
+    <meta name="supported-color-schemes" content="light only"/>
+    <title>管家呈报</title>
+    <style>
+        :root {
+            color-scheme: light only;
+        }
+
+        body {
+            margin: 0;
+            padding: 26px 12px 30px;
+            background-color: #DDE2E6;
+            color: #1F2933;
+            font-family: "Kaiti SC", "STKaiti", "KaiTi", "楷体", "KaiTi_GB2312", "楷体_GB2312", serif;
+            font-size: 16px;
+            line-height: 1.85;
+        }
+
+        .door {
+            width: 100%;
+            max-width: 640px;
+            background-color: #ECEFF1;
+            border: 1px solid #C7CED4;
+            border-radius: 10px;
+        }
+
+        .seam {
+            background-color: #C7CED4;
+        }
+
+        .handle {
+            background-color: #C7CED4;
+            border-radius: 7px;
+        }
+
+        .note {
+            background-color: #FFFFFF;
+            border: 1px solid #D3D9DE;
+            border-radius: 3px;
+        }
+
+        .magnet {
+            background-color: #2B4A6F;
+            border-radius: 9px;
+        }
+
+        .note-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1F2933;
+        }
+
+        .lede {
+            color: #33414F;
+        }
+
+        .lede b {
+            color: #B4432F;
+        }
+
+        .group {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1F2933;
+            padding: 16px 0 4px;
+        }
+
+        .group-danger {
+            color: #B4432F;
+        }
+
+        .group-note {
+            font-size: 14px;
+            font-weight: 400;
+            color: #64748B;
+        }
+
+        .line {
+            border-bottom: 1px dashed #DDE3E8;
+        }
+
+        .line-name {
+            font-size: 16px;
+            color: #1F2933;
+        }
+
+        .line-meta {
+            font-size: 14px;
+            color: #64748B;
+        }
+
+        .line-days {
+            font-size: 14px;
+            color: #64748B;
+            white-space: nowrap;
+        }
+
+        .line-days-danger {
+            color: #B4432F;
+        }
+
+        .more {
+            font-size: 14px;
+            color: #64748B;
+            padding-top: 4px;
+        }
+
+        .foot {
+            font-size: 15px;
+            color: #33414F;
+            padding-top: 14px;
+        }
+
+        .links {
+            font-size: 15px;
+            padding-top: 8px;
+        }
+
+        .links a {
+            color: #2B4A6F;
+        }
+
+        .sign {
+            text-align: right;
+            font-size: 17px;
+            color: #1F2933;
+            padding-top: 16px;
+        }
+
+        .sign-date {
+            text-align: right;
+            font-size: 13px;
+            color: #64748B;
+        }
+
+        .tiny {
+            font-size: 12px;
+            line-height: 1.7;
+            color: #7A8794;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        .tiny a {
+            color: #2B4A6F;
+        }
+    </style>
+</head>
+<body>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr>
+        <td align="center">
+            <table role="presentation" class="door" width="640" cellpadding="0" cellspacing="0" border="0" bgcolor="#ECEFF1">
+                <tr>
+                    <td style="padding: 0;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                                <td width="18"></td>
+                                <td class="seam" width="1" bgcolor="#C7CED4"></td>
+                                <td width="22"></td>
+                                <td valign="top" style="padding: 26px 0 24px;">
+                                    <table role="presentation" class="note" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF">
+                                        <tr>
+                                            <td align="center" style="padding: 10px 0 0;">
+                                                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                                                    <tr>
+                                                        <td class="magnet" width="18" height="18" bgcolor="#2B4A6F" style="border-radius: 9px;"></td>
+                                                    </tr>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 4px 26px 22px;">
+                                                <div class="note-title">主人，早。</div>
+
+                                                <div class="lede" style="padding-top: 4px;"
+                                                     th:if="${report.expiredTotal == 0 and report.expiring1dTotal == 0 and report.expiring3dTotal == 0}">今早开门清点了一遍：没有临期的东西，冰箱状态不错。</div>
+                                                <div class="lede" style="padding-top: 4px;"
+                                                     th:if="${report.expiredTotal > 0 or report.expiring1dTotal > 0 or report.expiring3dTotal > 0}">今早开门清点了一遍：<span th:if="${report.expiredTotal > 0}"><b th:text="${report.expiredTotal}">7</b> 件已经过期<span th:if="${report.expiring1dTotal > 0 or report.expiring3dTotal > 0}">，</span></span><span th:if="${report.expiring1dTotal > 0}"><b th:text="${report.expiring1dTotal}">2</b> 件今明两天要吃掉<span th:if="${report.expiring3dTotal > 0}">，</span></span><span th:if="${report.expiring3dTotal > 0}"><b th:text="${report.expiring3dTotal}">3</b> 件还能放两三天</span>，都写在下面了。</div>
+
+                                                <div th:if="${report.expiredTotal > 0}">
+                                                    <div class="group group-danger"><span th:text="'已过期　' + ${report.expiredTotal} + ' 件'">已过期　7 件</span><span class="group-note">　建议清掉</span></div>
+                                                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                                        <tr th:each="row : ${report.expiredItems}">
+                                                            <td class="line line-name" style="padding: 5px 0;"><span th:text="${row.itemName}">牛奶</span><span class="line-meta">　<span th:text="${row.quantityText}">2 盒</span> · <span th:text="${row.fridgeName}">厨房冰箱</span></span></td>
+                                                            <td class="line line-days line-days-danger" align="right" style="padding: 5px 0;" th:text="${row.daysText}">已过期 5 天</td>
+                                                        </tr>
+                                                    </table>
+                                                    <div class="more" th:if="${report.expiredMore > 0}" th:text="'另有 ' + ${report.expiredMore} + ' 件没写上来'">另有 2 件没写上来</div>
+                                                </div>
+
+                                                <div th:if="${report.expiring1dTotal > 0}">
+                                                    <div class="group group-danger"><span th:text="'今明两天　' + ${report.expiring1dTotal} + ' 件'">今明两天　2 件</span><span class="group-note">　今天吃掉</span></div>
+                                                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                                        <tr th:each="row : ${report.expiring1dItems}">
+                                                            <td class="line line-name" style="padding: 5px 0;"><span th:text="${row.itemName}">三文鱼</span><span class="line-meta">　<span th:text="${row.quantityText}">1 块</span> · <span th:text="${row.fridgeName}">厨房冰箱</span></span></td>
+                                                            <td class="line line-days line-days-danger" align="right" style="padding: 5px 0;" th:text="${row.daysText}">今天到期</td>
+                                                        </tr>
+                                                    </table>
+                                                    <div class="more" th:if="${report.expiring1dMore > 0}" th:text="'另有 ' + ${report.expiring1dMore} + ' 件没写上来'">另有 1 件没写上来</div>
+                                                </div>
+
+                                                <div th:if="${report.expiring3dTotal > 0}">
+                                                    <div class="group"><span th:text="'两三天内　' + ${report.expiring3dTotal} + ' 件'">两三天内　3 件</span><span class="group-note">　尽快安排</span></div>
+                                                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                                        <tr th:each="row : ${report.expiring3dItems}">
+                                                            <td class="line line-name" style="padding: 5px 0;"><span th:text="${row.itemName}">西兰花</span><span class="line-meta">　<span th:text="${row.quantityText}">1 颗</span> · <span th:text="${row.fridgeName}">阳台冰箱</span></span></td>
+                                                            <td class="line line-days" align="right" style="padding: 5px 0;" th:text="${row.daysText}">还有 2 天</td>
+                                                        </tr>
+                                                    </table>
+                                                    <div class="more" th:if="${report.expiring3dMore > 0}" th:text="'另有 ' + ${report.expiring3dMore} + ' 件没写上来'">另有 1 件没写上来</div>
+                                                </div>
+
+                                                <div class="foot"><span th:text="${report.fridgeCount}">2</span> 台冰箱里现有 <span th:text="${report.itemCount}">36</span> 件东西，平均装了 <span th:text="${report.capacityRateText}">62%</span>；保鲜分 <span th:text="${report.score}">82</span> 分，<span th:text="${report.scoreDeltaText}">较昨日 +3</span>。</div>
+                                                <div class="links"><a th:href="${report.itemManageUrl}">物品管理</a>　·　<a th:href="${report.purchaseUrl}">采购助手</a>　·　<a th:href="${report.dataCenterUrl}">数据中心</a></div>
+                                                <div class="sign">—— 管家 留</div>
+                                                <div class="sign-date"><span th:text="${report.reportDateText}">12月30日</span> <span th:text="${report.weekdayText}">星期三</span></div>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                                <td width="18"></td>
+                                <td valign="middle" width="14" style="padding: 0;">
+                                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                                        <tr>
+                                            <td class="handle" width="14" height="150" bgcolor="#C7CED4" style="border-radius: 7px; border: 1px solid #B4BDC5;"></td>
+                                        </tr>
+                                    </table>
+                                </td>
+                                <td width="18"></td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+            <table role="presentation" width="640" cellpadding="0" cellspacing="0" border="0" style="max-width: 640px;">
+                <tr>
+                    <td class="tiny" style="padding: 14px 10px 0;">
+                        <div th:text="${report.dataCutoffText}">评分与概况数据截至昨日 23:50，临期清单为发信时刻实时计算。</div>
+                        <div th:text="${report.scopeNoteText}">临期与过期统计仅覆盖同时填写了生产日期与保质期的物品。</div>
+                        <div>不想再收到每日汇报？<a th:href="${report.unsubscribeUrl}">关闭每日报告</a>，也可以在<a th:href="${report.settingUrl}">个人中心</a>随时调整。此邮件由 智鲜·引擎 每日冰箱管家发送，请勿回复。</div>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

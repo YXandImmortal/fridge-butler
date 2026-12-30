@@ -367,6 +367,19 @@ export interface CapacityStatsVO {
   fridgeRates?: FridgeCapacityRateVO[];
 }
 
+export interface DailyReportSettingUpdateRequest {
+  enabled: boolean;
+}
+
+export interface DailyReportSettingVO {
+  enabled?: boolean;
+}
+
+export interface DailyReportUnsubscribeRequest {
+  /** @minLength 1 */
+  token: string;
+}
+
 export interface DailyTipVO {
   answer?: string;
   content?: string;
@@ -1248,6 +1261,12 @@ export interface ResultBoolean {
 export interface ResultCapacityStatsVO {
   code?: number;
   data?: CapacityStatsVO;
+  message?: string;
+}
+
+export interface ResultDailyReportSettingVO {
+  code?: number;
+  data?: DailyReportSettingVO;
   message?: string;
 }
 

@@ -36,6 +36,9 @@ public class AccountMergeServiceImpl implements AccountMergeService {
     /** 成就设置表名（每用户一行）。 */
     private static final String TABLE_ACHIEVEMENT_SETTING = "biz_user_achievement_setting";
 
+    /** 每日冰箱报告设置表名（每用户一行）。 */
+    private static final String TABLE_DAILY_REPORT_SETTING = "biz_daily_report_setting";
+
     /** 查询用户累计经验的 SQL。 */
     private static final String SQL_USER_EXP_TOTAL = "select coalesce(total_exp, 0) from biz_user_exp where user_id = ?1";
 
@@ -83,10 +86,12 @@ public class AccountMergeServiceImpl implements AccountMergeService {
         mergeUserExp(from, to);
         mergeUserStreak(from, to);
         mergeAchievementSetting(from, to);
+        mergeDailyReportSetting(from, to);
         mergeActionCounters(from, to);
         mergeDuplicateKeys("biz_user_badge", "badge_code", from, to);
         mergeDuplicateKeys("biz_daily_freshness_snapshot", "snapshot_date", from, to);
         mergeDuplicateKeys("biz_monthly_report", "`year_month`", from, to);
+        mergeDuplicateKeys("sys_daily_report_log", "report_date", from, to);
 
         // 微信绑定关系迁到目标账号，来源账号软删除
         reassign("sys_user_wechat", "user_id", from, to);
@@ -200,6 +205,20 @@ public class AccountMergeServiceImpl implements AccountMergeService {
             execute("delete from " + TABLE_ACHIEVEMENT_SETTING + " where user_id = ?1", from);
         } else {
             reassign(TABLE_ACHIEVEMENT_SETTING, "user_id", from, to);
+        }
+    }
+
+    /**
+     * 每日冰箱报告设置（每用户一行）：目标账号已有记录时保留目标账号的。
+     */
+    private void mergeDailyReportSetting(Long from, Long to) {
+        if (countOf("select count(*) from " + TABLE_DAILY_REPORT_SETTING + " where user_id = ?1", from) == 0) {
+            return;
+        }
+        if (countOf("select count(*) from " + TABLE_DAILY_REPORT_SETTING + " where user_id = ?1", to) > 0) {
+            execute("delete from " + TABLE_DAILY_REPORT_SETTING + " where user_id = ?1", from);
+        } else {
+            reassign(TABLE_DAILY_REPORT_SETTING, "user_id", from, to);
         }
     }
 

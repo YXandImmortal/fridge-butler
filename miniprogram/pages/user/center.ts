@@ -7,6 +7,8 @@ import { exitMockMode } from "../../mock/session";
 import { getAvatarSrc } from "../../utils/avatars";
 import { getAchievementOverview, updateAchievementSettings } from "../../services/gamification";
 import type { UserAchievementOverviewVO } from "../../services/gamification";
+import { getDailyReportSetting, updateDailyReportSetting } from "../../services/report";
+import type { DailyReportSettingVO } from "../../services/report";
 
 interface UserCenterData {
   loading: boolean;
@@ -34,6 +36,8 @@ interface UserCenterData {
   expPercent: number;
   todayExp: number;
   todayExpLimit: number;
+  reportEnabled: boolean;
+  reportUpdating: boolean;
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -65,6 +69,8 @@ Page({
     expPercent: 0,
     todayExp: 0,
     todayExpLimit: 0,
+    reportEnabled: true,
+    reportUpdating: false,
   } as UserCenterData,
 
   onShow() {
@@ -94,9 +100,10 @@ Page({
     }
     this.setData({ loading: true, loadError: "" });
     try {
-      const [infoResult, overviewResult] = await Promise.allSettled([
+      const [infoResult, overviewResult, reportResult] = await Promise.allSettled([
         getUserInfo(),
         getAchievementOverview(),
+        getDailyReportSetting(),
       ]);
       if (infoResult.status === "rejected") {
         throw infoResult.reason;
@@ -132,6 +139,7 @@ Page({
         guideCompleted: info.guideCompleted === true,
       });
       this.applyAchievement(overviewResult.status === "fulfilled" ? overviewResult.value : null);
+      this.applyReportSetting(reportResult.status === "fulfilled" ? reportResult.value : null);
     } catch (error) {
       if (handleAuthError(error)) {
         this.setData({ loading: false });
@@ -165,6 +173,33 @@ Page({
       todayExp: Number(overview.todayExp) || 0,
       todayExpLimit: Number(overview.todayExpLimit) || 0,
     });
+  },
+
+  applyReportSetting(setting: DailyReportSettingVO | null) {
+    if (!setting) {
+      return;
+    }
+    this.setData({ reportEnabled: setting.enabled !== false });
+  },
+
+  async handleToggleReport(event: WechatMiniprogram.CustomEvent<{ value: boolean }>) {
+    if (this.data.reportUpdating) {
+      return;
+    }
+    const value = event.detail.value === true;
+    const previous = this.data.reportEnabled;
+    this.setData({ reportEnabled: value, reportUpdating: true });
+    try {
+      await updateDailyReportSetting(value);
+      wx.showToast({ title: value ? "已开启每日报告" : "已关闭每日报告", icon: "success", duration: 1200 });
+    } catch (error) {
+      this.setData({ reportEnabled: previous });
+      if (!handleAuthError(error)) {
+        wx.showToast({ title: this.resolveErrorMessage(error, "保存失败，请重试"), icon: "none" });
+      }
+    } finally {
+      this.setData({ reportUpdating: false });
+    }
   },
 
   handleOpenAchievement() {

@@ -15,6 +15,7 @@ import com.yx.fridgebutler.repository.SysNotificationRepository;
 import com.yx.fridgebutler.repository.SysRoleRepository;
 import com.yx.fridgebutler.repository.SysUserRepository;
 import com.yx.fridgebutler.service.NotificationService;
+import com.yx.fridgebutler.util.ItemExpiryEvaluator;
 import com.yx.fridgebutler.vo.notification.ImportantNoticeVO;
 import com.yx.fridgebutler.vo.notification.NotificationPollVO;
 import com.yx.fridgebutler.vo.notification.NotificationSummaryVO;
@@ -206,14 +207,17 @@ public class NotificationServiceImpl implements NotificationService {
         for (BizFridge fridge : fridges) {
             List<BizFridgeItem> items = itemRepository.findByFridge_IdAndIsDeletedFalse(fridge.getId());
             for (BizFridgeItem item : items) {
-                if (item.getProductionDate() == null || item.getShelfLifeDays() == null) {
+                if (!ItemExpiryEvaluator.isEvaluable(item)) {
                     continue;
                 }
 
-                LocalDate expireDate = item.getProductionDate().plusDays(item.getShelfLifeDays());
-                long daysUntilExpire = ChronoUnit.DAYS.between(today, expireDate);
+                LocalDate expireDate = ItemExpiryEvaluator.resolveExpireDate(item);
+                Long daysUntilExpire = ItemExpiryEvaluator.resolveDaysUntilExpire(item, today);
+                if (expireDate == null || daysUntilExpire == null) {
+                    continue;
+                }
 
-                NotificationType type = determineExpiringType(daysUntilExpire);
+                NotificationType type = ItemExpiryEvaluator.determineType(daysUntilExpire);
                 if (type == null) {
                     continue;
                 }
@@ -545,25 +549,6 @@ public class NotificationServiceImpl implements NotificationService {
         );
         notificationRepository.save(notification);
         log.info("创建系统通知，用户ID：{}，标题：{}", userId, title);
-    }
-
-    /**
-     * 根据剩余天数判断临期提醒类型。
-     *
-     * @param daysUntilExpire 距离过期的剩余天数
-     * @return 对应的通知类型，无需提醒时返回 null
-     */
-    private NotificationType determineExpiringType(long daysUntilExpire) {
-        if (daysUntilExpire < 0) {
-            return NotificationType.EXPIRED;
-        } else if (daysUntilExpire <= 1) {
-            return NotificationType.EXPIRING_CRITICAL;
-        } else if (daysUntilExpire <= 3) {
-            return NotificationType.EXPIRING_WARNING;
-        } else if (daysUntilExpire <= 7) {
-            return NotificationType.EXPIRING_NOTICE;
-        }
-        return null;
     }
 
     /**

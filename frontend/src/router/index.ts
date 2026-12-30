@@ -262,6 +262,11 @@ const router = createRouter({
             name: 'account-disabled',
             component: () => import('@/views/auth/AccountDisabledView.vue')
         },
+        {
+            path: '/unsubscribe',
+            name: 'unsubscribe',
+            component: () => import('@/views/user/UnsubscribeView.vue')
+        },
         // 错误页面路由
         {
             path: '/403',

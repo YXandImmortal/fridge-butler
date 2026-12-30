@@ -1,5 +1,6 @@
 package com.yx.fridgebutler.service;
 
+import com.yx.fridgebutler.enums.EmailSendResult;
 import com.yx.fridgebutler.enums.EmailTemplate;
 
 /**
@@ -38,6 +39,19 @@ public interface EmailService {
      * @param args     模板占位符参数
      */
     void sendTemplateMail(String to, EmailTemplate template, Object... args);
+
+    /**
+     * 同步发送 HTML 邮件并返回分类后的发送结果。
+     * <p>适用于需要判定发送成败并据此决定重试的场景（如每日冰箱报告每天最多尝试三次）。
+     * 与异步方法不同，这里不会吞掉失败，而是把结果归类为成功、收件人无效或服务端异常；
+     * 邮件服务未启用时返回 {@link EmailSendResult#SERVICE_ERROR}。</p>
+     *
+     * @param to      收件人邮箱
+     * @param subject 邮件主题
+     * @param html    邮件正文（HTML 格式）
+     * @return 发送结果
+     */
+    EmailSendResult sendHtmlMailSync(String to, String subject, String html);
 
     /**
      * 基于模板发送邮件（同步）。

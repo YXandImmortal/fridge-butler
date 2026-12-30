@@ -83,6 +83,9 @@
       </div>
     </div>
 
+    <!-- 每日冰箱报告设置（始终可见，极简模式下也可调整） -->
+    <DailyReportSetting class="animate-card"/>
+
     <!-- 下方成就详情 Tabs（极简模式下隐藏） -->
     <div v-if="settingsLoaded && !isMinimalMode" class="achievement-tabs-card animate-card card-delay-3">
       <el-tabs v-model="activeTab" class="achievement-tabs">
@@ -162,6 +165,7 @@ import BadgeSection from '@/components/gamification/BadgeSection.vue'
 import ExpLogSection from '@/components/gamification/ExpLogSection.vue'
 import MonthlyReportSection from '@/components/gamification/MonthlyReportSection.vue'
 import AchievementSettings from '@/components/gamification/AchievementSettings.vue'
+import DailyReportSetting from '@/components/user/DailyReportSetting.vue'
 import showMessage from '@/utils/message'
 import {resetLevelUpNotify} from '@/utils/levelUpNotify'
 import {consumePendingRewards} from '@/utils/gamificationNotify'

@@ -56,6 +56,22 @@
       <view class="email-hint">{{emailBound ? "可用于密码找回和接收账号安全通知" : "绑定邮箱后可用于密码找回和接收账号安全通知"}}</view>
     </view>
 
+    <view class="report-card">
+      <view class="report-head">
+        <view class="report-copy">
+          <view class="card-label">每日冰箱报告</view>
+          <view class="report-desc">每天上午 10 点把冰箱情况发到绑定邮箱</view>
+        </view>
+        <switch
+          checked="{{reportEnabled}}"
+          disabled="{{reportUpdating}}"
+          color="#42A5F5"
+          bindchange="handleToggleReport"
+        />
+      </view>
+      <view wx:if="{{!emailBound}}" class="report-hint">绑定邮箱后才能收到每日报告</view>
+    </view>
+
     <view wx:if="{{isAdmin}}" class="menu-card">
       <view class="menu-row" hover-class="menu-row-hover" bindtap="handleOpenAdmin">
         <view class="menu-icon"><text class="iconfont icon-sliders"></text></view>

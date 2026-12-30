@@ -122,6 +122,17 @@ public interface BizFridgeItemRepository extends JpaRepository<BizFridgeItem, Lo
     List<BizFridgeItem> findExpiringCandidates(@Param("fridgeIds") List<Long> fridgeIds);
 
     /**
+     * 根据多个冰箱ID查询未删除的物品，并一并加载单位。
+     * <p>每日冰箱报告在事务外组装内容，需要单位名称时用这个方法避免懒加载异常。</p>
+     *
+     * @param fridgeIds 冰箱ID列表
+     * @return 物品列表
+     */
+    @Query("SELECT i FROM BizFridgeItem i LEFT JOIN FETCH i.itemUnit LEFT JOIN FETCH i.fridge "
+            + "WHERE i.fridge.id IN :fridgeIds AND i.isDeleted = false")
+    List<BizFridgeItem> findByFridgeIdsWithUnit(@Param("fridgeIds") List<Long> fridgeIds);
+
+    /**
      * 统计未删除的物品总数。
      *
      * @return 未删除物品数量

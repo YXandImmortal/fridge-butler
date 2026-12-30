@@ -14,6 +14,41 @@ page {
   padding: 24rpx 32rpx calc(56rpx + env(safe-area-inset-bottom));
 }
 
+/* ---------- 每日冰箱报告 ---------- */
+.report-card {
+  margin-bottom: 24rpx;
+  padding: 24rpx 28rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2rpx solid var(--border-color);
+}
+
+.report-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.report-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.report-desc {
+  margin-top: 8rpx;
+  color: var(--text-secondary, #606266);
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+.report-hint {
+  margin-top: 12rpx;
+  color: var(--text-tertiary, #718096);
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
 /* ---------- 错误提示与骨架屏 ---------- */
 .error-card {
   margin-bottom: 24rpx;

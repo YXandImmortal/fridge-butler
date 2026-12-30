@@ -1,5 +1,6 @@
 package com.yx.fridgebutler.service.impl;
 
+import com.yx.fridgebutler.enums.EmailSendResult;
 import com.yx.fridgebutler.enums.EmailTemplate;
 import com.yx.fridgebutler.exception.BusinessException;
 import com.yx.fridgebutler.service.EmailService;
@@ -107,6 +108,18 @@ public class EmailServiceImpl implements EmailService {
     /**
      * {@inheritDoc}
      */
+    @Override
+    public EmailSendResult sendHtmlMailSync(String to, String subject, String html) {
+        if (!isEmailEnabled()) {
+            log.warn("邮件服务未启用，跳过同步发送 HTML 邮件到：{}", to);
+            return EmailSendResult.SERVICE_ERROR;
+        }
+        return sendMailInternalWithResult(to, subject, html, true);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     @Async("mailExecutor")
     @Override
     public void sendTemplateMail(String to, EmailTemplate template, Object... args) {
@@ -183,29 +196,52 @@ public class EmailServiceImpl implements EmailService {
      * @param content 内容
      */
     private void sendMailInternalSync(String to, String subject, String content) {
+        EmailSendResult result = sendMailInternalWithResult(to, subject, content, true);
+        if (result == EmailSendResult.SUCCESS) {
+            return;
+        }
+        // SMTP 550 等收件人相关错误（邮箱不存在、被退信）→ 400，用户可修正
+        if (result == EmailSendResult.RECIPIENT_INVALID) {
+            throw BusinessException.emailSendFailed();
+        }
+        // 其他邮件异常（认证失败、连接超时等）→ 503，服务端问题
+        throw BusinessException.emailServiceUnavailable();
+    }
+
+    /**
+     * 内部邮件发送逻辑，返回分类后的发送结果且不抛异常。
+     * <p>同步与异步两条路径共用这段逻辑：同步路径据此抛业务异常或返回结果，
+     * 异步路径只记录日志。</p>
+     *
+     * @param to      收件人
+     * @param subject 主题
+     * @param content 正文
+     * @param isHtml  是否为 HTML 格式
+     * @return 发送结果
+     */
+    private EmailSendResult sendMailInternalWithResult(String to, String subject, String content, boolean isHtml) {
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
             helper.setFrom(fromAddress);
             helper.setTo(to);
             helper.setSubject(subject);
-            helper.setText(content, true);
+            helper.setText(content, isHtml);
 
             mailSender.send(message);
             log.info("邮件发送成功，收件人：{}，主题：{}", to, subject);
+            return EmailSendResult.SUCCESS;
         } catch (MailException e) {
             String msg = e.getMessage();
-            // SMTP 550 等收件人相关错误（邮箱不存在、被退信）→ 400，用户可修正
             if (isRecipientError(e)) {
                 log.error("邮件被拒收，收件人：{}，主题：{}，原因：{}", to, subject, msg);
-                throw BusinessException.emailSendFailed();
+                return EmailSendResult.RECIPIENT_INVALID;
             }
-            // 其他邮件异常（认证失败、连接超时等）→ 503，服务端问题
             log.error("邮件发送失败，收件人：{}，主题：{}，原因：{}", to, subject, msg, e);
-            throw BusinessException.emailServiceUnavailable();
+            return EmailSendResult.SERVICE_ERROR;
         } catch (MessagingException e) {
             log.error("构建邮件消息失败，收件人：{}，主题：{}，原因：{}", to, subject, e.getMessage(), e);
-            throw BusinessException.emailServiceUnavailable();
+            return EmailSendResult.SERVICE_ERROR;
         }
     }
 
@@ -245,20 +281,6 @@ public class EmailServiceImpl implements EmailService {
      * @param isHtml  是否为 HTML 格式
      */
     private void sendMailInternal(String to, String subject, String content, boolean isHtml) {
-        try {
-            MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-            helper.setFrom(fromAddress);
-            helper.setTo(to);
-            helper.setSubject(subject);
-            helper.setText(content, isHtml);
-
-            mailSender.send(message);
-            log.info("邮件发送成功，收件人：{}，主题：{}", to, subject);
-        } catch (MailException e) {
-            log.error("邮件发送失败，收件人：{}，主题：{}，原因：{}", to, subject, e.getMessage(), e);
-        } catch (MessagingException e) {
-            log.error("构建邮件消息失败，收件人：{}，主题：{}，原因：{}", to, subject, e.getMessage(), e);
-        }
+        sendMailInternalWithResult(to, subject, content, isHtml);
     }
 }

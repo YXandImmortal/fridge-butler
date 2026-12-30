@@ -9,6 +9,7 @@ export * from './admin-system/admin-system.ts';
 export * from './admin-users/admin-users.ts';
 export * from './ai/ai.ts';
 export * from './auth/auth.ts';
+export * from './daily-report-controller/daily-report-controller.ts';
 export * from './daily-tip/daily-tip.ts';
 export * from './fridge/fridge.ts';
 export * from './gamification/gamification.ts';
