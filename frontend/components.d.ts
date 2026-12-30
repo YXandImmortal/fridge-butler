@@ -106,6 +106,7 @@ declare module 'vue' {
     LogDetailDialog: typeof import('./src/components/super-admin/LogDetailDialog.vue')['default']
     Logo: typeof import('./src/components/brand/Logo.vue')['default']
     LogoButton: typeof import('./src/components/brand/LogoButton.vue')['default']
+    MarkdownEditor: typeof import('./src/components/ui/MarkdownEditor.vue')['default']
     MessageComponent: typeof import('./src/components/ui/MessageComponent.vue')['default']
     MonthlyReportSection: typeof import('./src/components/gamification/MonthlyReportSection.vue')['default']
     NotificationTour: typeof import('./src/components/tour/NotificationTour.vue')['default']

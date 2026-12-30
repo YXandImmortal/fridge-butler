@@ -129,13 +129,9 @@
             label="通知正文（支持 Markdown 格式）"
             :rules="[{ required: true, message: '请输入通知正文', trigger: 'blur' }]"
           >
-            <MdEditor
+            <MarkdownEditor
               v-model="noticeForm.content"
-              language="zh-CN"
-              :theme="editorTheme"
-              :toolbars="editorToolbars"
               :preview="!isMobile"
-              :footers="[]"
               placeholder="在此输入 Markdown 格式的通知内容..."
             />
           </el-form-item>
@@ -196,12 +192,10 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
-import { MdEditor } from 'md-editor-v3'
-import 'md-editor-v3/lib/style.css'
+import MarkdownEditor from '@/components/ui/MarkdownEditor.vue'
 import CustomButton from '@/components/ui/CustomButton.vue'
 import CustomInput from '@/components/ui/CustomInput.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
-import { useThemeStore } from '@/stores/theme'
 import {
   broadcastImportantNotice,
   getImportantNoticeList,
@@ -227,31 +221,10 @@ const selectedTemplate = ref<any>(null)
 // ==================== 原有表单数据 ====================
 const formRef = ref<any>(null)
 const broadcasting = ref(false)
-const themeStore = useThemeStore()
-const editorTheme = computed<'light' | 'dark'>(() => themeStore.isDark ? 'dark' : 'light')
 const noticeForm = reactive({
   title: '',
   content: ''
 })
-
-const editorToolbars: any[] = [
-  'bold',
-  'italic',
-  'strikeThrough',
-  'title',
-  'sub',
-  'sup',
-  'quote',
-  'unorderedList',
-  'orderedList',
-  'codeRow',
-  'code',
-  'link',
-  'image',
-  'table',
-  'preview',
-  'fullscreen'
-]
 
 const isMobile = ref(window.innerWidth <= 768)
 const handleResize = () => {
@@ -550,153 +523,6 @@ onUnmounted(() => {
   font-size: 14px;
 }
 
-// MdEditor 浅色模式主题适配
-:deep(.md-editor) {
-  --md-color: var(--text-primary);
-  --md-hover-color: var(--primary-color);
-  --md-bk-color: var(--card-bg);
-  --md-bk-color-outstand: var(--card-bg);
-  --md-bk-hover-color: var(--primary-10);
-  --md-border-color: var(--border-color);
-  --md-border-hover-color: var(--primary-color);
-  --md-border-active-color: var(--primary-color);
-  --md-modal-mask: rgba(0, 0, 0, 0.45);
-  --md-scrollbar-bg-color: var(--primary-10);
-  --md-scrollbar-thumb-color: var(--primary-30);
-  --md-scrollbar-thumb-hover-color: var(--primary-40);
-  --md-scrollbar-thumb-active-color: var(--primary-50);
-
-  border-radius: var(--radius-md);
-  border: none;
-  box-shadow: 0 0 0 2px var(--gray-40);
-  background-color: transparent;
-
-  .md-editor-toolbar-wrapper {
-    border: none;
-  }
-
-  .md-editor-toolbar {
-    background-color: var(--card-bg);
-  }
-
-  .md-editor-toolbar-item {
-    color: var(--text-secondary);
-
-    &:hover {
-      color: var(--primary-color);
-      background-color: var(--primary-10);
-    }
-  }
-
-  .md-editor-toolbar-item.md-editor-toolbar-active {
-    background-color: var(--primary-20);
-  }
-
-  .md-editor-toolbar-item-name {
-    color: var(--text-secondary);
-  }
-
-  .md-editor-input-wrapper {
-
-    textarea,
-    .md-editor-input {
-      background-color: var(--input-bg) !important;
-      color: var(--text-primary) !important;
-    }
-  }
-
-  .md-editor-preview-wrapper {
-    background-color: var(--card-bg);
-    border-left: 1px solid var(--border-color);
-  }
-
-  .md-editor-preview {
-    color: var(--text-primary);
-
-    p, li, h1, h2, h3, h4, h5, h6 {
-      color: var(--text-primary);
-    }
-  }
-
-  .md-editor-content {
-    background-color: var(--input-bg);
-  }
-}
-
-// MdEditor 深色模式主题适配
-.dark :deep(.md-editor) {
-  --md-color: var(--text-primary);
-  --md-hover-color: var(--text-primary);
-  --md-bk-color: var(--input-bg);
-  --md-bk-color-outstand: var(--card-bg);
-  --md-bk-hover-color: rgba(255, 255, 255, 0.05);
-  --md-border-color: var(--border-color);
-  --md-border-hover-color: var(--primary-color);
-  --md-border-active-color: var(--primary-color);
-  --md-modal-mask: rgba(0, 0, 0, 0.65);
-  --md-scrollbar-bg-color: var(--primary-10);
-  --md-scrollbar-thumb-color: var(--primary-30);
-  --md-scrollbar-thumb-hover-color: var(--primary-40);
-  --md-scrollbar-thumb-active-color: var(--primary-50);
-
-  background-color: var(--md-bk-color);
-
-  .md-editor-toolbar {
-    background-color: var(--card-bg);
-    border-bottom-color: var(--border-color);
-  }
-
-  .md-editor-toolbar-item {
-    color: var(--text-secondary);
-
-    &:hover {
-      color: var(--primary-color);
-      background-color: rgba(255, 255, 255, 0.05);
-    }
-  }
-
-  .md-editor-toolbar-item-name {
-    color: var(--text-secondary);
-  }
-
-  .md-editor-input-wrapper {
-    background-color: var(--input-bg);
-
-    textarea,
-    .md-editor-input {
-      background-color: var(--input-bg) !important;
-      color: var(--text-primary) !important;
-      caret-color: var(--primary-color);
-    }
-  }
-
-  .md-editor-preview-wrapper {
-    background-color: var(--card-bg);
-    border-left-color: var(--border-color);
-  }
-
-  .md-editor-preview {
-    color: var(--text-primary);
-
-    p, li, h1, h2, h3, h4, h5, h6 {
-      color: var(--text-primary);
-    }
-
-    code {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--primary-color);
-    }
-
-    pre {
-      background: rgba(0, 0, 0, 0.3);
-    }
-  }
-
-  .md-editor-content {
-    background-color: var(--input-bg);
-  }
-}
-
 @keyframes fade-in-up {
   from {
     opacity: 0;
@@ -760,35 +586,6 @@ onUnmounted(() => {
   .form-footer .custom-button {
     width: 100%;
     min-height: 44px;
-  }
-
-  :deep(.md-editor) {
-    max-width: 100%;
-
-    .md-editor-toolbar {
-      flex-wrap: wrap;
-    }
-
-    .md-editor-toolbar-item {
-      min-width: 40px;
-      min-height: 40px;
-    }
-
-    .md-editor-content {
-      flex-direction: column;
-    }
-
-    .md-editor-input-wrapper {
-      width: 100%;
-      min-height: 240px;
-    }
-
-    .md-editor-preview-wrapper {
-      width: 100%;
-      min-height: 180px;
-      border-top: 1px solid var(--border-color);
-      border-left: none;
-    }
   }
 }
 </style>

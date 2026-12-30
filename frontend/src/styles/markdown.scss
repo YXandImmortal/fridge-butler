@@ -1,0 +1,129 @@
+/* =========================================================
+ * md-editor-v3 适配（方案 A：令牌单层，不传 theme）
+ *
+ * 1. 库把 14 个 --md-* 变量定义在 .md-editor（0,1,0）上，暗色另有一套
+ *    .md-editor[data-theme=dark]（0,2,0）。这里不传 theme，只把变量映射到项目令牌，
+ *    深浅色由 css-variables.scss 自己翻转，不再维护两套值。
+ * 2. 选择器统一写成 .markdown-editor.md-editor（0,2,0）：库的样式随路由懒加载注入，
+ *    注入顺序不可靠，用特异性而不是顺序取胜。
+ * 3. 弹窗容器挂在 body 上、不在组件内，单独补一条同样的映射。
+ * ========================================================= */
+
+.markdown-editor.md-editor,
+.md-editor-modal-container.md-editor-modal-container {
+  --md-color: var(--text-primary);
+  --md-hover-color: var(--primary-color);
+  --md-bk-color: var(--card-bg);
+  --md-bk-color-outstand: var(--primary-10);
+  --md-bk-hover-color: var(--primary-10);
+  --md-border-color: var(--border-color);
+  --md-border-hover-color: var(--primary-color);
+  --md-border-active-color: var(--primary-color);
+  --md-modal-mask: rgba(0, 0, 0, 0.45);
+  --md-modal-shadow: 0 6px 24px 2px rgba(0, 0, 0, 0.2);
+  --md-scrollbar-bg-color: var(--scrollbar-track);
+  --md-scrollbar-thumb-color: var(--scrollbar-thumb);
+  --md-scrollbar-thumb-hover-color: var(--scrollbar-thumb-hover);
+  --md-scrollbar-thumb-active-color: var(--primary-50);
+}
+
+/* 外框：去掉库默认的 1px 边框，改用项目统一的圆角与 2px 描边 */
+.markdown-editor.md-editor {
+  border: none;
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 0 2px var(--gray-40);
+}
+
+.markdown-editor .md-editor-toolbar-wrapper {
+  border: none;
+}
+
+.markdown-editor .md-editor-preview-wrapper {
+  border-left: 1px solid var(--border-color);
+}
+
+/* 输入区（CodeMirror）：不传 theme 时库固定使用浅色主题，文字、光标、选区、当前行、
+   搜索面板都是写死的浅色值，这里统一换成令牌，保证深色模式下可读。 */
+.markdown-editor .cm-editor {
+  color: var(--text-primary);
+  background-color: var(--input-bg);
+}
+
+.markdown-editor .cm-editor .cm-content {
+  caret-color: var(--primary-color);
+}
+
+.markdown-editor .cm-editor .cm-selectionBackground,
+.markdown-editor .cm-editor .cm-content ::selection {
+  background-color: var(--primary-20);
+}
+
+.markdown-editor .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
+  background-color: var(--primary-20);
+}
+
+.markdown-editor .cm-editor .cm-activeLine {
+  background-color: var(--primary-10);
+}
+
+.markdown-editor .cm-editor .cm-panels {
+  color: var(--text-primary);
+  background-color: var(--card-bg);
+}
+
+/* 预览区：预览主题由库在运行时注入（浅色写死），这里用令牌覆盖正文与代码块配色 */
+.markdown-editor.md-editor .md-editor-preview {
+  color: var(--text-primary);
+
+  p,
+  li,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--text-primary);
+  }
+
+  :not(pre) > code {
+    color: var(--primary-color);
+    background-color: var(--primary-10);
+  }
+
+  pre {
+    background-color: var(--input-bg);
+  }
+}
+
+/* 窄屏：工具栏换行，输入与预览上下堆叠 */
+@media (max-width: 768px) {
+  .markdown-editor.md-editor {
+    max-width: 100%;
+
+    .md-editor-toolbar {
+      flex-wrap: wrap;
+    }
+
+    .md-editor-toolbar-item {
+      min-width: 40px;
+      min-height: 40px;
+    }
+
+    .md-editor-content {
+      flex-direction: column;
+    }
+
+    .md-editor-input-wrapper {
+      width: 100%;
+      min-height: 240px;
+    }
+
+    .md-editor-preview-wrapper {
+      width: 100%;
+      min-height: 180px;
+      border-top: 1px solid var(--border-color);
+      border-left: none;
+    }
+  }
+}
