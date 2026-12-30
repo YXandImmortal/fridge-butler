@@ -59,3 +59,6 @@ docs/wechat-miniprogram-backend-plan-2026-12-18.md
 # 微信小程序本地私有配置与构建产物
 project.private.config.json
 miniprogram_npm/
+
+# 部署文档与运维脚本（本地私有，含服务器信息，不纳入版本控制）
+/deploy/
