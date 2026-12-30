@@ -134,7 +134,7 @@ $bytes = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Cr
 
 ### 接口契约与前端 API 客户端（SpringDoc + Orval）
 
-后端通过 SpringDoc 3.3.0 生成 OpenAPI 3 契约，前端通过 Orval 8.53.0 从入库快照离线生成 TypeScript 模型与类型化请求函数，契约快照与生成物均纳入版本控制：
+后端通过 SpringDoc 3.3.1 生成 OpenAPI 3 契约，前端通过 Orval 8.53.0 从入库快照离线生成 TypeScript 模型与类型化请求函数，契约快照与生成物均纳入版本控制：
 
 - 契约快照：`frontend/openapi/openapi.json`
 - 生成物目录：`frontend/src/api/generated/`（禁止手工修改）
