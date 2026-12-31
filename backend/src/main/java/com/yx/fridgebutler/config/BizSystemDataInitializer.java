@@ -8,6 +8,7 @@ import com.yx.fridgebutler.repository.BizFridgeTypeRepository;
 import com.yx.fridgebutler.repository.BizItemCategoryRepository;
 import com.yx.fridgebutler.repository.BizItemUnitRepository;
 import com.yx.fridgebutler.repository.BizUnitTypeRepository;
+import jakarta.persistence.EntityManager;
 import org.jspecify.annotations.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +18,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -36,6 +38,7 @@ import java.util.stream.Collectors;
  *   <li>BizUnitType（单位类型）</li>
  *   <li>BizItemCategory（物品分类）</li>
  *   <li>BizItemUnit（物品单位，依赖单位类型的自增ID）</li>
+ *   <li>BizFridgeType（冰箱类型，按预设 id 原生插入）</li>
  * </ol>
  */
 @Component
@@ -97,6 +100,12 @@ public class BizSystemDataInitializer implements ApplicationRunner {
      */
     @Autowired
     private BizFridgeTypeRepository fridgeTypeRepository;
+
+    /**
+     * 实体管理器：冰箱类型要按预设 id 落库，saveAll 走不通，改用原生 INSERT
+     */
+    @Autowired
+    private EntityManager entityManager;
 
     /**
      * 单位类型数据访问层
@@ -288,7 +297,21 @@ public class BizSystemDataInitializer implements ApplicationRunner {
         }
 
         if (!toSave.isEmpty()) {
-            fridgeTypeRepository.saveAll(toSave);
+            // 这里不能用 saveAll：SimpleJpaRepository.save() 用 id == null 判断是否新实体，
+            // 而本方法显式指定了 id，会走 merge；目标行还不存在时 Hibernate 抛
+            // StaleObjectStateException（换成 persist 也不行：id 非空 + IDENTITY 会被判成 detached）。
+            // 因此用原生 INSERT 保留预设 id。
+            for (BizFridgeType type : toSave) {
+                entityManager.createNativeQuery(
+                                "INSERT INTO biz_fridge_type (id, type_name, create_time, update_time, is_deleted) "
+                                        + "VALUES (?1, ?2, ?3, ?4, ?5)")
+                        .setParameter(1, type.getId())
+                        .setParameter(2, type.getTypeName())
+                        .setParameter(3, Timestamp.from(type.getCreateTime()))
+                        .setParameter(4, Timestamp.from(type.getUpdateTime()))
+                        .setParameter(5, Boolean.TRUE.equals(type.getIsDeleted()) ? 1 : 0)
+                        .executeUpdate();
+            }
             log.info("系统默认冰箱类型初始化完成，本次新增 {} 条。", toSave.size());
         } else {
             log.info("系统默认冰箱类型已存在，跳过初始化。");
